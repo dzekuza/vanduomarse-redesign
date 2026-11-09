@@ -112,7 +112,7 @@ export function ProgramDialog({ program, onOpenChange, onSaved, sessionOnly }: P
       sortOrder: program?.sortOrder ?? Math.max(0, ...programs.map((p) => p.sortOrder)) + 1,
     };
     saveProgram(saved);
-    toast.success(program ? "Programa atnaujinta" : "Programa pridėta");
+    toast.success(program ? "Programa atnaujinta" : sessionOnly ? "Seanso tipas pridėtas" : "Programa pridėta");
     onSaved?.(saved);
     onOpenChange(false);
   });
@@ -122,10 +122,10 @@ export function ProgramDialog({ program, onOpenChange, onSaved, sessionOnly }: P
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{program ? "Redaguoti programą" : "Nauja pirties programa"}</DialogTitle>
+          <DialogTitle>{program ? "Redaguoti programą" : sessionOnly ? "Naujas seanso tipas" : "Nauja pirties programa"}</DialogTitle>
           <DialogDescription>
             {sessionOnly
-              ? "Programa nustato seanso kainą ir trukmę. Datą, laiką ir vietų skaičių nurodykite renginio formoje."
+              ? "Tipas nustato kainą ir trukmę, o kiekvienas tipas gali turėti daug seansų. Datą, laiką ir vietų skaičių nurodykite renginio formoje."
               : "Rodoma rezervacijos puslapyje, skirtuke „Pirtis“. Seansus (datą, laiką, vietų skaičių) kuriate skiltyje „Renginiai“."}
           </DialogDescription>
         </DialogHeader>
@@ -179,7 +179,7 @@ export function ProgramDialog({ program, onOpenChange, onSaved, sessionOnly }: P
             Atšaukti
           </Button>
           <Button type="submit" form="program-form">
-            {program ? "Išsaugoti" : "Pridėti"}
+            {program ? "Išsaugoti" : sessionOnly ? "Pridėti tipą" : "Pridėti"}
           </Button>
         </DialogFooter>
       </DialogContent>

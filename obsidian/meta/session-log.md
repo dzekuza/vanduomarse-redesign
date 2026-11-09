@@ -1,9 +1,9 @@
-## 2026-11-09 — Create a seansas program from the Pirtis event form
+## 2026-11-09 — Create a seansas type from the Pirtis event form
 
 - **Why:** The owner could only pick existing programs when adding a Pirtis event; a new kind of seansas ("Ledo pirtis") meant leaving for `/admin/pirtis`, creating a program, and coming back.
-- **Changed:** `components/admin/events/event-dialog.tsx` (select always shown for Pirtis, "+ Nauja programa…" option gated on the `pirtis` permission, new program auto-selected) and `components/admin/sauna/program-dialog.tsx` (`sessionOnly`, `onSaved`). Interpreted "create seansas" as creating the session program (the template holding price and duration); the event itself is already the dated seansas.
+- **Changed:** `components/admin/events/event-dialog.tsx` (select always shown for Pirtis, "+ Naujas tipas…" option gated on the `pirtis` permission, new program auto-selected) and `components/admin/sauna/program-dialog.tsx` (`sessionOnly`, `onSaved`). The owner clarified that session programs are **types** ("Seanso tipas": Bendra, Moterų, Vyrų, Visa šeima) and each type has many dated seansai (the events), so the event form label, options, hints and the inline dialog now say tipas. `/admin/pirtis` still titles its card "Programos" (it also holds private programs); only its seansas sentence was reworded.
 - **Status:** `tsc`/`eslint` clean. Not browser-checked: `/admin` needs a staff sign-in the agent does not have. Branch `feat/event-inline-session-program`, committed locally, not pushed.
-- **Next:** Check as staff: new Pirtis event → "+ Nauja programa…" → save → the program is selected and the price field shows "Pagal programą"; confirm the stacked dialogs behave at 375 / 768 / 1024 px.
+- **Next:** Check as staff: new Pirtis event → "+ Naujas tipas…" → save → the program is selected and the price field shows "Pagal tipą"; confirm the stacked dialogs behave at 375 / 768 / 1024 px.
 - **Docs:** `changelog.md`, `status.md`, this entry.
 
 ## 2026-11-09 — Klientai: owner-only "Rolė" tab to make a customer an admin (ADR-0051)

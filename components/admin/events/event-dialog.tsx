@@ -126,7 +126,7 @@ export function EventDialog({ open, onOpenChange, event }: EventDialogProps) {
           {category === "pirtis"
             ? field(
                 "programId",
-                "Pirties programa",
+                "Seanso tipas",
                 <Controller
                   control={control}
                   name="programId"
@@ -142,18 +142,18 @@ export function EventDialog({ open, onOpenChange, event }: EventDialogProps) {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">Be programos</SelectItem>
+                        <SelectItem value="none">Be tipo</SelectItem>
                         {sessionPrograms.map((p) => (
                           <SelectItem key={p.id} value={p.id}>
                             {p.name}
                           </SelectItem>
                         ))}
-                        {canCreateProgram ? <SelectItem value={NEW_PROGRAM}>+ Nauja programa…</SelectItem> : null}
+                        {canCreateProgram ? <SelectItem value={NEW_PROGRAM}>+ Naujas tipas…</SelectItem> : null}
                       </SelectContent>
                     </Select>
                   )}
                 />,
-                canCreateProgram ? "Programa nustato kainą ir trukmę. Reikia naujo seanso tipo? Pasirinkite „Nauja programa“." : undefined,
+                canCreateProgram ? "Tipas nustato kainą ir trukmę, o kiekvienas tipas gali turėti daug seansų. Reikia naujo tipo? Pasirinkite „Naujas tipas“." : undefined,
               )
             : null}
           {field("place", "Vieta", <Input id="place" aria-invalid={!!err.place} {...register("place")} />)}
@@ -163,9 +163,9 @@ export function EventDialog({ open, onOpenChange, event }: EventDialogProps) {
             "durationMinutes",
             "Trukmė (min.)",
             <Input id="durationMinutes" inputMode="numeric" placeholder={String(program?.durationMinutes ?? 60)} aria-describedby="durationMinutes-hint" aria-invalid={!!err.durationMinutes} {...register("durationMinutes")} />,
-            program ? `Palikus tuščią, taikoma programos trukmė (${program.durationMinutes} min.).` : "Palikus tuščią, taikoma 60 min. trukmė.",
+            program ? `Palikus tuščią, taikoma tipo trukmė (${program.durationMinutes} min.).` : "Palikus tuščią, taikoma 60 min. trukmė.",
           ) : null}
-          {field("price", "Kaina, €", <Input id="price" inputMode="decimal" placeholder={program ? `Pagal programą: ${program.price} €` : "Nemokamai"} disabled={!!program} aria-invalid={!!err.price} {...register("price")} />)}
+          {field("price", "Kaina, €", <Input id="price" inputMode="decimal" placeholder={program ? `Pagal tipą: ${program.price} €` : "Nemokamai"} disabled={!!program} aria-invalid={!!err.price} {...register("price")} />)}
           {field("capacity", "Vietų skaičius", <Input id="capacity" inputMode="numeric" placeholder="Neribota" aria-invalid={!!err.capacity} {...register("capacity")} />)}
           <div className="sm:col-span-2">{field("blurb", "Aprašymas", <Textarea id="blurb" rows={3} aria-invalid={!!err.blurb} {...register("blurb")} />)}</div>
           <Controller

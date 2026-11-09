@@ -25,7 +25,7 @@ export function ProgramsCard() {
     <Card>
       <CardHeader>
         <CardTitle>Programos</CardTitle>
-        <CardDescription>Bendra, moterų, vyrų, šeimos ir privačios pirties programos su kainomis. Seansus kuriate skiltyje „Renginiai“, pasirinkę programą.</CardDescription>
+        <CardDescription>Bendra, moterų, vyrų, šeimos ir privačios pirties programos su kainomis. Seansus kuriate skiltyje „Renginiai“, pasirinkę seanso tipą; kiekvienas tipas gali turėti daug seansų.</CardDescription>
         <CardAction>
           <Button onClick={() => setEditing({})}>
             <PlusIcon size={18} /> <span className="hidden sm:inline">Nauja programa</span>
