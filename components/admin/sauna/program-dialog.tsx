@@ -61,11 +61,21 @@ function Pick<T extends string>({ id, label, value, options, onChange }: Choice<
   );
 }
 
+interface ProgramDialogProps {
+  program?: SaunaProgram;
+  onOpenChange: (open: boolean) => void;
+  /** Called with the saved program, e.g. so the event form can select it. */
+  onSaved?: (program: SaunaProgram) => void;
+  /** Seansas template only (scheduled in Renginiai): fixes the type and hides it. */
+  sessionOnly?: boolean;
+}
+
 /** Create or edit a sauna program; remounted per item (key) so defaults reset. */
-export function ProgramDialog({ program, onOpenChange }: { program?: SaunaProgram; onOpenChange: (open: boolean) => void }) {
+export function ProgramDialog({ program, onOpenChange, onSaved, sessionOnly }: ProgramDialogProps) {
   const { programs, saunas, saveProgram } = useAdmin();
   const { register, control, handleSubmit, setValue, formState } = useForm<ProgramFormValues>({ resolver: zodResolver(programSchema), defaultValues: toValues(program) });
-  const kind = useWatch({ control, name: "kind" });
+  const watchedKind = useWatch({ control, name: "kind" });
+  const kind = sessionOnly ? "session" : watchedKind;
   const pricing = useWatch({ control, name: "pricing" });
   const saunaId = useWatch({ control, name: "saunaId" });
   const err = formState.errors;
@@ -86,7 +96,7 @@ export function ProgramDialog({ program, onOpenChange }: { program?: SaunaProgra
     const taken = new Set(programs.map((p) => p.id));
     let id = program?.id ?? (slugify(v.name) || "programa");
     for (let n = 2; !program && taken.has(id); n++) id = `${slugify(v.name) || "programa"}-${n}`;
-    saveProgram({
+    const saved: SaunaProgram = {
       id,
       name: v.name,
       label: v.label,
@@ -100,8 +110,10 @@ export function ProgramDialog({ program, onOpenChange }: { program?: SaunaProgra
       saunaId: v.kind === "private" ? v.saunaId : null,
       active: v.active,
       sortOrder: program?.sortOrder ?? Math.max(0, ...programs.map((p) => p.sortOrder)) + 1,
-    });
+    };
+    saveProgram(saved);
     toast.success(program ? "Programa atnaujinta" : "Programa pridėta");
+    onSaved?.(saved);
     onOpenChange(false);
   });
 
@@ -111,12 +123,16 @@ export function ProgramDialog({ program, onOpenChange }: { program?: SaunaProgra
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{program ? "Redaguoti programą" : "Nauja pirties programa"}</DialogTitle>
-          <DialogDescription>Rodoma rezervacijos puslapyje, skirtuke „Pirtis“. Seansus (datą, laiką, vietų skaičių) kuriate skiltyje „Renginiai“.</DialogDescription>
+          <DialogDescription>
+            {sessionOnly
+              ? "Programa nustato seanso kainą ir trukmę. Datą, laiką ir vietų skaičių nurodykite renginio formoje."
+              : "Rodoma rezervacijos puslapyje, skirtuke „Pirtis“. Seansus (datą, laiką, vietų skaičių) kuriate skiltyje „Renginiai“."}
+          </DialogDescription>
         </DialogHeader>
         <form id="program-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">{text("name", "Pavadinimas")}</div>
           {text("label", "Etiketė kortelėje", { placeholder: "Su pirtininku" })}
-          <Pick id="pg-kind" label="Tipas" value={kind} onChange={changeKind} options={(Object.keys(PROGRAM_KIND_LABEL) as ProgramKind[]).map((k) => ({ value: k, label: PROGRAM_KIND_LABEL[k] }))} />
+          {sessionOnly ? null : <Pick id="pg-kind" label="Tipas" value={kind} onChange={changeKind} options={(Object.keys(PROGRAM_KIND_LABEL) as ProgramKind[]).map((k) => ({ value: k, label: PROGRAM_KIND_LABEL[k] }))} />}
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="pg-description">Aprašymas</Label>
             <Textarea id="pg-description" rows={2} aria-invalid={!!err.description} {...register("description")} />

@@ -1,11 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { useAdmin } from "../admin-store";
 import { eventSchema, type EventFormValues } from "./event-schema";
+import { ProgramDialog } from "../sauna/program-dialog";
 import { EVENT_CATEGORIES, type EventCategory } from "@/lib/park-events";
+import { hasPermission } from "@/lib/admin/permissions";
 import type { ManagedEvent } from "@/lib/admin/types";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -14,6 +17,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+
+/** Select value that opens the new-program form instead of picking a program. */
+const NEW_PROGRAM = "__new";
 
 interface EventDialogProps {
   open: boolean;
@@ -40,8 +46,10 @@ function toValues(e?: ManagedEvent): EventFormValues {
 
 /** Create or edit an event. Remounted per event (key) so defaults reset. */
 export function EventDialog({ open, onOpenChange, event }: EventDialogProps) {
-  const { saveEvent, programs } = useAdmin();
-  const { register, control, handleSubmit, setError, formState } = useForm<EventFormValues>({
+  const { saveEvent, programs, me } = useAdmin();
+  const [creatingProgram, setCreatingProgram] = useState(false);
+  const canCreateProgram = hasPermission(me, "pirtis");
+  const { register, control, handleSubmit, setError, setValue, formState } = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
     defaultValues: toValues(event),
   });
@@ -115,7 +123,7 @@ export function EventDialog({ open, onOpenChange, event }: EventDialogProps) {
               )}
             />,
           )}
-          {category === "pirtis" && sessionPrograms.length
+          {category === "pirtis"
             ? field(
                 "programId",
                 "Pirties programa",
@@ -123,7 +131,13 @@ export function EventDialog({ open, onOpenChange, event }: EventDialogProps) {
                   control={control}
                   name="programId"
                   render={({ field: f }) => (
-                    <Select value={f.value || "none"} onValueChange={(v) => f.onChange(v === "none" ? "" : v)}>
+                    <Select
+                      value={f.value || "none"}
+                      onValueChange={(v) => {
+                        if (v === NEW_PROGRAM) setCreatingProgram(true);
+                        else f.onChange(v === "none" ? "" : v);
+                      }}
+                    >
                       <SelectTrigger id="programId" className="w-full">
                         <SelectValue />
                       </SelectTrigger>
@@ -134,10 +148,12 @@ export function EventDialog({ open, onOpenChange, event }: EventDialogProps) {
                             {p.name}
                           </SelectItem>
                         ))}
+                        {canCreateProgram ? <SelectItem value={NEW_PROGRAM}>+ Nauja programa…</SelectItem> : null}
                       </SelectContent>
                     </Select>
                   )}
                 />,
+                canCreateProgram ? "Programa nustato kainą ir trukmę. Reikia naujo seanso tipo? Pasirinkite „Nauja programa“." : undefined,
               )
             : null}
           {field("place", "Vieta", <Input id="place" aria-invalid={!!err.place} {...register("place")} />)}
@@ -173,6 +189,13 @@ export function EventDialog({ open, onOpenChange, event }: EventDialogProps) {
           </Button>
         </DialogFooter>
       </DialogContent>
+      {creatingProgram ? (
+        <ProgramDialog
+          sessionOnly
+          onOpenChange={(o) => !o && setCreatingProgram(false)}
+          onSaved={(saved) => setValue("programId", saved.id, { shouldDirty: true })}
+        />
+      ) : null}
     </Dialog>
   );
 }
