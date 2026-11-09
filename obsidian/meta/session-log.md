@@ -1,3 +1,11 @@
+## 2026-11-09 — Removed the program/type select from the event dialog
+
+- **Why:** The owner asked to remove "Seanso tipas" (the program select) from the Naujas renginys dialog, after the inline-create attempt on `feat/event-inline-session-program` was not what they wanted.
+- **Changed:** `event-dialog.tsx` and `event-schema.ts` lose the select and the `programId` form field; price and duration are plain inputs again. `saveEvent` still passes the event's existing `programId` (`program_id: e.programId ?? null` would otherwise unlink it on every edit). `programs-card.tsx` sentence reworded. Branch `feat/event-dialog-no-type-select` from `main`, committed locally, not pushed.
+- **Status:** `tsc`/`eslint` clean. Not browser-checked: `/admin` needs a staff sign-in.
+- **Next:** Decide how seansai should be modeled (the owner wanted types with many seansai); `feat/event-inline-session-program` is kept unpushed in case it is wanted. Check the dialog as staff at 375 / 768 / 1024 px.
+- **Docs:** `changelog.md`, `status.md`, this entry.
+
 ## 2026-11-09 — Klientai: owner-only "Rolė" tab to make a customer an admin (ADR-0051)
 
 - **Why:** The owner asked for a tab on `/admin/klientai/[id]` to set a customer as admin or assign a permissions role.

@@ -14,6 +14,8 @@ updated: 2026-11-07
 
 ## Current focus
 
+**Event dialog without the program select (2026-11-09): committed on `feat/event-dialog-no-type-select`, not pushed, not browser-checked.** Existing program links on events are preserved on edit. The inline "+ Naujas tipas…" attempt stays unpushed on `feat/event-inline-session-program`.
+
 **Klientai "Rolė" tab (2026-11-09, ADR-0051): merged (PR #16), not browser-checked.** Owner-only tab on `/admin/klientai/[id]` to make a customer an admin (Savininkas) or give them a permissions role; the customer is matched to a staff login by email, or a login is created with a one-time temporary password. Needs a browser pass as owner (customer with/without email, with/without an existing login) at 375 / 768 / 1024 px.
 
 **Service pages merged (2026-11-09): reviewed, builds clean, not browser-checked.** The `codex/service-pages-and-site-feedback` branch (public `/pirtis` and other activity pages via `app/[service]/page.tsx`) was reviewed and merged. Six owner follow-ups are listed in the top `session-log.md` entry: coupon single-use copy vs partial balances, hard-coded quad prices on `/keturraciu-nuoma`, the new `RESERVATION_PHONE`, the in-code sauna rename, unverified reviews, and the removed Miegas/Boardsports contacts.

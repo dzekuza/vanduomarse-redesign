@@ -34,21 +34,17 @@ function toValues(e?: ManagedEvent): EventFormValues {
     capacity: e?.capacity == null ? "" : String(e.capacity),
     blurb: e?.blurb ?? "",
     published: e?.published ?? false,
-    programId: e?.programId ?? "",
   };
 }
 
 /** Create or edit an event. Remounted per event (key) so defaults reset. */
 export function EventDialog({ open, onOpenChange, event }: EventDialogProps) {
-  const { saveEvent, programs } = useAdmin();
+  const { saveEvent } = useAdmin();
   const { register, control, handleSubmit, setError, formState } = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
     defaultValues: toValues(event),
   });
   const category = useWatch({ control, name: "category" });
-  const programId = useWatch({ control, name: "programId" });
-  const sessionPrograms = programs.filter((p) => p.kind === "session");
-  const program = sessionPrograms.find((p) => p.id === programId);
   const err = formState.errors;
 
   const submit = handleSubmit(async (v) => {
@@ -61,11 +57,12 @@ export function EventDialog({ open, onOpenChange, event }: EventDialogProps) {
       durationMinutes: v.category === "pirtis" ? (v.durationMinutes ? Number(v.durationMinutes) : undefined) : event?.durationMinutes,
       place: v.place,
       blurb: v.blurb,
-      price: program ? program.price : v.price === "" ? null : Number(v.price),
+      price: v.price === "" ? null : Number(v.price),
       capacity: v.capacity === "" ? null : Number(v.capacity),
       sold: event?.sold ?? 0,
       published: v.published,
-      programId: v.category === "pirtis" && program ? program.id : undefined,
+      // The form no longer picks a program, but an event already linked to one keeps the link.
+      programId: v.category === "pirtis" ? event?.programId : undefined,
     });
     if ("error" in result) {
       setError("root", { message: result.error.message });
@@ -115,41 +112,16 @@ export function EventDialog({ open, onOpenChange, event }: EventDialogProps) {
               )}
             />,
           )}
-          {category === "pirtis" && sessionPrograms.length
-            ? field(
-                "programId",
-                "Pirties programa",
-                <Controller
-                  control={control}
-                  name="programId"
-                  render={({ field: f }) => (
-                    <Select value={f.value || "none"} onValueChange={(v) => f.onChange(v === "none" ? "" : v)}>
-                      <SelectTrigger id="programId" className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">Be programos</SelectItem>
-                        {sessionPrograms.map((p) => (
-                          <SelectItem key={p.id} value={p.id}>
-                            {p.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />,
-              )
-            : null}
           {field("place", "Vieta", <Input id="place" aria-invalid={!!err.place} {...register("place")} />)}
           {field("date", "Data", <Input id="date" type="date" aria-invalid={!!err.date} {...register("date")} />)}
           {field("time", "Laikas", <Input id="time" type="time" aria-invalid={!!err.time} {...register("time")} />)}
           {category === "pirtis" ? field(
             "durationMinutes",
             "Trukmė (min.)",
-            <Input id="durationMinutes" inputMode="numeric" placeholder={String(program?.durationMinutes ?? 60)} aria-describedby="durationMinutes-hint" aria-invalid={!!err.durationMinutes} {...register("durationMinutes")} />,
-            program ? `Palikus tuščią, taikoma programos trukmė (${program.durationMinutes} min.).` : "Palikus tuščią, taikoma 60 min. trukmė.",
+            <Input id="durationMinutes" inputMode="numeric" placeholder="60" aria-describedby="durationMinutes-hint" aria-invalid={!!err.durationMinutes} {...register("durationMinutes")} />,
+            "Palikus tuščią, taikoma 60 min. trukmė.",
           ) : null}
-          {field("price", "Kaina, €", <Input id="price" inputMode="decimal" placeholder={program ? `Pagal programą: ${program.price} €` : "Nemokamai"} disabled={!!program} aria-invalid={!!err.price} {...register("price")} />)}
+          {field("price", "Kaina, €", <Input id="price" inputMode="decimal" placeholder="Nemokamai" aria-invalid={!!err.price} {...register("price")} />)}
           {field("capacity", "Vietų skaičius", <Input id="capacity" inputMode="numeric" placeholder="Neribota" aria-invalid={!!err.capacity} {...register("capacity")} />)}
           <div className="sm:col-span-2">{field("blurb", "Aprašymas", <Textarea id="blurb" rows={3} aria-invalid={!!err.blurb} {...register("blurb")} />)}</div>
           <Controller
