@@ -11,7 +11,7 @@ import { hourlyStartHours, RESERVATION_DAYS, sessionRows, type SessionRow } from
 import { dateKey, nextDays } from "@/lib/sauna";
 import { cn } from "@/lib/utils";
 import { AvailabilityCount } from "./availability-count";
-import { useScheduleRequest } from "./schedule-request";
+import { scrollToBooking, useScheduleRequest } from "./schedule-request";
 import { SaunaScheduleChooser } from "./sauna-schedule-chooser";
 import { SESSION_PREVIEW_LIMIT, SaunaSessionDayIndicator } from "./sauna-session-day-details";
 import { SCHEDULE_DAY_CARD, ScheduleDayCards } from "./schedule-day-cards";
@@ -139,7 +139,7 @@ export function SaunaServiceSchedule({ data, initialDay }: SaunaServiceScheduleP
       setDay(key);
       const free = rentable.filter((sauna) => hourlyStartHours(data, sauna, key).length > 0);
       requestDay(key, free.length === 1 ? free[0].id : undefined);
-      document.getElementById("rezervuoti")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      scrollToBooking();
       return;
     }
     const rows = sessionsByDay.get(key);

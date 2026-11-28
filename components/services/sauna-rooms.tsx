@@ -1,7 +1,7 @@
-import { Cta } from "@/components/cta";
 import { ServiceGallery } from "@/components/landing/service-gallery";
 import { Panel } from "@/components/panel";
 import type { Sauna } from "@/lib/sauna";
+import { BookRoomButton } from "./book-room-button";
 import { SAUNA_ROOMS, SAUNA_SHARED_SPACE, type SaunaRoomCopy } from "./sauna-rooms-content";
 
 /**
@@ -61,7 +61,7 @@ function RoomCard({ room, maxParty }: { room: SaunaRoomCopy; maxParty?: number }
         </ul>
       </div>
       <div className="border-t border-line pt-4">
-        <Cta tone="dark" small href="#rezervuoti">{room.bookLabel}</Cta>
+        <BookRoomButton venueId={maxParty === undefined ? undefined : room.id}>{room.bookLabel}</BookRoomButton>
       </div>
     </Panel>
   );

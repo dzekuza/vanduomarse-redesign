@@ -87,7 +87,9 @@ export function SaunaServiceBooking({
   function remind() {
     if (!missing) return;
     setNudge(missing);
-    document.getElementById(`sauna-step-${missing}`)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    // After the red hint has rendered (a scroll in the same frame gets cut short); the page's CSS scroll-behavior animates it.
+    const step = missing;
+    window.setTimeout(() => document.getElementById(`sauna-step-${step}`)?.scrollIntoView({ block: "center" }), 50);
   }
   /** A private booking is by the hour: one row holding the day's free starts; length and pirtininkas follow the start. */
   const hourlyRow = (day: string): SessionRow[] => {

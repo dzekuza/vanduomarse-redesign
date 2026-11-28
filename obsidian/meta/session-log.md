@@ -1,3 +1,9 @@
+## 2026-11-28 — /pirtis card buttons on phones
+
+- **Changed:** new `BookRoomButton` replaces the `#rezervuoti` links on the sauna cards (preselects the sauna via `requestVenue`, then scrolls). `scrollToBooking()` waits 50 ms for the form to re-render and uses the CSS scroll-behavior; the step-lock reminder scrolls the same way.
+- **Status:** tsc, eslint; browser-checked at 375 px (cards, repeated taps, schedule pick, both hints, no overflow). Uncommitted.
+- **Next:** owner tries it on a real phone; commit on the owner's word.
+
 ## 2026-11-28 — Sauna booking panel: simpler date, step guidance
 
 - **Changed:** `SaunaServiceBooking`:

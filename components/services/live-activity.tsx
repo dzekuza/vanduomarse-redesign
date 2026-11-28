@@ -76,6 +76,7 @@ export function LiveActivityProvider({
   const scheduleRequest = useMemo(() => ({
     request,
     requestDay: (day: string, venueId?: string) => setRequest((current) => ({ day, venueId, nonce: (current?.nonce ?? 0) + 1 })),
+    requestVenue: (venueId?: string) => setRequest((current) => ({ venueId, nonce: (current?.nonce ?? 0) + 1 })),
   }), [request]);
 
   useEffect(() => {
@@ -124,7 +125,7 @@ function BookingFlow({
   const { request } = useScheduleRequest();
   const eventId = useSearchParams().get("seansas");
   const session = activity === "pirtis" ? data.sauna.events.find(({ key }) => key === eventId) : undefined;
-  // A day picked in the private-hire calendar reopens the form on it (private hire, and the sauna if only one is free).
+  // A day picked in the private-hire calendar, or a sauna card's "Rezervuoti …", reopens the form on private hire (and that day / sauna).
   const picked = activity === "pirtis" ? request : null;
   return (
     <>
