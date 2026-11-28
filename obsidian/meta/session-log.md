@@ -1,3 +1,8 @@
+## 2026-11-28 — Tvarkaraštis on phones matches the booking panel calendar
+
+- **Changed:** `PrivateDayIndicator` shows the panel's single "Laisva" / "Pilna" (`bookingDayAvailability`) in cells under 56 px instead of icon + 1 / 0; wider cells keep the per-sauna rows.
+- **Status:** tsc, eslint; browser-checked at 375 and 768 px. Uncommitted.
+
 ## 2026-11-28 — Private-hire day cells: 1 / 0 on phones
 
 - **Changed:** `PrivateDayIndicator` shows "1" / "0" instead of "Laisva" / "Užimta" in cells under 56 px (container query), so the word no longer overflows on phones.
