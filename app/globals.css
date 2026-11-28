@@ -266,7 +266,7 @@ body {
   box-sizing: border-box;
 }
 
-/* Keep in-page anchors (/#kryptys, /#vieta) clear of the sticky header. */
+/* Keep in-page anchors (/#pramogos-ir-poilsis, /#vieta) clear of the sticky header. */
 html {
   scroll-padding-top: 7rem;
 }

@@ -6,22 +6,22 @@ import { Cta } from "@/components/cta";
 import { DialogPhotoClose } from "@/components/reservation/dialog-photo-close";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
-  CIONGO_DEFAULT_PEOPLE,
   ciongoEstimate,
   type CiongoPackage,
   type CiongoPriceSources,
 } from "@/lib/ciongo-packages";
 import { formatMoney } from "@/lib/event-pricing";
 import { CiongoPriceLines } from "./ciongo-price-lines";
+import { CiongoProgram } from "./ciongo-program";
 
-/** A package's details (what is in it with prices for 10, totals, the suggested day) from the booking tile's info icon; "Rinktis šį tipą" picks it. */
+/** A package's details (what is in it with prices for its quoted group, totals, the suggested day) from the booking tile's info icon; "Rinktis šį tipą" picks it. */
 export function CiongoPackageDialog({ pkg, sources, onChoose, className }: {
   pkg: CiongoPackage;
   sources: CiongoPriceSources;
   onChoose: () => void;
   className?: string;
 }) {
-  const estimate = ciongoEstimate(pkg, { people: CIONGO_DEFAULT_PEOPLE, sauna: "suomiska", overnight: false, day: null }, sources);
+  const estimate = ciongoEstimate(pkg, { people: pkg.basePeople, sauna: pkg.sauna ?? "suomiska", overnight: false, day: null }, sources);
   const cover = pkg.photos[0];
 
   return (
@@ -43,7 +43,7 @@ export function CiongoPackageDialog({ pkg, sources, onChoose, className }: {
             <DialogDescription className="text-sm leading-relaxed text-copy">{pkg.summary}</DialogDescription>
           </header>
           <section className="space-y-3">
-            <h3 className="text-item font-bold">Kas įeina · {CIONGO_DEFAULT_PEOPLE} žmonių</h3>
+            <h3 className="text-item font-bold">Kas įeina · {pkg.basePeople} žmonių</h3>
             <CiongoPriceLines pkg={pkg} sources={sources} />
             <p className="flex flex-wrap items-baseline gap-x-6 gap-y-1 pt-1">
               <span className="flex items-baseline gap-2"><span className="text-micro uppercase text-copy">Visai grupei</span><span className="text-item font-bold tabular-nums">{formatMoney(estimate.total)}</span></span>
@@ -53,20 +53,10 @@ export function CiongoPackageDialog({ pkg, sources, onChoose, className }: {
           {pkg.program.length > 0 ? (
             <section className="space-y-2">
               <h3 className="text-item font-bold">Orientacinė programa</h3>
-              <ol className="divide-y divide-line">
-                {pkg.program.map((step) => (
-                  <li key={step.time} className="flex gap-3 py-2 text-xs">
-                    <span className="w-28 shrink-0 font-bold tabular-nums">{step.time}</span>
-                    <span className="min-w-0">
-                      <span className="block">{step.title}</span>
-                      {step.note ? <span className="block text-copy">{step.note}</span> : null}
-                    </span>
-                  </li>
-                ))}
-              </ol>
+              <CiongoProgram steps={pkg.program} divided />
             </section>
           ) : null}
-          <p className="text-xs leading-relaxed text-copy">Kainos su PVM. Žmonių skaičių (5–15), pirtį, nakvynę ir datą pasirinksi rezervacijos formoje; galutinę kainą patvirtins komanda.</p>
+          <p className="text-xs leading-relaxed text-copy">Kainos su PVM. Žmonių skaičių, pirtį, nakvynę ir datą pasirinksi rezervacijos formoje; galutinę kainą patvirtins komanda.</p>
           <DialogClose asChild>
             <Cta tone="coral" small className="w-full" onClick={onChoose}>Rinktis šį tipą</Cta>
           </DialogClose>

@@ -1,3 +1,44 @@
+## 2026-11-28 — CIONGO page: price order, Individualus paketas, SEO copy
+
+- **Changed:**
+  - `lib/ciongo-packages.ts`: sort by the "nuo" total, rename to Individualus paketas, SEO summaries for all 7 packages.
+  - `service-content.ts`: quads summary, description, Apranga, FAQ wording.
+  - Paketai intro.
+  - `ServiceGallery`: card 16:7 from `lg`; arrows 12 px in every framed variant.
+- **Status:** tsc, eslint, 297 tests; browser-checked. Uncommitted.
+- **Next:** owner reviews the copy; commit on their word.
+
+## 2026-11-28 — CIONGO page audit, fixes 1–7
+
+- **Changed:**
+  - **Copy (`service-content.ts`):** quads meta, summary, partner, and FAQ (6 questions).
+  - **`service-pricing.tsx`:** Kainos note.
+  - **`lib/ciongo-packages.ts`:** `maxGuests`, `sauna`, `weekend`; sauna fee capped at `maxParty`; rider text.
+  - **Panel:** per-package sauna; guests note.
+  - **Price lines:** package sauna, weekend label.
+  - **`globals.css`:** comment says `#pramogos-ir-poilsis`.
+- **Status:** tsc, eslint, 297 tests; browser-checked. Uncommitted.
+- **Next:** owner on reviews, clothing copy, cabin capacity for big events, cabin times; commit on their word.
+
+## 2026-11-28 — CIONGO page: packages, photos, people vs quads
+
+- **Changed:**
+  - **`lib/ciongo-packages.ts`:**
+    - people (5–30) and quads (1–2 per quad) counted apart;
+    - new fields `tileSummary`, `basePeople` (Komandos vakaras 20), `nights`, `custom`, optional items via `extras`, step `day`;
+    - packages: Mergvakaris, Draugų savaitgalis and Sudėk pats added; Vakarėlis su nakvyne removed; renames Gimtadienis / Įmonėms / Bernvakaris; SEO tags; Bernvakaris draft program; optional cabins on Bernvakaris.
+  - **Panel (`ciongo-package-booking.tsx`):** two steppers, "Be pirties" chip, switches for optional dishes.
+  - **`CiongoPriceLines`:** optional items shown as "+… €".
+  - **New `CiongoProgram`** (day headings).
+  - **`ServiceGallery`:** "card" variant, used for the 16:9 photo carousel on package cards.
+  - **14 new photos** in `public/quads/marse/` (27 in the gallery; 2 duplicates skipped).
+  - **Docs:** changelog, catalog, ADR-0142 amendment, status.
+- **Status:** tsc, eslint and 295 tests pass. Browser-checked at 1283 and 375 px. Uncommitted, on `copy/anchor-pramogos`, together with the earlier `#kryptys` → `#pramogos-ir-poilsis` rename (that rename is not browser-checked).
+- **Next:**
+  - owner confirms the cabin arrival and departure times (assumed 17:00 / 12:00) and refines the draft programs;
+  - commit / push on their word;
+  - the quad-tour migration is still to be run.
+
 ## 2026-11-27 — Footer: bottom bar and Marketingas contact
 
 - **Changed:** `components/site-footer.tsx` (`FooterBar` is logo + copyright on the right, link row gone, no `topHref`), `lib/contacts.ts` (`MARKETING_CONTACT` in `FOOTER_CONTACTS` and `CONTACTS`). Docs: catalog, changelog, status.

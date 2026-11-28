@@ -1,10 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowButton } from "@/components/booking/arrow-button";
+import { ServiceGallery } from "@/components/landing/service-gallery";
 import { Panel } from "@/components/panel";
 import {
   CIONGO_DEFAULT_PEOPLE,
+  ciongoFromPerPerson,
   ciongoFromPrice,
   ciongoPackagesByPrice,
   type CiongoPackage,
@@ -14,21 +15,24 @@ import { formatMoney } from "@/lib/event-pricing";
 import { useCiongoSources } from "./ciongo-package-booking";
 import { useCiongoPackage } from "./ciongo-package-state";
 import { CiongoPriceLines } from "./ciongo-price-lines";
+import { CiongoProgram } from "./ciongo-program";
 
 /**
- * "Paketai" on the quads page: the five CIONGO x Vanduo Marse packages as rows in the style of the Renginiai feed
- * (`EventRow` as it looks on phones, at every width): photo, tag, title and summary, the program (if any), each item's price for 10, then under a hairline the
+ * "Paketai" on the quads page: the CIONGO x Vanduo Marse packages as framed cards: a 16:9 photo carousel with arrows
+ * (`ServiceGallery` "card"), tag, title and summary, the program (if any), each item's price for 10, then under a hairline the
  * price on the left and "Rinktis" on the right. A package with a suggested day shows its
  * "Orientacinė programa" above the price, always open.
- * Cheapest first.
+ * Cheapest "nuo" price first, "Individualus paketas" last.
  */
 export function CiongoPackagesSection() {
   const sources = useCiongoSources();
   return (
     <div className="space-y-5">
       <p className="text-sm leading-loose text-copy">
-        Keturračių turas su gidu, privati pirtis ir vaišės vienoje vietoje. Kiekviename pakete rinkis suomišką pirtį arba malkinę
-        pirtį su pirtininku. Kainos {CIONGO_DEFAULT_PEOPLE} žmonių grupei; žmonių skaičių, datą ir nakvynę pasirinksi rezervacijos formoje.
+        CIONGO keturračių turas su gidu, privati pirtis ir vaišės prie ežero vienoje vietoje, 20 min. nuo Kauno: paketai gimtadieniui,
+        bernvakariui, mergvakariui, įmonės renginiui ar draugų savaitgaliui. Kiekviename pakete rinkis suomišką pirtį arba malkinę
+        pirtį su pirtininku. Kainos nurodytos grupei (dažniausiai {CIONGO_DEFAULT_PEOPLE} žmonių); žmonių skaičių, datą ir nakvynę pasirinksi rezervacijos formoje.
+        Nerandi tinkamo? Rinkis individualų paketą.
       </p>
       <div className="space-y-3">
         {ciongoPackagesByPrice(sources).map((pkg) => <PackageRow key={pkg.id} pkg={pkg} sources={sources} />)}
@@ -40,42 +44,33 @@ export function CiongoPackagesSection() {
 function PackageRow({ pkg, sources }: { pkg: CiongoPackage; sources: CiongoPriceSources }) {
   const { choose } = useCiongoPackage();
   const from = ciongoFromPrice(pkg, sources).min;
-  const perPerson = Math.round(from / CIONGO_DEFAULT_PEOPLE);
-  const cover = pkg.photos[0];
+  const perPerson = ciongoFromPerPerson(pkg, sources);
 
   return (
-    <Panel as="article" aria-labelledby={`paketas-${pkg.id}`} className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-4 bg-foam">
-      <div className="relative size-20 shrink-0 self-start overflow-hidden bg-dust-soft sm:size-28">
-        {cover ? <Image src={cover.src} alt={cover.alt} fill sizes="112px" className="object-cover" /> : null}
-      </div>
+    <Panel as="article" aria-labelledby={`paketas-${pkg.id}`} className="grid gap-4 bg-foam">
+      {pkg.photos.length > 0 ? (
+        <div className="-mx-5 -mt-5">
+          <ServiceGallery photos={pkg.photos} variant="card" label={`${pkg.title}: nuotraukos`} />
+        </div>
+      ) : null}
       <div className="min-w-0">
         <span className="inline-block border border-line px-2 py-0.5 text-micro uppercase">{pkg.tag}</span>
         <h3 id={`paketas-${pkg.id}`} className="mt-2 text-item font-bold">{pkg.title}</h3>
-        <p className="mt-1 max-w-xl text-xs leading-relaxed text-copy">{pkg.summary}</p>
+        <p className="mt-1 text-xs leading-relaxed text-copy">{pkg.summary}</p>
       </div>
       {pkg.program.length > 0 ? (
-        <div className="col-span-2 space-y-3 border-t border-line pt-4">
+        <div className="space-y-3 border-t border-line pt-4">
           <p className="text-sm font-bold">Orientacinė programa</p>
-          <ol className="space-y-2">
-            {pkg.program.map((step) => (
-              <li key={step.time} className="flex gap-3 text-xs">
-                <span className="w-28 shrink-0 font-bold tabular-nums">{step.time}</span>
-                <span className="min-w-0">
-                  <span className="block">{step.title}</span>
-                  {step.note ? <span className="block text-copy">{step.note}</span> : null}
-                </span>
-              </li>
-            ))}
-          </ol>
+          <CiongoProgram steps={pkg.program} />
         </div>
       ) : null}
-      <div className="col-span-2 border-t border-line pt-4">
+      <div className="border-t border-line pt-4">
         <CiongoPriceLines pkg={pkg} sources={sources} />
       </div>
-      <div className="col-span-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <div>
           <p className="flex items-baseline gap-1.5"><span className="text-xs text-copy">nuo</span><span className="font-display text-figure font-bold">{formatMoney({ min: from, max: from })}</span></p>
-          <p className="text-xs text-copy">apie {perPerson} € žmogui · {CIONGO_DEFAULT_PEOPLE} žmonių grupei</p>
+          <p className="text-xs text-copy">apie {perPerson} € žmogui · {pkg.basePeople} žmonių grupei</p>
         </div>
         <ArrowButton onClick={() => choose(pkg.id)}>Rinktis</ArrowButton>
       </div>

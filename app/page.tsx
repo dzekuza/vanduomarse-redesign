@@ -32,7 +32,7 @@ export default function Home() {
     <LandingProvider>
       <JsonLd data={localBusinessSchema()} />
       <JsonLd data={faqSchema(FAQ_ITEMS)} />
-      <a href="#kryptys" className="sr-only focus:not-sr-only focus:fixed focus:top-2.5 focus:left-5 focus:z-50 focus:bg-dust focus:p-3">
+      <a href="#pramogos-ir-poilsis" className="sr-only focus:not-sr-only focus:fixed focus:top-2.5 focus:left-5 focus:z-50 focus:bg-dust focus:p-3">
         Pereiti prie veiklų
       </a>
       <MainHeader placement="overlay" />

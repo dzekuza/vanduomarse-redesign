@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CIONGO_PACKAGES, ciongoEstimate, ciongoFromPrice, ciongoPackage, ciongoPackagesByPrice, type CiongoPriceSources } from "./ciongo-packages";
+import { CIONGO_PACKAGES, ciongoDefaultRuns, ciongoEstimate, ciongoFromPrice, ciongoOptionalItems, ciongoPackage, ciongoPackagesByPrice, ciongoPeopleRange, ciongoQuadRange, type CiongoPriceSources } from "./ciongo-packages";
 import type { QuadTourRoute } from "./quads";
 import type { SaunaRates } from "./sauna";
 
@@ -14,14 +14,73 @@ const sources: CiongoPriceSources = { route, saunas: { suomiska: rates(210, 270)
 const pkg = (id: string) => ciongoPackage(id)!;
 
 describe("CIONGO packages", () => {
-  it("has the five packages of the offer sheet", () => {
-    expect(CIONGO_PACKAGES).toHaveLength(5);
+  it("has seven packages: four from the offer sheet, Mergvakaris, Draugų savaitgalis and Individualus paketas", () => {
+    expect(CIONGO_PACKAGES).toHaveLength(7);
   });
 
-  it("lists the packages from the cheapest to the dearest", () => {
-    const sorted = ciongoPackagesByPrice(sources).map((pkg) => ciongoFromPrice(pkg, sources).min);
-    expect(sorted).toEqual(sorted.toSorted((a, b) => a - b));
-    expect(ciongoPackagesByPrice(sources)[0].id).toBe("svesk-su-veiksmu");
+  it("lists the packages from the cheapest to the dearest \"nuo\" price, Individualus paketas last", () => {
+    const listed = ciongoPackagesByPrice(sources);
+    const from = listed.filter(({ custom }) => !custom).map((pkg) => ciongoFromPrice(pkg, sources).min);
+    expect(from).toEqual(from.toSorted((a, b) => a - b));
+    expect(listed[0].id).toBe("svesk-su-veiksmu");
+    expect(listed.at(-1)?.id).toBe("sudek-pats");
+  });
+
+  it("lets Komandos vakaras take up to 250 guests while 5–15 quads ride", () => {
+    const vakaras = pkg("komandos-vakaras");
+    const route = { minUnits: 5, maxUnits: 15 };
+    expect(ciongoPeopleRange(route, vakaras)).toEqual({ min: 5, max: 250 });
+    expect(ciongoQuadRange(100, route, vakaras)).toEqual({ min: 5, max: 15 });
+    const estimate = ciongoEstimate(vakaras, { people: 100, quads: 10, sauna: "suomiska", overnight: false, day: "2026-12-01" }, sources);
+    expect(estimate.lines.find(({ id }) => id === "keturraciai")?.detail).toBe("10 keturr. × 72 € · iki 20 žm. iš 100");
+    // The sauna holds 20: a bigger group shares it, so the extra-guest fee stops at 20.
+    expect(estimate.lines.find(({ id }) => id === "pirtis")?.amount).toEqual({ min: 210 + 150, max: 210 + 150 });
+  });
+
+  it("prices extra quad runs for a big event", () => {
+    const vakaras = pkg("komandos-vakaras");
+    const route = { minUnits: 5, maxUnits: 15 };
+    expect(ciongoDefaultRuns(20, route)).toBe(1);
+    expect(ciongoDefaultRuns(60, route)).toBe(2);
+    expect(ciongoDefaultRuns(250, route)).toBe(3);
+    const line = ciongoEstimate(vakaras, { people: 60, quads: 15, runs: 2, sauna: "suomiska", overnight: false, day: "2026-12-01" }, sources).lines.find(({ id }) => id === "keturraciai");
+    expect(line?.title).toBe("CIONGO keturračiai · 2 reisai");
+    expect(line?.detail).toBe("2 × 15 keturr. × 72 € · 60 žm.");
+    expect(line?.amount).toEqual({ min: 2 * 15 * 72, max: 2 * 15 * 72 });
+    // Packages without guests beyond the riders ignore runs.
+    const single = ciongoEstimate(pkg("svesk-su-veiksmu"), { people: 10, runs: 3, sauna: "suomiska", overnight: false, day: "2026-12-01" }, sources).lines.find(({ id }) => id === "keturraciai");
+    expect(single?.amount).toEqual({ min: 720, max: 720 });
+  });
+
+  it("prices Mergvakaris from the wood-fired sauna and Draugų savaitgalis at the weekend rate", () => {
+    expect(pkg("mergvakaris").sauna).toBe("malkine");
+    expect(ciongoFromPrice(pkg("mergvakaris"), sources).min - ciongoFromPrice(pkg("adrenalinas-ir-pirtis"), sources).min).toBe(530 - 210);
+    const weekend = ciongoEstimate(pkg("draugu-savaitgalis"), { people: 10, sauna: "suomiska", overnight: false, day: null }, sources);
+    expect(weekend.lines.find(({ id }) => id === "pirtis")?.amount).toEqual({ min: 270, max: 270 });
+  });
+
+  it("quotes Komandos vakaras for 20 people, with at most 15 quads", () => {
+    const vakaras = pkg("komandos-vakaras");
+    expect(vakaras.basePeople).toBe(20);
+    const estimate = ciongoEstimate(vakaras, { people: 20, sauna: "suomiska", overnight: false, day: "2026-12-01" }, sources);
+    expect(estimate.lines.find(({ id }) => id === "keturraciai")?.detail).toBe("15 keturr. × 72 € · 20 žm.");
+  });
+
+  it("prices Draugų savaitgalis with two nights in the cabins", () => {
+    const estimate = ciongoEstimate(pkg("draugu-savaitgalis"), { people: 10, sauna: "suomiska", overnight: false, day: "2026-12-05" }, sources);
+    const night = estimate.lines.find(({ id }) => id === "nakvyne");
+    expect(night?.amount).toEqual({ min: 1000, max: 1200 });
+    expect(night?.title).toBe("Nakvynė nameliuose · 2 naktys");
+  });
+
+  it("starts Individualus paketas with the quads only and adds what the visitor picks", () => {
+    const sudek = pkg("sudek-pats");
+    expect(ciongoOptionalItems(sudek).map(({ key }) => key)).toEqual(["pirtis", "vakariene"]);
+    const choice = { people: 10, sauna: "suomiska" as const, overnight: false, day: "2026-12-01" };
+    expect(ciongoEstimate(sudek, choice, sources).lines.map(({ id }) => id)).toEqual(["keturraciai"]);
+    const withAll = ciongoEstimate(sudek, { ...choice, overnight: true, extras: ["pirtis", "vakariene"] }, sources);
+    expect(withAll.lines.map(({ id }) => id)).toEqual(["keturraciai", "pirtis", "vakariene", "nakvyne"]);
+    expect(withAll.total).toEqual({ min: 720 + 210 + 350 + 500, max: 720 + 210 + 500 + 600 });
   });
 
   it("prices Adrenalinas ir pirtis like the sheet: 1530 € weekday, 1590 € weekend, Finnish sauna", () => {
@@ -37,12 +96,6 @@ describe("CIONGO packages", () => {
     expect(line("2026-12-06")?.amount).toEqual({ min: 600, max: 600 });
   });
 
-  it("matches Vakarėlis su nakvyne: 2030–2380 € on a weekday", () => {
-    const estimate = ciongoEstimate(pkg("vakarelis-su-nakvyne"), { people: 10, sauna: "suomiska", overnight: false, day: "2026-12-02" }, sources);
-    expect(estimate.total).toEqual({ min: 2030, max: 2380 });
-    expect(estimate.perPerson).toEqual({ min: 203, max: 238 });
-  });
-
   it("adds optional cabins only when chosen", () => {
     const base = { people: 10, sauna: "suomiska" as const, day: "2026-12-02" };
     expect(ciongoEstimate(pkg("svesk-su-veiksmu"), { ...base, overnight: false }, sources).total).toEqual({ min: 1280, max: 1430 });
@@ -54,6 +107,23 @@ describe("CIONGO packages", () => {
     expect(small.lines.find(({ id }) => id === "keturraciai")?.amount).toEqual({ min: 480, max: 480 });
     const large = ciongoEstimate(pkg("adrenalinas-ir-pirtis"), { people: 12, sauna: "suomiska", overnight: false, day: "2026-12-01" }, sources);
     expect(large.lines.find(({ id }) => id === "pirtis")?.amount).toEqual({ min: 240, max: 240 });
+  });
+
+  it("takes up to 30 people, two on a quad, and prices the quads, not the riders", () => {
+    const route = { minUnits: 5, maxUnits: 15 };
+    expect(ciongoPeopleRange(route)).toEqual({ min: 5, max: 30 });
+    expect(ciongoQuadRange(5, route)).toEqual({ min: 5, max: 5 });
+    expect(ciongoQuadRange(12, route)).toEqual({ min: 6, max: 12 });
+    expect(ciongoQuadRange(30, route)).toEqual({ min: 15, max: 15 });
+    const line = ciongoEstimate(pkg("adrenalinas-ir-pirtis"), { people: 16, quads: 8, sauna: "suomiska", overnight: false, day: "2026-12-01" }, sources).lines.find(({ id }) => id === "keturraciai");
+    expect(line?.detail).toBe("8 keturr. × 80 € · 16 žm.");
+    expect(line?.amount).toEqual({ min: 640, max: 640 });
+  });
+
+  it("lets the first package add cabins as an option", () => {
+    const choice = { people: 10, sauna: "suomiska" as const, day: "2026-12-01" };
+    expect(ciongoEstimate(pkg("adrenalinas-ir-pirtis"), { ...choice, overnight: false }, sources).lines.some(({ id }) => id === "nakvyne")).toBe(false);
+    expect(ciongoEstimate(pkg("adrenalinas-ir-pirtis"), { ...choice, overnight: true }, sources).lines.find(({ id }) => id === "nakvyne")?.amount).toEqual({ min: 500, max: 600 });
   });
 
   it("shows a 'from' price for the sheet's group", () => {

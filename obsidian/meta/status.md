@@ -1,11 +1,29 @@
 ---
 tags: [meta, status]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
-**CIONGO packages (2026-11-27, ADR-0142): on branch `copy/coupons-title`, uncommitted (on top of commit `586907bf0`). /keturraciu-nuoma has a Paketai section (5 packages) and its booking panel offers only the packages (heading "Tipas", no tour-only form; tours stay on /rezervacija); a package is sent as a request (inquiry) with the sauna choice (suomiška 210/270 € or malkinė su pirtininku 530/600 €), 5–15 people, optional cabins and a date. Since then: no Tvarkaraštis on the quads page (requests only); Paketai shown as Renginiai-style rows with a photo (tag, title, what is included, "nuo" price, program (plain style) before each item's price (no list heading), panel total set off by a hairline; footer bottom bar is just logo + "© VANDUO MARSE" on the right (site-wide); new "Marketingas" contact in the footer and on /kontaktai; tags without "pusdienis" / "maxi", program shown open where there is one, price left and "Rinktis" right under a hairline at every width; details popup only from the panel's info icon); packages listed cheapest first everywhere (`ciongoPackagesByPrice`, numbers by position); panel is packages only ("Tipas" tiles with a summary line and an info popup, `CiongoPackageDialog`), Laisva / Pilna date marks, "Nakvynė" switch row, plain card prices with a coral button, compact 3-photo strip, "Turas" info card, Kainos without the tour row, tighter `ServiceBookingHelp` contacts site-wide. Checked at 800 and 375 px; no request sent. Mini/Maxi already inactive in the live DB (owner), tour migration still NOT applied. Next: owner runs `20261127140000_quad_tour_group_rules.sql` (prices then use 80/72 €), reviews the packages, commit and push on their word.**
+**Current focus (2026-11-28): the CIONGO quads page (/keturraciu-nuoma), worked on locally with the owner.**
 
-**Quad tour rules and CIONGO naming (2026-11-27, ADR-0141): committed locally as `586907bf0` on `copy/coupons-title`, not pushed. One tour (Midi) 80 € / 72 € from 10 quads, max 15 customer quads, 2 guide quads from 11; menu and titles say "CIONGO keturračiai" / "CIONGO keturračių nuoma". Migration `20261127140000_quad_tour_group_rules.sql` NOT applied (owner runs it in the Supabase SQL editor); until then the site shows all routes and the DB prices 79 €. Also uncommitted on the branch: coupons title, equal-height date strip (not browser-checked), `SHOW_HIDDEN_PAGES`, new quad photos. Checked: tsc, eslint, 261 tests, `/keturraciu-nuoma` locally (pre-migration). Next: owner runs the SQL, then commit, PR, merge on the owner's OK; later installment payments for passes and the GTM live check.**
+- **Branch:** committed on `copy/anchor-pramogos` (`7b4272aeb`, not pushed), together with the `#kryptys` → `#pramogos-ir-poilsis` anchor rename (checked with curl on /: the id and both links are there).
+- **Packages (7)**, sorted by their "nuo" price: Gimtadienis, Įmonėms, Bernvakaris, Mergvakaris, Draugų savaitgalis (2 nights), Komandos vakaras (quoted for 20, up to 250 guests), then Individualus paketas (optional sauna / dinner / cabins, always last). Every package and the page carry SEO-rich descriptions (full card width).
+  - Labels use the SEO wording and the tiles have short descriptions.
+  - "Vakarėlis su nakvyne" is removed.
+  - Bernvakaris has the terrace / sauna-lounge food line and optional cabins.
+- **Booking panel:** people (5–30) and quads (1–2 per quad, 5–15) are counted apart.
+- **Photos:** package cards open with a photo carousel (16:7 on desktop, the hero's height; 16:9 on phones); 14 new CIONGO photos, 27 in the gallery; gallery arrows evenly 12 px from the corner on every service hero.
+- **Programs:** draft programs for Bernvakaris and Mergvakaris; the multi-day program has day headings.
+- **Audit fixes:** meta and FAQ updated (6 questions); Komandos vakaras takes up to 250 guests; Mergvakaris priced from the wood-fired sauna; Draugų savaitgalis at the weekend sauna rate.
+- **Komandos vakaras runs:** up to 30 ride at once; bigger groups ride in up to 3 runs. The panel has a "Reisų" stepper (default from the guest count), and every run is priced.
+- **Still open (owner):** CIONGO-specific reviews (Atsiliepimai shows generic park reviews); vague "Apranga" and the "išvyka iš Vanduo Marse" sentence; how many guests the cabins hold (overnight is offered per person for up to 250).
+- **Checks:** tsc, eslint and 297 tests pass; browser-checked at 1283 / 375 px.
+- **Next:**
+  - owner confirms the cabin arrival / departure times (assumed 17:00 / 12:00) and the draft programs;
+  - commit and push on their word;
+  - owner runs the quad-tour migration and switches the page on.
+
+**CIONGO tour + packages, quads page, coupons title, footer (2026-11-27, ADR-0141 / ADR-0142): PR #172 MERGED to main (`b74322264`) and LIVE (Vercel production success; /kuponai shows "dovanų kuponas", /kontaktai shows marketingas@; /keturraciu-nuoma answers 404 because the page is switched off in /admin/puslapiai). One tour (Midi) 80 € / 72 € from 10, max 15 customers, 2 guide quads from 11; "CIONGO keturračiai" naming. /keturraciu-nuoma: panel offers only the five packages ("Tipas" tiles with info popups; request = inquiry with sauna choice, 5–15 people, optional cabins, date with Laisva / Pilna); Paketai section as event-style rows (photo, tag, program, line prices, "nuo" price, "Rinktis"), cheapest first; no Tvarkaraštis, no tour row in Kainos. Footer bottom bar is logo + copyright; new Marketingas contact (footer, /kontaktai); tighter help contacts. Checked: tsc, eslint, 291 tests, browser at 1067 / 375 px; no real inquiry sent. Open: migration `20261127140000_quad_tour_group_rules.sql` NOT applied (live prices stay 79 € per quad, no 15-quad / guide rule in the DB until the owner runs it); the quads page is still switched off in /admin/puslapiai.**
+
 **Pass checkout copy and mobile order (2026-11-27): PR #171 MERGED to main, deploying. New "Mokėti dalimis" wording; price card above the form below `lg`. Browser-checked at 375 / 768 / 1280 px.**
 
 **Meta Schedule for sauna bookings (2026-11-27, ADR-0140): PR #170 MERGED to main, deploying. Sauna bookings (private and sessions) send Meta `Schedule` instead of `Lead`; paid sauna bookings also send `Schedule` beside `Purchase`; event enquiries stay `Lead`; GA unchanged. tsc, eslint, 256 tests; not browser-checked (needs a real booking). Next: PR, merge, owner watches Events Manager for `Schedule`.**
