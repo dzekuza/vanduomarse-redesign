@@ -75,6 +75,7 @@ export function ReservationFlow({
   data,
   initialTab,
   initialSaunaMode,
+  initialSaunaVenue,
   wakeProducts,
   initialDay,
   activity,
@@ -87,6 +88,8 @@ export function ReservationFlow({
   initialTab?: ReservationTab;
   /** Which way to book the sauna opens first (`?tipas=`); sessions by default when there are any. */
   initialSaunaMode?: SaunaMode;
+  /** The sauna a service page's form opens on (a day picked in its private-hire calendar). */
+  initialSaunaVenue?: string;
   wakeProducts?: WakeOffer[];
   initialDay?: string;
   /** On a service page the booking is limited to that activity. */
@@ -472,6 +475,8 @@ export function ReservationFlow({
             {wake ? <WakeBookingChoices {...wakeBooking} /> : tab === "pirtis" ? <SaunaServiceBooking
               key={activity ? "service" : saunaMode}
               mode={activity ? undefined : saunaMode}
+              initialMode={activity ? initialSaunaMode : undefined}
+              initialVenueId={activity ? initialSaunaVenue : undefined}
               data={data.sauna}
               days={days}
               date={dayChosen || (!activity && saunaMode === "session") ? date : null}

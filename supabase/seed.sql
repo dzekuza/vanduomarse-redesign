@@ -137,7 +137,7 @@ insert into public.events (title, category, date, start_time, place, blurb, pric
   ('Sezono uždarymo vakarėlis', 'sventes', current_date + 5, '18:00', 'Skoniai Marse', 'Paskutinis sezono vakaras prie trasos: DJ, laužas ir sezono vaizdo įrašai.', null, null, true),
   ('Vandenlenčių filmų vakaras', 'vakarai', current_date + 9, '19:30', 'Skoniai Marse', 'Geriausi kabelio ir boat filmai dideliame ekrane. Popkornas įskaičiuotas.', 8, null, true),
   ('Marso Akademija: žiemos treniruotės', 'akademija', current_date + 12, '11:00', 'Marso Akademija', 'Balanso lentos, batutas ir triukų technika sausumoje. Vaikams nuo 8 m. ir suaugusiems.', 20, null, true),
-  ('Gyva muzika prie ežero', 'vakarai', current_date + 16, '20:00', 'Skoniai Marse', 'Akustinis vakaras su vietos atlikėjais. Staliukus verta rezervuoti iš anksto.', null, null, true),
+  ('Gyva muzika prie vandens', 'vakarai', current_date + 16, '20:00', 'Skoniai Marse', 'Akustinis vakaras su vietos atlikėjais. Staliukus verta rezervuoti iš anksto.', null, null, true),
   ('Rookie Challenge 2027: registracijos startas', 'akademija', current_date + 23, '12:00', 'Vanduo Marse', 'Pristatome kitų metų naujokų varžybas, taisykles ir treniruočių planą.', null, null, true),
   ('Kalėdinė mugė Marse', 'sventes', current_date + 27, '14:00', 'Vanduo Marse', 'Vietinių gamintojų mugė, karštas vynas ir dovanų kuponai su nuolaida.', null, null, true);
 

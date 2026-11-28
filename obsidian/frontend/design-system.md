@@ -158,3 +158,5 @@ straight to a semantic token with a literal value.
 - Termina ships four weights (400, 500, 600, 700, `app/fonts/`). Headings and actions are `font-bold`, text is `font-normal`; `font-medium` / `font-semibold` are allowed for UI emphasis (admin card titles, row labels).
 - Hairlines: `border-line` on light surfaces, `border-line-on-ink` on ink bands; no `border-ink/NN` or `border-dust/NN` (the coral menu panel and accordion dividers are the exceptions).
 - shadcn `Button`, `CardTitle`, `DialogTitle`, `SheetTitle`, `DrawerTitle`, tabs triggers and table heads are `font-bold` (headings and actions bold, text regular), so admin matches the public site.
+
+- **Compact chips, full tap area:** a chip may look shorter than 44 px (e.g. 36 px start times) only if an invisible `relative … after:absolute after:inset-x-0 after:-inset-y-1` strip, fitting inside the row gap, brings its tap area back to 44 px (`StartTimePicker`).

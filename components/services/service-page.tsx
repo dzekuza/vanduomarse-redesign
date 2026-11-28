@@ -25,6 +25,7 @@ import { hoursLabel } from "@/lib/sauna";
 
 const SECTIONS = [
   { id: "aprasymas", label: "Aprašymas" },
+  { id: "pirtys", label: "Pirtys" },
   { id: "paketai", label: "Paketai" },
   { id: "informacija", label: "Informacija" },
   { id: "kainos", label: "Kainos" },
@@ -43,8 +44,10 @@ function Section({ id, children }: { id: (typeof SECTIONS)[number]["id"]; childr
   );
 }
 
-export async function ServicePage({ slug, booking, schedule, sauna, quads, stayTypes, photos, wake, packages }: {
+export async function ServicePage({ slug, booking, schedule, sauna, quads, stayTypes, photos, wake, packages, rooms }: {
   slug: ServiceSlug;
+  /** The steam rooms shown under "Pirtys" (/pirtis); the section and its tab are left out without them. */
+  rooms?: ReactNode;
   /** Packages shown under "Paketai" (CIONGO on the quads page); the section and its tab are left out without them. */
   packages?: ReactNode;
   booking?: ReactNode | ((header: ReactNode) => ReactNode);
@@ -59,7 +62,8 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
 }) {
   const { copy, photos: customPhotos }: { copy: ServicePageCopy; photos: ServicePhoto[] | undefined } = await getServicePageContent(slug);
   const facts = [
-    ...(sauna?.saunas ?? []).map(({ id, name, description, rates }) => ({
+    // With the "Pirtys" section (rooms) each sauna is described there; Informacija keeps the shared facts only.
+    ...(rooms ? [] : sauna?.saunas ?? []).map(({ id, name, description, rates }) => ({
       id, label: name, value: [description, `Iki ${rates.maxParty} žmonių.`].filter(Boolean).join(" "),
     })),
     ...(quads?.tourRoutes ?? []).map((route) => ({
@@ -97,7 +101,7 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
             <BookingTitle title={[copy.title]} />
             <p className="text-sm leading-loose text-copy">{copy.summary}</p>
           </header>
-          <SectionTabs tabs={SECTIONS.filter(({ id }) => (id !== "paketai" || packages) && (id !== "tvarkarastis" || schedule !== false))} className="sticky top-21.5 z-10 -mx-gutter min-w-0 bg-dust px-gutter py-1 md:top-26.5 lg:col-span-8 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:px-0" />
+          <SectionTabs tabs={SECTIONS.filter(({ id }) => (id !== "paketai" || packages) && (id !== "pirtys" || rooms) && (id !== "tvarkarastis" || schedule !== false))} className="sticky top-21.5 z-10 -mx-gutter min-w-0 bg-dust px-gutter py-1 md:top-26.5 lg:col-span-8 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:px-0" />
           <aside id="rezervuoti" aria-labelledby="service-booking-title" className={cn(
             "min-w-0 scroll-mt-32 border border-line bg-foam lg:sticky lg:top-32 lg:col-span-4 lg:col-start-9 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-9rem)]",
             customBookingLayout ? "lg:flex lg:flex-col" : "p-4 sm:p-6 lg:overflow-y-auto",
@@ -121,6 +125,7 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
                 ))}
               </div> : null}
             </Section>
+            {rooms ? <Section id="pirtys">{rooms}</Section> : null}
             {packages ? <Section id="paketai">{packages}</Section> : null}
             <Section id="informacija">
               <dl className="grid gap-2 lg:grid-cols-3">

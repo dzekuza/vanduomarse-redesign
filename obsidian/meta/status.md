@@ -3,6 +3,16 @@ tags: [meta, status]
 updated: 2026-11-28
 ---
 
+**Copy rule (2026-11-28):** never "ežeras" on the site; the water is a pond: "vanduo / vandens telkinys" (blue, very clean, checked by ecology specialists). All 53 mentions replaced, uncommitted.
+
+**Committed 2026-11-28 on `copy/anchor-pramogos`: `9dda6deea` (sauna page, CIONGO sync, quad notice, no "ežeras"), on top of `4faa5efc6`; not pushed. Migrations `20261127140000`, `20261128120000`, `20261128130000` still to be run by the owner.**
+
+**Sauna page, latest (2026-11-28):** "Pirtys" opens with a "Priepirtis ir bendros erdvės" card (same layout as the saunas; four points, birthdays included, the water folded into the lounge point; basketball only in the lead / tags / FAQ), then the two saunas; FAQ has a birthday question. The booking panel shows the month calendar directly (no "Pasirink datą" step, no Juosta / Kalendorius switch). Locked steps show a red hint under the missing step ("Pirmiausia pasirinkite tipą / pirtį"). The next-month-from-the-25th opening was reverted. The Tvarkaraštis calendar has no Juosta / Kalendorius switch either. Next: the owner runs `20261128130000_sauna_names.sql` (25 guests), then commit.
+
+**Sauna page update (2026-11-28, later, uncommitted):** audit fixes done (Informacija without sauna rows, CIONGO wood price = rate + master, panel order from DB, short search title via `metaTitle`, wording). 7 more photos added (16 in the gallery, a "Bendros erdvės" card with photos). Sauna phone fixed to +370 640 57 504. Open for the owner: run `20261128130000_sauna_names.sql` (25 guests for the malkinė + descriptions); sauna-specific reviews.
+
+**Sauna page (2026-11-28, uncommitted):** /pirtis now separates "Lietuviška malkinė pirtis" (GROM 80) and "Panoraminė elektrinė pirtis" (HUUM HIVE) in a new "Pirtys" section (`SaunaRooms`), with SEO copy and FAQ from the owner's presentations and 4 new wood-fired photos. These two names are used everywhere, the CIONGO packages included (internal keys unchanged). The DB names are already updated (checked 2026-11-28); still open: the owner confirms `max_party` 25 for the wood-fired sauna (DB says 20). The Tvarkaraštis has a "Privati pirtis / Pirties seansai" switch; a picked private day fills the booking form (ADR-0145). "Tipas" has its own icon (four squares), "Pirtis" keeps the waves. The private calendar shows per day a bold-outline flame (Lucide flame via `components/flame-icon.tsx`, malkinė) and a bold-outline lightning; the sauna cards use the same flame and a leaf for the benches (elektrinė) row with Laisva / Užimta.
+
 **Current focus (2026-11-28): the CIONGO quads page (/keturraciu-nuoma), worked on locally with the owner.**
 
 - **Branch:** committed on `copy/anchor-pramogos` (`7b4272aeb`, not pushed), together with the `#kryptys` → `#pramogos-ir-poilsis` anchor rename (checked with curl on /: the id and both links are there).
@@ -15,6 +25,8 @@ updated: 2026-11-28
 - **Programs:** draft programs for Bernvakaris and Mergvakaris; the multi-day program has day headings.
 - **Audit fixes:** meta and FAQ updated (6 questions); Komandos vakaras takes up to 250 guests; Mergvakaris priced from the wood-fired sauna; Draugų savaitgalis at the weekend sauna rate.
 - **Komandos vakaras runs:** up to 30 ride at once; bigger groups ride in up to 3 runs. The panel has a "Reisų" stepper (default from the guest count), and every run is priced.
+- **2-day notice (ADR-0143):** quad tours and CIONGO requests start the day after tomorrow. UI done; migration `20261128120000_quad_tour_lead_days.sql` NOT applied (run after `20261127140000`). Uncommitted.
+- **CIONGO calendar sync (ADR-0144, interim):** built by reading their public Odoo calendar, cached 30 min; tours show "Pilna" when CIONGO is booked out. The tour calendar runs to 1 May 2027 (`QUAD_TOUR_BOOK_UNTIL`). Later: replace with their API or iCal. Uncommitted.
 - **Still open (owner):** CIONGO-specific reviews (Atsiliepimai shows generic park reviews); vague "Apranga" and the "išvyka iš Vanduo Marse" sentence; how many guests the cabins hold (overnight is offered per person for up to 250).
 - **Checks:** tsc, eslint and 297 tests pass; browser-checked at 1283 / 375 px.
 - **Next:**

@@ -11,7 +11,7 @@ export const MAIN_CONTACT: Contact = { name: "Vanduo Marse", email: "info@vanduo
 /** The events inbox: sauna and quad bookings are handled there (also the staff inbox, see `STAFF_INBOX`). */
 export const EVENTS_EMAIL = "renginiai@vanduomarse.lt";
 /** The sauna's contact: customers write to the events inbox, not to a separate pirtis@ address. */
-export const SAUNA_CONTACT: Contact = { name: "Pirtis Marse", email: EVENTS_EMAIL, phone: "+370 630 80 444" };
+export const SAUNA_CONTACT: Contact = { name: "Pirtis Marse", email: EVENTS_EMAIL, phone: "+370 640 57 504" };
 
 const RESTAURANT_CONTACT: Contact = { name: "Skoniai Marse", email: "restoranas@vanduomarse.lt", phone: "+370 630 01 390" };
 export const MARKETING_CONTACT: Contact = { name: "Marketingas", email: "marketingas@vanduomarse.lt", phone: "+370 636 52 683" };
@@ -29,7 +29,7 @@ export const CONTACTS: Contact[] = [
 export const FOOTER_CONTACTS: Contact[] = [
   { name: "Vanduo Marse ir renginiai", email: EVENTS_EMAIL, phone: "+370 640 57 504" },
   { name: "Marso Akademija", email: EVENTS_EMAIL, phone: "+370 640 57 504" },
-  { name: "Pirtis Marse", email: EVENTS_EMAIL, phone: "+370 640 57 504" },
+  SAUNA_CONTACT,
   { name: "Partneriai", email: "info@vanduomarse.lt", phone: "+370 672 21 235" },
   { name: "Skoniai Marse", email: "restoranas@vanduomarse.lt", phone: "+370 630 01 390" },
   MARKETING_CONTACT,

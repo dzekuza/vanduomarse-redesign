@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { quadTourGuideUnits, quadTourLowestPrice, quadTourMaxUnits, quadTourPriceLabel, quadTourUnitPrice, quadTourUnitsNote } from "./quads";
+import { QUAD_TOUR_BOOK_UNTIL, QUAD_TOUR_LEAD_DAYS, quadTourFirstDay, quadTourLastDay, quadTourGuideUnits, quadTourLowestPrice, quadTourMaxUnits, quadTourPriceLabel, quadTourUnitPrice, quadTourUnitsNote } from "./quads";
 
 /** The Midi tour as the 2026-11-27 migration sets it. */
 const midi = { price: 80, minUnits: 5, maxUnits: 15, groupFrom: 10, groupPrice: 72, guidesFrom: 11, guideUnits: 2 };
@@ -34,5 +34,17 @@ describe("quad tour rules", () => {
     expect(quadTourPriceLabel(plain)).toBe("80 € / keturračiui");
     expect(quadTourLowestPrice(midi)).toBe(72);
     expect(quadTourUnitsNote(midi)).toBe("Bent 5, daugiausiai 15 keturračių. Nuo 11 keturračių kartu važiuoja 2 vedliai.");
+  });
+
+  it("books tours two days ahead at the earliest", () => {
+    expect(QUAD_TOUR_LEAD_DAYS).toBe(2);
+    expect(quadTourFirstDay("2026-11-28")).toBe("2026-11-30");
+    expect(quadTourFirstDay("2026-12-31")).toBe("2027-01-02");
+  });
+
+  it("runs the tour calendar to 1 May 2027, or the usual window once that has passed", () => {
+    expect(QUAD_TOUR_BOOK_UNTIL).toBe("2027-05-01");
+    expect(quadTourLastDay("2027-01-26")).toBe("2027-05-01");
+    expect(quadTourLastDay("2027-06-30")).toBe("2027-06-30");
   });
 });

@@ -15,13 +15,10 @@ export interface SaunaServiceVenue {
 
 const SAUNA_CONTACT = CONTACTS.find(({ name }) => name === "Pirtis Marse") ?? MAIN_CONTACT;
 
-const FINNISH_SAUNA_ID = "suomiska-sauna";
-
-/** Show the Finnish sauna first among active venues, followed by announced venues. */
+/** Active venues in their Supabase order (the same order as the page's "Pirtys" and Kainos), then announced venues. */
 export function saunaServiceVenues(data: SaunaPageData): SaunaServiceVenue[] {
   const active = data.saunas
     .filter(({ active }) => active)
-    .sort((a, b) => Number(b.id === FINNISH_SAUNA_ID) - Number(a.id === FINNISH_SAUNA_ID))
     .map(({ id, name, rates }) => ({
       id,
       label: name,

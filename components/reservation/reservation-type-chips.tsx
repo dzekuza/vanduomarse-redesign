@@ -1,6 +1,6 @@
 "use client";
 
-import { WavesIcon } from "@phosphor-icons/react";
+import { SquaresFourIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { FilterChip } from "@/components/events/filter-chip";
 import type { ActivityId } from "@/lib/reservation";
@@ -29,7 +29,7 @@ interface ReservationTypeChipsProps {
 export function ReservationTypeChips({ types, active, included, disabled, details, onChange }: ReservationTypeChipsProps) {
   return (
     <fieldset disabled={disabled}>
-      <legend className="mb-3 flex items-center gap-2 text-sm font-bold"><WavesIcon size={18} aria-hidden /> Tipas</legend>
+      <legend className="mb-3 flex items-center gap-2 text-sm font-bold"><SquaresFourIcon size={18} aria-hidden /> Tipas</legend>
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-wrap gap-2">
           {types.map((id) => (

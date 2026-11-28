@@ -92,8 +92,9 @@ export function DayCell({ date, active, isToday, disabled, rangePart, icons, det
       } ${hasActions ? "border-transparent" : appearance} ${disabled ? "cursor-not-allowed" : ""}${details ? " min-w-0" : ""}`}
     >
       {isToday && !disabled ? <span aria-hidden className={`absolute rounded-full bg-current ${compactMonth ? "right-0.5 top-0.5 size-1" : "right-1.5 top-1.5 size-1.5"}`} /> : null}
-      {!compactMonth ? <span className="text-micro">{weekdayLabel(date)}</span> : null}
-      <span className={`${reserveIconSpace ? "flex h-5 items-center " : ""}${disabled && !rangePart ? "text-sm leading-none" : "font-display text-figure font-bold leading-none"}`}>{date.getDate()}</span>
+      {/* The month calendar has a weekday header row; only the strip needs the weekday in each cell. */}
+      {!fluid ? <span className="text-micro">{weekdayLabel(date)}</span> : null}
+      <span className={`${reserveIconSpace ? "flex h-5 items-center " : ""}${disabled && !rangePart ? "text-sm leading-none" : `font-display ${compactMonth ? "text-item" : "text-figure"} font-bold leading-none`}`}>{date.getDate()}</span>
       {!disabled && icons ? (
         <span className={`flex items-center ${compactMonth ? "gap-0.5" : "gap-1"}`}>
           {icons.map(({ Icon, label, on }) => (

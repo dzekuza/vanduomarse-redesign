@@ -1,5 +1,5 @@
 import type { QuadPageData } from "@/lib/data/public-types";
-import { freeAt, hourLabel, MAX_QUAD_RENTAL_UNITS, quadTourGuideUnits, quadTourMaxUnits, quadTourUnitPrice, type QuadTourAccessory, type QuadTourRoute } from "@/lib/quads";
+import { freeAt, hourLabel, MAX_QUAD_RENTAL_UNITS, quadTourFirstDay, quadTourGuideUnits, quadTourMaxUnits, quadTourUnitPrice, type QuadTourAccessory, type QuadTourRoute } from "@/lib/quads";
 import type { PlanLine, When } from "@/lib/reservation";
 import { hoursLabel, longDateLabel, nextDays, pastHourOn } from "@/lib/sauna";
 
@@ -51,7 +51,7 @@ export function quadTourAccessories(catalogue: readonly QuadTourAccessory[], acc
 }
 
 /** Future starts with per-type inventory held for the full route, including full slots. */
-export function quadTourSlots(data: Pick<QuadPageData, "settings" | "types" | "taken" | "today" | "nowHour">, day: string, hours: number, busy: readonly number[] = []): QuadTourSlot[] {
+export function quadTourSlots(data: Pick<QuadPageData, "settings" | "types" | "taken" | "today" | "nowHour"> & Partial<Pick<QuadPageData, "partnerFree">>, day: string, hours: number, busy: readonly number[] = []): QuadTourSlot[] {
   const { settings, types, taken, today, nowHour } = data;
   if (day < today || !Number.isInteger(hours) || hours < 1) return [];
   const past = pastHourOn(day, today, nowHour);
@@ -60,16 +60,22 @@ export function quadTourSlots(data: Pick<QuadPageData, "settings" | "types" | "t
   return Array.from({ length: Math.max(0, settings.closeHour - first - hours + 1) }, (_, index) => {
     const hour = first + index;
     const occupied = Array.from({ length: hours }, (_, offset) => hour + offset);
+    // CIONGO's own bookings cap the day too: their quads are the ones brought to the park (ADR-0144).
     const free = occupied.some((part) => busy.includes(part)) ? 0 : Math.min(
       MAX_QUAD_RENTAL_UNITS,
+      data.partnerFree?.[day] ?? Number.POSITIVE_INFINITY,
       fleet.reduce((sum, type) => sum + Math.min(...occupied.map((part) => freeAt(type, taken, day, part))), 0),
     );
     return { hour, free };
   });
 }
 
-/** Starts of a route on a day: any hour the free fleet covers the whole route with at least its minimum number of quads (plus guides' quads). */
-export function quadTourStarts(data: Pick<QuadPageData, "settings" | "types" | "taken" | "today" | "nowHour">, day: string, route: QuadTourRoute, busy: readonly number[] = []) {
+/**
+ * Starts of a route on a day: any hour the free fleet covers the whole route with at least its minimum number of quads (plus guides' quads).
+ * None before `quadTourFirstDay`: CIONGO needs two days to bring the quads.
+ */
+export function quadTourStarts(data: Pick<QuadPageData, "settings" | "types" | "taken" | "today" | "nowHour"> & Partial<Pick<QuadPageData, "partnerFree">>, day: string, route: QuadTourRoute, busy: readonly number[] = []) {
+  if (day < quadTourFirstDay(data.today)) return [];
   return quadTourSlots(data, day, route.hours, busy).filter(({ free }) => quadTourMaxUnits(route, free) >= route.minUnits);
 }
 

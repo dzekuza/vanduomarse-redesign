@@ -29,9 +29,9 @@ export function CiongoPackagesSection() {
   return (
     <div className="space-y-5">
       <p className="text-sm leading-loose text-copy">
-        CIONGO keturračių turas su gidu, privati pirtis ir vaišės prie ežero vienoje vietoje, 20 min. nuo Kauno: paketai gimtadieniui,
-        bernvakariui, mergvakariui, įmonės renginiui ar draugų savaitgaliui. Kiekviename pakete rinkis suomišką pirtį arba malkinę
-        pirtį su pirtininku. Kainos nurodytos grupei (dažniausiai {CIONGO_DEFAULT_PEOPLE} žmonių); žmonių skaičių, datą ir nakvynę pasirinksi rezervacijos formoje.
+        CIONGO keturračių turas su gidu, privati pirtis ir vaišės prie vandens vienoje vietoje, 20 min. nuo Kauno: paketai gimtadieniui,
+        bernvakariui, mergvakariui, įmonės renginiui ar draugų savaitgaliui. Kiekviename pakete rinkis panoraminę elektrinę pirtį arba lietuvišką
+        malkinę pirtį su pirtininku. Kainos nurodytos grupei (dažniausiai {CIONGO_DEFAULT_PEOPLE} žmonių); žmonių skaičių, datą ir nakvynę pasirinksi rezervacijos formoje.
         Nerandi tinkamo? Rinkis individualų paketą.
       </p>
       <div className="space-y-3">

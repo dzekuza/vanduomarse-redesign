@@ -106,3 +106,8 @@ them pure and typed; anything with client state belongs in a hook instead.
 ## Related
 
 [[folder-structure]]
+
+- `QUAD_TOUR_LEAD_DAYS` / `quadTourFirstDay(today)` (`lib/quads.ts`): quad tours are booked two days ahead at the earliest (ADR-0143); used by `quadTourStarts` and the CIONGO package calendar.
+- `lib/ciongo-availability.ts`: `parseCiongoMonth`, `ciongoFreeByDay`, `ciongoMonthIds`, `CIONGO_APPOINTMENT_URL` — read CIONGO's Odoo slot calendar into free quads per day (ADR-0144). Fetching: `getCiongoFreeQuads(days)` in `lib/data/ciongo.ts` (server only, cached 30 min, null on failure); exposed as `QuadPageData.partnerFree` and applied in `quadTourSlots`.
+- `QUAD_TOUR_BOOK_UNTIL` / `quadTourLastDay(fallback)` (`lib/quads.ts`): the quad tour calendar and quad data window run to 2027-05-01, or the usual window once that has passed.
+

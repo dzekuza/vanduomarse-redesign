@@ -10,6 +10,45 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0145 — The sauna schedule hands a picked day to the booking form by remounting it
+
+- **Status:** Accepted.
+- **Date:** 2026-11-28
+- **Context:** on /pirtis the schedule (`SaunaServiceSchedule`) and the booking panel (`ReservationFlow` → `SaunaServiceBooking`) are separate client trees under `LiveActivityProvider`. The owner wants a day picked in the private-hire calendar to fill the form.
+- **Decision:** a small context (`ScheduleRequestContext`, `components/services/schedule-request.tsx`) provided next to the live data holds the last request `{ day, venueId?, nonce }`. `BookingFlow` keys `ReservationFlow` by the nonce and passes the day, `initialSaunaMode: "private"` and `initialSaunaVenue` (set only when one sauna is free that day). The form's own state is not driven from outside; it starts again from these initial values.
+- **Consequences:** simple and keeps `ReservationFlow` uncontrolled, but anything the visitor had already chosen in the form is reset when they pick a day in the calendar. The /rezervacija page is unaffected (no provider request).
+
+---
+
+## ADR-0144 — CIONGO's own bookings read from their public Odoo calendar (interim)
+
+- **Status:** Accepted (interim, until CIONGO gives API access).
+- **Date:** 2026-11-28
+- **Context:** CIONGO's quads are booked on their site too, so a day can look free here while their quads are out. They have no feed for us yet; the owner chose to read their public booking calendar for now.
+- **Decision:** `lib/data/ciongo.ts` POSTs to Odoo's public `/appointment/10/update_available_slots` (MIDI; the routes share the quads).
+  - **Requests:** one per month covering our availability window and per group size 1…`max_resource_capacity` (11), cached with `fetch` `force-cache` + `revalidate` 1800 s (tag `ciongo-availability`), 5 s timeout.
+  - **Parsing:** `lib/ciongo-availability.ts` (pure, tested) reads each day's `data-available-slots`. A day's free quads = the largest group it is still offered for; 0 when not offered at all. Days offered at the maximum are left out (not limiting, since Odoo can't show more).
+  - **Fewer requests (same day):** each month is asked for 5 (a tour's minimum) and the maximum first, then 6–10 only where needed, at most 4 at a time. Days under 5 count as 0.
+  - **Use:** `getQuadPageData` adds `partnerFree`; `quadTourSlots` caps each day's free quads by it, so every public tour picker and the CIONGO package calendar show "Pilna" when CIONGO is booked out.
+  - **Failure:** any error → `null` → our own data only.
+- **Consequences:**
+  - **Load:** about 11 × months requests per 30 min on their site, only when our pages are rendered. First render after expiry is slower (~3–5 s in dev).
+  - **Fragility:** it breaks silently (falls back) if CIONGO changes their Odoo setup or appointment id.
+  - **Not covered:** the database booking function doesn't check it (staff confirm requests anyway); quad rentals by the hour aren't capped.
+  - **Next:** replace with their Odoo API or an iCal feed when available.
+
+---
+
+## ADR-0143 — Quad tours need two days' notice; CIONGO calendar sync needs their Odoo access
+
+- **Status:** Accepted (notice); sync proposed.
+- **Date:** 2026-11-28
+- **Context:** CIONGO brings its quads from Poderiškiai to the park, so a tour can't be booked for today or tomorrow. The owner also asked to mirror CIONGO's own bookings (their site, ciongo.lt, runs on Odoo: tours are shop products / Odoo Appointments, 20 quads shared with their own Poderiškiai tours) so our calendar shows when their quads are taken.
+- **Decision:** the notice is one constant, `QUAD_TOUR_LEAD_DAYS` in `lib/quads.ts`, applied in `quadTourStarts` (all public tour pickers) and in `create_quad_tour_rental` for non-staff (migration `20261128120000`). Calendar sync is not built: it needs CIONGO's consent and an API user on their Odoo (XML-RPC / JSON-RPC, read-only on bookings), or an iCal / Google Calendar feed they publish. Reading their public calendar was first ruled out, then chosen by the owner as the interim (ADR-0144).
+- **Consequences:** staff can still book a sooner day by hand. When CIONGO grants access, a scheduled server job can store their busy quads per day and hour in a new Supabase table read by `quadTourStarts`.
+
+---
+
 ## ADR-0142 — CIONGO packages are priced in one lib file and sent as inquiries
 
 - **Status:** Accepted.
@@ -17,7 +56,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 - **Context:** the owner wants the five packages of the CIONGO x Vanduo Marse offer sheet on the site, each with a choice between the Finnish sauna (3 h, 210 € Mon–Thu / 270 € Fri–Sun) and the wood-fired sauna with a sauna master (530 € / 600 €), selectable in the right-hand panel. Answers: a request to the team (not a booking), group of 5–15 people, on the quads page.
 - **Decision:** `lib/ciongo-packages.ts` holds the packages (items, program, photos) and the sheet's own prices (food and dinner per person, dome, cabins 50–60 € per person, the wood-fired sauna with a master). Quads come from the live tour route (`quadTourUnitPrice`, so 80 € / 72 € from 10) and the Finnish sauna from its `saunas` row (3-hour price + extra-guest fee); I–IV vs V–VII follows `isWeekendDay` (Fri–Sun). The dome of package 5 is shown with PVM (500 € + 21 % = 605 €). /keturraciu-nuoma gets a "Paketai" section, and its booking panel offers only the packages (heading "Tipas"; the owner dropped the tour-only form there the same day — plain tours stay bookable on /rezervacija); both share `CiongoPackageProvider`. Sending uses `create_inquiry` through the new shared `QuoteRequestForm`, with `calculator_input.saunas` so staff can book the sauna from the request; quads, food and cabins are arranged by staff.
 - **Consequences:** changing a sheet price is a code change in one file (no admin screen yet). Totals differ from the sheet only where it left PVM out (dome) or when the group is not 10. Nothing is held until staff confirm.
-- **Amendment 2026-11-28:** 1 or 2 people ride a quad, so the panel counts people (route minimum up to 2 × `max_units`, i.e. 5–30) and quads (`ciongoQuadRange`: from ceil(people / 2), never under `min_units`, up to one per person, never over `max_units`) separately. Quads are priced per quad and per quad count (the group price from 10 quads); sauna, food and cabins per person. The sauna's `max_party` (20) is not enforced: above it a note says the team agrees sauna time. The same day the owner dropped "Vakarėlis su nakvyne" (four packages remain); `overnight: "included"` stays supported (used again by Draugų savaitgalis). Later that day: packages carry `basePeople` (the quoted group; Komandos vakaras 20) and `nights`, are sorted by price per person, and items may be `optional` (added through `CiongoChoice.extras`), which is how the build-your-own "Sudėk pats" works without a separate form; it is flagged `custom` and always listed last. After the page audit: `maxGuests` decouples guests from quad riders (people up to it, quads from the tour minimum); the sauna's extra-guest fee is counted only up to `maxParty` (a bigger group shares it in turns, agreed by the team); `sauna` sets a package's own sauna for its "nuo" price; `weekend` packages price the sauna at the Fri–Sun rate. Big events ride in up to 3 runs (`runs`), each charged as its own tour; the group price is judged per run, because each run is a separate departure.
+- **Amendment 2026-11-28:** 1 or 2 people ride a quad, so the panel counts people (route minimum up to 2 × `max_units`, i.e. 5–30) and quads (`ciongoQuadRange`: from ceil(people / 2), never under `min_units`, up to one per person, never over `max_units`) separately. Quads are priced per quad and per quad count (the group price from 10 quads); sauna, food and cabins per person. The sauna's `max_party` (20) is not enforced: above it a note says the team agrees sauna time. The same day the owner dropped "Vakarėlis su nakvyne" (four packages remain); `overnight: "included"` stays supported (used again by Draugų savaitgalis). Later that day: packages carry `basePeople` (the quoted group; Komandos vakaras 20) and `nights`, are sorted by price per person, and items may be `optional` (added through `CiongoChoice.extras`), which is how the build-your-own "Sudėk pats" works without a separate form; it is flagged `custom` and always listed last. After the page audit: `maxGuests` decouples guests from quad riders (people up to it, quads from the tour minimum); the sauna's extra-guest fee is counted only up to `maxParty` (a bigger group shares it in turns, agreed by the team); `sauna` sets a package's own sauna for its "nuo" price; `weekend` packages price the sauna at the Fri–Sun rate. The wood-fired sauna with a sauna master is no longer a sheet constant: it is the `saunas` 3-hour rate plus the cheapest active master (`masterPrice`), so CIONGO and /pirtis always agree. Big events ride in up to 3 runs (`runs`), each charged as its own tour; the group price is judged per run, because each run is a separate departure.
 
 ---
 

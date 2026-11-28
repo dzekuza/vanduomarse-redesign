@@ -6,6 +6,8 @@ export interface ServicePageCopy {
   service: ServiceId;
   label: string;
   title: string;
+  /** Shorter title for search results (about 60 characters with " | Vanduo Marse") when the H1 is long. */
+  metaTitle?: string;
   summary: string;
   /** Meta description when summary + description would read badly or get cut. */
   metaDescription?: string;
@@ -20,23 +22,27 @@ export interface ServicePageCopy {
 export const SERVICE_PAGES = {
   pirtis: {
     service: "sauna",
-    label: "Pirtis Marse",
-    title: "Pirties nuoma prie Kauno: suomiška sauna",
-    bookingIntro: "Rinkis privačią pirtį savo kompanijai arba vietą pirties seanse.",
-    metaDescription: "Pirties nuoma prie Kauno: suomiška sauna prie ežero Žemaitkiemyje, 20 min. nuo miesto. Rezervuok pirtį kompanijai su pirtininku arba be jo.",
-    summary: "Suomiška sauna prie ežero ir pirties seansai. Rezervuok privačią pirtį kompanijai arba vietą pirties seanse.",
-    description: "Suomiška sauna įsikūrusi Vanduo Marse parke, Žemaitkiemyje, maždaug 20 minučių nuo Kauno centro. Pirtį Kaune ir Kauno rajone galima išsinuomoti visai kompanijai su pirtininko programa arba be jos. Artimiausius pirties seansus rasite kalendoriuje.",
+    label: "Pirtys Marse",
+    title: "Pirtys prie Kauno: lietuviška malkinė ir panoraminė elektrinė pirtis",
+    metaTitle: "Pirtys prie Kauno: malkinė ir panoraminė pirtis",
+    bookingIntro: "Rinkis lietuvišką malkinę ar panoraminę elektrinę pirtį savo kompanijai arba vietą pirties seanse.",
+    metaDescription: "Pirties nuoma prie Kauno: lietuviška malkinė ir panoraminė elektrinė pirtis prie vandens, 20 min. nuo miesto. Rezervuok su pirtininku ar be jo.",
+    summary: "Dvi pirtys – dvi skirtingos patirtys: lietuviška malkinė pirtis ir panoraminė elektrinė pirtis prie vandens, 20 min. nuo Kauno. Išsinuomok pirtį savo kompanijai arba užsiregistruok į pirties seansą su pirtininku.",
+    description: "Pirčių kompleksas „Pirtys Marse“ įsikūręs Vanduo Marse parke, Žemaitkiemyje, maždaug 20 minučių nuo Kauno centro – čia šiuolaikinė architektūra, tradicinė lietuviškos pirties kultūra ir gamtos artumas papildo vienas kitą. Rinkis lietuvišką malkinę pirtį su gyva ugnimi ir sodriu garu arba panoraminę elektrinę pirtį su vaizdu į vandenį. Pirtį prie Kauno, Kauno rajone, galima išsinuomoti visai kompanijai su pirtininko programa – vanojimu, šveitimais, kaukėmis – arba be jos, o po garinės atsigaivinti vandens telkinyje visais metų laikais. Artimiausius pirties seansus rasite kalendoriuje.",
     facts: [
-      { label: "Priešpirtis", value: "Dėl naudojimo susitark rezervuodamas." },
+      { label: "Priepirtis", value: "Bendras erdvus priepirtis su virtuve abiem pirtims, masažo kabinetas, persirengimo kambarys, dušai ir WC." },
       { label: "Privatus renginys pirtyje?", value: "Nuo gongų terapijos ir jogos pirtyje iki moterų ritualų. Turite idėją? Susisiekite, o mes padėsime ją įgyvendinti." },
     ],
     questions: [
-      { title: "Ar galima rezervuoti visą pirtį?", body: "Taip. Pasirink suomišką sauną, nuomą su pirtininku arba be jo, tada datą ir laisvą pradžios laiką." },
+      { title: "Ar galima rezervuoti visą pirtį?", body: "Taip. Pasirink lietuvišką malkinę arba panoraminę elektrinę pirtį, nuomą su pirtininku arba be jo, tada datą ir laisvą pradžios laiką." },
+      { title: "Kuo skiriasi lietuviška malkinė ir panoraminė elektrinė pirtis?", body: "Lietuviška malkinė pirtis: gyva ugnis, krosnis „GROM 80“, didesnė drėgmė, sodrus garas ir platūs vieno lygio plautai pirties procedūroms. Panoraminė elektrinė pirtis – moderni garinė su vaizdu į vandenį ir krosnele „HUUM HIVE“: joje galima rinktis nuo karštesnio, suomiškai saunai būdingo, iki švelnesnio, drėgno garo." },
+      { title: "Ar pirtyje galima švęsti gimtadienį?", body: "Taip. Bendrame priepirtyje su virtuve galima švęsti gimtadienį ar kitą progą, kartu žiūrėti krepšinį ar tiesiog leisti laisvalaikį tarp pirties užėjimų. Rezervuok pirtį visai kompanijai, o dėl vaišių ir programos susitarsime." },
+      { title: "Ar po pirties galima maudytis?", body: "Taip. Šalia pirčių – žydro, labai švaraus vandens telkinys; vandens kokybę patikrino ekologijos specialistai. Atsigaivinti galima visais metų laikais, kai maudytis saugu: vasarą tai gaiva, žiemą – šalto vandens patirtis." },
       { title: "Kaip užsiregistruoti į pirties seansą?", body: "Atidaryk seansą iš tvarkaraščio arba pasirink „Pirties seansas“, datą ir laiką rezervacijos skiltyje. Nurodyk vietų skaičių ir spausk „Rezervuoti“." },
-      { title: "Kiek žmonių telpa pirtyse?", body: "Talpą matysi prie kiekvienos pirties rezervacijos skiltyje. Dėl priešpirčio susisiek su komanda." },
+      { title: "Kiek žmonių telpa pirtyse?", body: "Abi pirtys erdvios ir skirtos ir didesnėms kompanijoms; tikslią talpą matysi prie kiekvienos pirties skiltyje „Pirtys“ ir rezervacijoje. Tarp užėjimų laukia bendras priepirtis su virtuve." },
       { title: "Kiek kainuoja pirties nuoma?", body: "Kaina priklauso nuo trukmės (2, 3, 4 val. arba visa diena) ir savaitės dienos. Kainų lentelę rasi šiame puslapyje, o galutinę kainą pamatysi rezervacijoje." },
       { title: "Ar galima išsinuomoti pirtį visai dienai?", body: "Taip. Pasirink „Visa diena“ ir laisvą pradžios laiką: seansas trunka nuo jo iki uždarymo, kaina ta pati." },
-      { title: "Ar galima pirtis su pirtininku?", body: "Taip. Rezervuodamas gali pridėti pirtininką: garus, vanojimą ir ritualą. Su pirtininku seansas trunka bent 3 val." },
+      { title: "Ar galima pirtis su pirtininku?", body: "Taip. Rezervuodamas gali pridėti pirtininką: garus, vanojimą ir ritualą. Su pirtininku seansas trunka bent 3 val. Lietuviška malkinė pirtis ypač pritaikyta pirtininkų darbui – vanojimui, masažams, šveitimams, kaukėms ir prausynoms." },
     ],
     activity: "pirtis",
   },
@@ -46,8 +52,8 @@ export const SERVICE_PAGES = {
     title: "CIONGO keturračių nuoma ir turai prie Kauno",
     bookingIntro: "Pasirink tipą, pirtį, žmonių skaičių ir datą. Užklausą patvirtins komanda.",
     metaDescription: "CIONGO keturračių turai su gidu prie Kauno ir paketai su pirtimi: gimtadienis, bernvakaris, mergvakaris, įmonių renginiai, draugų savaitgalis.",
-    summary: "CIONGO keturračių turai su gidu prie Kauno: miško ir bekelės trasa, o po jos – pirtis, vakarienė ar nakvynė prie ežero. Gimtadieniams, bernvakariams, mergvakariams ir įmonių renginiams; grupėms nuo 10 keturračių taikoma nuolaida.",
-    description: "CIONGO keturračių turas prasideda Vanduo Marse parke Žemaitkiemyje, maždaug 20 minučių nuo Kauno centro, ir veda specialiai parengta trasa miške už parko teritorijos. Išvyka su gidu tinka ir pirmą kartą sėdantiems ant keturračio: prieš startą – instruktažas, maršrutą rodo gidas, o didesnę grupę lydi du vedliai. Vienu keturračiu gali važiuoti vairuotojas su keleiviu, todėl kaina skaičiuojama už keturratį. Po turo nereikia niekur važiuoti: pirtis prie ežero, vakarienė terasoje ar nakvynė nameliuose laukia čia pat. Rinkis paketą gimtadieniui, bernvakariui, mergvakariui, įmonės renginiui ar draugų savaitgaliui – arba susidėk individualų.",
+    summary: "CIONGO keturračių turai su gidu prie Kauno: miško ir bekelės trasa, o po jos – pirtis, vakarienė ar nakvynė prie vandens. Gimtadieniams, bernvakariams, mergvakariams ir įmonių renginiams; grupėms nuo 10 keturračių taikoma nuolaida.",
+    description: "CIONGO keturračių turas prasideda Vanduo Marse parke Žemaitkiemyje, maždaug 20 minučių nuo Kauno centro, ir veda specialiai parengta trasa miške už parko teritorijos. Išvyka su gidu tinka ir pirmą kartą sėdantiems ant keturračio: prieš startą – instruktažas, maršrutą rodo gidas, o didesnę grupę lydi du vedliai. Vienu keturračiu gali važiuoti vairuotojas su keleiviu, todėl kaina skaičiuojama už keturratį. Po turo nereikia niekur važiuoti: pirtis prie vandens, vakarienė terasoje ar nakvynė nameliuose laukia čia pat. Rinkis paketą gimtadieniui, bernvakariui, mergvakariui, įmonės renginiui ar draugų savaitgaliui – arba susidėk individualų.",
     facts: [
       { label: "Apranga", value: "Patogūs, purvo nebijantys drabužiai ir uždara avalynė pagal orą. Pošalmį ir kostiumą nuo purvo galima išsinuomoti vietoje (žr. Kainos)." },
       { label: "Partneris", value: "CIONGO" },
@@ -57,7 +63,7 @@ export const SERVICE_PAGES = {
       { title: "Kaip užsisakyti paketą?", body: "Rezervacijos formoje pasirink tipą, pirtį, žmonių ir keturračių skaičių bei datą ir išsiųsk užklausą. Komanda patikrins užimtumą, patvirtins laiką ir galutinę kainą." },
       { title: "Kiek žmonių gali dalyvauti?", body: "Keturračių ture – nuo 5 iki 15 keturračių, po vieną arba du žmones, taigi iki 30 žmonių. Komandos vakarui kupole galima pakviesti iki 250 svečių: didesnė grupė keturračiais važiuoja keliais reisais, po 30 žmonių, o laiką suplanuosime kartu." },
       { title: "Ar galima be pirties ar vakarienės?", body: "Taip. Rinkis individualų paketą: kainą sudaro keturračių turas, o pirtį, vakarienę ir nakvynę pridėsi tik jei norėsi." },
-      { title: "Ar galima pernakvoti?", body: "Taip, nameliuose prie ežero. Daugelyje paketų nakvynę pasirinksi rezervacijos formoje ir iškart matysi jos kainą, o draugų savaitgalis jau su dviem naktimis." },
+      { title: "Ar galima pernakvoti?", body: "Taip, nameliuose prie vandens. Daugelyje paketų nakvynę pasirinksi rezervacijos formoje ir iškart matysi jos kainą, o draugų savaitgalis jau su dviem naktimis." },
       { title: "Ar kaina galutinė?", body: "Formoje matai preliminarią kainą su PVM. Maisto meniu, pirties laiką ir galutinę sumą komanda patvirtins atsakydama į užklausą." },
     ],
     activity: "keturraciai",
@@ -65,10 +71,10 @@ export const SERVICE_PAGES = {
   nakvyne: {
     service: "cabins",
     label: "Nakvynė Marse",
-    title: "Namelių nuoma prie ežero Kauno rajone",
+    title: "Namelių nuoma prie vandens Kauno rajone",
     bookingIntro: "Pasirink nakvynės tipą ir datas. Kalendoriuje matysi, kiek namelių liko laisvų.",
-    metaDescription: "Namelių nuoma prie ežero Kauno rajone: nakvynė Žemaitkiemyje, 20 min. nuo Kauno. Pasirink namelį ar vietą kemperiui ir pasitikrink laisvas datas.",
-    summary: "Nameliai prie ežero Vanduo Marse parke. Pasitikrink laisvas datas nakvynei po šventės ar savaitgaliui gamtoje.",
+    metaDescription: "Namelių nuoma prie vandens Kauno rajone: nakvynė Žemaitkiemyje, 20 min. nuo Kauno. Pasirink namelį ar vietą kemperiui ir pasitikrink laisvas datas.",
+    summary: "Nameliai prie vandens Vanduo Marse parke. Pasitikrink laisvas datas nakvynei po šventės ar savaitgaliui gamtoje.",
     description: "Rinkis namelį pagal svečių skaičių. Jei atvyksti savo kemperiu, yra vietų su elektros įvadu. Nakvynę galima užsakyti kelioms naktims.",
     facts: [{ label: "Lovos", value: "Dvigulės, jų negalima išskirti į dvi atskiras. Antras aukštas tik keturviečiuose nameliuose." }],
     questions: [

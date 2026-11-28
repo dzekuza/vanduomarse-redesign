@@ -10,14 +10,14 @@ export const QUAD_TOUR_GALLERY = [
   { src: "/quads/marse/forest-trail-group.webp", alt: "Grupė keturračiais važiuoja rudeniniu miško taku" },
   { src: "/quads/marse/field-dust-pair.webp", alt: "Du keturračiai kelia žemes rudeninėje pievoje" },
   { src: "/quads/marse/forest-road-pair.webp", alt: "Du keturračiai su Ciongo instruktoriais miško žvyrkelyje" },
-  { src: "/quads/marse/group-lineup.webp", alt: "Grupė prie keturračių eilės prie ežero" },
+  { src: "/quads/marse/group-lineup.webp", alt: "Grupė prie keturračių eilės prie vandens" },
   { src: "/quads/marse/mud-crossing.webp", alt: "Keturratis kerta purviną miško provėžą" },
-  { src: "/quads/marse/lake-drift.webp", alt: "Keturratis sukasi pievoje prie ežero ir namelių" },
+  { src: "/quads/marse/lake-drift.webp", alt: "Keturratis sukasi pievoje prie vandens ir namelių" },
   { src: "/quads/marse/field-drift.webp", alt: "Loncin keturratis pievoje taško žemes" },
   { src: "/quads/marse/fleet-walk.webp", alt: "Dalyviai eina prie keturračių eilės prieš turą" },
   { src: "/quads/marse/forest-clearing.webp", alt: "Keturratis išvažiuoja į saulėtą miško aikštelę" },
   { src: "/quads/marse/field-splash.webp", alt: "Vairuotojas mėlyna striuke pievoje taško žemes" },
-  { src: "/quads/marse/riders-start.webp", alt: "Dvi vairuotojos ant keturračių prie ežero prieš turą" },
+  { src: "/quads/marse/riders-start.webp", alt: "Dvi vairuotojos ant keturračių prie vandens prieš turą" },
   { src: "/quads/marse/fleet-row.webp", alt: "Keturračių eilė pievoje įjungtais žibintais" },
   { src: "/quads/marse/dust-headlights.webp", alt: "Keturratis įjungtais žibintais kelia dulkes miške" },
   { src: "/quads/marse/rider-cabins.webp", alt: "Vairuotojas ant keturračio prie namelių" },
@@ -31,7 +31,7 @@ export const QUAD_TOUR_GALLERY = [
   { src: "/quads/marse/quad-meadow.webp", alt: "Keturratis su šalmu ant sėdynės pievoje prie namelių" },
   { src: "/quads/marse/rider-helmet.webp", alt: "Vairuotojas šalmu prieš keturračių turą" },
   { src: "/quads/marse/rear-splash.webp", alt: "Keturračio ratai taško purvą miške" },
-  { src: "/quads/marse/park-aerial.webp", alt: "Vanduo Marse ežeras, pieva ir nameliai iš viršaus" },
+  { src: "/quads/marse/park-aerial.webp", alt: "Vanduo Marse vandens telkinys, pieva ir nameliai iš viršaus" },
 ];
 
 export const QUAD_TOUR_SOURCE = photoManifest.sourcePage;

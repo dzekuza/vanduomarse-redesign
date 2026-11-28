@@ -32,7 +32,7 @@ import {
   type CiongoSaunaChoice,
 } from "@/lib/ciongo-packages";
 import { formatMoney } from "@/lib/event-pricing";
-import { quadTourMaxUnits } from "@/lib/quads";
+import { QUAD_TOUR_LEAD_DAYS, quadTourFirstDay, quadTourLastDay, quadTourMaxUnits } from "@/lib/quads";
 import { RESERVATION_DAYS } from "@/lib/reservation";
 import { dateKey, longDateLabel, nextDays } from "@/lib/sauna";
 import { CiongoPackageDialog } from "./ciongo-package-dialog";
@@ -51,6 +51,7 @@ export function useCiongoSources(): CiongoPriceSources {
     return {
       route: data.quads.tourRoutes.find(({ active }) => active) ?? null,
       saunas: { ...(suomiska ? { suomiska } : {}), ...(malkine ? { malkine } : {}) },
+      masterPrice: data.sauna.masters.filter(({ active }) => active).reduce<number | null>((low, { price }) => low === null ? price : Math.min(low, price), null),
     };
   }, [data]);
 }
@@ -92,7 +93,12 @@ export function CiongoPackageBooking() {
   const toggleExtra = (key: string, on: boolean) => setExtras((current) => on ? [...new Set([...current, key])] : current.filter((k) => k !== key));
   const [date, setDate] = useState<Date | null>(null);
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const days = useMemo(() => nextDays(data.quads.today, RESERVATION_DAYS), [data.quads.today]);
+  // Requests start two days out (CIONGO brings the quads to the park) and run to QUAD_TOUR_BOOK_UNTIL.
+  const days = useMemo(() => {
+    const first = quadTourFirstDay(data.quads.today);
+    const last = quadTourLastDay(dateKey(nextDays(first, RESERVATION_DAYS).at(-1) ?? new Date()));
+    return nextDays(first, Math.round((Date.parse(last) - Date.parse(first)) / 86_400_000) + 1);
+  }, [data.quads.today]);
   const day = date ? dateKey(date) : null;
   const saunaOffered = SAUNA_CHOICES.filter((choice) => sources.saunas[choice]);
   const chosenSauna = saunaOffered.includes(sauna) ? sauna : saunaOffered[0] ?? "suomiska";
@@ -142,7 +148,7 @@ export function CiongoPackageBooking() {
                 const price = ciongoSaunaPrice(choice, people, sources, day, pkg.weekend);
                 return (
                   <FilterChip key={choice} active={active} onClick={() => { setSauna(choice); if (saunaOptional) toggleExtra(CIONGO_SAUNA_KEY, true); }} className={`h-full w-full ${BOOKING_CHOICE_CLASS}`}>
-                    <span className="font-bold">{choice === "suomiska" ? "Suomiška pirtis" : "Malkinė pirtis su pirtininku"}</span>
+                    <span className="font-bold">{choice === "suomiska" ? "Panoraminė elektrinė pirtis" : "Lietuviška malkinė pirtis su pirtininku"}</span>
                     <span className={`text-xs ${active ? "text-dust/80" : "text-copy"}`}>{price ? formatMoney(price) : ""}{day ? "" : pkg.weekend ? " · savaitgalį" : " · I–IV / V–VII"}</span>
                   </FilterChip>
                 );
@@ -191,8 +197,8 @@ export function CiongoPackageBooking() {
           ) : null}
 
           <div className="space-y-2">
-            <DateField date={date} days={days} dayDetails={dayDetails} allowFutureDates open={calendarOpen} onOpenChange={setCalendarOpen} onSelect={(next) => { setDate(next); setCalendarOpen(false); }} onClear={() => setDate(null)} />
-            <p className="text-xs text-copy">„Laisva“ – tą dieną yra laisvų keturračių visai grupei. Pirtis I–IV pigesnė nei V–VII; laiką patvirtinsime.</p>
+            <DateField date={date} days={days} dayDetails={dayDetails} firstDayLabel="Anksčiausia data" open={calendarOpen} onOpenChange={setCalendarOpen} onSelect={(next) => { setDate(next); setCalendarOpen(false); }} onClear={() => setDate(null)} />
+            <p className="text-xs text-copy">Užklausą pateik bent prieš {QUAD_TOUR_LEAD_DAYS} dienas – CIONGO keturračius atveža į parką. „Laisva“ – tą dieną yra laisvų keturračių visai grupei. Pirtis I–IV pigesnė nei V–VII; laiką patvirtinsime.</p>
           </div>
 
           <div className="space-y-3 border-t border-line pt-4">

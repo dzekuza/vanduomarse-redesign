@@ -5,7 +5,7 @@ export const BRAND = "Vanduo Marse";
 /** Share image used when a page has none of its own. */
 export const DEFAULT_OG_IMAGE = {
   url: "/landing/wake.webp",
-  alt: "Vanduo Marse kabelinis vandenlenčių parkas prie ežero",
+  alt: "Vanduo Marse kabelinis vandenlenčių parkas Kauno rajone",
 };
 
 /** Designed 1200x630 share images (`public/og/`), by service id; a service without one shares its gallery photo. */

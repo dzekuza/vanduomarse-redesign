@@ -39,7 +39,7 @@ export const PARK_ADDRESS = {
 } as const;
 
 const restaurant = CONTACTS.find((c) => c.name === "Skoniai Marse") ?? MAIN_CONTACT;
-const SAUNA_COVER = { src: "/landing/pirtis-02.webp", alt: "Pirties panoraminiai langai su vaizdu į ežerą ir lankytojus terasoje" };
+const SAUNA_COVER = { src: "/landing/pirtis-02.webp", alt: "Pirties panoraminiai langai su vaizdu į vandenį ir lankytojus terasoje" };
 const CABINS_COVER = { src: "/landing/nameliai-fasadai.webp", alt: "Du Vanduo Marse nameliai su panoraminiais langais ir terasomis" };
 
 export const SERVICES: Record<ServiceId, Service> = {
@@ -220,7 +220,7 @@ export const FAQ_ITEMS = [
 ] as const;
 
 export const GALLERY_SLIDES = [
-  { src: "/landing/aerial.webp", alt: "Vanduo Marse parkas iš drono: ežeras, sala, nameliai ir kupolas", caption: "01 / VISAS PARKAS" },
+  { src: "/landing/aerial.webp", alt: "Vanduo Marse parkas iš drono: vandens telkinys, sala, nameliai ir kupolas", caption: "01 / VISAS PARKAS" },
   { src: "/landing/wake-dusk.webp", alt: "Vandenlentininkas šuolyje vakaro šviesoje", caption: "02 / VANDENLENTĖS" },
   { ...SAUNA_COVER, caption: "03 / SUOMIŠKA PIRTIS" },
   { ...CABINS_COVER, caption: "04 / NAMELIAI" },
@@ -235,15 +235,26 @@ export interface ServicePhoto {
 export const SERVICE_GALLERY: Record<ServiceId, ServicePhoto[]> = {
   sauna: [
     SAUNA_COVER,
+    { src: "/landing/lietuviska-pirtis-krosnis.webp", alt: "Lietuviška malkinė pirtis: krosnis GROM 80 ir platūs medžio plautai" },
+    { src: "/landing/panoramine-pirtis-langas.webp", alt: "Panoraminė elektrinė pirtis: didelis langas su vaizdu į vandenį" },
+    { src: "/landing/pirtys-marse-iejimas.webp", alt: "Pirtys Marse įėjimas vakare: stiklinės durys ir apšviesta terasa" },
+    { src: "/landing/pirtis-vanta-akmenys.webp", alt: "Pirtininkas laiko vantą virš įkaitusių akmenų" },
+    { src: "/landing/lietuviska-pirtis-plautai.webp", alt: "Erdvūs vieno lygio plautai lietuviškoje malkinėje pirtyje" },
+    { src: "/landing/pirtys-marse-priepirtis.webp", alt: "Erdvus priepirtis su sofomis ir langu į vandenį" },
+    { src: "/landing/panoramine-pirtis-vakaras.webp", alt: "Panoraminė pirtis vakare: svečiai garinėje pro stiklą" },
+    { src: "/landing/lietuviska-pirtis-kampas.webp", alt: "Kampiniai plautai ir akmens apdailos krosnis lietuviškoje malkinėje pirtyje" },
+    { src: "/landing/pirtys-marse-vaizdas-i-vandeni.webp", alt: "Vaizdas iš priepirčio pro duris į vandenį" },
+    { src: "/landing/panoramine-pirtis-garas.webp", alt: "Vanduo pilamas ant HUUM HIVE krosnelės akmenų" },
+    { src: "/landing/pirtis-03.webp", alt: "Pirties gultai ir krosnis prie lango į vandenį" },
+    { src: "/landing/lietuviska-pirtis-iejimas.webp", alt: "Vieno pjovimo medienos lentos ir plautai prie įėjimo į garinę" },
     { src: "/landing/pirtis-01.webp", alt: "Apšviesta Vanduo Marse pirtis vakare" },
-    { src: "/landing/pirtis-03.webp", alt: "Pirties gultai ir krosnis prie lango į ežerą" },
-    { src: "/landing/pirtis-04.webp", alt: "Širdelė ant aprasojusio pirties stiklo" },
     { src: "/landing/pirtis-05.webp", alt: "Įkaitę pirties krosnies akmenys" },
+    { src: "/landing/pirtis-04.webp", alt: "Širdelė ant aprasojusio pirties stiklo" },
   ],
   ciongo: [
     { src: SERVICES.ciongo.photo, alt: SERVICES.ciongo.alt },
     { src: "/quads/marse/field-drift.webp", alt: "Loncin keturratis pievoje taško žemes" },
-    { src: "/quads/marse/riders-start.webp", alt: "Dvi vairuotojos ant keturračių prie ežero prieš turą" },
+    { src: "/quads/marse/riders-start.webp", alt: "Dvi vairuotojos ant keturračių prie vandens prieš turą" },
   ],
   party: [
     { src: "/landing/dome.webp", alt: SERVICES.party.alt },
@@ -252,29 +263,29 @@ export const SERVICE_GALLERY: Record<ServiceId, ServicePhoto[]> = {
   ],
   cabins: [
     CABINS_COVER,
-    { src: "/landing/nameliai-kambarys-su-vaizdu.webp", alt: "Namelio miegamasis su panoraminiu vaizdu į ežerą" },
+    { src: "/landing/nameliai-kambarys-su-vaizdu.webp", alt: "Namelio miegamasis su panoraminiu vaizdu į vandenį" },
     { src: "/landing/nameliai-terasa-ir-kambarys.webp", alt: "Namelio terasa su kėdėmis ir atviromis durimis į miegamąjį" },
     { src: "/landing/nameliai-isore.webp", alt: "Vanduo Marse poilsio namelių eilė prie vejos" },
     { src: "/landing/nameliai-vonios-kambarys.webp", alt: "Namelio vonios kambarys su dušu" },
-    { src: "/landing/nameliai-terasa-prie-vandens.webp", alt: "Medinė terasa su kėdėmis prie ežero" },
+    { src: "/landing/nameliai-terasa-prie-vandens.webp", alt: "Medinė terasa su kėdėmis prie vandens" },
     { src: "/landing/nameliai-miegamasis.webp", alt: "Dvigulė lova šviesiame namelio miegamajame" },
-    { src: "/landing/nameliai-panoraminiai-langai.webp", alt: "Namelio trikampiai panoraminiai langai į ežerą" },
+    { src: "/landing/nameliai-panoraminiai-langai.webp", alt: "Namelio trikampiai panoraminiai langai į vandenį" },
     { src: "/landing/nameliai-vidaus-erdve.webp", alt: "Namelio vidaus erdvė su stiklinėmis durimis" },
     { src: "/landing/nameliai-miegamojo-erdve.webp", alt: "Namelio miegamasis šalia vonios kambario ir drabužių kabyklos" },
     { src: "/landing/nameliai-medine-terasa.webp", alt: "Namelio medinė terasa su lauko kėdėmis prie vejos" },
-    { src: "/landing/nameliai-vaizdas-nuo-terasos.webp", alt: "Vaizdas nuo namelio terasos į Vanduo Marse ežerą ir trasą" },
+    { src: "/landing/nameliai-vaizdas-nuo-terasos.webp", alt: "Vaizdas nuo namelio terasos į Vanduo Marse vandenį ir trasą" },
   ],
   wake: [
     { src: "/landing/wake.webp", alt: SERVICES.wake.alt },
     { src: "/landing/vandenlentes/suolis-virs-trasos-kliuties.webp", alt: "Vandenlentininkas šoka virš pilkos trasos kliūties vandens pursluose" },
-    { src: "/landing/vandenlentes/du-vandenlentininkai-prie-poilsio-nameliu.webp", alt: "Du vandenlentininkai plaukia pro poilsio namelius prie ežero" },
+    { src: "/landing/vandenlentes/du-vandenlentininkai-prie-poilsio-nameliu.webp", alt: "Du vandenlentininkai plaukia pro poilsio namelius prie vandens" },
     { src: "/landing/vandenlentes/vandenlentininkas-is-virsaus.webp", alt: "Vaizdas iš viršaus į vandenlentininką ir baltą purslų juostą" },
     { src: "/landing/vandenlentes/vandenlentininku-grupe-prie-trasos.webp", alt: "Vandenlentininkų grupė su lentomis prie Vanduo Marse kabelinės trasos" },
     { src: "/landing/vandenlentes/suolis-vandenlente-pries-ziurovus.webp", alt: "Vandenlentininkas ore priešais trasą stebinčius žiūrovus" },
     { src: "/landing/vandenlentes/gultai-prie-vandenlenciu-trasos.webp", alt: "Mediniai gultai ir šiaudiniai skėčiai prie vandenlenčių trasos" },
     { src: "/landing/vandenlentes/vandenlentininkas-virs-baltos-rampos.webp", alt: "Vandenlentininkas ore virš plačios baltos rampos" },
     { src: "/landing/vandenlentes/plaukimas-pro-balta-trasos-figura.webp", alt: "Plaukimas su raudonu šalmu pro baltą trasos figūrą" },
-    { src: "/landing/vandenlentes/vandenlentininkas-pursluose-prie-kranto.webp", alt: "Vandenlentininkas suka prie ežero kranto ir pakelia vandens purslus" },
+    { src: "/landing/vandenlentes/vandenlentininkas-pursluose-prie-kranto.webp", alt: "Vandenlentininkas suka prie vandens kranto ir pakelia vandens purslus" },
     { src: "/landing/vandenlentes/grupe-su-vandenlentemis-po-stogine.webp", alt: "Grupė su šalmais ir vandenlentėmis po parko stogine" },
     { src: "/landing/vandenlentes/dalyve-prie-vandenlenciu-trasos.webp", alt: "Besišypsanti dalyvė su kepure prie vandenlenčių trasos" },
     { src: "/landing/vandenlentes/vandenlentininkes-ant-kranto.webp", alt: "Dvi vandenlentininkės apsikabina ant žolėto kranto" },

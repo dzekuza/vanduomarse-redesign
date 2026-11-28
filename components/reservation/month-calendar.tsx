@@ -98,7 +98,7 @@ export function MonthCalendar({ days, selected, onSelect, icons, dayDetails, all
   }
 
   return (
-    <div className={`border border-line bg-foam/15 px-1 py-4 ${compact ? "" : "sm:p-5"}`}>
+    <div className={`border border-line bg-foam/15 ${compact ? "p-1" : "px-1 py-4 sm:p-5"}`}>
       <div role="group" aria-label="Mėnesio navigacija" className="mb-3 flex items-center justify-between gap-2">
         <button type="button" aria-label="Ankstesnis mėnuo" disabled={month <= first} onClick={() => shift(-1)} className="flex size-11 shrink-0 items-center justify-center border border-line hover:border-rust disabled:opacity-30">
           <CaretLeftIcon size={18} aria-hidden />
@@ -110,9 +110,6 @@ export function MonthCalendar({ days, selected, onSelect, icons, dayDetails, all
           <CaretRightIcon size={18} aria-hidden />
         </button>
       </div>
-      {!allowFutureDates && bookingEnd && monthEnd > bookingEnd ? (
-        <p className="mb-3 text-xs text-copy">{reserveIconSpace ? "Atvykti" : "Rezervuoti"} galima iki {BOOKING_DATE_LABEL.format(bookingEnd)} imtinai.</p>
-      ) : null}
       <div ref={grid} role="group" aria-label="Mėnesio dienos" onKeyDown={navigateDays} className={`grid grid-cols-7 gap-0.5 ${compact ? "" : "sm:gap-1.5"}`}>
         {HEADINGS.map((h) => (
           <span key={h} aria-hidden className="pb-1 text-center text-micro uppercase text-copy">
@@ -144,6 +141,10 @@ export function MonthCalendar({ days, selected, onSelect, icons, dayDetails, all
           );
         })}
       </div>
+      {/* Under the dates: the last bookable day, when this month runs past it. */}
+      {!allowFutureDates && bookingEnd && monthEnd > bookingEnd ? (
+        <p className="mt-3 text-xs text-copy">{reserveIconSpace ? "Atvykti" : "Rezervuoti"} galima iki {BOOKING_DATE_LABEL.format(bookingEnd)} imtinai.</p>
+      ) : null}
     </div>
   );
 }

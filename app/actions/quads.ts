@@ -28,6 +28,7 @@ const BY_HINT: Record<string, string> = {
   quad_unavailable: "Šio keturračio šiuo metu nenuomojame. Atnaujinkite puslapį.",
   quad_closed: "Pasirinktas laikas už darbo valandų.",
   quad_past: "Pasirinkta data jau praėjo arba yra per toli.",
+  quad_lead_days: "Keturračių turą užsakykite bent prieš 2 dienas – CIONGO keturračius atveža į parką.",
   quad_units: "Netinkamas keturračių tipų arba vienetų skaičius.",
   quad_riders: "Per daug važiuotojų pasirinktam keturračių skaičiui.",
   quad_full: "Šiuo laiku tiek keturračių nebėra. Pasirinkite kitą laiką.",

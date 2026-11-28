@@ -1,3 +1,66 @@
+## 2026-11-28 — Sauna booking panel: simpler date, step guidance
+
+- **Changed:** `SaunaServiceBooking`:
+  - date is the open month calendar only (`BookingDatePicker` `wide={false}` + `calendarOnly`);
+  - `StepLock` + red hints for a missing type / sauna;
+  - "Krepšinis" and "Vandens gaiva" points removed from the shared-spaces card;
+  - compact calendar numbers at 16 px.
+  - The next-month-from-the-25th opening was tried and reverted.
+- **Status:** tsc, eslint, 307 tests; browser-checked desktop and 375 px. Uncommitted.
+- **Next:** owner runs the sauna migration; commit on the owner's word.
+
+## 2026-11-28 — /pirtis polish: audit fixes, photos, shared spaces, contact
+
+- **Changed:**
+  - **Audit fixes:** Informacija without sauna rows; CIONGO wood price = rate + master (`masterPrice`); panel order from DB; `metaTitle`; wording; "prie Kauno".
+  - **Photos:** 7 new WebP photos (gallery 16, panoramic card 8).
+  - **Shared spaces:** first card `SAUNA_SHARED_SPACE` via shared `RoomCard`; birthday FAQ.
+  - **Contact and data:** `SAUNA_CONTACT` phone +370 640 57 504; 25-guest line in `20261128130000_sauna_names.sql`; "ežer…" removed from that migration and `seed.sql`.
+  - **Icons:** Lucide flame (`flame-icon.tsx`), leaf, sun-horizon; start-time chips 36 px with a 44 px tap area.
+- **Status:** tsc, eslint, 307 tests; browser-checked. Uncommitted; migration not applied.
+- **Next:** owner runs the sauna migration; sauna reviews; commit on the owner's word.
+
+## 2026-11-28 — Picked private-hire day fills the sauna booking form
+
+- **Changed:** new `components/services/schedule-request.tsx`; `LiveActivityProvider` provides it; `BookingFlow` remounts `ReservationFlow` on a request; `ReservationFlow.initialSaunaVenue`; `SaunaServiceBooking.initialMode` / `initialVenueId`; the schedule calls `requestDay`. Docs: ADR-0145, changelog, catalog, status.
+- **Status:** tsc, eslint, 304 tests; browser-checked. Uncommitted.
+- **Next:** commit on the owner's word.
+
+## 2026-11-28 — Sauna names, no "ežeras", schedule switch
+
+- **Changed:**
+  - **Sauna names:** "Lietuviška malkinė pirtis" / "Panoraminė elektrinė pirtis" in all copy and CIONGO; migration `20261128130000_sauna_names.sql` (the DB already shows the names).
+  - **No "ežeras":** all 53 mentions replaced with vanduo / vandens telkinys; added the water-quality fact.
+  - **Schedule:** `SaunaServiceSchedule` has the "Privati pirtis / Pirties seansai" switch.
+  - Docs.
+- **Status:** tsc, eslint, 304 tests; browser-checked. Uncommitted.
+- **Next:** owner confirms 25 guests for the wood-fired sauna; maybe pass the picked day into the booking form.
+
+## 2026-11-28 — /pirtis: two saunas, SEO copy, new photos
+
+- **Changed:** new `components/services/sauna-rooms.tsx` + `sauna-rooms-content.ts`; `ServicePage` `rooms` prop and "Pirtys" section; `app/[service]/page.tsx` passes it for /pirtis; pirtis copy (title, meta, summary, description, facts, FAQ) in `service-content.ts`; `SERVICE_GALLERY.sauna` with 4 new photos (`public/landing/lietuviska-pirtis-*.webp`). Docs: changelog, catalog, status.
+- **Status:** tsc, eslint, 304 tests; browser-checked at 1283 / 375 px. Uncommitted.
+- **Next:** owner runs the sauna SQL (names, descriptions, capacity); decide whether the CIONGO packages should say "lietuviška / panoraminė".
+
+## 2026-11-28 — Quad tour calendar to 1 May 2027
+
+- **Changed:** `lib/quads.ts` (`QUAD_TOUR_BOOK_UNTIL`, `quadTourLastDay`); `lib/data/public.ts` (quad window to 1 May, `quad_taken` in 60-day chunks); `lib/data/ciongo.ts` (5 / max first, 6–10 only where needed, pool of 4); CIONGO panel calendar ends 1 May; test.
+- **Status:** tsc, eslint, 304 tests; browser-checked. Uncommitted.
+- **Next:** commit; move the end date when the season changes.
+
+## 2026-11-28 — CIONGO booked days read from their public calendar
+
+- **Changed:** new `lib/ciongo-availability.ts` (+ test), `lib/data/ciongo.ts`, `QuadPageData.partnerFree` (`public-types.ts`, `public.ts`), `quadTourSlots` cap. Docs: ADR-0144, changelog, utils, status.
+- **Status:** tsc, eslint, 303 tests; browser-checked against ciongo.lt (December matches). Uncommitted.
+- **Next:** commit; ask CIONGO for API access / iCal to replace it.
+
+## 2026-11-28 — Quad tours: two days' notice; CIONGO sync researched
+
+- **Changed:** `lib/quads.ts` (`QUAD_TOUR_LEAD_DAYS`, `quadTourFirstDay`), `quad-tour-plan.ts` (no starts before it), CIONGO panel calendar + note, `DateField` `firstDayLabel`, `app/actions/quads.ts` (`quad_lead_days` message), new migration `20261128120000_quad_tour_lead_days.sql`, test. Docs: ADR-0143, changelog, utils, status.
+- **Research:** ciongo.lt is Odoo (shop + Appointments, MIDI = appointment 10, 20 quads in Poderiškiai). Sync needs their API user or a calendar feed.
+- **Status:** tsc, eslint, 299 tests; browser-checked. Uncommitted; migration not applied.
+- **Next:** owner asks CIONGO for Odoo access / iCal; runs both quad migrations.
+
 ## 2026-11-28 — CIONGO page: price order, Individualus paketas, SEO copy
 
 - **Changed:**

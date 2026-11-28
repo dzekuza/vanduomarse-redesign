@@ -1,4 +1,5 @@
 import "server-only";
+import { getCiongoFreeQuads } from "@/lib/data/ciongo";
 import { cache } from "react";
 import type { Sauna } from "@/lib/sauna";
 import type { SaunaProgram } from "@/lib/sauna-programs";
@@ -30,7 +31,7 @@ import type {
   QuadPageData,
   SaunaPageData,
 } from "./public-types";
-import { QUAD_DAYS, type QuadTaken } from "@/lib/quads";
+import { QUAD_DAYS, quadTourLastDay, type QuadTaken } from "@/lib/quads";
 import {
   CELEBRATION_WINDOW_DAYS,
   EVENTS_WINDOW_DAYS,
@@ -74,6 +75,19 @@ function must<T>(
   if (res.error || res.data === null)
     throw new Error(`${what}: ${res.error?.message ?? "no data"}`);
   return res.data;
+}
+
+/** Longest span (days after the first) `quad_taken` accepts in one call. */
+const QUAD_TAKEN_MAX_SPAN = 59;
+
+/** Splits from…to (yyyy-mm-dd, inclusive) into pieces of at most `span` days after their first day. */
+function dayChunks(from: string, to: string, span: number): [string, string][] {
+  const chunks: [string, string][] = [];
+  for (let start = from; start <= to; start = addDays(start, span + 1)) {
+    const end = addDays(start, span);
+    chunks.push([start, end < to ? end : to]);
+  }
+  return chunks;
 }
 
 /** Busy ranges can exceed Supabase's response limit. Callers order by a unique row key. */
@@ -483,12 +497,14 @@ export async function getQuadPageData(
   const supabase = createPublicClient();
   const now = availabilityWindow?.now ?? new Date();
   const today = todayKey(now);
-  const last = addDays(
+  // Tours are requested up to QUAD_TOUR_BOOK_UNTIL, so availability (ours and CIONGO's) is loaded at least that far.
+  const last = quadTourLastDay(addDays(
     today,
     availabilityWindow ? availabilityWindow.days - 1 : QUAD_DAYS,
-  );
-
-  const [types, settings, taken, tours, routes, accessories] =
+  ));
+  const partnerDays: string[] = [];
+  for (let day = today; day <= last; day = addDays(day, 1)) partnerDays.push(day);
+  const [types, settings, taken, tours, routes, accessories, partnerFree] =
     await Promise.all([
       supabase
         .from("quad_types")
@@ -496,20 +512,25 @@ export async function getQuadPageData(
         .eq("active", true)
         .order("sort_order"),
       supabase.from("quad_settings").select("*").single(),
-      readAvailabilityRows(
-        (from, to) =>
-          supabase
-            .rpc(
-              "quad_taken",
-              { p_from: today, p_to: last },
-              { count: "exact" },
-            )
-            .order("day")
-            .order("hour")
-            .order("quad_type_id")
-            .range(from, to),
-        "Quad availability",
-      ),
+      // `quad_taken` reads at most 60 days per call; the tour calendar runs further (QUAD_TOUR_BOOK_UNTIL).
+      Promise.all(
+        dayChunks(today, last, QUAD_TAKEN_MAX_SPAN).map(([chunkFrom, chunkTo]) =>
+          readAvailabilityRows(
+            (from, to) =>
+              supabase
+                .rpc(
+                  "quad_taken",
+                  { p_from: chunkFrom, p_to: chunkTo },
+                  { count: "exact" },
+                )
+                .order("day")
+                .order("hour")
+                .order("quad_type_id")
+                .range(from, to),
+            "Quad availability",
+          ),
+        ),
+      ).then((chunks) => chunks.flat()),
       supabase
         .from("events")
         .select("*")
@@ -533,6 +554,7 @@ export async function getQuadPageData(
         .eq("active", true)
         .order("sort_order")
         .order("id"),
+      getCiongoFreeQuads(partnerDays),
     ]);
 
   const takenMap: QuadTaken = {};
@@ -549,6 +571,7 @@ export async function getQuadPageData(
     tourAccessories: must(accessories, "Quad tour accessories").map(
       toQuadTourAccessory,
     ),
+    partnerFree,
     tours: must(tours, "Quad tours").map((e) => ({
       key: e.id,
       title: e.title,

@@ -22,8 +22,8 @@ export function CiongoPriceLines({ pkg, sources }: { pkg: CiongoPackage; sources
   const finnish = ciongoSaunaPrice("suomiska", people, sources, null, pkg.weekend);
   const wood = ciongoSaunaPrice("malkine", people, sources, null, pkg.weekend);
   const saunaText = sauna === "malkine"
-    ? `Malkinė su pirtininku ${wood ? formatMoney(wood) : ""}${finnish ? ` arba suomiška ${formatMoney(finnish)}` : ""}`
-    : `Suomiška ${finnish ? formatMoney(finnish) : ""}${wood ? ` arba malkinė su pirtininku ${formatMoney(wood)}` : ""}`;
+    ? `Lietuviška malkinė su pirtininku ${wood ? formatMoney(wood) : ""}${finnish ? ` arba panoraminė elektrinė ${formatMoney(finnish)}` : ""}`
+    : `Panoraminė elektrinė ${finnish ? formatMoney(finnish) : ""}${wood ? ` arba lietuviška malkinė su pirtininku ${formatMoney(wood)}` : ""}`;
 
   return (
     <ul className="space-y-2.5">

@@ -1,3 +1,4 @@
+import { SaunaRooms } from "@/components/services/sauna-rooms";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CelebrationCalculator } from "@/components/calculator/celebration-calculator";
@@ -52,8 +53,8 @@ const VIEW_KIND: Partial<Record<string, ActivityKind>> = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { service } = await params;
   if (!isServiceSlug(service) || (await isServicePageHidden(service))) notFound();
-  const { copy: { title, summary, description, metaDescription: custom, service: id } } = await getServicePageContent(service);
-  return pageMetadata({ title, description: custom ?? metaDescription([summary, description]), path: `/${service}`, image: SERVICE_OG_IMAGES[id] ?? { url: SERVICES[id].photo, alt: SERVICES[id].alt } });
+  const { copy: { title, metaTitle, summary, description, metaDescription: custom, service: id } } = await getServicePageContent(service);
+  return pageMetadata({ title: metaTitle ?? title, description: custom ?? metaDescription([summary, description]), path: `/${service}`, image: SERVICE_OG_IMAGES[id] ?? { url: SERVICES[id].photo, alt: SERVICES[id].alt } });
 }
 
 export default async function ActivityPage({ params }: Props) {
@@ -96,6 +97,7 @@ export default async function ActivityPage({ params }: Props) {
           <ServicePage
             slug={service}
             sauna={activity === "pirtis" ? sauna : undefined}
+            rooms={activity === "pirtis" ? <SaunaRooms saunas={sauna.saunas} /> : undefined}
             stayTypes={activity === "nakvyne" ? cabin.stayTypes : undefined}
             photos={photos}
             booking={<LiveBooking activity={activity} payments={paymentsEnabled()} />}

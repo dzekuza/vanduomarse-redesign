@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CIONGO_PACKAGES, ciongoDefaultRuns, ciongoEstimate, ciongoFromPrice, ciongoOptionalItems, ciongoPackage, ciongoPackagesByPrice, ciongoPeopleRange, ciongoQuadRange, type CiongoPriceSources } from "./ciongo-packages";
+import { CIONGO_PACKAGES, ciongoDefaultRuns, ciongoEstimate, ciongoSaunaPrice, ciongoFromPrice, ciongoOptionalItems, ciongoPackage, ciongoPackagesByPrice, ciongoPeopleRange, ciongoQuadRange, type CiongoPriceSources } from "./ciongo-packages";
 import type { QuadTourRoute } from "./quads";
 import type { SaunaRates } from "./sauna";
 
@@ -10,7 +10,7 @@ const route = {
 const rates = (weekday: number, weekend: number): SaunaRates => ({
   weekdayPrices: { 3: weekday }, weekendPrices: { 3: weekend }, includedGuests: 10, extraGuestFee: 15, turnaroundHours: 1, maxParty: 20, minHours: 2, maxHours: 12, openHour: 10, closeHour: 22,
 } as SaunaRates);
-const sources: CiongoPriceSources = { route, saunas: { suomiska: rates(210, 270), malkine: rates(270, 350) } };
+const sources: CiongoPriceSources = { route, saunas: { suomiska: rates(210, 270), malkine: rates(270, 350) }, masterPrice: 250 };
 const pkg = (id: string) => ciongoPackage(id)!;
 
 describe("CIONGO packages", () => {
@@ -54,7 +54,7 @@ describe("CIONGO packages", () => {
 
   it("prices Mergvakaris from the wood-fired sauna and Draugų savaitgalis at the weekend rate", () => {
     expect(pkg("mergvakaris").sauna).toBe("malkine");
-    expect(ciongoFromPrice(pkg("mergvakaris"), sources).min - ciongoFromPrice(pkg("adrenalinas-ir-pirtis"), sources).min).toBe(530 - 210);
+    expect(ciongoFromPrice(pkg("mergvakaris"), sources).min - ciongoFromPrice(pkg("adrenalinas-ir-pirtis"), sources).min).toBe(270 + 250 - 210);
     const weekend = ciongoEstimate(pkg("draugu-savaitgalis"), { people: 10, sauna: "suomiska", overnight: false, day: null }, sources);
     expect(weekend.lines.find(({ id }) => id === "pirtis")?.amount).toEqual({ min: 270, max: 270 });
   });
@@ -90,9 +90,9 @@ describe("CIONGO packages", () => {
     expect(ciongoEstimate(pkg("adrenalinas-ir-pirtis"), { ...base, day: null }, sources).total).toEqual({ min: 1530, max: 1590 });
   });
 
-  it("uses the sheet's wood-fired sauna with a sauna master: 530 € / 600 €", () => {
+  it("prices the wood-fired sauna as its own 3-hour rate plus the sauna master, like /pirtis: 520 € / 600 €", () => {
     const line = (day: string) => ciongoEstimate(pkg("komandos-diena"), { people: 10, sauna: "malkine", overnight: false, day }, sources).lines.find(({ id }) => id === "pirtis");
-    expect(line("2026-12-01")?.amount).toEqual({ min: 530, max: 530 });
+    expect(line("2026-12-01")?.amount).toEqual({ min: 520, max: 520 });
     expect(line("2026-12-06")?.amount).toEqual({ min: 600, max: 600 });
   });
 
@@ -128,5 +128,10 @@ describe("CIONGO packages", () => {
 
   it("shows a 'from' price for the sheet's group", () => {
     expect(ciongoFromPrice(pkg("adrenalinas-ir-pirtis"), sources).min).toBe(1530);
+  });
+
+  it("leaves the wood-fired sauna out when no sauna master is offered", () => {
+    expect(ciongoSaunaPrice("malkine", 10, { ...sources, masterPrice: null }, "2026-12-01")).toBeNull();
+    expect(ciongoSaunaPrice("suomiska", 10, { ...sources, masterPrice: null }, "2026-12-01")).toEqual({ min: 210, max: 210 });
   });
 });

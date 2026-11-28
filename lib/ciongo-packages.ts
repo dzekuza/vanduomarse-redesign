@@ -6,7 +6,7 @@ import { guestSurcharge, isWeekendDay, type PriceTable, type SaunaRates } from "
  * CIONGO x Vanduo Marse packages (ADR-0142), from the offer sheet the owner sent on 2026-11-27 (Mergvakaris, Draugų savaitgalis and
  * the build-your-own "Individualus paketas" added 2026-11-28).
  * Quads are priced from the live tour route (`quad_tour_routes`) and the Finnish sauna from its `saunas` row;
- * the sheet's own figures (food, dome, cabins, the wood-fired sauna with a sauna master) live here, the one place.
+ * the sheet's own figures (food, dome, cabins) live here, the one place; the wood-fired sauna with a sauna master is its `saunas` rate plus the master's price.
  * Every package is a request to the team (`create_inquiry`), never a booking. All prices include 21% PVM.
  */
 
@@ -18,8 +18,6 @@ export const CIONGO_SAUNA_IDS: Record<CiongoSaunaChoice, string> = { suomiska: "
 /** Hours of sauna in every package. */
 export const CIONGO_SAUNA_HOURS = 3;
 
-/** The wood-fired sauna with a sauna master for 3 hours, Mon-Thu / Fri-Sun, per group (offer sheet). */
-export const CIONGO_WOOD_SAUNA_PRICE = { weekday: 530, weekend: 600 } as const;
 
 /** Cabins for the whole group, EUR per person per night (offer sheet). */
 export const CIONGO_OVERNIGHT_PER_PERSON: Money = { min: 50, max: 60 };
@@ -113,7 +111,7 @@ export interface CiongoPackage {
 
 const range = (min: number, max: number): Money => ({ min, max });
 
-const SAUNA_STEP = "Suomiška pirtis arba malkinė pirtis su pirtininku";
+const SAUNA_STEP = "Panoraminė elektrinė pirtis arba lietuviška malkinė pirtis su pirtininku";
 
 export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
   {
@@ -143,7 +141,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
       { src: "/quads/marse/forest-mud-pair.webp", alt: "Du keturračiai brenda per purvą miške" },
       { src: "/quads/marse/forest-trail-group.webp", alt: "Grupė keturračiais važiuoja rudeniniu miško taku" },
       { src: "/quads/marse/field-dust-pair.webp", alt: "Du keturračiai kelia žemes rudeninėje pievoje" },
-      { src: "/landing/pirtis-02.webp", alt: "Pirties panoraminiai langai su vaizdu į ežerą" },
+      { src: "/landing/pirtis-02.webp", alt: "Pirties panoraminiai langai su vaizdu į vandenį" },
       { src: "/landing/food.webp", alt: "Užkandžiai šventės stalui" },
     ],
   },
@@ -151,7 +149,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     id: "mergvakaris",
     tag: "Mergvakario pramogos",
     title: "Mergvakaris",
-    summary: "Mergvakaris prie ežero netoli Kauno: keturračių turas su gidu, pirties ritualas su pirtininku ir vakarienė terasoje. Mergvakario pramogos merginų kompanijai – nuo nuotykio miške iki ramaus vakaro prie vandens; nakvynė nameliuose pasirinktinai.",
+    summary: "Mergvakaris prie vandens netoli Kauno: keturračių turas su gidu, pirties ritualas su pirtininku ir vakarienė terasoje. Mergvakario pramogos merginų kompanijai – nuo nuotykio miške iki ramaus vakaro prie vandens; nakvynė nameliuose pasirinktinai.",
     tileSummary: "Keturračiai, pirties ritualas ir vakarienė terasoje.",
     basePeople: 10,
     nights: 1,
@@ -167,14 +165,14 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     // Draft program for the hen party; the owner will refine it with the team.
     program: [
       { time: "14:00–16:00", title: "Keturračiai", note: "Turas su gidu; galima važiuoti po dvi" },
-      { time: "16:00–19:00", title: "Pirties ritualas", note: "Malkinė pirtis su pirtininku arba privati suomiška pirtis" },
-      { time: "Nuo 19:00", title: "Vakarienė terasoje", note: "Užkandžiai, gėrimai ir laikas šventei prie ežero" },
+      { time: "16:00–19:00", title: "Pirties ritualas", note: "Lietuviška malkinė pirtis su pirtininku arba panoraminė elektrinė pirtis" },
+      { time: "Nuo 19:00", title: "Vakarienė terasoje", note: "Užkandžiai, gėrimai ir laikas šventei prie vandens" },
       { time: "Po vakarėlio", title: "Nakvynė · pasirinktinai", note: "Nameliuose visoms dalyvėms" },
     ],
     photos: [
       { src: "/quads/marse/riders-cabins-chat.webp", alt: "Dvi vairuotojos ant keturračių kalbasi prie namelių" },
-      { src: "/quads/marse/riders-start.webp", alt: "Dvi vairuotojos ant keturračių prie ežero prieš turą" },
-      { src: "/landing/pirtis-03.webp", alt: "Pirties gultai ir krosnis prie lango į ežerą" },
+      { src: "/quads/marse/riders-start.webp", alt: "Dvi vairuotojos ant keturračių prie vandens prieš turą" },
+      { src: "/landing/pirtis-03.webp", alt: "Pirties gultai ir krosnis prie lango į vandenį" },
       { src: "/landing/nameliai-terasa-prie-vandens.webp", alt: "Namelio terasa prie vandens" },
       { src: "/landing/nameliai-miegamasis.webp", alt: "Dvigulė lova šviesiame namelio miegamajame" },
     ],
@@ -183,7 +181,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     id: "svesk-su-veiksmu",
     tag: "Gimtadienio šventė",
     title: "Gimtadienis",
-    summary: "Gimtadienio šventė su keturračiais prie Kauno: CIONGO keturračių turas su gidu miške, privati pirtis ir vakarienė terasoje prie ežero. Gimtadienio idėja suaugusiems ir draugų kompanijai; nakvynė nameliuose pasirinktinai.",
+    summary: "Gimtadienio šventė su keturračiais prie Kauno: CIONGO keturračių turas su gidu miške, privati pirtis ir vakarienė terasoje prie vandens. Gimtadienio idėja suaugusiems ir draugų kompanijai; nakvynė nameliuose pasirinktinai.",
     tileSummary: "Keturračiai, pirtis ir vakarienė.",
     basePeople: 10,
     nights: 1,
@@ -203,7 +201,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     ],
     photos: [
       { src: "/quads/marse/dust-headlights.webp", alt: "Keturratis įjungtais žibintais kelia dulkes miške" },
-      { src: "/quads/marse/lake-drift.webp", alt: "Keturratis sukasi pievoje prie ežero ir namelių" },
+      { src: "/quads/marse/lake-drift.webp", alt: "Keturratis sukasi pievoje prie vandens ir namelių" },
       { src: "/quads/marse/meadow-ride.webp", alt: "Keturratis važiuoja pieva, fone nameliai" },
       { src: "/landing/pirtis-01.webp", alt: "Apšviesta Vanduo Marse pirtis vakare" },
       { src: "/landing/food.webp", alt: "Užkandžiai šventės stalui" },
@@ -232,7 +230,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
       { time: "15:00–18:00", title: "Pirtis ir poilsis", note: SAUNA_STEP },
     ],
     photos: [
-      { src: "/quads/marse/group-lineup.webp", alt: "Grupė prie keturračių eilės prie ežero" },
+      { src: "/quads/marse/group-lineup.webp", alt: "Grupė prie keturračių eilės prie vandens" },
       { src: "/quads/marse/fleet-walk.webp", alt: "Dalyviai eina prie keturračių eilės prieš turą" },
       { src: "/quads/marse/field-drift.webp", alt: "Loncin keturratis pievoje taško žemes" },
       { src: "/landing/dome.webp", alt: "Kupolas, paruoštas renginiui" },
@@ -267,7 +265,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
       { src: "/quads/marse/fleet-row.webp", alt: "Keturračių eilė pievoje įjungtais žibintais" },
       { src: "/landing/night.webp", alt: "Vakarėlio muzika ir šviesos Vanduo Marse" },
       { src: "/landing/dome.webp", alt: "Kupolas, paruoštas renginiui" },
-      { src: "/quads/marse/park-aerial.webp", alt: "Vanduo Marse ežeras, pieva ir nameliai iš viršaus" },
+      { src: "/quads/marse/park-aerial.webp", alt: "Vanduo Marse vandens telkinys, pieva ir nameliai iš viršaus" },
       { src: "/landing/food.webp", alt: "Užkandžiai šventės stalui" },
     ],
   },
@@ -275,7 +273,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     id: "draugu-savaitgalis",
     tag: "Savaitgalis su draugais",
     title: "Draugų savaitgalis",
-    summary: "Savaitgalio išvyka su draugais prie Kauno: dvi naktys nameliuose prie ežero, CIONGO keturračių turas su gidu, pirtis ir vakarienė terasoje. Idėja savaitgaliui, kai norisi ir nuotykio, ir poilsio gamtoje.",
+    summary: "Savaitgalio išvyka su draugais prie Kauno: dvi naktys nameliuose prie vandens, CIONGO keturračių turas su gidu, pirtis ir vakarienė terasoje. Idėja savaitgaliui, kai norisi ir nuotykio, ir poilsio gamtoje.",
     tileSummary: "Dvi naktys nameliuose, keturračiai, pirtis ir vakarienė.",
     basePeople: 10,
     nights: 2,
@@ -289,25 +287,25 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     overnight: "included",
     saunaStart: 16,
     program: [
-      { day: "Penktadienis", time: "Nuo 17:00", title: "Atvykimas ir įsikūrimas", note: "Nameliai prie ežero visai grupei" },
+      { day: "Penktadienis", time: "Nuo 17:00", title: "Atvykimas ir įsikūrimas", note: "Nameliai prie vandens visai grupei" },
       { day: "Šeštadienis", time: "13:00–15:00", title: "Keturračiai", note: "Turas su gidu miške" },
       { day: "Šeštadienis", time: "16:00–19:00", title: "Pirtis", note: SAUNA_STEP },
-      { day: "Šeštadienis", time: "Nuo 19:00", title: "Vakarienė terasoje", note: "Laikas kartu prie ežero" },
+      { day: "Šeštadienis", time: "Nuo 19:00", title: "Vakarienė terasoje", note: "Laikas kartu prie vandens" },
       { day: "Sekmadienis", time: "Iki 12:00", title: "Ramus rytas ir išvykimas" },
     ],
     photos: [
-      { src: "/quads/marse/riders-start.webp", alt: "Dvi vairuotojos ant keturračių prie ežero prieš turą" },
+      { src: "/quads/marse/riders-start.webp", alt: "Dvi vairuotojos ant keturračių prie vandens prieš turą" },
       { src: "/quads/marse/quad-meadow.webp", alt: "Keturratis su šalmu ant sėdynės pievoje prie namelių" },
       { src: "/landing/nameliai-terasa-ir-kambarys.webp", alt: "Namelio terasa ir kambarys" },
       { src: "/landing/pirtis-04.webp", alt: "Vanduo Marse pirtis" },
-      { src: "/landing/nameliai-vaizdas-nuo-terasos.webp", alt: "Vaizdas į ežerą nuo namelio terasos" },
+      { src: "/landing/nameliai-vaizdas-nuo-terasos.webp", alt: "Vaizdas į vandenį nuo namelio terasos" },
     ],
   },
   {
     id: "sudek-pats",
     tag: "Pagal jūsų norus",
     title: "Individualus paketas",
-    summary: "Nerandi tinkamo paketo? Užsisakyk CIONGO keturračių turą su gidu ir pridėk tai, ko reikia jūsų grupei: suomišką ar malkinę pirtį su pirtininku, vakarienę ar nakvynę nameliuose prie ežero.",
+    summary: "Nerandi tinkamo paketo? Užsisakyk CIONGO keturračių turą su gidu ir pridėk tai, ko reikia jūsų grupei: panoraminę elektrinę ar lietuvišką malkinę pirtį su pirtininku, vakarienę ar nakvynę nameliuose prie vandens.",
     tileSummary: "Keturračiai ir tai, ko norite: pirtis, vakarienė, nakvynė.",
     basePeople: 10,
     nights: 1,
@@ -325,7 +323,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
       { src: "/quads/marse/forest-charge.webp", alt: "Keturratis veržiasi miško takeliu pro šakas" },
       { src: "/quads/marse/quads-cabins-field.webp", alt: "Keturračiai pievoje, fone nameliai prie vandens" },
       { src: "/quads/marse/field-splash.webp", alt: "Vairuotojas mėlyna striuke pievoje taško žemes" },
-      { src: "/landing/pirtis-02.webp", alt: "Pirties panoraminiai langai su vaizdu į ežerą" },
+      { src: "/landing/pirtis-02.webp", alt: "Pirties panoraminiai langai su vaizdu į vandenį" },
       { src: "/landing/nameliai-isore.webp", alt: "Nameliai prie vandens" },
     ],
   },
@@ -335,10 +333,12 @@ export function ciongoPackage(id: string | null | undefined): CiongoPackage | nu
   return CIONGO_PACKAGES.find((pkg) => pkg.id === id) ?? null;
 }
 
-/** What prices a package live: the tour route and the two saunas (null when not offered right now). */
+/** What prices a package live: the tour route, the two saunas (null when not offered right now) and the sauna master. */
 export interface CiongoPriceSources {
   route: QuadTourRoute | null;
   saunas: Partial<Record<CiongoSaunaChoice, SaunaRates>>;
+  /** The sauna master's price per booking (the cheapest active one); the wood-fired sauna is always with one. Null when none is offered. */
+  masterPrice: number | null;
 }
 
 export interface CiongoChoice {
@@ -383,9 +383,12 @@ function tablePrice(table: PriceTable, hours: number): number | null {
 export function ciongoSaunaPrice(choice: CiongoSaunaChoice, people: number, sources: CiongoPriceSources, day: string | null, weekendOnly = false): Money | null {
   const rates = sources.saunas[choice];
   if (!rates) return null;
-  const extra = guestSurcharge(Math.min(people, rates.maxParty || people), rates);
-  const weekday = choice === "malkine" ? CIONGO_WOOD_SAUNA_PRICE.weekday : tablePrice(rates.weekdayPrices, CIONGO_SAUNA_HOURS);
-  const weekend = choice === "malkine" ? CIONGO_WOOD_SAUNA_PRICE.weekend : tablePrice(rates.weekendPrices, CIONGO_SAUNA_HOURS);
+  // The wood-fired sauna comes with a sauna master: its own 3-hour rate (as on /pirtis) plus the master's price.
+  const master = choice === "malkine" ? sources.masterPrice : 0;
+  if (master === null) return null;
+  const extra = guestSurcharge(Math.min(people, rates.maxParty || people), rates) + master;
+  const weekday = tablePrice(rates.weekdayPrices, CIONGO_SAUNA_HOURS);
+  const weekend = tablePrice(rates.weekendPrices, CIONGO_SAUNA_HOURS);
   if (weekday === null || weekend === null) return null;
   if (day) return isWeekendDay(day) ? range(weekend + extra, weekend + extra) : range(weekday + extra, weekday + extra);
   if (weekendOnly) return range(weekend + extra, weekend + extra);
@@ -393,8 +396,8 @@ export function ciongoSaunaPrice(choice: CiongoSaunaChoice, people: number, sour
 }
 
 export const CIONGO_SAUNA_LABEL: Record<CiongoSaunaChoice, { title: string; note: string }> = {
-  suomiska: { title: "Privati suomiška pirtis · 3 val.", note: "Be pirtininko." },
-  malkine: { title: "Malkinė pirtis su pirtininku · 3 val.", note: "Pirtininkas veda programą." },
+  suomiska: { title: "Panoraminė elektrinė pirtis · 3 val.", note: "Privati, be pirtininko." },
+  malkine: { title: "Lietuviška malkinė pirtis su pirtininku · 3 val.", note: "Pirtininkas veda programą." },
 };
 
 /** The key of an optional item in `CiongoChoice.extras`. */
@@ -407,7 +410,7 @@ export function ciongoItemKey(item: PackageItem): string | null {
 export function ciongoOptionalItems(pkg: CiongoPackage): { key: string; title: string; note: string; priceLabel: string }[] {
   return pkg.items.flatMap((item) => {
     if (!("optional" in item) || !item.optional) return [];
-    if (item.kind === "sauna") return [{ key: CIONGO_SAUNA_KEY, title: "Pirtis", note: `${CIONGO_SAUNA_HOURS} val. suomiška arba malkinė su pirtininku`, priceLabel: "" }];
+    if (item.kind === "sauna") return [{ key: CIONGO_SAUNA_KEY, title: "Pirtis", note: `${CIONGO_SAUNA_HOURS} val. panoraminė elektrinė arba lietuviška malkinė su pirtininku`, priceLabel: "" }];
     if (item.kind !== "group" && item.kind !== "perPerson") return [];
     const amount = item.price.min === item.price.max ? `${item.price.min}` : `${item.price.min}–${item.price.max}`;
     return [{ key: item.id, title: item.title, note: item.note, priceLabel: `${amount} €${item.kind === "perPerson" ? " žmogui" : " grupei"}` }];
