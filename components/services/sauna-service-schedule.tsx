@@ -48,7 +48,9 @@ function PrivateDayIndicator({ saunas }: { saunas: { id: string; free: boolean }
           <span key={id} className={`flex items-center justify-center gap-0.5 text-calendar-status font-bold ${free ? "text-availability-open" : "text-rust-ink"}`}>
             <Mark size={12} weight="bold" aria-hidden className="shrink-0" />
             {mark ? <span className="hidden @[6.5rem]:inline">{mark.short}</span> : null}
-            <span>{free ? "Laisva" : "Užimta"}</span>
+            {/* Phone-width cells can't fit the word: 1 = free, 0 = booked (the day button's label says it in full). */}
+            <span className="hidden @[3.5rem]:inline">{free ? "Laisva" : "Užimta"}</span>
+            <span className="@[3.5rem]:hidden">{free ? 1 : 0}</span>
           </span>
         );
       })}

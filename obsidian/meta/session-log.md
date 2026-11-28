@@ -1,3 +1,8 @@
+## 2026-11-28 — Private-hire day cells: 1 / 0 on phones
+
+- **Changed:** `PrivateDayIndicator` shows "1" / "0" instead of "Laisva" / "Užimta" in cells under 56 px (container query), so the word no longer overflows on phones.
+- **Status:** tsc; browser-checked at 375 and 768 px. Uncommitted.
+
 ## 2026-11-28 — /pirtis card buttons on phones
 
 - **Changed:** new `BookRoomButton` replaces the `#rezervuoti` links on the sauna cards (preselects the sauna via `requestVenue`, then scrolls). `scrollToBooking()` waits 50 ms for the form to re-render and uses the CSS scroll-behavior; the step-lock reminder scrolls the same way.

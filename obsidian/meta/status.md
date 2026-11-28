@@ -7,7 +7,7 @@ updated: 2026-11-28
 
 **Committed 2026-11-28 on `copy/anchor-pramogos`: `48a0eb2b2` (sauna page, CIONGO sync, quad notice, no "ežeras"), on top of `4faa5efc6`; not pushed. Migrations `20261127140000`, `20261128120000`, `20261128130000` still to be run by the owner.**
 
-**Uncommitted after that (2026-11-28):** the /pirtis card "Rezervuoti …" buttons work on phones (`BookRoomButton`: preselects the sauna, scrolls to the panel); the step-lock hint scrolls into view. Browser-checked at 375 px.
+**After that (2026-11-28):** the /pirtis card "Rezervuoti …" buttons work on phones (committed `2e5f58385`). Uncommitted: the private-hire calendar shows 1 / 0 instead of Laisva / Užimta in phone-width day cells.
 
 **Sauna page, latest (2026-11-28):** "Pirtys" opens with a "Priepirtis ir bendros erdvės" card (same layout as the saunas; four points, birthdays included, the water folded into the lounge point; basketball only in the lead / tags / FAQ), then the two saunas; FAQ has a birthday question. The booking panel shows the month calendar directly (no "Pasirink datą" step, no Juosta / Kalendorius switch). Locked steps show a red hint under the missing step ("Pirmiausia pasirinkite tipą / pirtį"). The next-month-from-the-25th opening was reverted. The Tvarkaraštis calendar has no Juosta / Kalendorius switch either. Next: the owner runs `20261128130000_sauna_names.sql` (25 guests), then commit.
 
