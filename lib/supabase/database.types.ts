@@ -655,6 +655,7 @@ export type Database = {
           program_id: string | null
           published: boolean
           regular_price: number | null
+          sauna_ids: string[]
           sauna_master_id: string | null
           sold: number
           space_id: string | null
@@ -679,6 +680,7 @@ export type Database = {
           program_id?: string | null
           published?: boolean
           regular_price?: number | null
+          sauna_ids?: string[]
           sauna_master_id?: string | null
           sold?: number
           space_id?: string | null
@@ -703,6 +705,7 @@ export type Database = {
           program_id?: string | null
           published?: boolean
           regular_price?: number | null
+          sauna_ids?: string[]
           sauna_master_id?: string | null
           sold?: number
           space_id?: string | null
@@ -3398,6 +3401,13 @@ export type Database = {
               total: number
             }[]
           }
+      create_staff_sauna_bookings: {
+        Args: { p_bookings: Json }
+        Returns: {
+          id: string
+          reference: string
+        }[]
+      }
       create_stay_booking: {
         Args: {
           p_coupon?: string
