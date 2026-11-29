@@ -1,16 +1,16 @@
-import { freeStartHours, saunaSlice, stayUnitsOn } from "@/lib/admin/occupancy";
+import { freeStartHours, saunaAvailability, stayUnitsOn } from "@/lib/admin/occupancy";
 import type { AdminData, ManagedEvent } from "@/lib/admin/types";
 import type { Sauna } from "@/lib/sauna";
 import type { StayType } from "@/lib/cabin";
 
-export type BookingOptionsSource = Pick<AdminData, "events" | "bookings" | "blocks" | "saunas" | "stayTypes" | "externalBlocks">;
+export type BookingOptionsSource = Pick<AdminData, "events" | "programs" | "bookings" | "blocks" | "saunas" | "stayTypes" | "externalBlocks">;
 
 export interface DayOptions {
   /** Events and public sessions that day staff can add tickets to, by start time; `left` null = no limit, 0 = full. */
   events: { event: ManagedEvent; left: number | null }[];
   /** Active cabin and camper types with the units still free for the night; `free` null = no limit. */
   stays: { type: StayType; free: number | null }[];
-  /** Active private saunas with how many start times are still free. */
+  /** Active private saunas with how many start times are still free (public sessions held in a sauna close it, ADR-0144). */
   saunas: { sauna: Sauna; freeStarts: number }[];
 }
 
@@ -33,7 +33,7 @@ export function bookingOptionsOn(date: string, data: BookingOptionsSource): DayO
   const saunas = data.saunas
     .filter((s) => s.active)
     .map((sauna) => {
-      const slice = saunaSlice(data.bookings, data.blocks, sauna.id);
+      const slice = saunaAvailability(data, sauna.id, [date]);
       return { sauna, freeStarts: freeStartHours(slice.bookings, slice.blocks, sauna.rates, date).length };
     });
 

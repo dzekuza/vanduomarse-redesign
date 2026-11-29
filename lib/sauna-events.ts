@@ -31,6 +31,8 @@ export interface SaunaEventData {
   description?: string;
   /** Set for sessions of a sauna program (priced from the program, booked through it). */
   programId: string | null;
+  /** Saunas the session uses (ADR-0144); each is closed to private bookings while it runs and the hour after. */
+  saunaIds: string[];
 }
 
 export interface SaunaEvent extends Omit<SaunaEventData, "date"> {
@@ -47,4 +49,67 @@ export function saunaSessionHref(id: string, page: "pirtis" | "rezervacija" = "p
 /** Sessions in the listing window that still have at least one spot. */
 export function openEventCount(events: readonly { spotsLeft: number }[]): number {
   return events.filter((e) => e.spotsLeft > 0).length;
+}
+
+/** Where sessions ran before they named their saunas (ADR-0144): the last fallback for an old row. */
+export const LEGACY_SESSION_SAUNA_ID = "pirtis-marse";
+
+/** A session with places also blocks private bookings of its saunas this long after it ends (cleaning; live migration session_blocks_private_sauna, ADR-0144). */
+export const SESSION_BUFFER_MINUTES = 60;
+
+/** Longest `events.place` the database takes. */
+export const PLACE_MAX_LENGTH = 80;
+
+interface NamedSauna {
+  id: string;
+  name: string;
+}
+
+const normalizeName = (name: string) => name.trim().toLocaleLowerCase("lt");
+
+/** The venue part of a session's place: "Malkinė pirtis + Suomiška sauna · Jonas" -> "Malkinė pirtis + Suomiška sauna". */
+export const placeVenue = (place: string) => place.split(" · ")[0].trim();
+
+/** The attendant suffix of a place, with its separator (" · Jonas"), or "". */
+export const placeAttendantSuffix = (place?: string) => (place?.includes(" · ") ? ` · ${place.split(" · ").slice(1).join(" · ")}` : "");
+
+/** Saunas named in a place label ("A", "A · attendant", "A + B"), in the saunas' order. */
+export function saunasNamed(place: string, saunas: readonly NamedSauna[]): string[] {
+  const names = new Set(placeVenue(place).split(" + ").map(normalizeName));
+  return saunas.filter((s) => names.has(normalizeName(s.name))).map((s) => s.id);
+}
+
+/**
+ * The saunas a session uses: its `sauna_ids`; for an old row without them, the saunas its place names; failing that the
+ * main sauna, where every session used to run. The database fills `sauna_ids` the same way (ADR-0144).
+ */
+export function sessionSaunaIds(event: { saunaIds?: readonly string[]; place: string }, saunas: readonly NamedSauna[]): string[] {
+  if (event.saunaIds && event.saunaIds.length > 0) return [...new Set(event.saunaIds)];
+  const named = saunasNamed(event.place, saunas);
+  return named.length > 0 ? named : [LEGACY_SESSION_SAUNA_ID];
+}
+
+/**
+ * Readable place of a session in several saunas: "Malkinė pirtis + Suomiška sauna", plus the attendant suffix when
+ * there is one. Too long for the column, it names the first sauna and how many more ("Malkinė pirtis ir dar 2").
+ */
+export function saunaSessionLabel(names: readonly string[], attendantSuffix = ""): string {
+  const venues = names.map((n) => n.trim()).filter(Boolean);
+  const full = `${venues.join(" + ")}${attendantSuffix}`;
+  if (full.length <= PLACE_MAX_LENGTH || venues.length < 2) return full.slice(0, PLACE_MAX_LENGTH);
+  return `${venues[0]} ir dar ${venues.length - 1}${attendantSuffix}`.slice(0, PLACE_MAX_LENGTH);
+}
+
+/**
+ * Whole hours of `day` (yyyy-mm-dd) a session keeps its saunas closed to private bookings: from its start to its end,
+ * plus `bufferMinutes` (the hour after a session with places). Handles a session that runs past midnight.
+ */
+export function sessionBlockedHours(session: { date: string; time: string; minutes: number }, day: string, bufferMinutes = 0): number[] {
+  const start = Number(session.time.slice(0, 2)) * 60 + Number(session.time.slice(3, 5));
+  const end = start + session.minutes + bufferMinutes;
+  const offset = Math.round((Date.parse(day) - Date.parse(session.date)) / 86_400_000) * 1440;
+  const from = Math.max(start, offset);
+  const to = Math.min(end, offset + 1440);
+  if (to <= from) return [];
+  return Array.from({ length: Math.ceil((to - offset) / 60) - Math.floor((from - offset) / 60) }, (_, i) => Math.floor((from - offset) / 60) + i);
 }

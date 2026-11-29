@@ -28,11 +28,15 @@ const eventInput = z.object({
   calendarPrivate: z.boolean().optional(),
   programId: z.string().regex(/^[a-z0-9-]+$/).max(60).optional(),
   saunaMasterId: z.string().min(1).max(60).optional(),
+  /** A sauna session's saunas (ADR-0144); the database checks they exist and fills them from `place` when empty. */
+  saunaIds: z.array(z.string().regex(/^[a-z0-9-]+$/).max(60)).max(20).optional(),
   spaceId: z.string().regex(/^[a-z0-9-]+$/).max(60).optional(),
 })
   // An event in a space books it until it ends, so it needs a length (the database checks the same).
   .refine((event) => event.spaceId === undefined || event.durationMinutes !== undefined)
   .refine((event) => !(event.published && event.calendarPrivate))
+  // A sauna session is held in at least one sauna (the form requires one; an old caller without the field keeps the place rule).
+  .refine((event) => event.category !== "pirtis" || event.saunaIds === undefined || event.saunaIds.length > 0)
   // A sale needs a (lower) price to charge; the database checks the same (events_regular_price_above_price).
   .refine((event) => event.regularPrice === undefined || (event.price !== null && event.regularPrice > event.price));
 
@@ -62,6 +66,8 @@ export async function saveEvent(event: ManagedEvent): Promise<ActionResult> {
     program_id: e.programId ?? null,
     // Only a sauna session has a master; any other category clears it.
     sauna_master_id: e.category === "pirtis" ? (e.saunaMasterId ?? null) : null,
+    // Only a sauna session uses saunas; the database empties them for any other category. Omitted = left as they are.
+    ...(e.saunaIds === undefined ? {} : { sauna_ids: e.category === "pirtis" ? e.saunaIds : [] }),
     // The database refuses a space already hired or used by another event then (23P01 space_taken).
     space_id: e.spaceId ?? null,
   });

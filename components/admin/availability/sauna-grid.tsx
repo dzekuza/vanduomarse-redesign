@@ -3,7 +3,7 @@
 import { CheckSquareIcon, LockSimpleIcon, LockSimpleOpenIcon, PencilSimpleIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useAdmin } from "../admin-store";
-import { SESSION_SAUNA_ID, saunaBookingAt, saunaSessionAt, saunaSlice } from "@/lib/admin/occupancy";
+import { saunaBookingAt, saunaSessionAt, saunaSlice } from "@/lib/admin/occupancy";
 import { formatDay } from "@/lib/admin/format";
 import { formatHour, type Sauna } from "@/lib/sauna";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ interface SaunaGridProps {
   sauna: Sauna;
   days: string[];
   onOpenBooking: (id: string) => void;
-  /** Opens a public session (the main sauna only). */
+  /** Opens a public session held in this sauna. */
   onOpenEvent?: (id: string) => void;
   onCreateBooking: (day: string, hour: number) => void;
 }
@@ -26,7 +26,8 @@ export function SaunaGrid({ sauna, days, onOpenBooking, onOpenEvent, onCreateBoo
   const admin = useAdmin();
   const { bookings, blocks } = saunaSlice(admin.bookings, admin.blocks, sauna.id);
   const { openHour, closeHour } = sauna.rates;
-  const sessionsHere = sauna.id === SESSION_SAUNA_ID;
+  // Public sessions show in every sauna they use (ADR-0144).
+  const inSauna = { id: sauna.id, saunas: admin.saunas };
   const hours = Array.from({ length: closeHour - openHour }, (_, i) => openHour + i);
   const cols = days.length === 1 ? "grid-cols-[4rem_minmax(0,1fr)]" : "grid-cols-[4rem_repeat(7,minmax(0,1fr))]";
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -46,7 +47,7 @@ export function SaunaGrid({ sauna, days, onOpenBooking, onOpenEvent, onCreateBoo
       const hour = Number(hourStr);
       return { key, day, hour, blocked: blocks.some((b) => b.date === day && b.hour === hour) };
     })
-    .filter((c) => !saunaBookingAt(bookings, c.day, c.hour) && !(sessionsHere && saunaSessionAt(admin.events, admin.programs, c.day, c.hour)));
+    .filter((c) => !saunaBookingAt(bookings, c.day, c.hour) && !saunaSessionAt(admin.events, admin.programs, c.day, c.hour, inSauna));
 
   const bulkClose = () => {
     selectedCells.filter((c) => !c.blocked).forEach((c) => admin.toggleBlock(sauna.id, c.day, c.hour));
@@ -84,7 +85,7 @@ export function SaunaGrid({ sauna, days, onOpenBooking, onOpenEvent, onCreateBoo
             {days.map((day) => {
               const booking = saunaBookingAt(bookings, day, hour);
               const blocked = blocks.find((b) => b.date === day && b.hour === hour);
-              const session = !booking && sessionsHere ? saunaSessionAt(admin.events, admin.programs, day, hour) : undefined;
+              const session = !booking ? saunaSessionAt(admin.events, admin.programs, day, hour, inSauna) : undefined;
               const key = cellKey(day, hour);
               const isSelected = selected.has(key);
 

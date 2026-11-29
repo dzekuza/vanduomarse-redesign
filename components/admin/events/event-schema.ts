@@ -16,7 +16,8 @@ export const eventSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pasirinkite datą."),
   time: z.string().regex(/^\d{2}:\d{2}$/, "Pasirinkite laiką."),
   durationMinutes: z.string().trim(),
-  place: z.string().trim().min(2, "Nurodykite vietą.").max(80),
+  /** Free text for an event; a sauna session's place is built from its saunas on submit (ADR-0144). */
+  place: z.string().trim().max(80),
   price: optionalAmount,
   /** Sale price ("akcijos kaina"), "" = no sale; must be below `price`. */
   salePrice: optionalAmount,
@@ -29,7 +30,15 @@ export const eventSchema = z.object({
   saunaMasterId: z.string(),
   /** Event space the event books, or "" for none (ADR-0136). */
   spaceId: z.string(),
+  /** A sauna session's saunas (ADR-0144); ignored for other categories. */
+  saunaIds: z.array(z.string()),
 }).refine(
+  ({ category, place }) => category === "pirtis" || place.length >= 2,
+  { path: ["place"], message: "Nurodykite vietą." },
+).refine(
+  ({ category, saunaIds }) => category !== "pirtis" || saunaIds.length > 0,
+  { path: ["saunaIds"], message: "Pasirinkite bent vieną pirtį." },
+).refine(
   // An event in a space books it until it ends, so its length is required.
   ({ spaceId, durationMinutes }) => spaceId === "" || (/^\d+$/.test(durationMinutes) && eventDurationMinutes.safeParse(Number(durationMinutes)).success),
   { path: ["durationMinutes"], message: "Įveskite trukmę minutėmis: tiek laiko erdvė bus užimta." },

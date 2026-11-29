@@ -85,6 +85,7 @@ function SessionCard({ row, quantity, selected, selectedStart, onSelect, onRemov
           <span className={`text-xs ${copy}`}>{row.time}</span>
         </span>
         <span className="mt-2 block text-item font-bold">{row.title}</span>
+        {row.venue ? <span className={`mt-1 block text-xs font-bold ${copy}`}>{row.venue.saunas > 1 ? "Pirtys" : "Pirtis"} · {row.venue.label}</span> : null}
         {row.host ? <span className={`mt-1 block text-xs font-bold ${copy}`}>Pirtininkas · {row.host}</span> : null}
         {row.description ? <span className={`mt-1 block max-w-xl text-xs leading-relaxed ${copy}`}>{row.description}</span> : null}
         <span className={`mt-2 block text-xs ${!active && (blocked || row.mode === "session") ? "text-rust-ink" : copy}`}>{row.seats}</span>

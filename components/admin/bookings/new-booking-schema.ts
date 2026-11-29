@@ -12,7 +12,8 @@ const int = (msg: string) => z.string().trim().regex(/^\d+$/, msg);
 export const newBookingSchema = z
   .object({
     kind: z.enum(["pirtis", "namelis", "kemperis", "renginys"]),
-    saunaId: z.string(),
+    /** The private saunas, in display order; several = one booking per sauna at the same time (ADR-0144). */
+    saunaIds: z.array(z.string()),
     /** The cabin or camper type picked in the first step ("" = the smallest that fits the party). */
     stayTypeId: z.string(),
     /** An event or session to add tickets to (kind "renginys"); `guests` is then the number of people. */
@@ -35,7 +36,7 @@ export const newBookingSchema = z
   })
   .superRefine((v, ctx) => {
     if (v.kind === "pirtis") {
-      if (!v.saunaId) ctx.addIssue({ code: "custom", path: ["saunaId"], message: "Pasirinkite pirtį." });
+      if (v.saunaIds.length === 0) ctx.addIssue({ code: "custom", path: ["saunaIds"], message: "Pasirinkite bent vieną pirtį." });
       if (!v.startHour) ctx.addIssue({ code: "custom", path: ["startHour"], message: "Pasirinkite laisvą laiką." });
       if (!v.hours) ctx.addIssue({ code: "custom", path: ["hours"], message: "Pasirinkite trukmę." });
     } else if (v.kind === "renginys") {

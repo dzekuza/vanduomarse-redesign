@@ -172,6 +172,11 @@ export interface ManagedEvent {
   programId?: string;
   /** Sauna master (pirtininkas, `sauna_masters.id`) leading a public sauna session; unset = "Be pirtininko". */
   saunaMasterId?: string;
+  /**
+   * Saunas a sauna session uses (`events.sauna_ids`, ADR-0144); each is closed to private bookings while it runs. Unset
+   * or empty on an old row: read through `sessionSaunaIds`, which falls back to the sauna its place names.
+   */
+  saunaIds?: string[];
   /** Set for a dated departure of a quad tour product (`quad_tour_routes`); capacity is then in quads. */
   tourRouteId?: string;
   /** Event space (`spaces.id`) this event books for its duration (ADR-0136); unset = no space. */

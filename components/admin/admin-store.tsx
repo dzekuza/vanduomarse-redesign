@@ -10,7 +10,7 @@ import * as siteSettingsActions from "@/app/admin/site-settings-actions";
 import * as staffActions from "@/app/admin/staff-actions";
 import { formatEuro } from "@/lib/coupons";
 import type { LoyaltySettings } from "@/lib/points";
-import type { ActionResult, EventPresetInput, NewBookingInput, NewSpaceBookingInput, SpaceInput, NewEventTicketInput, StaffRentalInput, StaffTourInput } from "@/app/admin/actions";
+import type { ActionResult, EventPresetInput, NewBookingInput, SaunaGroupInput, NewSpaceBookingInput, SpaceInput, NewEventTicketInput, StaffRentalInput, StaffTourInput } from "@/app/admin/actions";
 import type { PermissionId } from "@/lib/admin/permissions";
 import type { RiderProfileInput } from "@/app/admin/actions";
 import type { AdminData, Booking, BookingStatus, InquiryStatus, ManagedEvent, PriceItem, Purchase, PurchasePaymentMethod, QuadRental, Rider, RiderComment, RiderDocument, RidePlan, RiderSession, SpaceBooking, StaffMember, StaffRole, TourTicket } from "@/lib/admin/types";
@@ -388,6 +388,12 @@ function useAdminReducer(initial: AdminData) {
       createBooking: async (input: NewBookingInput) => {
         const result = await actions.createBooking(input);
         if ("data" in result) dispatch({ type: "booking/add", booking: result.data.booking });
+        return result;
+      },
+      /** Several saunas at once (ADR-0144), one booking each; not optimistic either. */
+      createSaunaBookings: async (input: SaunaGroupInput) => {
+        const result = await actions.createSaunaBookings(input);
+        if ("data" in result) for (const booking of result.data.bookings) dispatch({ type: "booking/add", booking });
         return result;
       },
       toggleBlock: (saunaId: string, date: string, hour: number, reason = "Uždaryta") => {

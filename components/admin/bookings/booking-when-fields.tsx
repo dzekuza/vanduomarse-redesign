@@ -3,8 +3,8 @@
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 import { FormField } from "../form-field";
 import type { NewBookingValues } from "./new-booking-schema";
-import { SaunaSelect } from "../sauna/sauna-select";
-import { formatHour, hoursLabel } from "@/lib/sauna";
+import { SaunaMultiPicker } from "../sauna/sauna-multi-picker";
+import { formatHour, hoursLabel, type Sauna } from "@/lib/sauna";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,9 +14,13 @@ interface BookingWhenFieldsProps {
   register: UseFormRegister<NewBookingValues>;
   errors: FieldErrors<NewBookingValues>;
   kind: NewBookingValues["kind"];
-  /** Free sauna starts for the chosen date. */
+  /** Saunas staff can tick (active ones, plus any already ticked). */
+  saunaChoices: readonly Sauna[];
+  /** Free start times on the date per sauna, to show next to each sauna. */
+  freeStartsBySauna: Readonly<Record<string, number>>;
+  /** Free sauna starts for the chosen date (in every ticked sauna). */
   starts: number[];
-  /** Allowed lengths from the chosen start. */
+  /** Allowed lengths from the chosen start (in every ticked sauna). */
   lengths: number[];
   maxGuests: number;
   /** Sauna, date or start changed: dependent selections must be re-picked. */
@@ -25,12 +29,14 @@ interface BookingWhenFieldsProps {
   onStartChange: () => void;
 }
 
-/** Date, then free sauna slot + length, or nights for a stay; plus guests. */
+/** The saunas (one or several at the same time), date, then a free slot + length, or nights for a stay; plus guests. */
 export function BookingWhenFields({
   control,
   register,
   errors,
   kind,
+  saunaChoices,
+  freeStartsBySauna,
   starts,
   lengths,
   maxGuests,
@@ -42,15 +48,26 @@ export function BookingWhenFields({
   return (
     <>
       {sauna ? (
-        <FormField id="nb-sauna" label="Pirtis" error={errors.saunaId?.message} className="sm:col-span-2">
+        <FormField
+          id="nb-sauna"
+          label="Pirtys"
+          error={errors.saunaIds?.message}
+          hint="Kelios pirtys: po vieną rezervaciją kiekvienai, tas pats laikas ir klientas."
+          className="sm:col-span-2"
+        >
           <Controller
             control={control}
-            name="saunaId"
+            name="saunaIds"
             render={({ field }) => (
-              <SaunaSelect
+              <SaunaMultiPicker
                 id="nb-sauna"
+                saunas={saunaChoices}
                 value={field.value}
-                invalid={!!errors.saunaId}
+                invalid={!!errors.saunaIds}
+                detail={(s) => {
+                  const free = freeStartsBySauna[s.id] ?? 0;
+                  return `Iki ${s.rates.maxParty} žm. · ${free === 0 ? "laisvų laikų nėra" : `laisvų pradžių: ${free}`}`;
+                }}
                 onChange={(v) => {
                   field.onChange(v);
                   onSaunaChange();

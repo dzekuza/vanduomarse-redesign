@@ -50,6 +50,7 @@ export function SaunaServiceSessions({ rows, selectedKey, upcoming, quantity, fa
                   active && "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dust",
                   row.blocked && !active && "text-copy")}>
                 <span className="min-w-0 font-bold wrap-anywhere">{row.title}</span>
+                {row.venue ? <span className="min-w-0 text-xs wrap-anywhere">{row.venue.label}</span> : null}
                 <span className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <span className="tabular-nums">{row.time}</span>
                   <span className="font-bold">

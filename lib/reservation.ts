@@ -24,7 +24,7 @@ import {
   sessionPrice,
   type Sauna,
 } from "@/lib/sauna";
-import type { SaunaEventData } from "@/lib/sauna-events";
+import { LEGACY_SESSION_SAUNA_ID, SESSION_BUFFER_MINUTES, sessionBlockedHours, type SaunaEventData } from "@/lib/sauna-events";
 import type { SaunaMaster } from "@/lib/sauna-masters";
 import { durationLabel, programRateLine, sessionPartyPrice, type SaunaProgram } from "@/lib/sauna-programs";
 import { upsellMax, upsellSummary, upsellTotal, type Upsell } from "@/lib/sauna-upsells";
@@ -212,20 +212,22 @@ function sessionMinutes(event: SaunaEventData, program?: SaunaProgram | null): n
   return event.minutes ?? program?.durationMinutes ?? 60;
 }
 
-/** Public sessions occupy the main sauna even when every ticket is sold. */
+/**
+ * Hours of one sauna that are taken on `day`: bookings and closed hours from `sauna_taken`, plus the public sessions held
+ * in it (all of a multi-sauna session's saunas, ADR-0144), which occupy it even when every ticket is sold and for
+ * `SESSION_BUFFER_MINUTES` after. `sauna_taken` already lists those hours; the events are added again in case the
+ * availability RPC lags behind (an older database).
+ */
 function saunaTaken(data: SaunaPageData, saunaId: string, day: string): number[] {
   const taken = data.takenBySauna[saunaId]?.[day] ?? [];
-  if (saunaId !== "pirtis-marse") return taken;
-
-  // Also account for events in the public payload while the availability RPC is being upgraded.
-  const sessionHours = data.events.flatMap((event) => {
-    const minutes = sessionMinutes(event, data.programs.find((program) => program.id === event.programId));
-    const start = startMinute(event.time);
-    if (event.date === day) return spanHours(start, minutes).filter((hour) => hour < 24);
-    const daysSinceStart = Math.round((Date.parse(day) - Date.parse(event.date)) / 86400000);
-    if (daysSinceStart < 1 || start + minutes <= daysSinceStart * 1440) return [];
-    return spanHours(0, Math.min(1440, start + minutes - daysSinceStart * 1440));
-  });
+  const sessionHours = data.events
+    .filter((event) => (event.saunaIds.length ? event.saunaIds : [LEGACY_SESSION_SAUNA_ID]).includes(saunaId))
+    .flatMap((event) => sessionBlockedHours(
+      { date: event.date, time: event.time, minutes: sessionMinutes(event, data.programs.find((program) => program.id === event.programId)) },
+      day,
+      SESSION_BUFFER_MINUTES,
+    ))
+    .filter((hour) => hour < 24);
   return [...taken, ...sessionHours];
 }
 
@@ -283,6 +285,8 @@ export interface SessionRow {
   programId: string | null;
   eventId: string | null;
   host?: string;
+  /** Where a public session is held: its saunas' names ("Malkinė pirtis + Suomiška sauna"), and how many there are. */
+  venue?: { label: string; saunas: number };
   startHours?: number[];
 }
 
@@ -313,6 +317,7 @@ export function sessionRows(data: SaunaPageData, day: string, busy: readonly num
       seats: overlaps ? "Kertasi su jūsų planu" : `Liko vietų: ${event.spotsLeft}${event.capacity ? `/${event.capacity}` : ""}`,
       maxPeople: event.spotsLeft, capacity: event.capacity, programId: event.programId, eventId: event.key,
       host: event.hostName, blocked: overlaps || event.spotsLeft < 1,
+      venue: event.venue ? { label: event.venue, saunas: Math.max(1, event.saunaIds.length) } : undefined,
     });
   }
 

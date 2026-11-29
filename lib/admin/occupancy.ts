@@ -2,13 +2,27 @@ import { parseDay } from "@/lib/admin/format";
 import type { Block, Booking, ExternalBlock, ManagedEvent } from "./types";
 import type { SaunaProgram } from "@/lib/sauna-programs";
 import type { StayType } from "@/lib/cabin";
-import { FULL_DAY_HOURS, dateKey, sessionLengths, type SaunaRates } from "@/lib/sauna";
+import { FULL_DAY_HOURS, dateKey, sessionLengths, type Sauna, type SaunaRates } from "@/lib/sauna";
+import { SESSION_BUFFER_MINUTES, sessionBlockedHours, sessionSaunaIds } from "@/lib/sauna-events";
 
 const active = (b: Booking) => b.status !== "atsaukta";
 
 /** One sauna's bookings and closed hours, for the helpers below. */
 export function saunaSlice(bookings: Booking[], blocks: Block[], saunaId: string) {
   return { bookings: bookings.filter((b) => b.saunaId === saunaId), blocks: blocks.filter((b) => b.saunaId === saunaId) };
+}
+
+/**
+ * One sauna's bookings and closed hours for the availability helpers below, with the hours its public sessions keep it
+ * closed added as closed hours (ADR-0144). `days` limits the session hours to the days asked about.
+ */
+export function saunaAvailability(
+  data: { bookings: Booking[]; blocks: Block[]; events: readonly ManagedEvent[]; programs: readonly SaunaProgram[]; saunas: readonly Pick<Sauna, "id" | "name">[] },
+  saunaId: string,
+  days?: readonly string[],
+) {
+  const slice = saunaSlice(data.bookings, data.blocks, saunaId);
+  return { bookings: slice.bookings, blocks: [...slice.blocks, ...sessionBlocks(data.events, data.programs, data.saunas, saunaId, days)] };
 }
 
 /** The sauna booking covering `hour` on `day`, if any. */
@@ -18,16 +32,57 @@ export function saunaBookingAt(bookings: Booking[], day: string, hour: number): 
   );
 }
 
-/** The sauna the public sessions are held in; they occupy it even when every ticket is sold. */
-export const SESSION_SAUNA_ID = "pirtis-marse";
+/** A sauna as the session helpers need it (id, and name for old sessions that only name it in their place). */
+type NamedSauna = Pick<Sauna, "id" | "name">;
 
-/** The published public sauna session covering `hour` on `day` (same-day part of the session), if any. */
-export function saunaSessionAt(events: readonly ManagedEvent[], programs: readonly SaunaProgram[], day: string, hour: number): ManagedEvent | undefined {
+const sessionMinutesOf = (e: ManagedEvent, programs: readonly SaunaProgram[]) =>
+  e.durationMinutes ?? programs.find((p) => p.id === e.programId)?.durationMinutes ?? 60;
+
+/** Whether a sauna session uses `saunaId` (its `saunaIds`, else the sauna its place names, else the main sauna; ADR-0144). */
+export function sessionUsesSauna(e: ManagedEvent, saunaId: string, saunas: readonly NamedSauna[]): boolean {
+  return sessionSaunaIds(e, saunas).includes(saunaId);
+}
+
+/**
+ * The published public sauna session covering `hour` on `day` (same-day part of the session), if any. With `inSauna`,
+ * only a session held in that sauna counts (a session may use several saunas).
+ */
+export function saunaSessionAt(
+  events: readonly ManagedEvent[],
+  programs: readonly SaunaProgram[],
+  day: string,
+  hour: number,
+  inSauna?: { id: string; saunas: readonly NamedSauna[] },
+): ManagedEvent | undefined {
   return events.find((e) => {
     if (!e.published || e.category !== "pirtis" || e.date !== day) return false;
+    if (inSauna && !sessionUsesSauna(e, inSauna.id, inSauna.saunas)) return false;
     const start = Number(e.time.slice(0, 2)) * 60 + Number(e.time.slice(3, 5));
-    const minutes = e.durationMinutes ?? programs.find((p) => p.id === e.programId)?.durationMinutes ?? 60;
+    const minutes = sessionMinutesOf(e, programs);
     return hour * 60 < start + minutes && (hour + 1) * 60 > start;
+  });
+}
+
+/**
+ * Hours the published sessions keep one sauna closed to private bookings, as closed-hour entries for the availability
+ * helpers below: each session held in it, from start to end, plus `SESSION_BUFFER_MINUTES` after one with places (the
+ * database refuses the same, ADR-0144). Only days within `days` are listed when given.
+ */
+export function sessionBlocks(
+  events: readonly ManagedEvent[],
+  programs: readonly SaunaProgram[],
+  saunas: readonly NamedSauna[],
+  saunaId: string,
+  days?: readonly string[],
+): Block[] {
+  return events.flatMap((e) => {
+    if (!e.published || e.category !== "pirtis" || !sessionUsesSauna(e, saunaId, saunas)) return [];
+    const session = { date: e.date, time: e.time, minutes: sessionMinutesOf(e, programs) };
+    const buffer = e.capacity === null ? 0 : SESSION_BUFFER_MINUTES;
+    const end = Number(e.time.slice(0, 2)) * 60 + Number(e.time.slice(3, 5)) + session.minutes + buffer;
+    return daysFrom(parseDay(e.date), Math.floor((end - 1) / 1440) + 1)
+      .filter((day) => !days || days.includes(day))
+      .flatMap((day) => sessionBlockedHours(session, day, buffer).map((hour) => ({ id: `session-${e.id}-${day}-${hour}`, saunaId, date: day, hour, reason: e.title })));
   });
 }
 

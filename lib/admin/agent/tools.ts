@@ -5,7 +5,7 @@ import { hasPermission, type StaffAccess } from "@/lib/admin/permissions";
 import { loadAdminData } from "@/lib/admin/repository";
 import type { BookingStatus } from "@/lib/admin/types";
 import { pickStayType, stayPrice } from "@/lib/cabin";
-import { SESSION_SAUNA_ID, saunaSessionAt, stayUnitsOn } from "@/lib/admin/occupancy";
+import { sessionBlocks, stayUnitsOn } from "@/lib/admin/occupancy";
 import { maxHoursFrom, sessionPrice, startHours, todayKey, vilniusHour, type Sauna } from "@/lib/sauna";
 import type { Block, Booking, ManagedEvent } from "@/lib/admin/types";
 import type { SaunaProgram } from "@/lib/sauna-programs";
@@ -180,7 +180,7 @@ export interface ToolExecutionResult {
 }
 
 /** Hours of one sauna on a day that cannot start a session: booked, closed by staff, or inside the turnaround around a booking. */
-function takenSaunaHours(bookings: Booking[], blocks: Block[], sauna: Sauna, date: string, events: readonly ManagedEvent[], programs: readonly SaunaProgram[]): number[] {
+function takenSaunaHours(bookings: Booking[], blocks: Block[], sauna: Sauna, date: string, events: readonly ManagedEvent[], programs: readonly SaunaProgram[], saunas: readonly Sauna[]): number[] {
   const turnaround = sauna.rates.turnaroundHours;
   const booked = bookings
     .filter((b) => b.kind === "pirtis" && b.saunaId === sauna.id && b.date === date && b.status !== "atsaukta")
@@ -188,10 +188,8 @@ function takenSaunaHours(bookings: Booking[], blocks: Block[], sauna: Sauna, dat
       const start = b.startHour ?? 0;
       return Array.from({ length: (b.hours ?? 0) + 2 * turnaround }, (_, i) => start - turnaround + i);
     });
-  // Published public sessions occupy the sauna they are held in, even when every ticket is sold.
-  const sessions = sauna.id === SESSION_SAUNA_ID
-    ? Array.from({ length: 24 }, (_, hour) => hour).filter((hour) => saunaSessionAt(events, programs, date, hour))
-    : [];
+  // Published public sessions occupy every sauna they are held in (and the hour after), even when every ticket is sold.
+  const sessions = sessionBlocks(events, programs, saunas, sauna.id, [date]).map((b) => b.hour);
   return [...booked, ...sessions, ...blocks.filter((bl) => bl.saunaId === sauna.id && bl.date === date).map((bl) => bl.hour)];
 }
 
@@ -272,7 +270,7 @@ export async function executeAgentTool(
             .map((b) => `${b.startHour}:00 (${b.hours} val., ${b.customer.name})`);
           const blocked = dayBlocks.filter((bl) => bl.saunaId === sauna.id).map((bl) => `${bl.hour}:00 (${bl.reason})`);
           // Starts that fit: not taken (turnaround included), not already past today, with room for the shortest session.
-          const taken = takenSaunaHours(data.bookings, data.blocks, sauna, date, data.events, data.programs);
+          const taken = takenSaunaHours(data.bookings, data.blocks, sauna, date, data.events, data.programs, data.saunas);
           const pastHour = date === todayKey() ? vilniusHour() : -1;
           const freeStarts = startHours(sauna.rates)
             .filter((h) => h > pastHour)
@@ -367,7 +365,7 @@ export async function executeAgentTool(
         if (args.startHour === undefined || args.hours === undefined || !Number.isInteger(startHour) || startHour < 0 || startHour > 23 || !Number.isInteger(hours) || hours < 1) {
           return { ok: false, summary: "Trūksta pirties pradžios valandos arba trukmės. Paklauskite darbuotojo, kada pradėti ir kiek valandų." };
         }
-        const problem = saunaSlotProblem(matchedSauna, takenSaunaHours(adminData.bookings, adminData.blocks, matchedSauna, date, adminData.events, adminData.programs), date, startHour, hours, guests);
+        const problem = saunaSlotProblem(matchedSauna, takenSaunaHours(adminData.bookings, adminData.blocks, matchedSauna, date, adminData.events, adminData.programs, adminData.saunas), date, startHour, hours, guests);
         if (problem) return { ok: false, summary: `Rezervacija nesukurta: ${problem}` };
         total = sessionPrice(hours, guests, matchedSauna.rates, date);
       } else {
