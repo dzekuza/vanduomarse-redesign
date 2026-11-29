@@ -8,6 +8,7 @@ import { AdminSection } from "../admin-section";
 import { EventDialog } from "../events/event-dialog";
 import { ProgramDialog } from "./program-dialog";
 import { ProgramTile } from "./program-tile";
+import { SaunaSessionHistory } from "./sauna-session-history";
 import { SaunaSessionsList } from "./sauna-sessions-list";
 import type { ManagedEvent } from "@/lib/admin/types";
 import type { SaunaProgram } from "@/lib/sauna-programs";
@@ -17,7 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type Editing = { program?: SaunaProgram } | null;
 
-/** Pirties programos (skirtukas „Programos“) ir jų seansai (skirtukas „Seansai“). */
+/** Pirties seansai (skirtukas „Seansai“), praėję seansai dubliavimui („Istorija“) ir programos („Programos“). */
 export function ProgramsCard() {
   const { programs, events, saveProgram, deleteProgram } = useAdmin();
   const [tab, setTab] = useState("seansai");
@@ -37,6 +38,7 @@ export function ProgramsCard() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <TabsList>
               <TabsTrigger value="seansai" className="min-h-11 px-4">Seansai</TabsTrigger>
+              <TabsTrigger value="istorija" className="min-h-11 px-4">Istorija</TabsTrigger>
               <TabsTrigger value="programos" className="min-h-11 px-4">Programos</TabsTrigger>
             </TabsList>
             {tab === "programos" ? (
@@ -71,6 +73,9 @@ export function ProgramsCard() {
           </TabsContent>
           <TabsContent value="seansai" className="mt-4">
             <SaunaSessionsList onEdit={(event) => setSessionEditing({ event })} onDuplicate={(template) => setSessionEditing({ template })} />
+          </TabsContent>
+          <TabsContent value="istorija" className="mt-4">
+            <SaunaSessionHistory onDuplicate={(template) => setSessionEditing({ template })} />
           </TabsContent>
         </Tabs>
       </div>

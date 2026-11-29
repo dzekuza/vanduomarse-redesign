@@ -11,7 +11,7 @@ import { SaunaMultiPicker } from "../sauna/sauna-multi-picker";
 import { EVENT_CATEGORIES, type EventCategory } from "@/lib/park-events";
 import type { ManagedEvent } from "@/lib/admin/types";
 import { eventWindow, spaceTakenBy } from "@/lib/space-booking";
-import type { Sauna } from "@/lib/sauna";
+import { dateKey, type Sauna } from "@/lib/sauna";
 import { placeAttendantSuffix, saunaSessionLabel, saunaSessionShareHref, sessionSaunaIds } from "@/lib/sauna-events";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -70,7 +70,8 @@ const KIND_COPY: Partial<Record<EventCategory, { nom: string; acc: string; creat
 
 /** Create or edit an event. Remounted per event (key) so defaults reset. */
 export function EventDialog({ open, onOpenChange, event, template, presetCategory, presetDate, presetSpaceId }: EventDialogProps) {
-  const source = event ?? template;
+  // A copy of a past event (e.g. from the sauna session history) starts without a date, so a new one is picked.
+  const source = event ?? (template && template.date < dateKey(new Date()) ? { ...template, date: "" } : template);
   const { saveEvent, programs, saunas, saunaMasters, spaces, spaceBookings, events } = useAdmin();
   const sessionDialog = presetCategory === "pirtis";
   const presetSpace = spaces.find((s) => s.id === presetSpaceId);
