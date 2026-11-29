@@ -3817,10 +3817,6 @@ export type Database = {
         Args: { p_rider_id: string }
         Returns: boolean
       }
-      shared_sauna_session: {
-        Args: { p_id: string }
-        Returns: Database["public"]["Tables"]["events"]["Row"][]
-      }
       sauna_taken: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -3847,6 +3843,42 @@ export type Database = {
       set_purchase_payment: {
         Args: { p_method: string; p_purchase_id: string }
         Returns: boolean
+      }
+      shared_sauna_session: {
+        Args: { p_id: string }
+        Returns: {
+          blurb: string
+          calendar_private: boolean
+          capacity: number | null
+          category: Database["public"]["Enums"]["event_category"]
+          created_at: string
+          date: string
+          description: string
+          duration_minutes: number | null
+          held: number
+          id: string
+          place: string
+          price: number | null
+          program_id: string | null
+          published: boolean
+          regular_price: number | null
+          sauna_ids: string[]
+          sauna_master_id: string | null
+          sold: number
+          space_id: string | null
+          start_time: string
+          template_id: string | null
+          title: string
+          tour_route_id: string | null
+          unlisted: boolean
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "events"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       staff_notify_emails_for: {
         Args: { p_topics: string[] }
