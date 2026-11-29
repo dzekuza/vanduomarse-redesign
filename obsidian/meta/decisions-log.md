@@ -11,6 +11,20 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0152 — Link-only sauna sessions: published, left out of public listings, opened by id
+
+- **Status:** Accepted 2026-11-29. Migration `20261129150000_unlisted_sauna_sessions.sql` applied to the live "Vanduo" project by the owner (SQL editor). Verified with the anon key: `events.unlisted` readable, anon sees 0 unlisted rows, `shared_sauna_session` answers. `database.types.ts` is hand-edited to match (no Supabase connector for this project in that session); regenerate it next time one is connected.
+- **Date:** 2026-11-29
+- **Context:** the owner: "when I create a new seansas, set it as private (not publicly visible) and share the link with friends so they can join/book." The existing "Privatus renginys" (`calendar_private`, ADR-0070) is an unpublished calendar block with no tickets, so it cannot be booked.
+- **Decision:**
+  - **New column `events.unlisted`.** A link-only session is `published = true, unlisted = true`, so everything that makes a session work is unchanged: it blocks its saunas (`sauna_taken`, the publish guard and the booking triggers read `published`), and the ticket RPCs (`create_event_ticket`, `create_program_ticket`, the Stripe reservation path) are security definer and check `published`, so friends book it exactly like a public session.
+  - **Hidden by RLS, not by app filters.** `anon read published events` and `renginiai events read` now require `published and not unlisted` for anyone without an events permission, so every public listing (/pirtis, /rezervacija, /renginiai, /api/availability, /kainos, embeds) drops it without code changes, and the REST API cannot enumerate it. Staff with `renginiai` / `keturraciai` / `apzvalga` still see everything.
+  - **The link is the event's uuid.** `/rezervacija?veikla=pirtis&seansas=<id>` (`saunaSessionShareHref`). `getSaunaPageData(window, sharedSessionId)` calls the new `public.shared_sauna_session(p_id)` (security definer, published + unlisted + `pirtis` + capacity set + not past) and adds the row to that visitor's sessions, so the existing `seansas` handling opens it. No public read exposes event ids (`sauna_taken` returns hours only), so the uuid works as the secret; a separate token was not needed.
+  - **Admin:** `EventDialog` Matomumas has "Tik su nuoroda (draugams)" for sauna sessions (`EventVisibilityField`); it requires a seat limit. Saving shows a toast with "Kopijuoti nuorodą"; reopening shows the address with a copy button (`SessionShareLink`). Lists show a "Tik su nuoroda" badge and a "Kopijuoti nuorodą" menu item. The publish switch keeps the mode (hiding and re-publishing a link-only session leaves it link-only).
+- **Consequences:** apply the migration before deploying (the save action writes `unlisted`; before the migration the public page just logs the missing RPC and shows no shared session). Only /rezervacija opens a shared session: /pirtis reads cached public data, so a link pointed there finds nothing; the admin always copies the /rezervacija address. Anyone the link is forwarded to can book; to stop it, switch the session to Juodraštis or delete it (a new link means a duplicate, which gets a new id). The shared session also appears in that visitor's session list and calendar on /rezervacija, which is intended.
+
+---
+
 ## ADR-0151 — A sauna session can use several saunas; staff can book several saunas at once
 
 - **Status:** Proposed (draft PR from `feat/multi-sauna-sessions`; migration `20261129120000_multi_sauna_sessions.sql` NOT applied).

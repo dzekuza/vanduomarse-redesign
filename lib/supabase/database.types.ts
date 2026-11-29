@@ -663,6 +663,7 @@ export type Database = {
           template_id: string | null
           title: string
           tour_route_id: string | null
+          unlisted: boolean
           updated_at: string
         }
         Insert: {
@@ -688,6 +689,7 @@ export type Database = {
           template_id?: string | null
           title: string
           tour_route_id?: string | null
+          unlisted?: boolean
           updated_at?: string
         }
         Update: {
@@ -713,6 +715,7 @@ export type Database = {
           template_id?: string | null
           title?: string
           tour_route_id?: string | null
+          unlisted?: boolean
           updated_at?: string
         }
         Relationships: [
@@ -3810,6 +3813,10 @@ export type Database = {
       rider_waiver_awaiting_signature: {
         Args: { p_rider_id: string }
         Returns: boolean
+      }
+      shared_sauna_session: {
+        Args: { p_id: string }
+        Returns: Database["public"]["Tables"]["events"]["Row"][]
       }
       sauna_taken: {
         Args: { p_from: string; p_to: string }

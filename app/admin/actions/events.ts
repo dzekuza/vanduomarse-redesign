@@ -26,6 +26,8 @@ const eventInput = z.object({
   capacity: z.number().int().min(0).nullable(),
   published: z.boolean(),
   calendarPrivate: z.boolean().optional(),
+  /** Link-only sauna session (ADR-0152); omitted = left as it is. */
+  unlisted: z.boolean().optional(),
   programId: z.string().regex(/^[a-z0-9-]+$/).max(60).optional(),
   saunaMasterId: z.string().min(1).max(60).optional(),
   /** A sauna session's saunas (ADR-0151); the database checks they exist and fills them from `place` when empty. */
@@ -63,6 +65,8 @@ export async function saveEvent(event: ManagedEvent): Promise<ActionResult> {
     capacity: e.capacity,
     published: e.published,
     ...(e.calendarPrivate === undefined ? {} : { calendar_private: e.calendarPrivate }),
+    // Only a published sauna session can be link-only; anything else is always listed.
+    ...(e.unlisted === undefined ? {} : { unlisted: e.unlisted && e.published && e.category === "pirtis" }),
     program_id: e.programId ?? null,
     // Only a sauna session has a master; any other category clears it.
     sauna_master_id: e.category === "pirtis" ? (e.saunaMasterId ?? null) : null,

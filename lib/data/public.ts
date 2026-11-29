@@ -120,8 +120,30 @@ async function readAvailabilityRows<T>(
 const spotsLeft = (e: Tables<"events">) =>
   e.capacity === null ? undefined : Math.max(0, e.capacity - e.sold - e.held);
 
+/**
+ * A link-only sauna session (ADR-0152) by its id: RLS keeps it out of every listing read, so only this RPC returns it.
+ * A malformed id, an unknown or past session, or a database without the migration all mean "no session".
+ */
+async function loadSharedSaunaSession(
+  supabase: ReturnType<typeof createPublicClient>,
+  id: string | undefined,
+): Promise<Tables<"events">[]> {
+  if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return [];
+  const { data, error } = await supabase.rpc("shared_sauna_session", { p_id: id });
+  if (error) {
+    console.error("Shared sauna session:", error.message);
+    return [];
+  }
+  return data ?? [];
+}
+
+/**
+ * Saunas, extras, availability and the published sessions of the window. `sharedSessionId` (the `seansas` of a
+ * /rezervacija link) adds that link-only session for this visitor; listings never pass it.
+ */
 export async function getSaunaPageData(
   availabilityWindow?: AvailabilityWindow,
+  sharedSessionId?: string,
 ): Promise<SaunaPageData> {
   const supabase = createPublicClient();
   const now = availabilityWindow?.now ?? new Date();
@@ -132,7 +154,7 @@ export async function getSaunaPageData(
     Math.max(availabilityWindow?.days ?? SAUNA_DAYS, eventDays) - 1,
   );
 
-  const [saunas, upsells, masters, programs, taken, events] = await Promise.all(
+  const [saunas, upsells, masters, programs, taken, events, shared] = await Promise.all(
     [
       // RLS limits anon to active and coming-soon saunas.
       supabase
@@ -187,8 +209,11 @@ export async function getSaunaPageData(
             .range(from, to),
         "Sauna events",
       ),
+      loadSharedSaunaSession(supabase, sharedSessionId),
     ],
   );
+  // Inside the loaded window only (its availability is what the booking checks against), and never twice.
+  const sharedEvents = shared.filter((e) => e.date <= last && !events.some((listed) => listed.id === e.id));
 
   const takenBySauna: Record<string, Record<string, number[]>> = {};
   for (const row of taken)
@@ -216,7 +241,7 @@ export async function getSaunaPageData(
     masters: must(masters, "Sauna masters").map(toSaunaMaster),
     programs: must(programs, "Sauna programs").map(toSaunaProgram),
     takenBySauna,
-    events: events.map((e) => {
+    events: [...events, ...sharedEvents].sort((a, b) => `${a.date}${a.start_time}`.localeCompare(`${b.date}${b.start_time}`)).map((e) => {
       const [venue, attendant] = e.place.split(" · ");
       // The chosen master (events.sauna_master_id) wins; older sessions carry the name as a "Pirtis · name" suffix.
       const master = e.sauna_master_id ? masterNames.get(e.sauna_master_id) : undefined;

@@ -46,6 +46,14 @@ export function saunaSessionHref(id: string, page: "pirtis" | "rezervacija" = "p
   return page === "pirtis" ? `/pirtis?${session}#rezervuoti` : `/rezervacija?veikla=pirtis&${session}`;
 }
 
+/**
+ * The address to send friends for a link-only session (ADR-0152). Only /rezervacija loads an unlisted session by id
+ * (server-side, `shared_sauna_session`); /pirtis reads cached public data, which never contains one.
+ */
+export function saunaSessionShareHref(id: string): string {
+  return saunaSessionHref(id, "rezervacija");
+}
+
 /** Sessions in the listing window that still have at least one spot. */
 export function openEventCount(events: readonly { spotsLeft: number }[]): number {
   return events.filter((e) => e.spotsLeft > 0).length;

@@ -57,7 +57,8 @@ async function ReservationContent({ searchParams }: { searchParams: SearchParams
   const initialTab = sessionId ? "pirtis" : veikla === "wake" ? "wake" : ACTIVITY_ORDER.find((id) => id === veikla);
   const availabilityWindow = { days: RESERVATION_DAYS, now: new Date() };
   const [sauna, cabin, quads, customer, wakeOffers] = await Promise.all([
-    getSaunaPageData(availabilityWindow),
+    // A link-only session (ADR-0152) is loaded only for the visitor whose link names it.
+    getSaunaPageData(availabilityWindow, sessionId),
     getCabinPageData(availabilityWindow),
     getQuadPageData(availabilityWindow),
     getCustomer(),

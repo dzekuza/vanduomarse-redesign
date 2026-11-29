@@ -8,6 +8,7 @@ import { DeleteEventDialog } from "./delete-event-dialog";
 import { formatDay, formatEur } from "@/lib/admin/format";
 import type { ManagedEvent } from "@/lib/admin/types";
 import type { EventCategory } from "@/lib/park-events";
+import { saunaSessionShareHref } from "@/lib/sauna-events";
 import { dateKey } from "@/lib/sauna";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,16 @@ export function CategoryEventsList({ category, match, emptyText, extra, onEdit, 
 
   async function togglePublished(e: ManagedEvent) {
     const result = await setEventPublished(e.id, !e.published);
-    if ("data" in result) toast.success(e.published ? "Paslėpta" : "Paskelbta");
+    if ("data" in result) toast.success(e.published ? "Paslėpta" : e.unlisted ? "Paskelbta: matoma tik su nuoroda" : "Paskelbta");
+  }
+
+  async function copyShareLink(e: ManagedEvent) {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${saunaSessionShareHref(e.id)}`);
+      toast.success("Nuoroda nukopijuota");
+    } catch {
+      toast.error("Nepavyko nukopijuoti. Atidarykite seansą ir nukopijuokite nuorodą ranka.");
+    }
   }
 
   return (
@@ -52,12 +62,14 @@ export function CategoryEventsList({ category, match, emptyText, extra, onEdit, 
               {e.durationMinutes ? ` · ${e.durationMinutes} min.` : ""}
             </p>
             <p className="truncate text-xs text-muted-foreground">
-              {[extra?.(e), e.price === null ? "Nemok." : formatEur(e.price), e.capacity ? `${e.sold + e.held} / ${e.capacity} vietų` : "Vietos neribotos"].filter(Boolean).join(" · ")}
+              {[extra?.(e), e.price === null ? "Nemok." : formatEur(e.price), e.capacity ? `${e.sold + e.held} / ${e.capacity} vietų` : `Registracijų: ${e.sold + e.held} asm. · vietos neribotos`].filter(Boolean).join(" · ")}
             </p>
             {!e.published ? (
               <Badge variant="outline" className={e.calendarPrivate ? "mt-1" : "mt-1 sm:hidden"}>
                 {e.calendarPrivate ? "Privatus" : "Paslėptas"}
               </Badge>
+            ) : e.unlisted ? (
+              <Badge variant="outline" className="mt-1">Tik su nuoroda</Badge>
             ) : null}
           </div>
           <Switch checked={e.published} disabled={e.calendarPrivate} aria-label={`Rodyti „${e.title}“ svetainėje`} onCheckedChange={() => togglePublished(e)} />
@@ -70,6 +82,7 @@ export function CategoryEventsList({ category, match, emptyText, extra, onEdit, 
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={() => onEdit(e)}>Redaguoti</DropdownMenuItem>
               {onDuplicate ? <DropdownMenuItem onSelect={() => onDuplicate(e)}>Dubliuoti</DropdownMenuItem> : null}
+              {e.published && e.unlisted ? <DropdownMenuItem onSelect={() => copyShareLink(e)}>Kopijuoti nuorodą</DropdownMenuItem> : null}
               <DropdownMenuItem className="text-destructive" onSelect={() => setDeleting(e)}>
                 Ištrinti
               </DropdownMenuItem>

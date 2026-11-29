@@ -10,6 +10,12 @@ tags: [meta, status]
 updated: 2026-11-29
 ---
 
+**Now (2026-11-29): link-only sauna sessions (ADR-0152), branch `feat/private-sauna-sessions`, uncommitted.**
+- **Current focus:** a seansas can be "Tik su nuoroda (draugams)": published (blocks saunas, sells tickets) but hidden from every public list by RLS (`events.unlisted`); friends book it from `/rezervacija?veikla=pirtis&seansas=<id>` via `shared_sauna_session`. Unlimited sessions now show their registration count in the admin lists.
+- **Done:** migration `20261129150000_unlisted_sauna_sessions.sql` applied by the owner and verified with the anon key. tsc, eslint, 348 tests.
+- **In progress:** `database.types.ts` is hand-edited (regenerate when a Supabase connector for Vanduo is available). Admin dialog not browser-checked (login); no real link-only booking tested end to end yet.
+- **Next:** owner creates a link-only session and books it from the link; then commit and open a PR.
+
 **Now (2026-11-29): owner polish of the booking panels and copy, all uncommitted.**
 - **Done:**
   - No long dashes anywhere (ADR-0149).

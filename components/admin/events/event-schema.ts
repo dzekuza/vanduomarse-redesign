@@ -23,7 +23,8 @@ export const eventSchema = z.object({
   salePrice: optionalAmount,
   capacity: optionalAmount,
   blurb: z.string().trim().min(10, "Aprašymas per trumpas.").max(240),
-  visibility: z.enum(["draft", "public", "private"]),
+  /** "link" = a published sauna session left out of the public listings (ADR-0152). */
+  visibility: z.enum(["draft", "public", "private", "link"]),
   /** Sauna program id, or "" for none. */
   programId: z.string(),
   /** Sauna master id for a sauna session, or "" for "Be pirtininko". */
