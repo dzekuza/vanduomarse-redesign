@@ -1,12 +1,27 @@
 ---
 tags: [meta, decision]
-updated: 2026-11-27
+updated: 2026-11-29
 ---
 
 # Decisions Log (ADRs)
 
 Architecture Decision Records. Each entry captures a choice, its context, and its
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
+
+---
+
+## ADR-0144 — A sauna session can use several saunas; staff can book several saunas at once
+
+- **Status:** Proposed (draft PR from `feat/multi-sauna-sessions`; migration `20261129120000_multi_sauna_sessions.sql` NOT applied).
+- **Date:** 2026-11-29
+- **Context:** the owner: "make sure I can create a booking or a seansas with both sauna types, e.g. a seansas whose activity is in both or all saunas; now it allows only one." A session's sauna was only its `place` text (one sauna name, optionally "Sauna · attendant"), and every rule that keeps sessions and private bookings apart assumed the session ran in the main sauna (`pirtis-marse`): the database (`enforce_sauna_block_free`, `sauna_taken`, the publish guard, and the live-only `enforce_session_clear` from migration `session_blocks_private_sauna`, from the never-merged branch `feat/session-blocks-private-sauna` whose ADR number was later reused), the public booking page (`saunaTaken`), the staff grid and the agent tools (`SESSION_SAUNA_ID`). The staff form booked one sauna per reservation.
+- **Decision:**
+  - **Storage: `events.sauna_ids text[]`, not a join table.** It fits the codebase (saunas already keep `features` / `photos` as arrays, events are read with `select *` everywhere, the admin store holds whole rows) and needs no extra query or RLS. Validity is a trigger (`events_sauna_ids`, `private.normalize_event_sauna_ids`): blanks and repeats dropped, every id must be a sauna (23503 `sauna_missing`), other categories always `{}`. A session written without ids (an older app, `materialize_sauna_events()` templates) gets them from its place name (`private.saunas_named`, "A + B · attendant" understood), else `pirtis-marse`, the old rule. A sauna's id change or deletion follows into the arrays (`saunas_follow_events`). Existing sessions are backfilled the same way.
+  - **`place` stays the readable label** ("Malkinė pirtis + Suomiška sauna", `saunaSessionLabel`), so every existing display keeps working; an old attendant suffix is kept while no master is chosen; over 80 characters it becomes "First ir dar N".
+  - **Every selected sauna is blocked.** `private.sauna_session_slots` returns one row per (session, sauna) with the session slot and the blocked window (slot + 60 min for a session with places). `enforce_sauna_block_free` (no private booking during a published session), `enforce_session_clear` (no booking during a session with places or the hour after; recreated here so it finally has a file), `sauna_taken` (now also lists that hour after, which the database already refused) and the publish guard (`private.guard_sauna_session`, also when saunas are added to a published session) all work per sauna. The app mirrors it: `sessionSaunaIds` / `sessionBlockedHours` (`lib/sauna-events.ts`), `saunaTaken` on the booking page, `sessionBlocks` / `saunaAvailability` / `saunaSessionAt(…, inSauna)` (`lib/admin/occupancy.ts`) for the staff chooser, the booking form, the Kalendorius grid and the agent tools. Ids first; name matching only for an old row without ids.
+  - **Seats stay one shared count**; a multi-sauna session is one event, so it is listed once everywhere (calendar, lists, /rezervacija, /renginiai) with its saunas named; ticket purchase is unchanged.
+  - **Staff booking of several saunas:** the form's sauna field is a multi-select (`SaunaMultiPicker`, "Visos pirtys"); starts and lengths offered are those free in every ticked sauna. One sauna keeps the old path (`createBooking`). Several go through `createSaunaBookings` → `public.create_staff_sauna_bookings(jsonb)`, one `bookings` row per sauna inserted with its extras in one transaction (security invoker, RLS `rezervacijos`, explicit permission check), so a conflict in any sauna leaves none. Pricing is server-side with the existing helpers (`quoteSaunaGroup` in `lib/admin/sauna-group-booking.ts`: `sessionPrice` per sauna, the party split as evenly as the saunas allow, a picked extra charged once on the first sauna that offers it, "Visa diena" to each sauna's own closing). "Kita kaina" and a discount code apply to the whole reservation and are split across the rows in proportion to their prices (`splitTotal`, exact cents); the code is stored once, on the first row, with the whole discount, so it counts as one use. "Nesumokėta" puts all rows into one staff payment (`start_staff_payment` with all references; `openStaffPayment` / `requestStaffPayment` take several), one link by e-mail and SMS; if the link fails, all rows are removed again.
+- **Consequences:** apply the migration before deploying the code (the code also works on the old schema: it reads ids when present and falls back to names, but the database keeps blocking only the main sauna until the migration runs). The live session placed "Suomiska sauna" (no diacritics) matches no sauna name and is backfilled to `pirtis-marse`, exactly as it is treated today; the owner should open it once and tick the right saunas. The public grid now also hides the hour after a session (the database refused it already). Resending the link from one row of a grouped unpaid reservation returns the group's open payment; after the link expires, a resend starts a payment for that row only (as for any grouped staff payment). Not done: editing an existing private booking to more saunas (staff cancel and create again), and the mobile admin app (it shows the label and does not check sessions).
 
 ---
 
