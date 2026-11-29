@@ -314,6 +314,17 @@
   - owner confirms the cabin arrival and departure times (assumed 17:00 / 12:00) and refines the draft programs;
   - commit / push on their word;
   - the quad-tour migration is still to be run.
+## 2026-11-27 — Omnisend purchase tracking
+
+- **Changed:** new `lib/omnisend-order.ts` (+ test), `lib/stripe-events.ts` (`reportSale` sends to Meta and Omnisend), `lib/stripe-events-meta.test.ts`, `.env.example`. Docs: ADR-0150, api-architecture, environment-variables, changelog, status.
+- **Status:** tsc, eslint, 296 tests pass; PR #175 merged, `OMNISEND_API_KEY` set in Vercel by the owner. Not yet seen working with a live order.
+- **Next:** check the next real purchase shows in Omnisend.
+
+## 2026-11-27 — WAKE Black Friday e-mail images
+
+- **Changed:** `public/email/wake-black-friday-2026/` section and footer images for the Omnisend draft (photo section from the PDF, linkable e-mail/phone, new copy). Docs: changelog, status.
+- **Status:** merged via PR; Omnisend draft 4 updated, test e-mails sent. Countdown in Gmail dark mode not yet confirmed.
+- **Next:** owner checks the test e-mail, then schedules the campaign in Omnisend.
 
 ## 2026-11-27 — Footer: bottom bar and Marketingas contact
 
