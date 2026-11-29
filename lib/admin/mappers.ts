@@ -178,6 +178,7 @@ export function toManagedEvent(r: Tables<"events">): ManagedEvent {
     published: r.published,
     calendarPrivate: r.calendar_private ?? false,
     unlisted: r.unlisted ?? false,
+    description: r.description ?? "",
     programId: r.program_id ?? undefined,
     saunaMasterId: r.sauna_master_id ?? undefined,
     saunaIds: r.category === "pirtis" ? (r.sauna_ids ?? []) : undefined,

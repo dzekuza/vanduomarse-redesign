@@ -276,6 +276,8 @@ export interface SessionRow {
   title: string;
   label: string;
   description: string;
+  /** A session's long description ("Platus aprašymas"), shown below `description`; sessions only. */
+  details?: string;
   rate: string;
   /** The rate before a sale, struck through next to `rate`; sessions without a program only. */
   regularRate?: string;
@@ -312,7 +314,7 @@ export function sessionRows(data: SaunaPageData, day: string, busy: readonly num
     const overlaps = spanHours(start, minutes).some((hour) => busy.includes(hour));
     rows.push({
       key: `s-${event.key}`, mode: "session", time: `${event.time}-${clock(start + minutes)}`,
-      title: event.title, label: program?.label ?? "Seansas", description: event.blurb,
+      title: event.title, label: program?.label ?? "Seansas", description: event.blurb, details: event.description,
       rate: program ? programRateLine(program) : `${event.pricePerPerson.toLocaleString("lt-LT")} € / asm.`,
       regularRate: !program && event.regularPrice !== undefined ? `${event.regularPrice.toLocaleString("lt-LT")} €` : undefined,
       seats: overlaps ? "Kertasi su jūsų planu" : `Liko vietų: ${event.spotsLeft}${event.capacity ? `/${event.capacity}` : ""}`,

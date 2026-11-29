@@ -1,7 +1,10 @@
-**Now (2026-11-29): sauna session history, branch `feat/sauna-session-history`, uncommitted.**
-- **Current focus:** /admin/pirtis Istorija tab (`SaunaSessionHistory`) lists past sauna sessions newest first, with title search, paging and "Dubliuoti"; `EventDialog` starts a copy of a past event with an empty date.
-- **In progress:** checked with tsc, eslint, 348 tests; not browser-checked (admin login). `database.types.ts` still hand-edited for `events.unlisted` (regenerate when a Vanduo Supabase connector is available).
-- **Next:** owner tries Istorija → Dubliuoti; then commit and open a PR.
+**Now (2026-11-29): session "Visa diena", long description, pinned popup footer; branch `feat/session-full-day-description`, uncommitted.**
+- **Current focus:** sauna session form gets "Visa diena (iki pirties uždarymo)" and "Platus aprašymas" (`events.description`); the session popup shows the long text and keeps places, price and the button pinned at the bottom.
+- **Done:** migration `20261129170000_event_description.sql` applied to the live "Vanduo" project (`mwngljhcvqkvncwbmgeo`) via the Supabase MCP; security advisor shows nothing new. Checked: tsc, eslint, 350 tests, popup footer at 375 px. Admin form not browser-checked (login).
+- **Types:** `database.types.ts` keeps the hand-edits for `unlisted` / `description` / `shared_sauna_session`; they match the regenerated output. The generated file could not replace it wholesale: **live is missing `guide_units`, `group_from`, `group_price`, `guides_from`, `max_units`** (quad tour migrations `20261127140000_quad_tour_group_rules.sql` and `20261128120000_quad_tour_lead_days.sql` are still unapplied, as are `20261128130000_sauna_names.sql` and `20261129120000_no_long_dashes.sql` per the earlier note).
+- **Next:** owner tries a full-day session with a long description; apply the pending quad tour migrations.
+
+**Sauna session history (2026-11-29): MERGED to main (PR #179).** Istorija tab with past sessions and "Dubliuoti"; copies of past events start with no date.
 
 **Multi-sauna sessions and bookings (2026-11-29, ADR-0151): built on `feat/multi-sauna-sessions`, DRAFT PR, not merged or deployed. Run migration `20261129120000_multi_sauna_sessions.sql` in the Supabase SQL editor first (the connector was down; nothing was applied). Checked: tsc, eslint, vitest, next build; the migration chain plus backfill, per-sauna blocking, the hour after a session, the publish guard and the all-or-nothing staff RPC on a local Postgres 18 with stubs; public /rezervacija and /renginiai in the browser at 1280 and 375 px (live data, old schema: the one live session falls back to the main sauna). NOT checked: the admin dialogs in the browser (no login), a real grouped payment link (live Stripe key). Next: owner applies the migration, ticks the right saunas on the live session placed "Suomiska sauna", creates a session in both saunas and one two-sauna booking, then merge.**
 

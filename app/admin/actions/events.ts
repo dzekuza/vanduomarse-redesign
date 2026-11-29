@@ -21,6 +21,8 @@ const eventInput = z.object({
   durationMinutes: eventDurationMinutes.optional(),
   place: z.string().trim().min(2).max(80),
   blurb: z.string().trim().max(240),
+  /** Long description; omitted = left as it is (the column checks 4000 characters). */
+  description: z.string().trim().max(4000).optional(),
   price: z.number().min(0).nullable(),
   regularPrice: z.number().positive().optional(),
   capacity: z.number().int().min(0).nullable(),
@@ -60,6 +62,7 @@ export async function saveEvent(event: ManagedEvent): Promise<ActionResult> {
     duration_minutes: e.durationMinutes ?? null,
     place: e.place,
     blurb: e.blurb,
+    ...(e.description === undefined ? {} : { description: e.description }),
     price: e.price,
     regular_price: e.regularPrice ?? null,
     capacity: e.capacity,

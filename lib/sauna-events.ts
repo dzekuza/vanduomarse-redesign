@@ -47,6 +47,17 @@ export function saunaSessionHref(id: string, page: "pirtis" | "rezervacija" = "p
 }
 
 /**
+ * Length of a "Visa diena" session: from its start ("HH:MM") until the latest closing hour of its saunas.
+ * null when the start is at or after closing (or no sauna is given), so the form can say so.
+ */
+export function minutesUntilClose(time: string, closeHours: readonly number[]): number | null {
+  const [hour, minute] = time.split(":").map(Number);
+  if (!closeHours.length || Number.isNaN(hour) || Number.isNaN(minute)) return null;
+  const minutes = Math.max(...closeHours) * 60 - (hour * 60 + minute);
+  return minutes > 0 ? minutes : null;
+}
+
+/**
  * The address to send friends for a link-only session (ADR-0152). Only /rezervacija loads an unlisted session by id
  * (server-side, `shared_sauna_session`); /pirtis reads cached public data, which never contains one.
  */

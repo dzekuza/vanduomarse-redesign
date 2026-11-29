@@ -173,6 +173,8 @@ export interface ManagedEvent {
    * (`saunaSessionShareHref`) can see and book it. Unset on an old row = listed.
    */
   unlisted?: boolean;
+  /** Long description ("Platus aprašymas"), shown in the session popup below `blurb`; unset or "" = none. */
+  description?: string;
   /** Sauna program this session belongs to (its price then follows the program). */
   programId?: string;
   /** Sauna master (pirtininkas, `sauna_masters.id`) leading a public sauna session; unset = "Be pirtininko". */

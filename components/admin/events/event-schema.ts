@@ -23,6 +23,10 @@ export const eventSchema = z.object({
   salePrice: optionalAmount,
   capacity: optionalAmount,
   blurb: z.string().trim().min(10, "Aprašymas per trumpas.").max(240),
+  /** Long description ("Platus aprašymas"), sauna sessions only; "" = none. */
+  description: z.string().trim().max(4000, "Ne daugiau kaip 4000 simbolių."),
+  /** Sauna session runs from its start until its saunas close ("Visa diena"); the length is computed on submit. */
+  fullDay: z.boolean(),
   /** "link" = a published sauna session left out of the public listings (ADR-0152). */
   visibility: z.enum(["draft", "public", "private", "link"]),
   /** Sauna program id, or "" for none. */
@@ -44,7 +48,7 @@ export const eventSchema = z.object({
   ({ spaceId, durationMinutes }) => spaceId === "" || (/^\d+$/.test(durationMinutes) && eventDurationMinutes.safeParse(Number(durationMinutes)).success),
   { path: ["durationMinutes"], message: "Įveskite trukmę minutėmis: tiek laiko erdvė bus užimta." },
 ).refine(
-  ({ category, durationMinutes }) => category !== "pirtis" || durationMinutes === "" ||
+  ({ category, durationMinutes, fullDay }) => category !== "pirtis" || fullDay || durationMinutes === "" ||
     (/^\d+$/.test(durationMinutes) && eventDurationMinutes.safeParse(Number(durationMinutes)).success),
   { path: ["durationMinutes"], message: "Įveskite teigiamą sveiką minučių skaičių arba palikite tuščią." },
 ).refine(

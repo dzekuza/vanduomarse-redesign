@@ -647,6 +647,7 @@ export type Database = {
           category: Database["public"]["Enums"]["event_category"]
           created_at: string
           date: string
+          description: string
           duration_minutes: number | null
           held: number
           id: string
@@ -673,6 +674,7 @@ export type Database = {
           category: Database["public"]["Enums"]["event_category"]
           created_at?: string
           date: string
+          description?: string
           duration_minutes?: number | null
           held?: number
           id?: string
@@ -699,6 +701,7 @@ export type Database = {
           category?: Database["public"]["Enums"]["event_category"]
           created_at?: string
           date?: string
+          description?: string
           duration_minutes?: number | null
           held?: number
           id?: string
