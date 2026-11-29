@@ -1,8 +1,11 @@
-**Now (2026-11-29): session "Visa diena", long description, pinned popup footer; branch `feat/session-full-day-description`, uncommitted.**
-- **Current focus:** sauna session form gets "Visa diena (iki pirties uždarymo)" and "Platus aprašymas" (`events.description`); the session popup shows the long text and keeps places, price and the button pinned at the bottom.
-- **Done:** migration `20261129170000_event_description.sql` applied to the live "Vanduo" project (`mwngljhcvqkvncwbmgeo`) via the Supabase MCP; security advisor shows nothing new. Checked: tsc, eslint, 350 tests, popup footer at 375 px. Admin form not browser-checked (login).
-- **Types:** `database.types.ts` keeps the hand-edits for `unlisted` / `description` / `shared_sauna_session`; they match the regenerated output. The generated file could not replace it wholesale: **live is missing `guide_units`, `group_from`, `group_price`, `guides_from`, `max_units`** (quad tour migrations `20261127140000_quad_tour_group_rules.sql` and `20261128120000_quad_tour_lead_days.sql` are still unapplied, as are `20261128130000_sauna_names.sql` and `20261129120000_no_long_dashes.sql` per the earlier note).
-- **Next:** owner tries a full-day session with a long description; apply the pending quad tour migrations.
+**Now (2026-11-29): live database caught up with the repo; branch `chore/regenerate-db-types`.**
+- **Current focus:** every repo migration is now in effect on the live "Vanduo" project (`mwngljhcvqkvncwbmgeo`), checked object by object (many earlier ones were run in the SQL editor, so `list_migrations` does not record them).
+- **Done today via the Supabase MCP:** `event_description`; `quad_tour_group_rules` (schema + Midi group rules; the live Midi price 79 € and "TOP" badge were kept instead of the file's 80 € / no badge; Mini and Maxi were already off); `quad_tour_lead_days` (two days' notice for visitors); `no_long_dashes` (space blurb + staff clash message). Security advisor unchanged (7 info, 27 + 42 definer warnings, leaked-password off).
+- **Deliberately not run:** `20261111230000_my_rider_account_phone_plain.sql` (an old `my_riders()` that later migrations replaced; running it would overwrite the current one). `20261112170000_correct_seeded_sauna_copy.sql` is a conditional no-op now. `sauna_names`, `wake_black_friday_any_percent`, `plan_pass_part_payment`, the quad tour departure migrations, `notification_recipients`, `multi_sauna_sessions` and `unlisted_sauna_sessions` were already live.
+- **Types:** `database.types.ts` now equals the generated output except the known hand-edits (`create_inquiry.p_date` and the plan-pass `deposit_amount` / `balance_amount` RPC results nullable).
+- **Next:** owner checks the Midi price (79 € vs the agreed 80 €) and tries a full-day session with a long description.
+
+**Session "Visa diena", long description, pinned popup footer (2026-11-29): MERGED to main (PR #180).**
 
 **Sauna session history (2026-11-29): MERGED to main (PR #179).** Istorija tab with past sessions and "Dubliuoti"; copies of past events start with no date.
 

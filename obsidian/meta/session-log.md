@@ -1,3 +1,9 @@
+## 2026-11-29: Pending migrations applied to live, types regenerated
+
+- **Changed:** live "Vanduo" got `quad_tour_group_rules` (Midi kept at 79 € with its badge), `quad_tour_lead_days` and `no_long_dashes` via the Supabase MCP; every other unrecorded repo migration was confirmed already live, except `my_rider_account_phone_plain` (superseded, intentionally not run). `database.types.ts` regenerated, keeping the known nullable hand-edits.
+- **Status:** tsc clean; security advisor unchanged. Branch `chore/regenerate-db-types`.
+- **Next:** owner confirms the Midi price.
+
 ## 2026-11-29: Full-day sessions, long description, pinned popup footer
 
 - **Changed:** `EventDialog` "Visa diena" checkbox (length = start to the ticked saunas' latest closing, `minutesUntilClose`) and "Platus aprašymas" (`events.description`, migration `20261129170000_event_description.sql`); `SessionRow.details` shown in `SaunaSessionDialog` below the short text; the popup's places/price/CTA moved into a pinned footer.
