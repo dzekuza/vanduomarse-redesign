@@ -73,7 +73,7 @@ export async function deleteEvent(id: string): Promise<ActionResult> {
   if (!ctx.ok) return ctx.error;
   if (!z.uuid().safeParse(id).success) return fail("Netinkamos reikšmės.", "invalid");
   const { error } = await ctx.supabase.from("events").delete().eq("id", id);
-  if (error?.code === "23503") return fail("Renginiui jau parduota bilietų – jį galima tik paslėpti.", "in_use");
+  if (error?.code === "23503") return fail("Renginiui jau parduota bilietų, todėl jį galima tik paslėpti.", "in_use");
   return error ? dbError(error) : done(null);
 }
 

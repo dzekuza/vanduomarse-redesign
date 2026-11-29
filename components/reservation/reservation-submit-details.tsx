@@ -8,9 +8,9 @@ export function ReservationSubmitDetails({ payments, payOnSite }: { payments: bo
   const { formState } = useFormContext<AccountValues>();
   const error = formState.errors.root;
   const note = payOnSite
-    ? "Atsiskaitysi vietoje grynais. Mokėti internetu nereikia. Patvirtinus telefoną SMS kodu, rezervacija patvirtinama iškart."
+    ? "Atsiskaitysi vietoje grynais. Mokėti internetu nereikia. Patvirtinus telefoną SMS kodu, rezervacija patvirtinama iš karto."
     : payments
-      ? "Apmokėjimas saugus, per Stripe. Kortelės duomenų mes nematome. Vietas laikome 30 min., kol mokate. Apmokėjus užklausas patvirtinsime telefonu arba el. paštu."
+      ? "Apmokėjimas saugus, per Stripe. Kortelės duomenų mes nematome. Vietą laikome 30 min., kol mokate. Apmokėjus rezervacija patvirtinama iš karto."
       : null;
 
   if (!note && !error) return null;

@@ -21,7 +21,7 @@ export function SpacesView() {
   return (
     <AdminPage
       title="Erdvės"
-      description="Renginių erdvės, jose vykstantys renginiai ir nuomos. Renginys ar nuoma erdvę užima – tuo metu jos kitiems rezervuoti negalima."
+      description="Renginių erdvės, jose vykstantys renginiai ir nuomos. Renginys ar nuoma erdvę užima, tuo metu jos kitiems rezervuoti negalima."
       actions={
         <Button variant="outline" onClick={() => setEditing("new")} className="min-h-11">
           <PlusIcon size={18} /> Nauja erdvė

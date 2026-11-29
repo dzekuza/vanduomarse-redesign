@@ -1,3 +1,4 @@
+import { SaunaRooms } from "@/components/services/sauna-rooms";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CelebrationCalculator } from "@/components/calculator/celebration-calculator";
@@ -13,6 +14,9 @@ import { WakeServiceBooking } from "@/components/services/wake-service-booking";
 import { ACADEMY_CONTACT } from "@/lib/contacts";
 import { getServicePageContent, isServicePageHidden } from "@/lib/data/page-content";
 import { getCabinPageData, getCalculatorCatalog, getCelebrationSchedule, getParkEvents, getQuadPageData, getSaunaPageData, getWakeOffers } from "@/lib/data/public";
+import { getHiddenServiceSlugs } from "@/lib/data/page-content";
+import { CelebrationDateProvider } from "@/components/calculator/celebration-date";
+import { calculatorStay } from "@/lib/cabin";
 import type { ActivityKind } from "@/lib/analytics";
 import { RESERVATION_DAYS } from "@/lib/reservation";
 import { SERVICE_OG_IMAGES, metaDescription, pageMetadata } from "@/lib/seo";
@@ -31,6 +35,13 @@ interface Props {
  * within that). Live availability and the signed-in customer load in the browser from /api/availability, and `?seansas=`
  * is read there too, so nothing here depends on the request.
  */
+
+/** The calculator's event type (`event_presets.id`) for each celebration page. */
+const CELEBRATION_PRESET: Partial<Record<string, string>> = {
+  vestuves: "vestuves",
+  gimtadieniai: "gimtadienis",
+  "imoniu-renginiai": "imones-svente",
+};
 export const revalidate = 300;
 
 export function generateStaticParams() {
@@ -52,8 +63,8 @@ const VIEW_KIND: Partial<Record<string, ActivityKind>> = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { service } = await params;
   if (!isServiceSlug(service) || (await isServicePageHidden(service))) notFound();
-  const { copy: { title, summary, description, metaDescription: custom, service: id } } = await getServicePageContent(service);
-  return pageMetadata({ title, description: custom ?? metaDescription([summary, description]), path: `/${service}`, image: SERVICE_OG_IMAGES[id] ?? { url: SERVICES[id].photo, alt: SERVICES[id].alt } });
+  const { copy: { title, metaTitle, summary, description, metaDescription: custom, service: id } } = await getServicePageContent(service);
+  return pageMetadata({ title: metaTitle ?? title, description: custom ?? metaDescription([summary, description]), path: `/${service}`, image: SERVICE_OG_IMAGES[id] ?? { url: SERVICES[id].photo, alt: SERVICES[id].alt } });
 }
 
 export default async function ActivityPage({ params }: Props) {
@@ -86,7 +97,7 @@ export default async function ActivityPage({ params }: Props) {
               slug={service}
               quads={quads}
               photos={photos}
-              packages={<CiongoPackagesSection />}
+              packages={<CiongoPackagesSection celebrationsHref={(await getHiddenServiceSlugs()).includes("sventes") ? null : "/sventes#rezervuoti"} />}
               booking={<CiongoPackageBooking />}
               // Packages are requests to the team, so the quad availability table is not shown here.
               schedule={false}
@@ -96,6 +107,7 @@ export default async function ActivityPage({ params }: Props) {
           <ServicePage
             slug={service}
             sauna={activity === "pirtis" ? sauna : undefined}
+            rooms={activity === "pirtis" ? <SaunaRooms saunas={sauna.saunas} /> : undefined}
             stayTypes={activity === "nakvyne" ? cabin.stayTypes : undefined}
             photos={photos}
             booking={<LiveBooking activity={activity} payments={paymentsEnabled()} />}
@@ -117,13 +129,28 @@ export default async function ActivityPage({ params }: Props) {
     );
   }
   if (service === "sventes") {
-    const [calendar, catalog] = await Promise.all([getCelebrationSchedule(), getCalculatorCatalog()]);
+    const [calendar, catalog, cabin] = await Promise.all([getCelebrationSchedule(), getCalculatorCatalog(), getCabinPageData({ now: new Date() })]);
+    return (
+      <>
+        {schema}
+        {/* The calendar hands a picked day to the calculator in the panel (ADR-0147). */}
+        <CelebrationDateProvider>
+          <ServicePage slug={service}
+            booking={(header) => <CelebrationCalculator today={calendar.today} catalog={catalog} header={header} stay={calculatorStay(cabin)} />}
+            schedule={<CelebrationSchedule data={calendar} />} />
+        </CelebrationDateProvider>
+      </>
+    );
+  }
+  // The celebration pages price their own event type right in their panel instead of sending the visitor to /sventes (ADR-0147).
+  const celebrationPreset = CELEBRATION_PRESET[service];
+  if (celebrationPreset) {
+    const [calendar, catalog, cabin] = await Promise.all([getCelebrationSchedule(), getCalculatorCatalog(), getCabinPageData({ now: new Date() })]);
     return (
       <>
         {schema}
         <ServicePage slug={service}
-          booking={(header) => <CelebrationCalculator today={calendar.today} catalog={catalog} header={header} />}
-          schedule={<CelebrationSchedule data={calendar} />} />
+          booking={(header) => <CelebrationCalculator today={calendar.today} catalog={catalog} header={header} initialPreset={celebrationPreset} stay={calculatorStay(cabin)} />} />
       </>
     );
   }

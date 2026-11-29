@@ -35,7 +35,7 @@ export default async function PricesPage() {
           <BookingHeader
             crumb="Kainos"
             title={["Kainos", "Vanduo Marse"]}
-            intro="Visos kainos nurodytos eurais su 21% PVM. Galutinę kainą matysi rezervuodamas. Vandenlenčių plaukimų ir treniruočių kainas sužinosi pas Marso Akademiją, restorano meniu pas restoraną."
+            intro="Visos kainos nurodytos eurais su 21% PVM. Galutinę kainą matysi rezervuodamas. Vandenlenčių plaukimus ir abonementus gali pirkti vandenlenčių puslapyje, treniruočių kainas sužinosi pas Marso Akademiją, restorano meniu pas restoraną."
           />
           {SECTIONS.filter((slug) => !hidden.includes(slug)).map((slug) => (
             <section key={slug} id={slug} aria-labelledby={`${slug}-kainos`} className="scroll-mt-32 space-y-4 border-t border-line pt-7">

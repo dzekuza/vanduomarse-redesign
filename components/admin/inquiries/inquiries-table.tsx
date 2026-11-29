@@ -73,7 +73,7 @@ export function InquiriesTable({ inquiries, onOpen, onRemove }: InquiriesTablePr
                   <span className="block truncate">{q.eventType}</span>
                   <span className="block truncate text-xs text-muted-foreground">{[eventWhen(q), q.space].filter(Boolean).join(" · ")}</span>
                 </TableCell>
-                <TableCell className="hidden whitespace-nowrap text-right tabular-nums lg:table-cell">{q.estimate ? formatEurRange(q.estimate) : "—"}</TableCell>
+                <TableCell className="hidden whitespace-nowrap text-right tabular-nums lg:table-cell">{q.estimate ? formatEurRange(q.estimate) : "-"}</TableCell>
                 <TableCell className="hidden whitespace-nowrap xl:table-cell">{INQUIRY_SOURCE[q.source]}</TableCell>
                 <TableCell className="hidden whitespace-nowrap text-muted-foreground xl:table-cell">{formatDateTime(q.createdAt)}</TableCell>
                 <TableCell className="hidden whitespace-nowrap sm:table-cell">

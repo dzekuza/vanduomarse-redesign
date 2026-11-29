@@ -27,16 +27,16 @@ function SaunaRateTable({ saunas, masters }: { saunas: Sauna[]; masters: readonl
         <TableHeader>
           <TableRow>
             <TableHead scope="col">Trukmė</TableHead>
-            <TableHead scope="col">I–IV</TableHead>
-            <TableHead scope="col">V–VII</TableHead>
+            <TableHead scope="col">I-IV</TableHead>
+            <TableHead scope="col">V-VII</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {lengths.map((hours) => (
             <TableRow key={hours}>
               <TableHead scope="row" className="font-medium">{hoursLabel(hours)}</TableHead>
-              <TableCell className="font-bold">{rates.weekdayPrices[hours] === undefined ? "–" : euro(rates.weekdayPrices[hours])}</TableCell>
-              <TableCell className="font-bold">{rates.weekendPrices[hours] === undefined ? "–" : euro(rates.weekendPrices[hours])}</TableCell>
+              <TableCell className="font-bold">{rates.weekdayPrices[hours] === undefined ? "-" : euro(rates.weekdayPrices[hours])}</TableCell>
+              <TableCell className="font-bold">{rates.weekendPrices[hours] === undefined ? "-" : euro(rates.weekendPrices[hours])}</TableCell>
             </TableRow>
           ))}
         </TableBody>

@@ -50,7 +50,7 @@ export function StayTypesCard({ kind, title, description, onCreate }: StayTypesC
               {t.bookableUntil ? <p className="truncate text-xs text-muted-foreground tabular-nums">Rezervuoti galima iki {t.bookableUntil} (neimtinai)</p> : null}
               {t.seasons.map((s) => (
                 <p key={s.id} className="truncate text-xs text-muted-foreground tabular-nums">
-                  {s.startsOn} – {s.endsOn}: {stayTiersLabel(s)}
+                  {s.startsOn} - {s.endsOn}: {stayTiersLabel(s)}
                 </p>
               ))}
             </div>

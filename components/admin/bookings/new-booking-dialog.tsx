@@ -158,9 +158,9 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
     }
     const wanted = bookedHours(saunaRates, Number(v.startHour), Number(v.hours));
     if (sauna && freeHoursToClose(slice.bookings, slice.blocks, saunaRates, v.date, Number(v.startHour)) < wanted)
-      return setError("startHour", { message: "Šis laikas jau užimtas – pasirinkite kitą." });
+      return setError("startHour", { message: "Šis laikas jau užimtas, pasirinkite kitą." });
     if (!sauna) {
-      if (!stayType) return setError("kind", { message: "Šio tipo nakvynės nėra – pridėkite ją skiltyje Namukai." });
+      if (!stayType) return setError("kind", { message: "Šio tipo nakvynės nėra, pridėkite ją skiltyje Namukai." });
       const full = fullStayNights(bookings, v.date, Number(v.nights), stayType, externalBlocks);
       if (full.length) return setError("nights", { message: `„${stayType.label}“ užimti: ${full.join(", ")}` });
     }

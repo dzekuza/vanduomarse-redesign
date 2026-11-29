@@ -60,7 +60,7 @@ export function RentalsTab() {
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
               <p>
-                {formatDay(r.date)} · {hourLabel(r.startHour)}–{hourLabel(r.startHour + r.hours)}
+                {formatDay(r.date)} · {hourLabel(r.startHour)}-{hourLabel(r.startHour + r.hours)}
               </p>
               <p className="font-display text-figure font-bold">{r.total} €</p>
               <p className="truncate text-xs text-muted-foreground">

@@ -59,11 +59,11 @@ export function ServicePricing({ slug, sauna, quads, stayTypes }: { slug: Servic
         </ul>
       ) : hire ? null : (
         <p className="text-sm text-copy">{slug === "restoranas" ? "Dienos meniu ir kainas sužinosi susisiekęs su restoranu. Renginių meniu parengiame pagal svečių skaičių ir progą."
-          : slug === "vandenlentes" ? "Dėl aktualių plaukimų, treniruočių ir įrangos kainų susisiek su Marso Akademija."
+          : slug === "vandenlentes" ? "Plaukimus ir abonementus gali pirkti šio puslapio skiltyje „Pirkti“. Dėl treniruočių ir įrangos kainų susisiek su Marso Akademija."
             : "Dėl privačios nuomos kainų susisiek su Pirtis Marse komanda."}</p>
       )}
       {slug === "pirtis" ? <p className="text-xs text-copy">Suplanuotų seansų kainos ir laisvos vietos nurodytos tvarkaraštyje.</p> : null}
-      {slug === "keturraciu-nuoma" ? <p className="text-xs text-copy">Kainos su PVM. Kaina už keturratį, vienam ar dviem keleiviams ta pati.</p> : null}
+      {slug === "keturraciu-nuoma" ? <p className="text-xs text-copy">Kainos su PVM. Keturračių turas įskaičiuotas į paketų kainas: mokama už keturratį, vienam ar dviem žmonėms kaina ta pati.</p> : null}
       {["sventes", "vestuves", "imoniu-renginiai", "gimtadieniai"].includes(slug) ? <p className="text-xs text-copy">Orientacinės erdvių kainos ir minimalios sąskaitos pavyzdžiai 20 svečių grupei. Galutinė sąmata priklauso nuo datos, svečių skaičiaus ir paslaugų.</p> : null}
     </div>
   );

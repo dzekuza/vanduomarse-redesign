@@ -23,7 +23,7 @@ const paymentIdOf = (session: Stripe.Checkout.Session) => {
   return parsed.success ? parsed.data : undefined;
 };
 
-/** A recorded sale goes to Meta (ADR-0111) and to Omnisend (ADR-0143). Neither ever throws. */
+/** A recorded sale goes to Meta (ADR-0111) and to Omnisend (ADR-0150). Neither ever throws. */
 async function reportSale(kind: PurchaseKind, proof: string, session: Stripe.Checkout.Session) {
   await reportPurchaseFromWebhook(kind, proof, session);
   await reportOrderToOmnisend(kind, proof);

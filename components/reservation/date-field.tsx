@@ -8,6 +8,8 @@ import { longDateLabel } from "@/lib/sauna";
 interface DateFieldProps extends Pick<ComponentProps<typeof DatePicker>, "days" | "range" | "icons" | "dayDetails" | "allowFutureDates"> {
   date: Date | null;
   disabled?: boolean;
+  /** Label of the quick pick for the first bookable day (default "Šiandien"). */
+  firstDayLabel?: string;
   open?: boolean;
   label?: string;
   selectionLabel?: string;
@@ -18,7 +20,7 @@ interface DateFieldProps extends Pick<ComponentProps<typeof DatePicker>, "days" 
 }
 
 /** Expand the shared calendar from the date field in a public form. */
-export function DateField({ date, days, disabled, open, label, range, selectionLabel, icons, dayDetails, allowFutureDates, footer, onOpenChange, onSelect, onClear }: DateFieldProps) {
+export function DateField({ date, days, disabled, firstDayLabel = "Šiandien", open, label, range, selectionLabel, icons, dayDetails, allowFutureDates, footer, onOpenChange, onSelect, onClear }: DateFieldProps) {
   const button = useRef<HTMLButtonElement>(null);
   const calendarId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -55,7 +57,7 @@ export function DateField({ date, days, disabled, open, label, range, selectionL
             ) : null}
             {onClear ? (
               <div className="flex items-center justify-between border-t border-line text-xs font-bold">
-                <button type="button" onClick={() => pick(days[0])} className="min-h-11 px-2 enabled:hover:underline">Šiandien</button>
+                <button type="button" onClick={() => pick(days[0])} className="min-h-11 px-2 enabled:hover:underline">{firstDayLabel}</button>
                 <button type="button" onClick={() => pick(null)} disabled={!date} className="min-h-11 px-2 enabled:hover:underline disabled:opacity-30">Išvalyti</button>
               </div>
             ) : null}

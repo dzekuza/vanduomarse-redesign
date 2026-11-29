@@ -30,14 +30,14 @@ export function CateringSection({ calc }: FoodSectionProps) {
   return (
     <div className="space-y-4">
       <div className="space-y-2 border border-line p-4">
-        <label htmlFor={sliderId} className="text-micro uppercase">Kaina vienam asmeniui</label>
+        <label htmlFor={sliderId} className="text-micro uppercase">Kaina vienam žmogui</label>
         <input
           id={sliderId}
           type="range"
           min={0}
           max={MEAL_OPTIONS.length - 1}
           value={index}
-          aria-valuetext={`${meal.label}, ${meal.perAdult} eurų asmeniui. ${description}`}
+          aria-valuetext={`${meal.label}, ${meal.perAdult} eurų žmogui. ${description}`}
           onChange={(event) => set("catering", MEAL_OPTIONS[event.currentTarget.valueAsNumber].id)}
           className="block h-11 w-full accent-ink"
         />

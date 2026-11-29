@@ -11,7 +11,7 @@ export interface NavLink {
 /** Primary navigation of the public site: the desktop header and the big links of the menu panel. */
 export const NAV_LINKS: readonly NavLink[] = [
   {
-    href: "/#kryptys",
+    href: "/#pramogos-ir-poilsis",
     label: "Pramogos ir poilsis",
     // Sessions and private hire share /pirtis, so they are one entry.
     children: RESERVATION_TYPES.filter((type) => type !== "private").map((type) => ({
@@ -23,7 +23,7 @@ export const NAV_LINKS: readonly NavLink[] = [
     ]),
   },
   { href: "/renginiai", label: "Renginiai" },
-  { href: "/skaiciuokle", label: "Kainų skaičiuoklė" },
+  { href: "/skaiciuokle", label: "Šventės skaičiuoklė" },
   { href: "/kuponai", label: "Dovanų kuponai" },
   // Campaign link, kept rightmost: remove it when the Black Friday offer ends.
   { href: WAKE_BLACK_FRIDAY_PATH, label: "Black Friday" },
@@ -35,7 +35,7 @@ export const ACCOUNT_LINK = { href: "/paskyra", label: "Mano rezervacijos" } as 
 /** Sections of the home page, listed under the big links of the menu panel. */
 export const SECTION_LINKS = [
   { href: "/", label: "Pradžia" },
-  { href: "/#kryptys", label: "Pramogos ir poilsis" },
+  { href: "/#pramogos-ir-poilsis", label: "Pramogos ir poilsis" },
   { href: "/#sventes", label: "Šventės ir renginiai" },
   { href: "/#vieta", label: "Kaip atvykti" },
   { href: "/#klausimai", label: "Klausimai" },

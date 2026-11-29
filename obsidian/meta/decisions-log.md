@@ -1,6 +1,6 @@
 ---
 tags: [meta, decision]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 # Decisions Log (ADRs)
@@ -10,7 +10,102 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
-## ADR-0143 — Paid orders are sent to Omnisend from the Stripe webhook
+## ADR-0149: No long dashes in site text
+
+- **Status:** Accepted (owner, 2026-11-29).
+- **Context:** the copy used "–" both as a sentence dash and in ranges ("17:00–19:30", "I–IV"); the owner wants none: "niekur nenaudojam ilgų brūkšnių, čia visame puslapyje galioja".
+- **Decision:** no "–" or "—" in any text a visitor or staff member reads (UI, SEO copy, errors, messages, database text). Sentences are rewritten with a comma, colon or a new sentence; ranges, generated or written, use a short hyphen. Code comments, developer-only errors and the admin agent's system prompt are out of scope. The SMS normaliser keeps turning any stray long dash into "-".
+- **Consequences:** about 190 strings changed in `app/`, `components/` and `lib/`. The generated session time "17:00-19:30" and everything that splits it now use "-". Migration `20261129120000_no_long_dashes.sql` fixes one `spaces.blurb` and the `private.space_window_taken` clash message (the owner runs it in the SQL editor).
+
+---
+
+## ADR-0148 — Choice steps keep every option in view (the fold and "Keisti" are dropped)
+
+- **Status:** Accepted (owner, 2026-11-28). Supersedes ADR-0146.
+- **Date:** 2026-11-28
+- **Context:** ADR-0146 folded a one-of-several booking step onto the picked option, with a "Keisti" toggle to reopen the list: first on the quads page, then on every booking panel. Seeing it on the sauna "Tipas" (folded to "Privati pirtis" with "Keisti"), the owner asked to drop it everywhere and keep things as they were before ("nedarom niekur to keisti, paliekam kaip buvo prieš tai").
+- **Decision:** every `ChoiceStep` shows all its options at all times, the chosen one highlighted (`aria-pressed`). Nothing folds, there is no "Keisti" / "Uždaryti" toggle, and a pick moves neither focus nor the page. Kept from ADR-0146: the shared `ChoiceStep` markup, and later steps stay hidden until the earlier choice is made. On /rezervacija the "Ką rezervuoji?" row shows every type, also when a link names one, with the info button at the end of the row as before.
+- **Consequences:** comparing options costs no extra tap, but a panel is longer after a pick (the CIONGO "Tipas" keeps its seven tiles above the next step). `ChoiceStep` loses `selectedKey`, `pickSignal` and `initiallyFolded` and gains `aside` (the end-of-row slot). `CiongoPackageProvider` no longer counts picks, and the CIONGO info popup picks its package as it closes.
+
+---
+
+## ADR-0147 — One booking per visit; booking buttons act where the visitor is
+
+- **Status:** Accepted (owner, 2026-11-28). Phase 1 implemented the same day (see the changelog and `obsidian/frontend/ux-audit-2026-11-28.md`).
+- **Date:** 2026-11-28
+- **Context:** `/rezervacija` lets a visitor combine a sauna, a cabin and a quad tour into one "Dienos planas" before a single
+  checkout. Service pages book one activity in their own panel. The two therefore look and word things differently (the same
+  sauna price is "Galutinė" on /pirtis and "Preliminari" in the plan). The header "Rezervuok" also leaves a service page for
+  `/rezervacija`. The owner wants the site dead simple and without logical jumps.
+- **Decision:** a visit books exactly one thing (a sauna session, a private sauna, a cabin stay, a CIONGO package, a wake
+  order…). Choosing another activity on `/rezervacija` starts that booking fresh. There is no combined plan, no "included" dots
+  and no "Dienos planas". "Rezervuoti" and "Siųsti užklausą" open the checkout or the request form in place (panel or dialog)
+  and never send the visitor to another page first. On a service page the header "Rezervuok" leads to that page's own
+  booking panel.
+- **Revised (owner, same day):** the header "Rezervuok" always leads to the general `/rezervacija` again. Scrolling to the service page's own panel looked dead on desktop, where that panel is always on screen. Only on /rezervacija itself does it bring the booking card into view, so the choice isn't lost. The in-panel buttons (cards, schedule) still act in place.
+- **Phase 2 (same day):**
+  - /rezervacija's Nakvynė tab uses `StayServiceBooking` like /nakvyne (type first).
+  - The old dates-first list is removed: `ActivitiesStep`, `StayOptions`, `SaunaOptions`, `SessionList`, `SaunaFilters`, `SaunaHourlyOptions`, `MasterPicker`, `QuadTourCard` and the `WhenStep` component.
+- **Phase 4 (same day), celebrations follow the same pattern as bookings:**
+  - Each celebration page (/sventes, /vestuves, /gimtadieniai, /imoniu-renginiai) prices in its own panel. /skaiciuokle is the general calculator ("Šventės skaičiuoklė" in the nav), as /rezervacija is for bookings.
+  - Every "get a price" button reads "Skaičiuoti šventės kainą" and leads to `/sventes#rezervuoti`.
+  - The /sventes calendar hands a picked day to the calculator.
+  - Celebrations and the CIONGO packages link to each other (hidden pages excluded).
+- **Consequences:** `ReservationFlow` can drop the multi-activity `picks` bookkeeping (and the cross-activity time clashes it
+  guards against), and `PlanPanel` can show the one booking's lines with a single total. Service pages and `/rezervacija`
+  can share one summary. A guest who wants a sauna and a cabin books twice. The checkout and the server actions still accept
+  several lines, which does no harm.
+
+---
+
+## ADR-0146 — A long choice list folds into the chosen item once picked
+
+- **Status:** Superseded by ADR-0148 (owner, 2026-11-28): nothing folds any more.
+- **Date:** 2026-11-28
+- **Context:** the /keturraciu-nuoma booking panel opens with seven package tiles (about a full phone screen). After a pick the visitor could not tell anything had happened. Scrolling down to the next step ("Žmonių") was tried, but the owner found it landed "ne ten": a long jump on phones that hid what was picked, and an inner scroll of the sticky panel on desktop.
+- **Decision:** once picked, the list shows only the chosen tile, at full width, with a "Keisti" toggle top-right (`aria-expanded` / `aria-controls`) that reopens the whole list. The next step then sits directly under the choice. Focus stays on the chosen tile. The page scrolls only when the fold leaves the step heading above the screen. Entry points from elsewhere ("Rinktis" on cards and in the info popup) end in the same folded state.
+- **Consequences:** the panel reads as a step-by-step form with the choice always visible, and needs no long scrolls. It costs one tap ("Keisti") to compare packages again.
+- **Extended site-wide (2026-11-28, owner: "darom visame puslapyje tokį patį UX sprendimą"):** every one-of-several booking step uses the shared `ChoiceStep` (`components/booking/choice-step.tsx`). That covers the CIONGO "Tipas" and "Pirtis", the sauna "Tipas", "Pirtis", "Trukmė" and "Pirtininkas", the cabin "Tipas", the /rezervacija stay "Paslauga" and the wake "Paslauga" and its options. Later steps are hidden, not greyed out, until the earlier choice is made ("nesimato nieko kito, kol nepaspaudi"). This replaces the sauna panel's `StepLock` overlays and red "Pirmiausia pasirinkite …" hints, since nothing can be tapped too early now. A preselected default (2 val., Be pirtininko, the package's sauna) stays open until the visitor picks in that step. The /rezervacija activity chips stay an open row: they switch forms, they are not a choice that folds.
+
+---
+
+## ADR-0145 — The sauna schedule hands a picked day to the booking form by remounting it
+
+- **Status:** Accepted.
+- **Date:** 2026-11-28
+- **Context:** on /pirtis the schedule (`SaunaServiceSchedule`) and the booking panel (`ReservationFlow` → `SaunaServiceBooking`) are separate client trees under `LiveActivityProvider`. The owner wants a day picked in the private-hire calendar to fill the form.
+- **Decision:** a small context (`ScheduleRequestContext`, `components/services/schedule-request.tsx`) provided next to the live data holds the last request `{ day, venueId?, nonce }`. `BookingFlow` keys `ReservationFlow` by the nonce and passes the day, `initialSaunaMode: "private"` and `initialSaunaVenue` (set only when one sauna is free that day). The form's own state is not driven from outside; it starts again from these initial values.
+- **Consequences:** simple and keeps `ReservationFlow` uncontrolled, but anything the visitor had already chosen in the form is reset when they pick a day in the calendar. The /rezervacija page is unaffected (no provider request).
+
+---
+
+## ADR-0144 — CIONGO's own bookings read from their public Odoo calendar (interim)
+
+- **Status:** Accepted (interim, until CIONGO gives API access).
+- **Date:** 2026-11-28
+- **Context:** CIONGO's quads are booked on their site too, so a day can look free here while their quads are out. They have no feed for us yet; the owner chose to read their public booking calendar for now.
+- **Decision:** `lib/data/ciongo.ts` POSTs to Odoo's public `/appointment/10/update_available_slots` (MIDI; the routes share the quads).
+  - **Requests:** one per month covering our availability window and per group size 1…`max_resource_capacity` (11), cached with `fetch` `force-cache` + `revalidate` 1800 s (tag `ciongo-availability`), 5 s timeout.
+  - **Parsing:** `lib/ciongo-availability.ts` (pure, tested) reads each day's `data-available-slots`. A day's free quads = the largest group it is still offered for; 0 when not offered at all. Days offered at the maximum are left out (not limiting, since Odoo can't show more).
+  - **Fewer requests (same day):** each month is asked for 5 (a tour's minimum) and the maximum first, then 6–10 only where needed, at most 4 at a time. Days under 5 count as 0.
+  - **Use:** `getQuadPageData` adds `partnerFree`; `quadTourSlots` caps each day's free quads by it, so every public tour picker and the CIONGO package calendar show "Pilna" when CIONGO is booked out.
+  - **Failure:** any error → `null` → our own data only.
+- **Consequences:**
+  - **Load:** about 11 × months requests per 30 min on their site, only when our pages are rendered. First render after expiry is slower (~3–5 s in dev).
+  - **Fragility:** it breaks silently (falls back) if CIONGO changes their Odoo setup or appointment id.
+  - **Not covered:** the database booking function doesn't check it (staff confirm requests anyway); quad rentals by the hour aren't capped.
+  - **Next:** replace with their Odoo API or an iCal feed when available.
+
+---
+
+## ADR-0143 — Quad tours need two days' notice; CIONGO calendar sync needs their Odoo access
+
+- **Status:** Accepted (notice); sync proposed.
+- **Date:** 2026-11-28
+- **Context:** CIONGO brings its quads from Poderiškiai to the park, so a tour can't be booked for today or tomorrow. The owner also asked to mirror CIONGO's own bookings (their site, ciongo.lt, runs on Odoo: tours are shop products / Odoo Appointments, 20 quads shared with their own Poderiškiai tours) so our calendar shows when their quads are taken.
+- **Decision:** the notice is one constant, `QUAD_TOUR_LEAD_DAYS` in `lib/quads.ts`, applied in `quadTourStarts` (all public tour pickers) and in `create_quad_tour_rental` for non-staff (migration `20261128120000`). Calendar sync is not built: it needs CIONGO's consent and an API user on their Odoo (XML-RPC / JSON-RPC, read-only on bookings), or an iCal / Google Calendar feed they publish. Reading their public calendar was first ruled out, then chosen by the owner as the interim (ADR-0144).
+- **Consequences:** staff can still book a sooner day by hand. When CIONGO grants access, a scheduled server job can store their busy quads per day and hour in a new Supabase table read by `quadTourStarts`.
+## ADR-0150 — Paid orders are sent to Omnisend from the Stripe webhook
 
 - **Status:** Accepted (merged, PR #175).
 - **Date:** 2026-11-27
@@ -27,6 +122,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 - **Context:** the owner wants the five packages of the CIONGO x Vanduo Marse offer sheet on the site, each with a choice between the Finnish sauna (3 h, 210 € Mon–Thu / 270 € Fri–Sun) and the wood-fired sauna with a sauna master (530 € / 600 €), selectable in the right-hand panel. Answers: a request to the team (not a booking), group of 5–15 people, on the quads page.
 - **Decision:** `lib/ciongo-packages.ts` holds the packages (items, program, photos) and the sheet's own prices (food and dinner per person, dome, cabins 50–60 € per person, the wood-fired sauna with a master). Quads come from the live tour route (`quadTourUnitPrice`, so 80 € / 72 € from 10) and the Finnish sauna from its `saunas` row (3-hour price + extra-guest fee); I–IV vs V–VII follows `isWeekendDay` (Fri–Sun). The dome of package 5 is shown with PVM (500 € + 21 % = 605 €). /keturraciu-nuoma gets a "Paketai" section, and its booking panel offers only the packages (heading "Tipas"; the owner dropped the tour-only form there the same day — plain tours stay bookable on /rezervacija); both share `CiongoPackageProvider`. Sending uses `create_inquiry` through the new shared `QuoteRequestForm`, with `calculator_input.saunas` so staff can book the sauna from the request; quads, food and cabins are arranged by staff.
 - **Consequences:** changing a sheet price is a code change in one file (no admin screen yet). Totals differ from the sheet only where it left PVM out (dome) or when the group is not 10. Nothing is held until staff confirm.
+- **Amendment 2026-11-28:** 1 or 2 people ride a quad, so the panel counts people (route minimum up to 2 × `max_units`, i.e. 5–30) and quads (`ciongoQuadRange`: from ceil(people / 2), never under `min_units`, up to one per person, never over `max_units`) separately. Quads are priced per quad and per quad count (the group price from 10 quads); sauna, food and cabins per person. The sauna's `max_party` (20) is not enforced: above it a note says the team agrees sauna time. The same day the owner dropped "Vakarėlis su nakvyne" (four packages remain); `overnight: "included"` stays supported (used again by Draugų savaitgalis). Later that day: packages carry `basePeople` (the quoted group; Komandos vakaras 20) and `nights`, are sorted by price per person, and items may be `optional` (added through `CiongoChoice.extras`), which is how the build-your-own "Sudėk pats" works without a separate form; it is flagged `custom` and always listed last. After the page audit: `maxGuests` decouples guests from quad riders (people up to it, quads from the tour minimum); the sauna's extra-guest fee is counted only up to `maxParty` (a bigger group shares it in turns, agreed by the team); `sauna` sets a package's own sauna for its "nuo" price; `weekend` packages price the sauna at the Fri–Sun rate. The wood-fired sauna with a sauna master is no longer a sheet constant: it is the `saunas` 3-hour rate plus the cheapest active master (`masterPrice`), so CIONGO and /pirtis always agree. Big events ride in up to 3 runs (`runs`), each charged as its own tour; the group price is judged per run, because each run is a separate departure.
 
 ---
 

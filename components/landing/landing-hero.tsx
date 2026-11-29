@@ -46,7 +46,7 @@ export function LandingHero() {
           <p className="text-xs leading-loose md:max-w-105 md:text-sm">
             Laisvalaikio ir pramogų parkas vos 20 min. nuo Kauno centro. Švenčių erdvės, pirtys, keturračiai, maistas ir nakvynė.
           </p>
-          <Link href="#kryptys" className={`${ACTIVITIES_LINK} mt-4 inline-flex md:hidden`}>
+          <Link href="#pramogos-ir-poilsis" className={`${ACTIVITIES_LINK} mt-4 inline-flex md:hidden`}>
             Ką gali rezervuoti?
             {activitiesArrow}
           </Link>
@@ -64,7 +64,7 @@ export function LandingHero() {
         <a href={telHref(MAIN_CONTACT.phone)} className="col-start-1 row-start-2 inline-flex min-h-11 items-center justify-self-start whitespace-nowrap hover:underline md:col-start-2 md:row-start-1 md:justify-self-center">
           {MAIN_CONTACT.phone}
         </a>
-        <Link href="#kryptys" className={`${ACTIVITIES_LINK} col-start-3 row-start-1 hidden justify-self-end whitespace-nowrap md:inline-flex`}>
+        <Link href="#pramogos-ir-poilsis" className={`${ACTIVITIES_LINK} col-start-3 row-start-1 hidden justify-self-end whitespace-nowrap md:inline-flex`}>
           Ką gali rezervuoti?
           {activitiesArrow}
         </Link>

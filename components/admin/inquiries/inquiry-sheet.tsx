@@ -88,7 +88,7 @@ export function InquirySheet({ inquiry, onOpenChange, onRemove }: InquirySheetPr
                     {inquiry.saunas.map((s) => (
                       <li key={s.saunaId}>
                         {saunas.find((x) => x.id === s.saunaId)?.name ?? s.saunaId}, {s.programId ? (programs.find((p) => p.id === s.programId)?.name ?? s.programId) : `${s.hours} val.`}
-                        {s.startHour === null ? <span className="text-muted-foreground"> (be laiko – neužimama)</span> : <>, nuo {formatHour(s.startHour)}</>}
+                        {s.startHour === null ? <span className="text-muted-foreground"> (be laiko, neužimama)</span> : <>, nuo {formatHour(s.startHour)}</>}
                         {Object.keys(s.extras).length > 0 ? <span className="text-muted-foreground"> · {Object.entries(s.extras).map(([id, qty]) => `${upsells.find((u) => u.id === id)?.name ?? id}${qty > 1 ? ` × ${qty}` : ""}`).join(", ")}</span> : null}
                       </li>
                     ))}

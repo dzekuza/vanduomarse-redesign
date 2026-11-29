@@ -111,7 +111,7 @@ export const SPACES: Space[] = [
   {
     id: "kupolas-seminaras",
     label: "Kupolas: seminaras",
-    blurb: "Konferencinis išdėstymas. I–V, 9:00–15:00.",
+    blurb: "Konferencinis išdėstymas. I-V, 9:00-15:00.",
     maxGuests: 250,
     includedTime: "Iki 6 val.",
     rent: (day) => (day === "weekday" ? 363 : null),
@@ -152,7 +152,7 @@ export const SPACES: Space[] = [
     minSpend: () => 1500,
     extraHour: OVERTIME,
     serviceFee: TEAM_FEE,
-    note: "Privačiai nuomojamas tik spalio–gegužės mėn.",
+    note: "Privačiai nuomojamas tik spalio-gegužės mėn.",
     cardFrom: 1500,
   },
   {
@@ -416,7 +416,7 @@ export function estimate(input: EstimateInput, { stayTypes, saunas, programs, up
   if (spaces.length > 0 && !input.day) warnings.push("Pasirink renginio datą ir laiką, kad matytum tikslią erdvės kainą.");
   spaces.forEach((space, i) => {
     const rent = rents[i];
-    if (guests > space.maxGuests) warnings.push(`${space.label}: daugiausia ${space.maxGuests} asmenų.`);
+    if (guests > space.maxGuests) warnings.push(`${space.label}: daugiausia ${space.maxGuests} žmonių.`);
     if (input.day && rent === null && guests <= space.maxGuests)
       warnings.push(space.id === "kupolas-seminaras" ? "Seminarams kupolas nuomojamas tik darbo dienomis." : `${space.label}: šiai datai netaikoma.`);
     const campRate = camp && space.campRent !== undefined;
@@ -435,14 +435,14 @@ export function estimate(input: EstimateInput, { stayTypes, saunas, programs, up
     push("Maistas ir gėrimai", `${cat.label}, ${cat.hint.split(" · ").pop()}`, food);
     fnb = add(fnb, food);
     if (cat.id.startsWith("bufetas") && guests < BUFFET_MIN_GUESTS)
-      warnings.push(`Švediškas stalas užsakomas nuo ${BUFFET_MIN_GUESTS} asm.`);
+      warnings.push(`Švediškas stalas užsakomas nuo ${BUFFET_MIN_GUESTS} žm.`);
   }
   if (camp) {
     for (const meal of CAMP_MEALS) {
       const count = input.campMeals[meal.id];
       if (count <= 0) continue;
       const amount = fixed(meal.price * count * guests);
-      push("Maistas ir gėrimai", `${meal.label} × ${count} (${guests} asm.)`, amount);
+      push("Maistas ir gėrimai", `${meal.label} × ${count} (${guests} žm.)`, amount);
       fnb = add(fnb, amount);
     }
   }
@@ -487,7 +487,7 @@ export function estimate(input: EstimateInput, { stayTypes, saunas, programs, up
       if (qty <= 0 || !sauna.upsellIds.includes(upsell.id)) continue;
       push("Pramogos", `${upsell.name}${upsell.unit === "vienetui" ? ` × ${qty}` : ""} (${sauna.name})${perDay}`, fixed(upsellTotal(upsell, qty, { partySize: guests, hours }) * saunaDays));
     }
-    if (guests > sauna.rates.maxParty) warnings.push(`${sauna.name}: telpa iki ${sauna.rates.maxParty} asm., didesnė grupė keičiasi.`);
+    if (guests > sauna.rates.maxParty) warnings.push(`${sauna.name}: telpa iki ${sauna.rates.maxParty} žm., didesnė grupė keičiasi.`);
   }
   if (camp && input.campSaunaDays.length > 0 && saunas.some((sauna) => (input.saunas[sauna.id]?.hours ?? 0) > 0))
     notes.push(`Pirtis: ${input.campSaunaDays.map((day) => CAMP_DAY_LABEL[day].toLowerCase()).join(", ")}.`);
@@ -497,7 +497,7 @@ export function estimate(input: EstimateInput, { stayTypes, saunas, programs, up
   if (input.wakeRiders > 0) push("Pramogos", `WAKE plaukimas × ${input.wakeRiders}`, fixed(PRICES.wakeRider * input.wakeRiders));
   if (input.atvRiders > 0) {
     push("Pramogos", `Keturračių turas × ${input.atvRiders}`, fixed(PRICES.atvTour * input.atvRiders));
-    if (input.atvRiders < PRICES.atvMinRiders) warnings.push(`Keturračių turas – nuo ${PRICES.atvMinRiders} asm.`);
+    if (input.atvRiders < PRICES.atvMinRiders) warnings.push(`Keturračių turas: nuo ${PRICES.atvMinRiders} žm.`);
   }
 
   // Stay
@@ -515,5 +515,5 @@ export function estimate(input: EstimateInput, { stayTypes, saunas, programs, up
 
 export function formatMoney(m: Money): string {
   const f = (n: number) => `${Math.round(n).toLocaleString("lt-LT")} €`;
-  return m.min === m.max ? f(m.min) : `${Math.round(m.min).toLocaleString("lt-LT")}–${f(m.max)}`;
+  return m.min === m.max ? f(m.min) : `${Math.round(m.min).toLocaleString("lt-LT")}-${f(m.max)}`;
 }

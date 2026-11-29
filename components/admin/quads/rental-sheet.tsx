@@ -48,7 +48,7 @@ export function RentalSheet({ rental, onOpenChange }: RentalSheetProps) {
               <dl className="grid grid-cols-2 gap-4 text-sm">
                 {[
                   ["Data", formatDay(rental.date)],
-                  ["Laikas", `${hourLabel(rental.startHour)}–${hourLabel(rental.startHour + rental.hours)}`],
+                  ["Laikas", `${hourLabel(rental.startHour)}-${hourLabel(rental.startHour + rental.hours)}`],
                   ["Važiuotojai", String(rental.riders)],
                   ["Suma", `${rental.total} €`],
                 ].map(([k, v]) => (

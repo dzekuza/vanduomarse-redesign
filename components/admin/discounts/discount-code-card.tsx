@@ -29,7 +29,7 @@ interface DiscountCodeCardProps {
 const validity = (c: DiscountCode) => {
   const from = c.validFrom ? discountDateLabel(c.validFrom) : null;
   const until = c.validUntil ? discountDateLabel(c.validUntil) : null;
-  if (from && until) return `${from} – ${until}`;
+  if (from && until) return `${from} - ${until}`;
   if (from) return `Nuo ${from}`;
   if (until) return `Iki ${until}`;
   return "Be termino";
@@ -70,11 +70,11 @@ export function DiscountCodeCard({ code, state, onActive, onEdit, onDelete }: Di
           <dd>{validity(code)}</dd>
           <dt className="text-muted-foreground">Panaudota</dt>
           <dd className="tabular-nums">
-            {code.uses ?? "—"}
+            {code.uses ?? "-"}
             {code.maxUses !== null ? ` / ${code.maxUses}` : ""}
           </dd>
           <dt className="text-muted-foreground">Nuolaidų suma</dt>
-          <dd className="tabular-nums">{code.discountTotal === null ? "—" : formatEuro(code.discountTotal)}</dd>
+          <dd className="tabular-nums">{code.discountTotal === null ? "-" : formatEuro(code.discountTotal)}</dd>
           {code.note ? (
             <>
               <dt className="text-muted-foreground">Pastaba</dt>

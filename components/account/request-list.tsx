@@ -1,14 +1,15 @@
 import Link from "next/link";
+import { formatEuro } from "@/lib/coupons";
 import { REQUEST_PAYMENT_TONE, REQUEST_STATUS_TONE, StatusTag } from "./status-tag";
 import { CancelRequestButton } from "./cancel-request-button";
 import { PendingPaymentActions } from "@/components/reservation/payment-actions";
 import { REQUEST_PAYMENT_LABEL, REQUEST_STATUS_LABEL, type MyRequest } from "@/lib/account";
-import { longDateLabel } from "@/lib/sauna";
+import { dateLineLabel } from "@/lib/sauna";
 
 const dayLabel = (key: string) => {
   if (!key) return "";
   const [y, m, d] = key.split("-").map(Number);
-  return longDateLabel(new Date(y, m - 1, d));
+  return dateLineLabel(new Date(y, m - 1, d));
 };
 
 /** The customer's reservations, newest date first; each one with its reference, status and whether it was paid. */
@@ -40,7 +41,7 @@ export function RequestList({ requests, filtered = false }: { requests: MyReques
               <div className="flex flex-col items-end gap-3 text-right">
                 <div>
                   <p className="font-display text-figure font-bold text-rust-ink">{r.reference}</p>
-                  <p className="text-sm">{r.total} €</p>
+                  <p className="text-sm">{formatEuro(r.total)}</p>
                 </div>
                 <CancelRequestButton request={r} />
               </div>

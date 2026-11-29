@@ -54,7 +54,7 @@ export default async function CouponVoucherPage({ searchParams }: { searchParams
   return (
     <main className="space-y-6 px-gutter py-8 print:p-0">
       <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 print:hidden">
-        <p className="text-sm text-copy">Spausdinimo lange pasirinkite „Išsaugoti kaip PDF“.</p>
+        <p className="text-sm text-copy">Spausdinimo lange pasirink „Išsaugoti kaip PDF“.</p>
         <PrintButton />
       </div>
       <CouponVoucher voucher={voucher} />

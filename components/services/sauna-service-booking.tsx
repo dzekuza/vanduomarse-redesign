@@ -1,7 +1,8 @@
 "use client";
 
-import { WavesIcon } from "@phosphor-icons/react";
+import { SquaresFourIcon } from "@phosphor-icons/react";
 import { useState } from "react";
+import { ChoiceStep } from "@/components/booking/choice-step";
 import { CompactStepper } from "@/components/booking/stepper";
 import { FilterChip } from "@/components/events/filter-chip";
 import { SaunaSessionDialog } from "@/components/reservation/sauna-session-dialog";
@@ -11,14 +12,13 @@ import { UpsellPicker } from "@/components/booking/upsell-picker";
 import { OptionGroupLabel } from "@/components/reservation/option-card";
 import { hourlyStartHours, MAX_PEOPLE, pickForRow, sessionRows, type PirtisPlan, type SaunaPick, type SessionRow } from "@/lib/reservation";
 import { dateKey, FULL_DAY_HOURS, longDateLabel } from "@/lib/sauna";
-import { DateField } from "@/components/reservation/date-field";
 import { BookingDatePicker } from "@/components/reservation/booking-date-picker";
 import { bookingDayAvailability } from "@/components/reservation/booking-day-availability";
 import { StartTimePicker } from "@/components/reservation/start-time-picker";
 import { SaunaServiceHourly, SaunaServicePeople } from "./sauna-service-hourly";
 import { SaunaServicePrivateOptions, saunaServiceVenues } from "./sauna-service-options";
 import { SaunaServiceSessions } from "./sauna-service-sessions";
-import { saunaSessionDayDetails } from "./sauna-session-day-details";
+import { SessionSeatsKey, saunaSessionDayDetails } from "./sauna-session-day-details";
 
 interface SaunaServiceBookingProps {
   data: SaunaPageData;
@@ -36,6 +36,10 @@ interface SaunaServiceBookingProps {
   onReserve: () => void;
   /** Chosen outside (the /rezervacija type chips); the form then hides its own type choice. Remount it (key) when this changes. */
   mode?: SaunaMode;
+  /** The type the form opens on (a day picked in the page's private-hire calendar); the visitor can still switch. */
+  initialMode?: SaunaMode;
+  /** The sauna it opens on, e.g. the only one free that day. */
+  initialVenueId?: string;
 }
 
 export type SaunaMode = SessionRow["mode"];
@@ -45,20 +49,21 @@ type Mode = SaunaMode;
 export const saunaHasSessions = (data: SaunaPageData) => data.events.length > 0 || data.programs.some((program) => program.active && program.kind === "session");
 
 const TYPES: { id: Mode; title: string }[] = [
-  { id: "private", title: "Privati pirtis" },
   { id: "session", title: "Pirties seansas" },
+  { id: "private", title: "Privati pirtis" },
 ];
 
 /** Type, date and time lead into the existing reservation plan. */
 export function SaunaServiceBooking({
-  data, days, date, plan, pick, people, busy, sessionId, onDate, onPick, onPeople, onRemove, onReserve, mode: lockedMode,
+  data, days, date, plan, pick, people, busy, sessionId, onDate, onPick, onPeople, onRemove, onReserve, mode: lockedMode, initialMode, initialVenueId,
 }: SaunaServiceBookingProps) {
-  const [ownMode, setMode] = useState<Mode | null>(() => sessionId ? "session" : null);
+  const [ownMode, setMode] = useState<Mode | null>(() =>
+    // "Pirties seansas" comes first and is chosen at once when sessions run, so the calendar with free places shows straight away (owner).
+    sessionId ? "session" : initialMode ?? (saunaHasSessions(data) ? "session" : null));
   const mode = lockedMode ?? ownMode;
-  const [venueId, setVenueId] = useState<string>();
+  const [venueId, setVenueId] = useState<string | undefined>(initialVenueId);
   /** Length and pirtininkas asked before a time is chosen; once a time is picked they live in `pick`. */
   const [draft, setDraft] = useState<{ hours: number; masterId: string | null }>({ hours: 0, masterId: null });
-  const [calendarOpen, setCalendarOpen] = useState(false);
   const [dialogQuantity, setDialogQuantity] = useState<{ eventId: string; people: number }>();
   const venues = saunaServiceVenues(data);
   const hasSessions = saunaHasSessions(data);
@@ -96,7 +101,7 @@ export function SaunaServiceBooking({
     for (const next of days) {
       const key = dateKey(next);
       if (key <= selectedDay || !eventDays.has(key)) continue;
-      const starts = rowsFor(key).filter((row) => !row.blocked).map((row) => row.time.split("–")[0]);
+      const starts = rowsFor(key).filter((row) => !row.blocked).map((row) => row.time.split("-")[0]);
       if (starts.length === 0) continue;
       nextSessionDay = { date: next, starts: [...new Set(starts)] };
       break;
@@ -137,27 +142,35 @@ export function SaunaServiceBooking({
 
   return (
     <div className="space-y-5">
-      {lockedMode ? null : <fieldset disabled={busy}>
-        <legend className="mb-3 flex items-center gap-2 text-sm font-bold"><WavesIcon size={18} aria-hidden /> Tipas</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {TYPES.filter(({ id }) => id === "private" || hasSessions).map(({ id, title }) => (
-            <FilterChip key={id} active={mode === id} onClick={() => {
-              if (mode === id) return;
-              setMode(id);
-              setCalendarOpen(false);
-              onRemove();
-            }} className="min-w-0 justify-center px-2 py-2 text-center font-bold">
-              {title}
-            </FilterChip>
-          ))}
-        </div>
-      </fieldset>}
-      {mode !== "session" && venues.length > 0 ? (
-        <SaunaServicePrivateOptions venues={venues} venueId={venueId} disabled={busy || mode === null}
+      {/* One step at a time: the next step only appears when the one before is answered, so nothing can be tapped too early. */}
+      {lockedMode ? null : (
+        <ChoiceStep
+          id="sauna-step-type"
+          disabled={busy}
+          legend={<><SquaresFourIcon size={18} aria-hidden /> Tipas</>}
+          gridClassName="grid grid-cols-2 gap-2"
+          items={TYPES.filter(({ id }) => id === "private" || hasSessions).map(({ id, title }) => ({
+            key: id,
+            node: (
+              <FilterChip active={mode === id} onClick={() => {
+                if (mode === id) return;
+                setMode(id);
+                onRemove();
+              }} className="w-full min-w-0 justify-center px-2 py-2 text-center font-bold">
+                {title}
+              </FilterChip>
+            ),
+          }))}
+        >
+          {/* Nothing below shows until a type is picked: say so, so the panel doesn't look broken. */}
+          {mode === null ? <p className="mt-3 text-xs text-copy">Pirmiausia pasirink apsilankymo tipą, tada galėsi rinktis pirtį ir datą.</p> : null}
+        </ChoiceStep>
+      )}
+      {mode === "private" && venues.length > 0 ? (
+        <SaunaServicePrivateOptions venues={venues} venueId={venueId} disabled={busy}
           onVenue={(id) => {
             if (id === venueId) return;
             setVenueId(id);
-            setCalendarOpen(false);
             onRemove();
           }}
         />
@@ -166,13 +179,11 @@ export function SaunaServiceBooking({
         <SaunaServiceHourly sauna={sauna} masters={data.masters} day={date ? dateKey(date) : null} hours={wantedHours} onHours={setHours}
           masterId={masterId} onMaster={setMaster} disabled={busy} />
       ) : null}
-      {lockedMode ? (
-        <BookingDatePicker disabled={busy || !canPickDate} days={days} selected={canPickDate ? date : null} dayDetails={dayDetails} onSelect={chooseDate} />
-      ) : (
-        <DateField date={date} days={days} disabled={busy || !canPickDate} open={calendarOpen} onOpenChange={setCalendarOpen} onSelect={chooseDate}
-          dayDetails={dayDetails}
-        />
-      )}
+      {/* Only the month calendar, once the type (and for private hire the sauna) is chosen. */}
+      {canPickDate ? (
+        <BookingDatePicker wide={false} calendarOnly disabled={busy} days={days} selected={date} dayDetails={dayDetails} onSelect={chooseDate}
+          footer={mode === "session" ? <SessionSeatsKey /> : undefined} />
+      ) : null}
       {mode === "session" && date ? (
         <SaunaServiceSessions rows={rows} selectedKey={selectedRow?.key} busy={busy} onSelect={(row) => selectSession(row, 1)}
           upcoming={nextSessionDay && {
@@ -228,7 +239,6 @@ export function SaunaServiceBooking({
           if (!dialogRow || dialogRow.blocked || !eventDate) return;
           if (!dialogSelected) {
             setMode("session");
-            setCalendarOpen(false);
             onDate(eventDate);
             selectSession(dialogRow, dialogPeople);
           }
@@ -238,3 +248,4 @@ export function SaunaServiceBooking({
     </div>
   );
 }
+

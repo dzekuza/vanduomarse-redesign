@@ -51,7 +51,7 @@ export async function createSpaceBooking(input: NewSpaceBookingInput): Promise<A
   const { data: nearby, error: readError } = await ctx.supabase.from("space_bookings").select("*").lte("date", v.endDate).gte("end_date", v.date).neq("status", "atsaukta");
   if (readError) return dbError(readError);
   const clash = nearby.map(toSpaceBooking).find((b) => windowsOverlap(v, b) && anySpaceClash(spaces, b.spaces, catalog));
-  if (clash) return fail(`Šiuo laiku jau užimta: ${spaceLabels(clash.spaces, catalog)} (${clash.date}${clash.endDate !== clash.date ? `–${clash.endDate}` : ""} ${clash.startTime}–${clash.endTime}, ${clash.customer.name}).`, "conflict");
+  if (clash) return fail(`Šiuo laiku jau užimta: ${spaceLabels(clash.spaces, catalog)} (${clash.date}${clash.endDate !== clash.date ? `-${clash.endDate}` : ""} ${clash.startTime}-${clash.endTime}, ${clash.customer.name}).`, "conflict");
 
   const { data: row, error } = await ctx.supabase
     .from("space_bookings")

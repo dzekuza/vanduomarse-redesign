@@ -2,11 +2,11 @@ import { ActivityBoard } from "./activity-board";
 import { Reveal } from "@/components/reveal";
 import { getHiddenServiceSlugs } from "@/lib/data/page-content";
 
-/** `#kryptys`: heading + the filterable activity grid. */
+/** `#pramogos-ir-poilsis`: heading + the filterable activity grid. */
 export async function LandingActivities() {
   const hidden = await getHiddenServiceSlugs();
   return (
-    <section id="kryptys" aria-labelledby="activities-title" className="px-gutter py-14 md:py-19">
+    <section id="pramogos-ir-poilsis" aria-labelledby="activities-title" className="px-gutter py-14 md:py-19">
       <Reveal>
       <div className="mb-6 md:mb-10 md:flex md:items-end md:justify-between md:gap-15">
         <h2 id="activities-title" className="text-display font-bold">

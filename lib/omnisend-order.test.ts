@@ -22,7 +22,7 @@ afterEach(() => {
 
 const json = (body: unknown, status = 200) => ({ ok: status < 300, status, json: async () => body });
 
-describe("placedOrderEvent (ADR-0143)", () => {
+describe("placedOrderEvent (ADR-0150)", () => {
   it("builds a v2 placed order with the paid value as the total and the discount code", () => {
     const e = placedOrderEvent("plan", PASS, "ona@example.lt", new Date("2026-11-28T10:00:00Z"));
     expect(e).toMatchObject({ eventName: "placed order", origin: "api", eventVersion: "v2", contact: { email: "ona@example.lt" } });

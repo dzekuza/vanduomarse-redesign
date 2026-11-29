@@ -32,7 +32,7 @@ export function VenueCard({ label, space, day, guests, selected, camp, onToggle,
   const detailColor = active ? "text-dust/75" : tooSmall ? "" : "text-copy";
   const campRate = camp && space.campRent !== undefined;
   const rentLabel = campRate ? `${space.campRent} € / d.` : rent === null ? null : rent === 0 ? "Be nuomos mokesčio" : `${day ? "" : "nuo "}${formatMoney({ min: rent, max: rent })}`;
-  const price = tooSmall ? `Iki ${space.maxGuests} asm.` : campRate ? rentLabel : rent === null ? "Netaikoma" : space.cardFrom ? `nuo ${formatMoney({ min: space.cardFrom, max: space.cardFrom })}` : rent > 0 ? rentLabel : `${day ? "" : "nuo "}${formatMoney({ min, max: min })}`;
+  const price = tooSmall ? `Iki ${space.maxGuests} žm.` : campRate ? rentLabel : rent === null ? "Netaikoma" : space.cardFrom ? `nuo ${formatMoney({ min: space.cardFrom, max: space.cardFrom })}` : rent > 0 ? rentLabel : `${day ? "" : "nuo "}${formatMoney({ min, max: min })}`;
   const photo = SPACE_PHOTOS[space.id][0];
 
   return (
@@ -66,7 +66,7 @@ export function VenueCard({ label, space, day, guests, selected, camp, onToggle,
           </span>
           <span className={cn("line-clamp-2 text-xs leading-snug", detailColor)}>{space.blurb}</span>
           <span className={cn("text-xs", detailColor)}>
-            Iki {space.maxGuests} asm. · {space.includedTime}
+            Iki {space.maxGuests} žm. · {space.includedTime}
             {rent !== null && min > 0 ? ` · min. sąskaita ${min} €` : ""}
           </span>
           {space.note ? <span className={cn("text-xs", detailColor)}>{space.note}</span> : null}

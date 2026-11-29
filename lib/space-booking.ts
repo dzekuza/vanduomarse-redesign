@@ -101,7 +101,7 @@ export function spaceTakenBy(
   ignoreEventId?: string,
 ): string | null {
   const hire = hires.find((b) => b.status !== "atsaukta" && windowsOverlap(window, b) && anySpaceClash(spaceIds, b.spaces, spaces));
-  if (hire) return `nuoma ${hire.date} ${hire.startTime}–${hire.endTime}`;
+  if (hire) return `nuoma ${hire.date} ${hire.startTime}-${hire.endTime}`;
   const event = events.find(
     (e) => e.spaceId && e.durationMinutes && e.id !== ignoreEventId && windowsOverlap(window, eventWindow(e.date, e.time, e.durationMinutes)) && anySpaceClash(spaceIds, [e.spaceId], spaces),
   );

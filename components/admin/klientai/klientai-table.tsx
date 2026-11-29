@@ -91,8 +91,8 @@ export function KlientaiTable({ riders, riderCards, accountIds, lastActivity, on
                 <TableCell className="hidden lg:table-cell">
                   {card ? <span className="font-mono text-xs">{card.cardNumber}</span> : <span className="text-xs text-muted-foreground">Nėra apyrankės</span>}
                 </TableCell>
-                <TableCell className="hidden text-right tabular-nums lg:table-cell">{r.pointsBalance > 0 ? r.pointsBalance : <span className="text-muted-foreground">—</span>}</TableCell>
-                <TableCell className="hidden whitespace-nowrap text-muted-foreground xl:table-cell">{last ? formatDateTime(last) : "—"}</TableCell>
+                <TableCell className="hidden text-right tabular-nums lg:table-cell">{r.pointsBalance > 0 ? r.pointsBalance : <span className="text-muted-foreground">-</span>}</TableCell>
+                <TableCell className="hidden whitespace-nowrap text-muted-foreground xl:table-cell">{last ? formatDateTime(last) : "-"}</TableCell>
                 <TableCell className="pr-4 text-right">
                   <Button
                     variant="outline"

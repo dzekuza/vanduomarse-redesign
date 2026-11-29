@@ -68,7 +68,7 @@ export function buildRoomFeed(room: string, events: readonly RoomFeedEvent[], no
     "PRODID:-//Vanduo Marse//Room calendar//LT",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    `X-WR-CALNAME:${escapeText(`Vanduo Marse – kambarys ${room}`)}`,
+    `X-WR-CALNAME:${escapeText(`Vanduo Marse, kambarys ${room}`)}`,
     ...events.flatMap((e) => [
       "BEGIN:VEVENT",
       `UID:vm-${e.bookingId}-${e.unit}@vanduomarse.lt`,

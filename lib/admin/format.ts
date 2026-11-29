@@ -35,7 +35,7 @@ export const formatEur = (n: number) => {
   return `${cents.toLocaleString("lt-LT", { minimumFractionDigits: Number.isInteger(cents) ? 0 : 2, maximumFractionDigits: 2 })} €`;
 };
 export const formatEurRange = (r: { min: number; max: number }) =>
-  r.min === r.max ? formatEur(r.min) : `${Math.round(r.min).toLocaleString("lt-LT")}–${formatEur(r.max)}`;
+  r.min === r.max ? formatEur(r.min) : `${Math.round(r.min).toLocaleString("lt-LT")}-${formatEur(r.max)}`;
 
 /** Booking type, including the size and quantity of a stay when known. */
 export function bookingTypeLabel(b: Booking, stayTypes: readonly StayType[]): string {
@@ -47,7 +47,7 @@ export function bookingTypeLabel(b: Booking, stayTypes: readonly StayType[]): st
 
 /** "15:00–18:00" for sauna, "3 naktys" for stays. */
 export function bookingWhen(b: Booking): string {
-  if (b.kind === "pirtis" && b.startHour !== undefined && b.hours) return `${formatHour(b.startHour)}–${formatHour(b.startHour + b.hours)}`;
+  if (b.kind === "pirtis" && b.startHour !== undefined && b.hours) return `${formatHour(b.startHour)}-${formatHour(b.startHour + b.hours)}`;
   return b.nights ? `${b.nights} ${b.nights === 1 ? "naktis" : "naktys"}` : "";
 }
 

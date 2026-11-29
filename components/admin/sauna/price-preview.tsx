@@ -7,14 +7,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 export function PricePreview({ rates }: { rates: SaunaRates | null }) {
   const lengths = rates ? [...new Set([...sessionLengths(rates), ...sessionLengths(rates, "2026-11-13")])].sort((a, b) => a - b) : [];
   const cell = (hours: number, table: readonly number[], day: string) =>
-    rates && table.includes(hours) ? formatEur(sessionPrice(hours, 1, rates, day)) : "–";
+    rates && table.includes(hours) ? formatEur(sessionPrice(hours, 1, rates, day)) : "-";
   return (
     <Card>
       <CardHeader>
         <CardTitle>Kaip atrodys kaina</CardTitle>
         <CardDescription>
           {rates
-            ? `Iki ${rates.includedGuests} asm. Kiekvienas svečias virš to – +${formatEur(rates.extraGuestFee)}, iki ${rates.maxParty} asm. (pilna grupė: +${formatEur((rates.maxParty - rates.includedGuests) * rates.extraGuestFee)}). Be priedų.`
+            ? `Iki ${rates.includedGuests} asm. Kiekvienas svečias virš to: +${formatEur(rates.extraGuestFee)}, iki ${rates.maxParty} asm. (pilna grupė: +${formatEur((rates.maxParty - rates.includedGuests) * rates.extraGuestFee)}). Be priedų.`
             : "Ištaisykite klaidas formoje, kad matytumėte kainas."}
         </CardDescription>
       </CardHeader>
@@ -24,8 +24,8 @@ export function PricePreview({ rates }: { rates: SaunaRates | null }) {
             <TableHeader>
               <TableRow>
                 <TableHead>Trukmė</TableHead>
-                <TableHead className="text-right">Pr–Kt</TableHead>
-                <TableHead className="text-right">Pn–Sk</TableHead>
+                <TableHead className="text-right">Pr-Kt</TableHead>
+                <TableHead className="text-right">Pn-Sk</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

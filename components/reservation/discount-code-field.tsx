@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useTransition, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useTransition, type KeyboardEvent } from "react";
 import { useFormContext } from "react-hook-form";
 import { checkDiscountCode } from "@/app/actions/discount-codes";
 import { Button } from "@/components/ui/button";
@@ -31,14 +31,12 @@ export function DiscountCodeField({ discount, amount, disabled, onChange, onPend
   /** Only the latest check may apply its answer. */
   const latest = useRef(0);
   const error = formState.errors.discountCode?.message;
-  /** The input stays hidden behind a button until the customer says they have a code. */
-  const [open, setOpen] = useState(false);
 
   useEffect(() => onPending(pending), [pending, onPending]);
 
   function apply() {
     const code = getValues("discountCode").trim();
-    if (!code) return setError("discountCode", { message: "Įveskite nuolaidos kodą." });
+    if (!code) return setError("discountCode", { message: "Įvesk nuolaidos kodą." });
     clearErrors("discountCode");
     const attempt = ++latest.current;
     startTransition(async () => {
@@ -79,20 +77,13 @@ export function DiscountCodeField({ discount, amount, disabled, onChange, onPend
           </button>
         </div>
         <p className="text-copy">
-          {amount > 0 ? `Taikoma: ${discountServicesLabel(discount.services)}.` : `Kodas taikomas tik: ${discountServicesLabel(discount.services)}. Jūsų plane tokių veiklų nėra.`}
+          {amount > 0 ? `Taikoma: ${discountServicesLabel(discount.services)}.` : `Kodas taikomas tik: ${discountServicesLabel(discount.services)}. Tavo rezervacijoje tokių veiklų nėra.`}
         </p>
       </div>
     );
   }
 
-  if (!open && !error) {
-    return (
-      <button type="button" disabled={disabled} onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4 disabled:opacity-50">
-        Turiu nuolaidos kodą
-      </button>
-    );
-  }
-
+  // Always open (owner): no "Turiu nuolaidos kodą" link to reveal it first.
   return (
     <div className="space-y-1.5">
       <Label htmlFor={`${id}-discount`}>Nuolaidos kodas</Label>

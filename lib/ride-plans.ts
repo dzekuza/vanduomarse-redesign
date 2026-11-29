@@ -25,5 +25,5 @@ export const PURCHASE_PAYMENT_LABELS: Record<(typeof PURCHASE_PAYMENT_METHODS)[n
 
 /** null price (e.g. staff) renders as "—" instead of "0 €". */
 export function formatPlanPrice(price: number | null): string {
-  return price === null ? "—" : formatEuro(price);
+  return price === null ? "-" : formatEuro(price);
 }

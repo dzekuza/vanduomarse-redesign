@@ -5,6 +5,7 @@ import {
   Suspense,
   use,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
@@ -13,6 +14,7 @@ import { TrackViewItem } from "@/components/analytics/track-view-item";
 import { ReservationFlow } from "@/components/reservation/reservation-flow";
 import { QuadSchedule } from "@/components/services/quad-schedule";
 import { SaunaServiceSchedule } from "@/components/services/sauna-service-schedule";
+import { ScheduleRequestContext, type ScheduleRequest, useScheduleRequest } from "@/components/services/schedule-request";
 import { StayServiceSchedule } from "@/components/services/stay-service-schedule";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Customer } from "@/lib/customer-types";
@@ -34,6 +36,7 @@ interface Live {
 
 const LiveContext = createContext<Live | null>(null);
 
+
 function useLive(): Live {
   const live = use(LiveContext);
   if (!live)
@@ -46,6 +49,11 @@ function useLive(): Live {
 /** The live reservation data (the cached snapshot until /api/availability answers). */
 export function useLiveData(): ReservationData {
   return useLive().data;
+}
+
+/** The live data when inside `LiveActivityProvider` (service pages), null elsewhere (/rezervacija passes its own). */
+export function useOptionalLiveData(): ReservationData | null {
+  return use(LiveContext)?.data ?? null;
 }
 
 function merge(
@@ -69,6 +77,12 @@ export function LiveActivityProvider({
   children: ReactNode;
 }) {
   const [live, setLive] = useState<Live>({ data: initial, customer: null });
+  const [request, setRequest] = useState<ScheduleRequest | null>(null);
+  const scheduleRequest = useMemo(() => ({
+    request,
+    requestDay: (day: string, venueId?: string) => setRequest((current) => ({ day, venueId, nonce: (current?.nonce ?? 0) + 1 })),
+    requestVenue: (venueId?: string) => setRequest((current) => ({ venueId, nonce: (current?.nonce ?? 0) + 1 })),
+  }), [request]);
 
   useEffect(() => {
     let controller: AbortController | null = null;
@@ -98,7 +112,11 @@ export function LiveActivityProvider({
     };
   }, [activity, initial]);
 
-  return <LiveContext value={live}>{children}</LiveContext>;
+  return (
+    <LiveContext value={live}>
+      <ScheduleRequestContext value={scheduleRequest}>{children}</ScheduleRequestContext>
+    </LiveContext>
+  );
 }
 
 function BookingFlow({
@@ -109,17 +127,23 @@ function BookingFlow({
   payments: boolean;
 }) {
   const { data, customer } = useLive();
+  const { request } = useScheduleRequest();
   const eventId = useSearchParams().get("seansas");
   const session = activity === "pirtis" ? data.sauna.events.find(({ key }) => key === eventId) : undefined;
+  // A day picked in the private-hire calendar, or a sauna card's "Rezervuoti …", reopens the form on private hire (and that day / sauna).
+  const picked = activity === "pirtis" ? request : null;
   return (
     <>
       {/* A visitor arriving on a sauna session's own link (the events list or an ad) viewed that session. */}
       {session ? <TrackViewItem kind="sauna_session" itemName={session.title} value={session.pricePerPerson} /> : null}
       <ReservationFlow
+        key={picked?.nonce ?? "page"}
         activity={activity}
         header={null}
         data={data}
-        initialDay={session?.date}
+        initialDay={picked?.day ?? session?.date}
+        initialSaunaMode={picked ? "private" : undefined}
+        initialSaunaVenue={picked?.venueId}
         payments={payments}
         initialCustomer={customer}
       />

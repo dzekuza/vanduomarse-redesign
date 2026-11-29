@@ -145,7 +145,7 @@ export function AdminAgentPanel() {
                         )}
                       >
                         <span className="font-bold">⚡ {t.name}</span>
-                        {t.summary ? <span className="truncate opacity-80">— {t.summary}</span> : null}
+                        {t.summary ? <span className="truncate opacity-80">· {t.summary}</span> : null}
                       </div>
                     ))}
                   </div>
@@ -233,7 +233,7 @@ export function AdminAgentPanel() {
           </Button>
         </form>
         <p className="mt-1 text-center text-xs text-muted-foreground">
-          Enter – siųsti, Shift+Enter – nauja eilutė
+          Enter: siųsti, Shift+Enter: nauja eilutė
         </p>
       </div>
     </div>

@@ -26,7 +26,7 @@ export default async function QuadsPreviewPage() {
   const distances = data.tourRoutes.map(({ kilometres }) => kilometres);
   const shortest = Math.min(...distances);
   const longest = Math.max(...distances);
-  const distanceLabel = shortest === longest ? `${shortest} km` : `${shortest}–${longest} km`;
+  const distanceLabel = shortest === longest ? `${shortest} km` : `${shortest}-${longest} km`;
 
   return (
     <BookingPage>
@@ -60,8 +60,8 @@ export default async function QuadsPreviewPage() {
               </figcaption>
             </figure>
             <figure>
-              <div className="relative aspect-video bg-dust-soft"><Image src="/quads/marse/riders-start.webp" alt="Dvi vairuotojos ant keturračių prie ežero prieš turą" fill sizes="(min-width: 1024px) 45vw, 90vw" className="object-cover" /></div>
-              <figcaption className="border-b border-line py-4 text-item font-bold">Startas prie ežero.</figcaption>
+              <div className="relative aspect-video bg-dust-soft"><Image src="/quads/marse/riders-start.webp" alt="Dvi vairuotojos ant keturračių prie vandens prieš turą" fill sizes="(min-width: 1024px) 45vw, 90vw" className="object-cover" /></div>
+              <figcaption className="border-b border-line py-4 text-item font-bold">Startas prie vandens.</figcaption>
             </figure>
           </div>
         </section>

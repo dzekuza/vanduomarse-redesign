@@ -52,6 +52,8 @@ export function mergeServiceCopy(base: ServicePageCopy, override: PageContentOve
     ...(metaDescription === undefined ? {} : { metaDescription: metaDescription || undefined }),
     ...(bookingIntro === undefined ? {} : { bookingIntro: bookingIntro || undefined }),
     ...(availabilityNote === undefined ? {} : { availabilityNote: availabilityNote || undefined }),
+    // A title edited in /admin/puslapiai is the search title too; the code's shorter `metaTitle` belonged to the old one.
+    ...(rest.title === undefined ? {} : { metaTitle: undefined }),
   };
 }
 

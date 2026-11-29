@@ -64,7 +64,7 @@ export function CustomersTable({ rows, cardRiderIds, onAssign }: CustomersTableP
               </TableCell>
               <TableCell className="hidden md:table-cell">
                 {bought.length === 0 ? (
-                  <span className="text-xs text-muted-foreground">—</span>
+                  <span className="text-xs text-muted-foreground">-</span>
                 ) : (
                   <>
                     <span className="block">{bought.length}</span>

@@ -26,6 +26,8 @@ interface DatePickerProps {
   allowFutureDates?: boolean;
   /** `selected` is the arrival. The end defaults to the following day. */
   range?: { end: Date | null; selectingEnd: boolean; lastEnd: Date };
+  /** Only the month calendar, without the "Juosta / Kalendorius" switch (booking panels with enough choices already). */
+  calendarOnly?: boolean;
 }
 
 const VIEWS: { id: View; label: string; Icon: typeof RowsIcon }[] = [
@@ -34,8 +36,8 @@ const VIEWS: { id: View; label: string; Icon: typeof RowsIcon }[] = [
 ];
 
 /** A scrolling strip or a month calendar, switched with the toggle above it. */
-export function DatePicker({ days, selected, onSelect, icons, dayDetails, initialView = "strip", label, wideStrip, compact, allowFutureDates, range }: DatePickerProps) {
-  const [view, setView] = useState(initialView);
+export function DatePicker({ days, selected, onSelect, icons, dayDetails, initialView = "strip", label, wideStrip, compact, allowFutureDates, range, calendarOnly }: DatePickerProps) {
+  const [view, setView] = useState<View>(calendarOnly ? "calendar" : initialView);
   const [browsedMonth, setBrowsedMonth] = useState<Date>();
   const [preview, setPreview] = useState<{ start: string; end: string }>();
   const selectedKey = selected && dateKey(selected);
@@ -85,7 +87,7 @@ export function DatePicker({ days, selected, onSelect, icons, dayDetails, initia
     <div onPointerOver={selection?.selectingEnd ? previewDeparture : undefined} onPointerLeave={selection?.selectingEnd ? () => setPreview(undefined) : undefined} className="relative">
       <div className={controlsClass}>
         {label}
-        <div role="group" aria-label="Datos rodinys" className={`inline-flex shrink-0 border border-line ${inlineControls ? "ml-auto" : ""}`}>
+        {calendarOnly ? null : <div role="group" aria-label="Datos rodinys" className={`inline-flex shrink-0 border border-line ${inlineControls ? "ml-auto" : ""}`}>
           {VIEWS.map(({ id, label, Icon }) => (
             <button
               key={id}
@@ -98,7 +100,7 @@ export function DatePicker({ days, selected, onSelect, icons, dayDetails, initia
               {label}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
       {view === "strip" ? (
         <DateStrip days={days} selected={selected} onSelect={selectDay} icons={icons} dayDetails={detailsForView} range={selection} reserveIconSpace={reserveIconSpace} compact={compact} wideDays={wideStrip} />

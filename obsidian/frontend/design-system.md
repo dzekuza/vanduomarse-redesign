@@ -45,6 +45,7 @@ A component references tier 2/3 only. A raw hex or px in a `className` is a bug.
 | `--calendar-brown` | semantic | `--status-new` tan (`#e2b38c`) mixed 62/38 with the aubergine `#382e38` | `border-calendar-brown`: Keturračiai cards on `/admin/kalendorius` (their dot stays the lighter tan) |
 | `--calendar-pink` | semantic | `#d96ba3` | `bg-calendar-pink` / `border-calendar-pink`: Renginiai dot and cards on `/admin/kalendorius`, a rose far in hue from the coral of Pirtis |
 | `--spacing-gutter` | primitive | `clamp(1.375rem, 4.2vw, 5rem)` | `px-gutter`: side padding of every home section |
+| `text-fine` (10 px, line height 1.6) | primitive | owner, 2026-11-29 | fine print only: the cabin bed note (`BedNotice`). The one sentence-level text under `text-xs`; don't spread it |
 | `text-hero`, `-display`, `-jumbo`, `-statement`, `-title`, `-tile`, `-footer`, `-menu`, `-micro` (+ `-sm` phone steps) | primitive | fluid sizes with line height + tracking | home page display type (`@theme` in `globals.css`); use `text-x-sm md:text-x` |
 | `text-item` 1rem, `-figure` 1.25rem, `-heading` 1.5rem, `-total` 1.875rem | primitive | UI text roles (2026-11-04): item = card / option / row title, figure = prices, dates, counts, heading = step / dialog / page heading, total = grand totals | replace ad-hoc `text-base/lg/xl/2xl/3xl/4xl` outside `components/ui/` inputs; `text-base` stays on inputs (16 px stops iOS zoom) |
 | `--radius-cut` / `--radius-cut-lg` | primitive | 6.25rem / 10rem | `rounded-tl-cut`, `rounded-br-cut`: the two cut photo corners |
@@ -113,7 +114,23 @@ One recipe across the home page and every inner page.
   scroll (`scrollbar-ink`) is reserved for long date strips.
 - Prices and other short values use `whitespace-nowrap` so they never break
   mid-value; their row wraps instead.
-- Nav links live in `components/nav-links.ts` (`NAV_LINKS`), shared by the desktop header and the mobile menu panel. Order: Pramogos ir poilsis (dropdown of Pirtis, Nakvynė, Keturračiai, Wake, Šventės, Skoniai; link to `/#kryptys`), Renginiai, Kainų skaičiuoklė (`/skaiciuokle`), Dovanų kuponai, Black Friday (rightmost). Reservation is not a nav item: it is the coral "Rezervuok" button. "Mano rezervacijos" is `ACCOUNT_LINK`, a user-icon button beside the CTA from `md`, and an extra item in the mobile menu panel. The Black Friday campaign link (`WAKE_BLACK_FRIDAY_PATH`) is the last item; remove it when the offer ends. Desktop labels are `whitespace-nowrap`. The inline nav starts at `xl` (1280 px): at 1024 px the nav, icon and CTA overflowed by ~157 px, so `lg` and below use the burger menu. Checked at 1280 and 375 px (no overflow).
+- Choice tiles never cut a word in half. The booking panel is only ~243 px wide at 1024 px (~300 px on phones, ~310 px at
+  1280 px), so a tile grid goes multi-column on its step's own width (`@container` on `ChoiceStep`'s fieldset), and only where
+  its longest word fits: two sauna or wake tiles from `@2xs` (288 px), three cabin types from `@2xs` (288 px; their names shorten "asmenims" to "asm."), CIONGO tiles
+  from `@xs`. Below that the tiles stack. `wrap-anywhere` stays only as a last resort for an unusually long owner-entered word.
+- Booking panel step headings keep one name and icon per step across the site:
+  - Every activity's first step is "Tipas" with `SquaresFourIcon`: CIONGO packages, cabins, wake. It reads the same on its service page and on /rezervacija. On the sauna panel a line under "Tipas" says what comes next until a pick.
+  - /rezervacija's own first question is "Ką rezervuoji?" with `CompassIcon`.
+  - Dates are "Data" (or "Datos" for a stay) with `CalendarBlankIcon`, always the month calendar (`BookingDatePicker` `calendarOnly`) with "Laisva" / "Pilna" marks.
+  - The people count is always the "Žmonių" `CompactStepper`, never a slider.
+- Booking words (ADR-0147):
+  - One verb per kind of action: "Rezervuoti" for a time slot (sauna, cabins), "Pirkti" for something paid now (wake rides and passes, coupons), "Siųsti užklausą" for a request the team answers (CIONGO packages, celebrations).
+  - Nouns: rezervacija = a booking, užklausa = a request.
+  - Visitors are addressed as "tu".
+  - People are counted in "žm." (per-person prices stay "€ / asm.").
+  - Dates read "lapkričio 29 d." ("Lapkričio 29 d." at the start of a line).
+  - **No long dashes anywhere** (owner, 2026-11-29, ADR-0149): no "–" or "—" in any text a visitor or staff member reads. Sentences use a comma, colon or a new sentence instead; ranges use a short hyphen ("17:00-19:30", "I-IV", "5-30 žm.").
+- Nav links live in `components/nav-links.ts` (`NAV_LINKS`), shared by the desktop header and the mobile menu panel. Order: Pramogos ir poilsis (dropdown of Pirtis, Nakvynė, Keturračiai, Wake, Šventės, Skoniai; link to `/#pramogos-ir-poilsis`), Renginiai, Šventės skaičiuoklė (`/skaiciuokle`), Dovanų kuponai, Black Friday (rightmost). Reservation is not a nav item: it is the coral "Rezervuok" button. "Mano rezervacijos" is `ACCOUNT_LINK`, a user-icon button beside the CTA from `md`, and an extra item in the mobile menu panel. The Black Friday campaign link (`WAKE_BLACK_FRIDAY_PATH`) is the last item; remove it when the offer ends. Desktop labels are `whitespace-nowrap`. The inline nav starts at `xl` (1280 px): at 1024 px the nav, icon and CTA overflowed by ~157 px, so `lg` and below use the burger menu. Checked at 1280 and 375 px (no overflow).
 - Admin: below `lg` navigation is a bottom tab bar (max 5 tabs; extra items
   go under "Daugiau"); from `lg` it is the sidebar. Fixed bottom UI needs
   `pb-[env(safe-area-inset-bottom)]` and matching content padding.
@@ -158,3 +175,5 @@ straight to a semantic token with a literal value.
 - Termina ships four weights (400, 500, 600, 700, `app/fonts/`). Headings and actions are `font-bold`, text is `font-normal`; `font-medium` / `font-semibold` are allowed for UI emphasis (admin card titles, row labels).
 - Hairlines: `border-line` on light surfaces, `border-line-on-ink` on ink bands; no `border-ink/NN` or `border-dust/NN` (the coral menu panel and accordion dividers are the exceptions).
 - shadcn `Button`, `CardTitle`, `DialogTitle`, `SheetTitle`, `DrawerTitle`, tabs triggers and table heads are `font-bold` (headings and actions bold, text regular), so admin matches the public site.
+
+- **Compact chips, full tap area:** a chip may look shorter than 44 px (e.g. 36 px start times) only if an invisible `relative … after:absolute after:inset-x-0 after:-inset-y-1` strip, fitting inside the row gap, brings its tap area back to 44 px (`StartTimePicker`).

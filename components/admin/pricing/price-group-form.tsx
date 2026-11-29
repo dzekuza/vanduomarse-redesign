@@ -63,7 +63,7 @@ export function PriceGroupForm({ group, items }: { group: PriceGroup; items: Pri
                 <UnitAmountInput id={`${item.id}-value`} unit={item.unit} aria-invalid={!!errors?.[i]?.value} {...register(`items.${i}.value`)} />
                 {item.max !== undefined ? (
                   <>
-                    <span className="text-muted-foreground">–</span>
+                    <span className="text-muted-foreground">-</span>
                     <Input
                       inputMode="decimal"
                       aria-label={`${item.label}, iki`}

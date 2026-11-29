@@ -48,4 +48,9 @@ export interface QuadPageData {
   /** Mini / Midi / Maxi, active only, in display order. */
   tourRoutes: QuadTourRoute[];
   tourAccessories: QuadTourAccessory[];
+  /**
+   * CIONGO's free quads per day from their own booking calendar (ADR-0144): a tour can't take more than this.
+   * Days left out aren't limited; null when their calendar couldn't be read.
+   */
+  partnerFree: Record<string, number> | null;
 }

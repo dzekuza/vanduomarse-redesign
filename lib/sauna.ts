@@ -253,6 +253,13 @@ const MONTHS_LT = [
   "Gruodžio",
 ];
 
+/** "lapkričio 29 d.": how Lithuanian writes a date in running text (month in the genitive, lower case, then the day). */
 export function longDateLabel(date: Date): string {
-  return `${date.getDate()} ${MONTHS_LT[date.getMonth()]}`;
+  return `${MONTHS_LT[date.getMonth()].toLocaleLowerCase("lt-LT")} ${date.getDate()} d.`;
+}
+
+/** "Lapkričio 29 d.": the same date where it starts a line (a booking line, an event row, an account list). */
+export function dateLineLabel(date: Date): string {
+  const label = longDateLabel(date);
+  return label.charAt(0).toLocaleUpperCase("lt-LT") + label.slice(1);
 }

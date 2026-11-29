@@ -19,7 +19,7 @@ export function WakeCards({ calc: { input, set } }: { calc: EventCalculatorState
       />
       <CalculatorOptionCard
         title="Privati WAKE trasa, 2 val."
-        description="Visa trasa dviem valandoms tik jūsų grupei."
+        description="Visa trasa dviem valandoms tik tavo grupei."
         price={`${PRICES.wakePrivate.toLocaleString("lt-LT")} €`}
         selected={input.wakePrivate}
         onToggle={() => set("wakePrivate", !input.wakePrivate)}

@@ -23,7 +23,7 @@ export function UpcomingHiresList() {
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">{spaceLabels(b.spaces, spaces)}</span>
             <span className="block truncate text-xs text-muted-foreground">
-              {formatDay(b.date)} {b.startTime}–{b.endDate !== b.date ? `${formatDay(b.endDate)} ` : ""}{b.endTime} · {[b.customer.name, b.customer.surname].filter(Boolean).join(" ")}
+              {formatDay(b.date)} {b.startTime}-{b.endDate !== b.date ? `${formatDay(b.endDate)} ` : ""}{b.endTime} · {[b.customer.name, b.customer.surname].filter(Boolean).join(" ")}
             </span>
           </span>
           <span className="shrink-0 text-sm font-bold tabular-nums">{formatEur(b.price)}</span>

@@ -39,7 +39,7 @@ export function StayTypeDialog({ type, className }: StayTypeDialogProps) {
             <p className="text-micro uppercase text-copy">Nakvynė Marse</p>
             <DialogTitle className="font-display text-heading! font-bold uppercase">{title}</DialogTitle>
             <DialogDescription className="text-sm leading-relaxed text-copy">
-              {type.note || (camper ? "Viena vieta vienai transporto priemonei." : `Namelis iki ${guests} asmenų Vanduo Marse parke.`)}
+              {type.note || (camper ? "Viena vieta vienai transporto priemonei." : `Namelis iki ${guests} žmonių Vanduo Marse parke.`)}
             </DialogDescription>
           </header>
           <dl className="grid grid-cols-3 gap-3 border-y border-line py-5">

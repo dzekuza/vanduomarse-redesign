@@ -68,7 +68,7 @@ export async function loadMyRequests(): Promise<MyRequest[]> {
       reference: t.reference,
       title: t.events?.title ?? "Renginys",
       kind: "renginys",
-      detail: `${t.people} asm.${t.events ? `, ${t.events.start_time.slice(0, 5)}` : ""}`,
+      detail: `${t.people} žm.${t.events ? `, ${t.events.start_time.slice(0, 5)}` : ""}`,
       date: t.events?.date ?? "",
       total: t.total,
       status: t.status,
