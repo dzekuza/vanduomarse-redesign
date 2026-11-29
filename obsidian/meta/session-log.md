@@ -1,3 +1,15 @@
+## 2026-11-29: Link-only sessions live, unlimited-session counts
+
+- **Changed:** owner applied `20261129150000_unlisted_sauna_sessions.sql`; verified via anon REST (column present, 0 unlisted rows visible, RPC answers). Unlimited sessions show "Registracijų: N asm." in `CategoryEventsList` and "N asm. · neribota" in `EventsView`.
+- **Status:** tsc, eslint clean. Uncommitted on `feat/private-sauna-sessions`; types still hand-edited.
+- **Next:** end-to-end link booking by the owner, commit + PR.
+
+## 2026-11-29: Link-only sauna sessions
+
+- **Changed:** `events.unlisted` + RLS hiding it from public reads + `shared_sauna_session(p_id)` (migration `20261129150000_unlisted_sauna_sessions.sql`, ADR-0152); `EventDialog` "Tik su nuoroda (draugams)" via `EventVisibilityField`, `SessionShareLink` copy box, copy-link toast, "Tik su nuoroda" badge and "Kopijuoti nuorodą" in `CategoryEventsList`, `EventsView`, `EventSheet`; `getSaunaPageData(window, sharedSessionId)` on /rezervacija; `saunaSessionShareHref` in `lib/sauna-events.ts`.
+- **Status:** tsc, eslint, 348 tests pass; /rezervacija share link browser-checked without the migration (graceful "Seansas nepasiekiamas"). Migration not applied, admin UI not browser-checked (login). Uncommitted on `feat/private-sauna-sessions`.
+- **Next:** apply the migration (owner go-ahead), regenerate types, test a real link-only booking, commit + PR.
+
 ## 2026-11-29: Coupon cards without radio mark
 
 - **Changed:** `OptionCard` has no radio/check mark; the dark fill alone marks the choice.

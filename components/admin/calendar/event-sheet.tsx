@@ -39,7 +39,7 @@ export function EventSheet({ event, onOpenChange, onEdit, onAddTicket }: { event
             <SheetHeader>
               <SheetTitle className="wrap-anywhere">{event.title}</SheetTitle>
               <SheetDescription>
-                {[category, formatDay(event.date), event.time, event.place, seats, event.price === null ? "Nemokamai" : formatEur(event.price), event.published ? null : "Paslėptas"].filter(Boolean).join(" · ")}
+                {[category, formatDay(event.date), event.time, event.place, seats, event.price === null ? "Nemokamai" : formatEur(event.price), event.published ? (event.unlisted ? "Tik su nuoroda" : null) : "Paslėptas"].filter(Boolean).join(" · ")}
               </SheetDescription>
             </SheetHeader>
             <div className="space-y-5 px-4 pb-6">

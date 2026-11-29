@@ -6,12 +6,13 @@ import { toast } from "sonner";
 import { useAdmin } from "../admin-store";
 import { eventSchema, type EventFormValues } from "./event-schema";
 import { EventSpaceSelect } from "./event-space-select";
+import { EventVisibilityField } from "./event-visibility-field";
 import { SaunaMultiPicker } from "../sauna/sauna-multi-picker";
 import { EVENT_CATEGORIES, type EventCategory } from "@/lib/park-events";
 import type { ManagedEvent } from "@/lib/admin/types";
 import { eventWindow, spaceTakenBy } from "@/lib/space-booking";
 import type { Sauna } from "@/lib/sauna";
-import { placeAttendantSuffix, saunaSessionLabel, sessionSaunaIds } from "@/lib/sauna-events";
+import { placeAttendantSuffix, saunaSessionLabel, saunaSessionShareHref, sessionSaunaIds } from "@/lib/sauna-events";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -53,7 +54,7 @@ function toValues(saunas: readonly Sauna[], e?: ManagedEvent, presetCategory?: E
     salePrice: e?.regularPrice != null && e.price != null ? String(e.price) : "",
     capacity: e?.capacity == null ? "" : String(e.capacity),
     blurb: e?.blurb ?? "",
-    visibility: e?.calendarPrivate ? "private" : e?.published ? "public" : "draft",
+    visibility: e?.calendarPrivate ? "private" : e?.published ? (e.unlisted && e.category === "pirtis" ? "link" : "public") : "draft",
     programId: e?.programId ?? "",
     saunaMasterId: e?.saunaMasterId ?? "",
     spaceId: e ? (e.spaceId ?? "") : presetSpaceId,
@@ -102,8 +103,12 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
       const taken = spaceTakenBy([space], eventWindow(v.date, v.time, Number(v.durationMinutes)), spaceBookings, events, spaces, event?.id);
       if (taken) return setError("spaceId", { message: `Erdvė šiuo laiku užimta: ${taken}.` });
     }
+    const id = event?.id ?? crypto.randomUUID();
+    const linkOnly = v.visibility === "link" && v.category === "pirtis";
+    // Only a session with places can be booked from its link (the public readers skip one without a limit).
+    if (linkOnly && v.capacity === "") return setError("capacity", { message: "Seansui su nuoroda nurodykite vietų skaičių." });
     const result = await saveEvent({
-      id: event?.id ?? crypto.randomUUID(),
+      id,
       title: v.title,
       category: v.category as EventCategory,
       date: v.date,
@@ -122,7 +127,8 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
       capacity: v.capacity === "" ? null : Number(v.capacity),
       sold: event?.sold ?? 0,
       held: event?.held ?? 0,
-      published: v.visibility === "public",
+      published: v.visibility === "public" || linkOnly,
+      unlisted: linkOnly || source?.unlisted ? linkOnly : undefined,
       calendarPrivate: v.visibility === "private" || source?.calendarPrivate ? v.visibility === "private" : undefined,
       programId: v.category === "pirtis" && program ? program.id : undefined,
       saunaMasterId: v.category === "pirtis" && v.saunaMasterId ? v.saunaMasterId : undefined,
@@ -133,7 +139,14 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
       setError("root", { message: result.error.message });
       return;
     }
-    toast.success(copy ? (event ? copy.updated : copy.created) : event ? "Renginys atnaujintas" : "Renginys sukurtas");
+    const message = copy ? (event ? copy.updated : copy.created) : event ? "Renginys atnaujintas" : "Renginys sukurtas";
+    if (linkOnly) {
+      const url = `${window.location.origin}${saunaSessionShareHref(id)}`;
+      toast.success(message, {
+        description: "Seansas matomas tik su nuoroda.",
+        action: { label: "Kopijuoti nuorodą", onClick: () => void navigator.clipboard.writeText(url).then(() => toast.success("Nuoroda nukopijuota")) },
+      });
+    } else toast.success(message);
     onOpenChange(false);
   });
 
@@ -303,20 +316,14 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
           {field("capacity", "Vietų skaičius", <Input id="capacity" inputMode="numeric" placeholder="Neribota" aria-invalid={!!err.capacity} {...register("capacity")} />)}
           <div className="sm:col-span-2">{field("blurb", "Aprašymas", <Textarea id="blurb" rows={3} aria-invalid={!!err.blurb} {...register("blurb")} />)}</div>
           <div className="sm:col-span-2">
-            {field("visibility", "Matomumas", (
-              <Controller control={control} name="visibility" render={({ field: f }) => (
-                <Select value={f.value} onValueChange={f.onChange}>
-                  <SelectTrigger id="visibility" className="min-h-11 w-full" aria-describedby="visibility-hint">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="draft">Juodraštis</SelectItem>
-                    <SelectItem value="public">Viešas renginys</SelectItem>
-                    <SelectItem value="private">Privatus renginys</SelectItem>
-                  </SelectContent>
-                </Select>
-              )} />
-            ), "Privataus renginio kalendoriuje rodoma tik data ir žyma „Privatus renginys“.")}
+            <Controller control={control} name="visibility" render={({ field: f }) => (
+              <EventVisibilityField
+                value={f.value}
+                onChange={f.onChange}
+                sauna={category === "pirtis"}
+                sharedEventId={event?.unlisted && event.published ? event.id : undefined}
+              />
+            )} />
           </div>
           {err.root?.message ? <p role="alert" className="text-xs text-destructive sm:col-span-2">{err.root.message}</p> : null}
         </form>

@@ -168,6 +168,11 @@ export interface ManagedEvent {
   held: number;
   published: boolean;
   calendarPrivate?: boolean;
+  /**
+   * A published sauna session left out of every public listing (ADR-0152): only visitors with its link
+   * (`saunaSessionShareHref`) can see and book it. Unset on an old row = listed.
+   */
+  unlisted?: boolean;
   /** Sauna program this session belongs to (its price then follows the program). */
   programId?: string;
   /** Sauna master (pirtininkas, `sauna_masters.id`) leading a public sauna session; unset = "Be pirtininko". */

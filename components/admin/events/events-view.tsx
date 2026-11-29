@@ -118,7 +118,7 @@ export function EventsView() {
                     {e.title}
                   </button>
                   <p className="truncate text-xs text-muted-foreground">{e.place}</p>
-                  {!e.published ? <Badge variant="outline" className={e.calendarPrivate ? "mt-1" : "mt-1 sm:hidden"}>{e.calendarPrivate ? "Privatus" : "Paslėptas"}</Badge> : null}
+                  {!e.published ? <Badge variant="outline" className={e.calendarPrivate ? "mt-1" : "mt-1 sm:hidden"}>{e.calendarPrivate ? "Privatus" : "Paslėptas"}</Badge> : e.unlisted ? <Badge variant="outline" className="mt-1">Tik su nuoroda</Badge> : null}
                 </TableCell>
                 <TableCell className="hidden xl:table-cell"><CategoryTag category={e.category} /></TableCell>
                 <TableCell className="hidden xl:table-cell">
@@ -133,7 +133,7 @@ export function EventsView() {
                       />
                     </div>
                   ) : (
-                    <span className="text-xs text-muted-foreground">Neribota</span>
+                    <span className="text-xs tabular-nums text-muted-foreground">{e.sold + e.held} asm. · neribota</span>
                   )}
                 </TableCell>
                 <TableCell className="hidden sm:table-cell text-right tabular-nums">{e.price === null ? "Nemok." : formatEur(e.price)}</TableCell>
