@@ -25,6 +25,8 @@ export function dbError(e: DbError) {
     const byHint: Record<string, string> = {
       sauna_blocked: "Šis pirties laikas uždarytas.",
       sauna_booked: "Šis pirties laikas jau užimtas.",
+      sauna_session: "Pirties seansas ir privati pirties rezervacija persidengia: pasirinkite kitą laiką arba pirtį.",
+      session_overlap: "Tuo metu pirtyje vyksta seansas (ir valandą po jo pirtis ruošiama).",
       stay_full: "Visi šio tipo nameliai tomis naktimis užimti.",
       event_full: "Renginyje nebėra vietų.",
       quad_full: "Tiek keturračių šiuo laiku nebėra.",
@@ -32,6 +34,7 @@ export function dbError(e: DbError) {
     };
     return fail(byHint[e.hint ?? ""] ?? "Šis laikas jau užimtas, pasirinkite kitą.", "conflict");
   }
+  if (e.code === "23503" && e.hint === "sauna_missing") return fail("Pasirinkta pirtis nerasta. Atnaujinkite puslapį.", "invalid");
   if (e.code === "23503") return fail("Įrašas susietas su kitais duomenimis, todėl jo pašalinti negalima.", "in_use");
   if (e.code === "23505") return fail("Toks pavadinimas ar el. paštas jau naudojamas.", "duplicate");
   if (e.code === "23514") {

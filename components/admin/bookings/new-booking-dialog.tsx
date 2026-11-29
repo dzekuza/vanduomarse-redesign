@@ -15,15 +15,16 @@ import { NewRentalDialog } from "../quads/new-rental-dialog";
 import { NewTourDialog } from "../quads/new-tour-dialog";
 import { NewSpaceBookingDialog } from "../spaces/new-space-booking-dialog";
 import { BookingWhenFields } from "./booking-when-fields";
+import { SaunaGroupLines } from "./sauna-group-lines";
 import { newBookingSchema, type NewBookingValues } from "./new-booking-schema";
 import { bookingOptionsOn } from "@/lib/admin/booking-options";
 import { formatDay, formatEur } from "@/lib/admin/format";
-import { bookedHours, freeHoursToClose, freeStartHours, fullStayNights, pickableLengths, saunaSlice } from "@/lib/admin/occupancy";
+import { bookedHours, freeHoursToClose, freeStartHours, fullStayNights, pickableLengths, saunaAvailability } from "@/lib/admin/occupancy";
+import { commonOptions, groupProblem, groupTotals, quoteSaunaGroup } from "@/lib/admin/sauna-group-booking";
 import { hasPermission } from "@/lib/admin/permissions";
 import { pickStayType, stayPrice, stayTiersLabel } from "@/lib/cabin";
 import { discountCovers, discountFor, type CheckedDiscount, type DiscountService } from "@/lib/discount-codes";
-import { DEFAULT_SAUNA_RATES, dateKey, sessionPrice } from "@/lib/sauna";
-import { upsellTotal } from "@/lib/sauna-upsells";
+import { DEFAULT_SAUNA_RATES, dateKey } from "@/lib/sauna";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -42,7 +43,7 @@ interface NewBookingDialogProps {
  * a private sauna slot, a stay, or tickets for an event or session.
  */
 export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookingDialogProps) {
-  const { me, bookings, blocks, externalBlocks, saunas, events, upsells: catalogue, stayTypes, quadTypes, quadTourRoutes, createBooking, createEventTicket } = useAdmin();
+  const { me, bookings, blocks, externalBlocks, saunas, events, programs, upsells: catalogue, stayTypes, quadTypes, quadTourRoutes, createBooking, createSaunaBookings, createEventTicket } = useAdmin();
   const initialEvent = initial?.eventId ? events.find((e) => e.id === initial.eventId) : undefined;
   const [extras, setExtras] = useState<Record<string, number>>({});
   const [discount, setDiscount] = useState<CheckedDiscount | null>(null);
@@ -54,7 +55,7 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
     resolver: zodResolver(newBookingSchema),
     defaultValues: {
       kind: initialEvent ? "renginys" : "pirtis",
-      saunaId: initial?.saunaId ?? (saunas.find((s) => s.active) ?? saunas[0])?.id ?? "",
+      saunaIds: [initial?.saunaId ?? (saunas.find((s) => s.active) ?? saunas[0])?.id].filter((id): id is string => !!id),
       stayTypeId: "",
       eventId: initialEvent?.id ?? "",
       date: initialEvent ? initialEvent.date : (initial?.date ?? dateKey(new Date())),
@@ -72,9 +73,9 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
       note: "",
     },
   });
-  const [kind, saunaId, date, startHour, hours, nights, guests, priceOverride, discountCode, stayTypeId, eventId, paid] = useWatch({
+  const [kind, saunaIds, date, startHour, hours, nights, guests, priceOverride, discountCode, stayTypeId, eventId, paid] = useWatch({
     control,
-    name: ["kind", "saunaId", "date", "startHour", "hours", "nights", "guests", "priceOverride", "discountCode", "stayTypeId", "eventId", "paid"],
+    name: ["kind", "saunaIds", "date", "startHour", "hours", "nights", "guests", "priceOverride", "discountCode", "stayTypeId", "eventId", "paid"],
   });
   const unpaid = paid === "nesumoketa";
   const err = formState.errors;
@@ -82,36 +83,54 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
   const sauna = kind === "pirtis";
   const ticket = kind === "renginys";
   const stayKind = kind === "namelis" || kind === "kemperis" ? kind : null;
-  const chosen = saunas.find((s) => s.id === saunaId);
+  // The ticked saunas in display order; several = one booking each at the same time (ADR-0151).
+  const chosenSaunas = saunas.filter((s) => saunaIds.includes(s.id));
+  const chosen = chosenSaunas[0];
+  const group = sauna && chosenSaunas.length > 1;
+  const saunaChoices = saunas.filter((s) => s.active || saunaIds.includes(s.id));
   const chosenEvent = ticket ? events.find((e) => e.id === eventId) : undefined;
   const saunaRates = chosen?.rates ?? DEFAULT_SAUNA_RATES;
-  const upsells = chosen ? catalogue.filter((u) => chosen.upsellIds.includes(u.id)) : [];
-  const slice = saunaSlice(bookings, blocks, saunaId);
+  // Extras any ticked sauna offers; each is charged once, on the first sauna that offers it.
+  const upsells = catalogue.filter((u) => chosenSaunas.some((s) => s.upsellIds.includes(u.id)));
+  // Each sauna's bookings and closed hours, with the hours its public sessions keep it closed.
+  const availability = (id: string) => saunaAvailability({ bookings, blocks, events, programs, saunas }, id, date ? [date] : undefined);
   const options = useMemo(() => {
-    const all = bookingOptionsOn(date, { events, bookings, blocks, saunas, stayTypes, externalBlocks });
+    const all = bookingOptionsOn(date, { events, programs, bookings, blocks, saunas, stayTypes, externalBlocks });
     // Without Renginiai, only the guided quad tours (category keturratis) can be sold here, as the tickets policy allows.
     return hasPermission(me, "renginiai") ? all : { ...all, events: all.events.filter(({ event }) => event.category === "keturratis") };
-  }, [date, events, bookings, blocks, saunas, stayTypes, externalBlocks, me]);
+  }, [date, events, programs, bookings, blocks, saunas, stayTypes, externalBlocks, me]);
 
-  const starts = sauna && chosen && date ? freeStartHours(slice.bookings, slice.blocks, saunaRates, date) : [];
-  const lengths = sauna && chosen && startHour ? pickableLengths(slice.bookings, slice.blocks, saunaRates, date, Number(startHour)) : [];
+  const freeStartsBySauna = Object.fromEntries(
+    saunaChoices.map((s) => {
+      const a = availability(s.id);
+      return [s.id, date ? freeStartHours(a.bookings, a.blocks, s.rates, date).length : 0];
+    }),
+  );
+  // A start and length must be free in every ticked sauna.
+  const starts = sauna && chosen && date ? commonOptions(chosenSaunas.map((s) => { const a = availability(s.id); return freeStartHours(a.bookings, a.blocks, s.rates, date); })) : [];
+  const lengths = sauna && chosen && startHour
+    ? commonOptions(chosenSaunas.map((s) => { const a = availability(s.id); return pickableLengths(a.bookings, a.blocks, s.rates, date, Number(startHour)); }))
+    : [];
   /** What the picked length books: "Visa diena" runs from the start to closing. */
   const sessionHours = hours ? bookedHours(saunaRates, Number(startHour), Number(hours)) : 0;
   // A stay uses the type staff picked in step 1; without one, the smallest active type that fits the party (the server picks the same).
   const stayType = stayKind ? (stayTypes.find((t) => t.id === stayTypeId && t.kind === stayKind && t.active) ?? pickStayType(stayTypes, stayKind, party)) : undefined;
   const placesLeft = chosenEvent && chosenEvent.capacity !== null ? Math.max(0, chosenEvent.capacity - chosenEvent.sold - chosenEvent.held) : null;
   const maxGuests = sauna
-    ? saunaRates.maxParty
+    ? chosenSaunas.reduce((sum, s) => sum + s.rates.maxParty, 0) || saunaRates.maxParty
     : ticket
       ? (placesLeft ?? 500)
       : (stayType?.maxGuests ?? Math.max(0, ...stayTypes.filter((t) => t.kind === kind && t.active).map((t) => t.maxGuests)));
 
   const extrasCtx = { partySize: party, hours: sessionHours };
-    const extrasPrice = upsells.reduce((sum, u) => sum + (u.active ? upsellTotal(u, extras[u.id] ?? 0, extrasCtx) : 0), 0);
+  // Each sauna priced with its own rates (one sauna: the same as before).
+  const quote = sauna && chosenSaunas.length && hours && startHour
+    ? quoteSaunaGroup(chosenSaunas, { date, startHour: Number(startHour), length: Number(hours), party, extras, upsells: catalogue })
+    : null;
   const computed = ticket
     ? (chosenEvent?.price ?? 0) * party
     : sauna
-      ? (hours ? sessionPrice(Number(hours), party, saunaRates, date || undefined) : 0) + extrasPrice
+      ? (quote?.subtotal ?? 0)
       : stayType ? stayPrice(stayType, Number(nights) || 0, 1, date || undefined) : 0;
   const baseTotal = priceOverride ? Number(priceOverride) : computed;
   // Event tickets and private sauna hires both count as "pirtis" for a code's services, like the public RPCs treat them.
@@ -128,7 +147,7 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
   const summary = ticket
     ? { title: chosenEvent?.title ?? "Renginys", detail: chosenEvent ? `${formatDay(chosenEvent.date)} · ${chosenEvent.time} · ${chosenEvent.place}` : "" }
     : sauna
-      ? { title: chosen?.name ?? "Pirtis", detail: "Privati pirtis" }
+      ? { title: chosenSaunas.map((s) => s.name).join(" + ") || "Pirtis", detail: group ? `Privačios pirtys · ${chosenSaunas.length} rezervacijos` : "Privati pirtis" }
       : { title: stayType?.label ?? "Apgyvendinimas", detail: stayType ? `Iki ${stayType.maxGuests} žm. · ${stayTiersLabel(stayType)} / naktį` : "" };
 
   const submit = handleSubmit(async (v) => {
@@ -156,9 +175,45 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
       reportCreated(created.data.ticket.reference, created.data);
       return onOpenChange(false);
     }
-    const wanted = bookedHours(saunaRates, Number(v.startHour), Number(v.hours));
-    if (sauna && freeHoursToClose(slice.bookings, slice.blocks, saunaRates, v.date, Number(v.startHour)) < wanted)
-      return setError("startHour", { message: "Šis laikas jau užimtas, pasirinkite kitą." });
+    if (sauna) {
+      const problem = groupProblem(chosenSaunas, { startHour: Number(v.startHour), length: Number(v.hours), party });
+      if (problem) return setError(party < chosenSaunas.length || party > maxGuests ? "guests" : "saunaIds", { message: problem });
+      // Every ticked sauna must be free for the whole time (bookings, closed hours, sessions).
+      const taken = chosenSaunas.find((s) => {
+        const a = availability(s.id);
+        return freeHoursToClose(a.bookings, a.blocks, s.rates, v.date, Number(v.startHour)) < bookedHours(s.rates, Number(v.startHour), Number(v.hours));
+      });
+      if (taken) return setError("startHour", { message: `„${taken.name}“ šiuo laiku užimta – pasirinkite kitą laiką.` });
+    }
+    if (group) {
+      const made = await createSaunaBookings({
+        saunaIds: chosenSaunas.map((s) => s.id),
+        date: v.date,
+        startHour: Number(v.startHour),
+        length: Number(v.hours),
+        guests: party,
+        customer: { name: v.name, phone: v.phone, email: v.email },
+        extras,
+        priceOverride: v.priceOverride ? Number(v.priceOverride) : undefined,
+        status: "patvirtinta",
+        source: v.source,
+        note: v.note,
+        payment: paymentInput(v),
+        discountCode: v.discountCode,
+      });
+      if ("error" in made) {
+        if (isPaymentFailure(made.error)) return;
+        if (made.error.code === "discount_code") {
+          setDiscount(null);
+          return setError("discountCode", { message: made.error.message });
+        }
+        if (made.error.code === "email_required") return setError("email", { message: made.error.message });
+        return setError("startHour", { message: made.error.message });
+      }
+      reportCreated(made.data.bookings.map((b) => b.reference).join(", "), made.data);
+      onOpenChange(false);
+      return onCreated(made.data.bookings[0].id);
+    }
     if (!sauna) {
       if (!stayType) return setError("kind", { message: "Šio tipo nakvynės nėra, pridėkite ją skiltyje Namukai." });
       const full = fullStayNights(bookings, v.date, Number(v.nights), stayType, externalBlocks);
@@ -166,7 +221,7 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
     }
     const result = await createBooking({
       kind: v.kind === "pirtis" ? "pirtis" : v.kind === "kemperis" ? "kemperis" : "namelis",
-      ...(sauna ? { saunaId: v.saunaId } : { stayTypeId: stayType?.id }),
+      ...(sauna ? { saunaId: chosen?.id } : { stayTypeId: stayType?.id }),
       customer: { name: v.name, phone: v.phone, email: v.email },
       date: v.date,
       ...(sauna ? { startHour: Number(v.startHour), hours: bookedHours(saunaRates, Number(v.startHour), Number(v.hours)) } : { nights: Number(v.nights) }),
@@ -199,7 +254,7 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
     setValue("kind", patch.kind);
     setValue("stayTypeId", patch.stayTypeId ?? "");
     setValue("eventId", patch.eventId ?? "");
-    if (patch.saunaId) setValue("saunaId", patch.saunaId);
+    if (patch.saunaId) setValue("saunaIds", [patch.saunaId]);
     if (patch.date) setValue("date", patch.date);
     resetSlot();
     setExtras({});
@@ -258,6 +313,8 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
                 register={register}
                 errors={err}
                 kind={kind}
+                saunaChoices={saunaChoices}
+                freeStartsBySauna={freeStartsBySauna}
                 starts={starts}
                 lengths={lengths}
                 maxGuests={maxGuests}
@@ -269,6 +326,8 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
                 onStartChange={() => setValue("hours", "")}
               />
             )}
+
+            {group && quote ? <SaunaGroupLines lines={quote.lines} totals={groupTotals(quote, { override: priceOverride ? Number(priceOverride) : undefined, discount: discountAmount })} /> : null}
 
             {sauna ? (
               <BookingExtrasFields

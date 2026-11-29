@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { applyStaffDiscountCode } from "@/lib/admin/discount-code";
-import { toBooking } from "@/lib/admin/mappers";
+import { toBooking, toSauna, toUpsell } from "@/lib/admin/mappers";
+import { MAX_GROUP_SAUNAS, groupProblem, groupTotals, quoteSaunaGroup } from "@/lib/admin/sauna-group-booking";
+import { supabaseEnv } from "@/lib/supabase/env";
 import type { Booking, BookingStatus } from "@/lib/admin/types";
 import { notifyRequestOutcome } from "@/lib/notify";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -216,6 +218,132 @@ export async function createBooking(input: NewBookingInput): Promise<ActionResul
   if (!paymentRequest.ok) return removeFailedRequest(supabase, "bookings", row.id, row.reference, paymentRequest);
   booking.payment = { id: paymentRequest.paymentId, status: "laukia", amount: paymentRequest.amount, refunded: 0, pointsDiscount: 0, needsReview: false };
   return done({ booking, emailSent: paymentRequest.emailSent, smsSent: paymentRequest.smsSent, paymentUrl: paymentRequest.url });
+}
+
+const saunaGroupInput = z.object({
+  /** The saunas, in the order staff ticked them; one booking row each. */
+  saunaIds: z.array(saunaIdSchema).min(2).max(MAX_GROUP_SAUNAS),
+  date: z.iso.date(),
+  startHour: z.number().int().min(0).max(23),
+  /** A length from the price table, or FULL_DAY_HOURS ("Visa diena", to each sauna's closing). */
+  length: z.number().int().min(1).max(24),
+  /** The whole party; split across the saunas. */
+  guests: z.number().int().min(1).max(500),
+  customer: z.object({ name: z.string().trim().min(2), phone: z.string().trim(), email: z.union([z.literal(""), z.email()]) }),
+  /** Upsell id -> quantity, for the group; priced here from the current catalogue. */
+  extras: z.record(z.string(), z.number().int().min(0).max(100)),
+  /** Staff's own price for the whole reservation ("Kita kaina"), before a discount; omitted = the saunas' prices. */
+  priceOverride: z.number().min(0).max(1_000_000).optional(),
+  status: z.enum(["patvirtinta", "laukia"]),
+  source: z.enum(["telefonu", "vietoje"]),
+  note: z.string().trim().max(300),
+  payment: z.object({ method: z.enum(["grynais", "kortele"]), paid: z.boolean() }),
+  discountCode: z.string().trim().max(200),
+});
+
+export type SaunaGroupInput = z.infer<typeof saunaGroupInput>;
+
+/** The new bookings (one per sauna), and for an unpaid reservation whether its one payment link went out. */
+export type CreatedSaunaGroup = { bookings: Booking[]; emailSent?: boolean; smsSent?: boolean; paymentUrl?: string };
+
+/**
+ * Several private saunas for one customer at the same date, start and length (ADR-0151). Each sauna is priced with its
+ * own rates (`quoteSaunaGroup`); all rows are created by one database call, so if any sauna is taken (another booking,
+ * a closed hour, a session) none is kept. Unpaid, the rows share one staff payment and one link.
+ */
+export async function createSaunaBookings(input: SaunaGroupInput): Promise<ActionResult<CreatedSaunaGroup>> {
+  const ctx = await staffClient("rezervacijos");
+  if (!ctx.ok) return ctx.error;
+  const parsed = saunaGroupInput.safeParse(input);
+  if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
+  const v = parsed.data;
+  const { supabase } = ctx;
+
+  const [saunaRows, upsellRows] = await Promise.all([
+    supabase.from("saunas").select("*, sauna_upsell_links(upsell_id)").in("id", v.saunaIds),
+    supabase.from("sauna_upsells").select("*"),
+  ]);
+  if (saunaRows.error) return dbError(saunaRows.error);
+  if (upsellRows.error) return dbError(upsellRows.error);
+  const { url } = supabaseEnv();
+  const byId = new Map((saunaRows.data ?? []).map((r) => [r.id, toSauna(r, r.sauna_upsell_links, url)]));
+  const saunas = v.saunaIds.flatMap((id) => byId.get(id) ?? []);
+  if (saunas.length !== v.saunaIds.length) return fail("Pasirinkta pirtis nerasta. Atnaujinkite puslapį.", "invalid");
+
+  const problem = groupProblem(saunas, { startHour: v.startHour, length: v.length, party: v.guests });
+  if (problem) return fail(problem, "invalid");
+  const quote = quoteSaunaGroup(saunas, { date: v.date, startHour: v.startHour, length: v.length, party: v.guests, extras: v.extras, upsells: (upsellRows.data ?? []).map(toUpsell) });
+  if (!quote) return fail("Žmonių skaičius netinka pasirinktoms pirtims.", "invalid");
+
+  const before = v.priceOverride ?? quote.subtotal;
+  const discount = v.discountCode ? await applyStaffDiscountCode(v.discountCode, "pirtis", before) : null;
+  if (discount && !discount.ok) return fail(discount.message, "discount_code");
+  const applied = discount && discount.ok ? discount.applied : null;
+  const totals = groupTotals(quote, { override: v.priceOverride, discount: applied?.amount ?? 0 });
+  const total = totals.reduce((a, b) => a + b, 0);
+  const unpaid = !v.payment.paid;
+  if (unpaid) {
+    const paymentProblem = staffPaymentProblem(v.customer.email, total);
+    if (paymentProblem) return fail(paymentProblem.message, paymentProblem.code);
+  }
+
+  const paidAt = unpaid ? null : new Date().toISOString();
+  const rows = quote.lines.map((line, i) => ({
+    sauna_id: line.sauna.id,
+    customer_name: v.customer.name,
+    customer_phone: v.customer.phone,
+    customer_email: v.customer.email,
+    date: v.date,
+    start_hour: v.startHour,
+    hours: line.hours,
+    guests: line.guests,
+    total: totals[i],
+    status: v.status,
+    source: v.source,
+    note: v.note,
+    payment_method: unpaid ? null : v.payment.method,
+    paid_at: paidAt,
+    // The code is one use, so it is stored once: on the first row, with the whole reservation's discount.
+    discount_code_id: i === 0 ? (applied?.id ?? null) : null,
+    discount_code: i === 0 ? (applied?.code ?? null) : null,
+    discount_amount: i === 0 ? (applied?.amount ?? 0) : 0,
+    extras: line.extras.map((x) => ({
+      upsell_id: x.upsell.id,
+      name: x.upsell.name,
+      unit: x.upsell.unit,
+      unit_price: x.upsell.price,
+      quantity: x.upsell.unit === "vienetui" ? x.quantity : 1,
+      line_total: x.lineTotal,
+    })),
+  }));
+
+  // One call, one transaction: a conflict in any sauna raises and no row is kept.
+  const { data: made, error } = await supabase.rpc("create_staff_sauna_bookings", { p_bookings: rows });
+  if (error) return dbError(error);
+  const ids = (made ?? []).map((r) => r.id);
+  const references = (made ?? []).map((r) => r.reference);
+
+  const { data: saved, error: readError } = await supabase.from("bookings").select("*, booking_extras(name, unit, quantity)").in("id", ids);
+  if (readError) return dbError(readError);
+  const order = new Map(ids.map((id, i) => [id, i]));
+  const bookings = (saved ?? []).map(toBooking).toSorted((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  if (!unpaid) return done({ bookings });
+
+  // Not paid at entry: one payment for all the rows, one link by e-mail (and SMS). Without a link they are removed again.
+  const summary = `${saunas.map((s) => s.name).join(" + ")}: ${saunaSummary({ date: v.date, startHour: v.startHour, hours: Math.max(...quote.lines.map((l) => l.hours)), party: v.guests, total })}`;
+  const paymentRequest = await requestStaffPayment({ reference: references, email: v.customer.email, phone: v.customer.phone, summary });
+  if (!paymentRequest.ok) {
+    const { error: removeError } = await supabase.from("bookings").delete().in("id", ids);
+    if (removeError) {
+      console.error("Staff payment: could not remove the sauna bookings after a failed payment link", references);
+      return fail(`${paymentRequest.message} Rezervacijos ${references.join(", ")} liko neapmokėtos: išsiųskite nuorodą iš jų kortelės arba ištrinkite.`, paymentRequest.code);
+    }
+    return fail(paymentRequest.message, paymentRequest.code);
+  }
+  for (const booking of bookings) {
+    booking.payment = { id: paymentRequest.paymentId, status: "laukia", amount: paymentRequest.amount, refunded: 0, pointsDiscount: 0, needsReview: false };
+  }
+  return done({ bookings, emailSent: paymentRequest.emailSent, smsSent: paymentRequest.smsSent, paymentUrl: paymentRequest.url });
 }
 
 /* ---------------- sauna blocks ---------------- */

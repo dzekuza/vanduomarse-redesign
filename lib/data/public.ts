@@ -39,7 +39,7 @@ import {
   type ParkEventData,
 } from "@/lib/park-events";
 import { todayKey, vilniusHour } from "@/lib/sauna";
-import { EVENT_WINDOW_DAYS, saunaSessionHref } from "@/lib/sauna-events";
+import { EVENT_WINDOW_DAYS, saunaSessionHref, sessionSaunaIds } from "@/lib/sauna-events";
 import type { Tables } from "@/lib/supabase/database.types";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -243,6 +243,7 @@ export async function getSaunaPageData(
             ? e.description
             : undefined,
         programId: e.program_id,
+        saunaIds: sessionSaunaIds({ saunaIds: e.sauna_ids, place: e.place }, allSaunas),
       };
     }),
   };

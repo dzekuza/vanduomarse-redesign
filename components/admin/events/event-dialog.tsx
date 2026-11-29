@@ -6,9 +6,12 @@ import { toast } from "sonner";
 import { useAdmin } from "../admin-store";
 import { eventSchema, type EventFormValues } from "./event-schema";
 import { EventSpaceSelect } from "./event-space-select";
+import { SaunaMultiPicker } from "../sauna/sauna-multi-picker";
 import { EVENT_CATEGORIES, type EventCategory } from "@/lib/park-events";
 import type { ManagedEvent } from "@/lib/admin/types";
 import { eventWindow, spaceTakenBy } from "@/lib/space-booking";
+import type { Sauna } from "@/lib/sauna";
+import { placeAttendantSuffix, saunaSessionLabel, sessionSaunaIds } from "@/lib/sauna-events";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -32,18 +35,19 @@ interface EventDialogProps {
   presetSpaceId?: string;
 }
 
-/** A sauna session's place is "Sauna" or "Sauna · attendant"; the form edits the sauna, the attendant suffix is kept. */
-const venueOf = (place: string) => place.split(" · ")[0];
-const attendantSuffix = (place?: string) => (place?.includes(" · ") ? ` · ${place.split(" · ").slice(1).join(" · ")}` : "");
-
-function toValues(e?: ManagedEvent, presetCategory?: EventCategory, presetDate?: string, defaultPlace = "Skoniai Marse", presetSpaceId = ""): EventFormValues {
+/**
+ * A sauna session's place is its saunas' names ("Malkinė pirtis + Suomiška sauna"), built on submit from the ticked
+ * saunas (ADR-0151); an old "Sauna · attendant" suffix is kept while no master is chosen.
+ */
+function toValues(saunas: readonly Sauna[], e?: ManagedEvent, presetCategory?: EventCategory, presetDate?: string, defaultPlace = "Skoniai Marse", presetSpaceId = ""): EventFormValues {
+  const firstSauna = (saunas.find((s) => s.active) ?? saunas[0])?.id;
   return {
     title: e?.title ?? "",
     category: e?.category ?? presetCategory ?? "vakarai",
     date: e?.date ?? presetDate ?? "",
     time: e?.time ?? "19:00",
     durationMinutes: e?.durationMinutes == null ? (!e && presetSpaceId ? "180" : "") : String(e.durationMinutes),
-    place: e ? (presetCategory === "pirtis" ? venueOf(e.place) : e.place) : defaultPlace,
+    place: e ? e.place : defaultPlace,
     // While a sale runs the form shows the regular price in "Kaina" and the charged price in "Akcijos kaina".
     price: e?.regularPrice != null ? String(e.regularPrice) : e?.price == null ? "" : String(e.price),
     salePrice: e?.regularPrice != null && e.price != null ? String(e.price) : "",
@@ -53,6 +57,8 @@ function toValues(e?: ManagedEvent, presetCategory?: EventCategory, presetDate?:
     programId: e?.programId ?? "",
     saunaMasterId: e?.saunaMasterId ?? "",
     spaceId: e ? (e.spaceId ?? "") : presetSpaceId,
+    // Duplicating or editing keeps the saunas; an old row without them is read from its place name.
+    saunaIds: e?.category === "pirtis" ? sessionSaunaIds(e, saunas) : firstSauna ? [firstSauna] : [],
   };
 }
 
@@ -66,12 +72,11 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
   const source = event ?? template;
   const { saveEvent, programs, saunas, saunaMasters, spaces, spaceBookings, events } = useAdmin();
   const sessionDialog = presetCategory === "pirtis";
-  const saunaNames = saunas.map((s) => s.name);
   const presetSpace = spaces.find((s) => s.id === presetSpaceId);
-  const defaultPlace = sessionDialog ? ((saunas.find((s) => s.active) ?? saunas[0])?.name ?? "Pirtis Marse") : presetSpace?.label;
+  const defaultPlace = sessionDialog ? "" : presetSpace?.label;
   const { register, control, handleSubmit, setError, setValue, formState } = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
-    defaultValues: toValues(source, presetCategory, presetDate, defaultPlace, presetSpaceId),
+    defaultValues: toValues(saunas, source, presetCategory, presetDate, defaultPlace, presetSpaceId),
   });
   const lockCategory = !!presetCategory;
   const copy = presetCategory ? KIND_COPY[presetCategory] : undefined;
@@ -86,6 +91,9 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
   // Active spaces, plus the event's own one if it has since been switched off.
   const spaceChoices = spaces.filter((s) => s.active || s.id === spaceId);
   const inSpace = category !== "pirtis" && spaceId !== "";
+  const saunaIds = useWatch({ control, name: "saunaIds" });
+  // Active saunas, plus the session's own ones if they have since been hidden, so editing never drops one silently.
+  const saunaChoices = saunas.filter((s) => s.active || saunaIds.includes(s.id));
   const err = formState.errors;
 
   const submit = handleSubmit(async (v) => {
@@ -102,7 +110,12 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
       time: v.time,
       durationMinutes: v.category === "pirtis" || space ? (v.durationMinutes ? Number(v.durationMinutes) : undefined) : source?.durationMinutes,
       // A chosen master replaces the old "Pirtis · name" text suffix, which the public page reads as the host.
-      place: sessionDialog ? `${v.place}${v.saunaMasterId ? "" : attendantSuffix(source?.place)}` : v.place,
+      place: v.category === "pirtis"
+        ? saunaSessionLabel(
+            v.saunaIds.flatMap((id) => saunas.find((s) => s.id === id)?.name ?? []),
+            v.saunaMasterId ? "" : placeAttendantSuffix(source?.category === "pirtis" ? source.place : undefined),
+          ) || (source?.place ?? "Pirtis")
+        : v.place,
       blurb: v.blurb,
       price: program ? program.price : v.salePrice !== "" ? Number(v.salePrice) : v.price === "" ? null : Number(v.price),
       regularPrice: !program && v.salePrice !== "" ? Number(v.price) : undefined,
@@ -113,6 +126,7 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
       calendarPrivate: v.visibility === "private" || source?.calendarPrivate ? v.visibility === "private" : undefined,
       programId: v.category === "pirtis" && program ? program.id : undefined,
       saunaMasterId: v.category === "pirtis" && v.saunaMasterId ? v.saunaMasterId : undefined,
+      saunaIds: v.category === "pirtis" ? v.saunaIds : [],
       spaceId: space,
     });
     if ("error" in result) {
@@ -239,30 +253,31 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
                 "Pasirinkta erdvė renginio metu užimama: jos nebus galima išnuomoti.",
               )
             : null}
-          {sessionDialog
-            ? field(
-                "place",
-                "Pirties tipas",
+          {category === "pirtis" ? (
+            <div className="sm:col-span-2">
+              {field(
+                "saunaIds",
+                "Pirtys",
                 <Controller
                   control={control}
-                  name="place"
+                  name="saunaIds"
                   render={({ field: f }) => (
-                    <Select value={f.value} onValueChange={f.onChange}>
-                      <SelectTrigger id="place" className="w-full" aria-invalid={!!err.place}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(saunaNames.includes(f.value) || !f.value ? saunaNames : [f.value, ...saunaNames]).map((name) => (
-                          <SelectItem key={name} value={name}>
-                            {name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <SaunaMultiPicker
+                      id="saunaIds"
+                      saunas={saunaChoices}
+                      value={f.value}
+                      onChange={f.onChange}
+                      invalid={!!err.saunaIds}
+                      describedBy="saunaIds-hint"
+                    />
                   )}
                 />,
-              )
-            : field("place", "Vieta", <Input id="place" aria-invalid={!!err.place} {...register("place")} />)}
+                "Seansas vyksta visose pažymėtose pirtyse: jų metu privačiai jos neišnuomojamos. Vietų skaičius bendras.",
+              )}
+            </div>
+          ) : (
+            field("place", "Vieta", <Input id="place" aria-invalid={!!err.place} {...register("place")} />)
+          )}
           {field("date", "Data", <Controller control={control} name="date" render={({ field: f }) => <DatePicker id="date" value={f.value} onChange={f.onChange} invalid={!!err.date} />} />)}
           {field("time", "Laikas", <Input id="time" type="time" aria-invalid={!!err.time} {...register("time")} />)}
           {category === "pirtis" ? field(

@@ -91,9 +91,16 @@ export function staffPaymentProblem(
   return null;
 }
 
-/** The open Checkout URL of the request's staff payment (started or reused), without sending anything. */
+/** One reference, or several that go into one payment (a staff reservation of several saunas, ADR-0151). */
+type References = string | readonly string[];
+const refList = (reference: References): string[] => (typeof reference === "string" ? [reference] : [...reference]);
+
+/**
+ * The open Checkout URL of the request's staff payment (started or reused), without sending anything. Several
+ * references are grouped into one payment, so one link pays them all.
+ */
 export async function openStaffPayment(
-  reference: string,
+  reference: References,
   email: string,
 ): Promise<StaffLinkOutcome> {
   if (!paymentsEnabled())
@@ -104,8 +111,9 @@ export async function openStaffPayment(
     };
   const admin = adminOrNull();
   if (!admin) return DB_UNAVAILABLE;
+  const refs = refList(reference);
   const { data, error } = await admin.rpc("start_staff_payment", {
-    p_refs: [reference],
+    p_refs: refs,
   });
   const payment = data?.[0];
   if (error || !payment) {
@@ -153,7 +161,7 @@ export async function openStaffPayment(
       metadata: { payment_id: payment.payment_id },
       payment_intent_data: {
         metadata: { payment_id: payment.payment_id },
-        description: `Vanduo Marse ${reference}`,
+        description: `Vanduo Marse ${refs.join(", ")}`,
       },
       success_url: `${origin}/rezervacija/mokejimas?pid=${payment.payment_id}`,
       cancel_url: `${origin}/rezervacija/mokejimas?pid=${payment.payment_id}&atsaukta=1`,
@@ -201,7 +209,7 @@ export async function openStaffPayment(
 
 /** Opens the payment link, e-mails it and (when there is a phone) texts it too. A failed send still returns the link, so staff can pass it on. */
 export async function requestStaffPayment(request: {
-  reference: string;
+  reference: References;
   email: string;
   phone?: string | null;
   summary: string;
@@ -209,8 +217,8 @@ export async function requestStaffPayment(request: {
   const link = await openStaffPayment(request.reference, request.email);
   if (!link.ok) return link;
   const [emailSent, smsSent] = await Promise.all([
-    emailPaymentRequest(request.email, request.reference, request.summary, link.amount, link.url),
-    notifyPaymentRequest(request.phone, request.reference, link.amount, link.url),
+    emailPaymentRequest(request.email, refList(request.reference).join(", "), request.summary, link.amount, link.url),
+    notifyPaymentRequest(request.phone, refList(request.reference).join(", "), link.amount, link.url),
   ]);
   return { ...link, emailSent, smsSent };
 }

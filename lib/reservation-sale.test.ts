@@ -16,6 +16,7 @@ const session = (over: Partial<SaunaEventData> = {}): SaunaEventData => ({
   spotsLeft: 10,
   blurb: "Seansas",
   programId: null,
+  saunaIds: ["pirtis-marse"],
   ...over,
 });
 
