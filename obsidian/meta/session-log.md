@@ -1,3 +1,10 @@
+## 2026-11-29: Full-day sessions, long description, pinned popup footer
+
+- **Changed:** `EventDialog` "Visa diena" checkbox (length = start to the ticked saunas' latest closing, `minutesUntilClose`) and "Platus aprašymas" (`events.description`, migration `20261129170000_event_description.sql`); `SessionRow.details` shown in `SaunaSessionDialog` below the short text; the popup's places/price/CTA moved into a pinned footer.
+- **Status:** tsc, eslint, 350 tests; popup checked at 375 px. Migration applied to live via the Supabase MCP (advisor: nothing new). Admin form not browser-checked (login). PR #179 (Istorija) merged.
+- **Found:** live lacks the quad tour columns from `20261127140000` / `20261128120000` (unapplied), so generated types can't replace the hand-edited file yet.
+- **Next:** owner tries a full-day session; apply the pending quad tour migrations.
+
 ## 2026-11-29: Sauna session history
 
 - **Changed:** `SaunaSessionHistory` (Istorija tab in `ProgramsCard`): past sauna sessions, search, paging, "Dubliuoti"; `EventDialog` clears the date of a copied past event.

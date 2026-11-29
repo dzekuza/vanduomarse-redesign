@@ -75,29 +75,33 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
           </DialogDescription>
         </header>
         {details ? (
-          <div className="min-h-0 space-y-5 overflow-y-auto p-5 sm:p-6">
-            <dl className="grid grid-cols-2 gap-2">
-              {([
-                ["Data", sessionDate.format(toSaunaEvent(details.event).date)],
-                ["Laikas", details.row.time],
-                ["Vieta", details.event.venue || "Pirtis Marse"],
-                ["Laisvos vietos", <AvailabilityCount key="seats" free={details.event.spotsLeft} capacity={details.event.capacity} binary />],
-              ] as const).map(([label, value]) => (
-                <div key={label} className="space-y-1 border border-line bg-card p-3">
-                  <dt className="text-micro uppercase text-copy">{label}</dt>
-                  <dd className="text-xs font-bold">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            {details.row.description || details.row.host || details.row.venue ? (
-              <section className="space-y-2 border border-line p-4">
-                <h3 className="text-micro font-bold uppercase">Apie seansą</h3>
-                {details.row.venue ? <p className="text-xs font-bold">{details.row.venue.saunas > 1 ? "Pirtys" : "Pirtis"} · {details.row.venue.label}</p> : null}
-                {details.row.host ? <p className="text-xs font-bold">Pirtininkas · {details.row.host}</p> : null}
-                {details.row.description ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{details.row.description}</p> : null}
-              </section>
-            ) : null}
-            <div className="space-y-3 border-t border-line pt-4">
+          <>
+            {/* Details scroll; the price and booking footer below stays in view (owner). */}
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
+              <dl className="grid grid-cols-2 gap-2">
+                {([
+                  ["Data", sessionDate.format(toSaunaEvent(details.event).date)],
+                  ["Laikas", details.row.time],
+                  ["Vieta", details.event.venue || "Pirtis Marse"],
+                  ["Laisvos vietos", <AvailabilityCount key="seats" free={details.event.spotsLeft} capacity={details.event.capacity} binary />],
+                ] as const).map(([label, value]) => (
+                  <div key={label} className="space-y-1 border border-line bg-card p-3">
+                    <dt className="text-micro uppercase text-copy">{label}</dt>
+                    <dd className="text-xs font-bold">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {details.row.description || details.row.details || details.row.host || details.row.venue ? (
+                <section className="space-y-2 border border-line p-4">
+                  <h3 className="text-micro font-bold uppercase">Apie seansą</h3>
+                  {details.row.venue ? <p className="text-xs font-bold">{details.row.venue.saunas > 1 ? "Pirtys" : "Pirtis"} · {details.row.venue.label}</p> : null}
+                  {details.row.host ? <p className="text-xs font-bold">Pirtininkas · {details.row.host}</p> : null}
+                  {details.row.description ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{details.row.description}</p> : null}
+                  {details.row.details ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{details.row.details}</p> : null}
+                </section>
+              ) : null}
+            </div>
+            <footer className="shrink-0 space-y-3 border-t border-line bg-popover p-5 sm:p-6">
               {details.row.blocked ? (
                 <>
                   <p className="text-item font-bold">
@@ -116,8 +120,8 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
                   }}>{actionLabel ?? (details.selected ? "Grįžti į planą" : "Pridėti į planą")}</Cta>
                 </>
               )}
-            </div>
-          </div>
+            </footer>
+          </>
         ) : null}
       </DialogContent>
     </Dialog>

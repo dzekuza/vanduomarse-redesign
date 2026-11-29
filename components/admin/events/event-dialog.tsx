@@ -12,8 +12,9 @@ import { EVENT_CATEGORIES, type EventCategory } from "@/lib/park-events";
 import type { ManagedEvent } from "@/lib/admin/types";
 import { eventWindow, spaceTakenBy } from "@/lib/space-booking";
 import { dateKey, type Sauna } from "@/lib/sauna";
-import { placeAttendantSuffix, saunaSessionLabel, saunaSessionShareHref, sessionSaunaIds } from "@/lib/sauna-events";
+import { minutesUntilClose, placeAttendantSuffix, saunaSessionLabel, saunaSessionShareHref, sessionSaunaIds } from "@/lib/sauna-events";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -40,8 +41,12 @@ interface EventDialogProps {
  * A sauna session's place is its saunas' names ("Malkinė pirtis + Suomiška sauna"), built on submit from the ticked
  * saunas (ADR-0151); an old "Sauna · attendant" suffix is kept while no master is chosen.
  */
+/** Closing hours of the given saunas, for a "Visa diena" session's length. */
+const closeHoursOf = (saunas: readonly Sauna[], ids: readonly string[]) => saunas.filter((s) => ids.includes(s.id)).map((s) => s.rates.closeHour);
+
 function toValues(saunas: readonly Sauna[], e?: ManagedEvent, presetCategory?: EventCategory, presetDate?: string, defaultPlace = "Skoniai Marse", presetSpaceId = ""): EventFormValues {
   const firstSauna = (saunas.find((s) => s.active) ?? saunas[0])?.id;
+  const sessionSaunas = e?.category === "pirtis" ? sessionSaunaIds(e, saunas) : firstSauna ? [firstSauna] : [];
   return {
     title: e?.title ?? "",
     category: e?.category ?? presetCategory ?? "vakarai",
@@ -54,12 +59,15 @@ function toValues(saunas: readonly Sauna[], e?: ManagedEvent, presetCategory?: E
     salePrice: e?.regularPrice != null && e.price != null ? String(e.price) : "",
     capacity: e?.capacity == null ? "" : String(e.capacity),
     blurb: e?.blurb ?? "",
+    description: e?.description ?? "",
+    // A session that ends exactly at its saunas' closing hour reads back as "Visa diena".
+    fullDay: e?.category === "pirtis" && e.durationMinutes != null && e.durationMinutes === minutesUntilClose(e.time, closeHoursOf(saunas, sessionSaunas)),
     visibility: e?.calendarPrivate ? "private" : e?.published ? (e.unlisted && e.category === "pirtis" ? "link" : "public") : "draft",
     programId: e?.programId ?? "",
     saunaMasterId: e?.saunaMasterId ?? "",
     spaceId: e ? (e.spaceId ?? "") : presetSpaceId,
     // Duplicating or editing keeps the saunas; an old row without them is read from its place name.
-    saunaIds: e?.category === "pirtis" ? sessionSaunaIds(e, saunas) : firstSauna ? [firstSauna] : [],
+    saunaIds: sessionSaunas,
   };
 }
 
@@ -96,6 +104,9 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
   const saunaIds = useWatch({ control, name: "saunaIds" });
   // Active saunas, plus the session's own ones if they have since been hidden, so editing never drops one silently.
   const saunaChoices = saunas.filter((s) => s.active || saunaIds.includes(s.id));
+  const fullDay = useWatch({ control, name: "fullDay" });
+  const time = useWatch({ control, name: "time" });
+  const untilClose = minutesUntilClose(time, closeHoursOf(saunas, saunaIds));
   const err = formState.errors;
 
   const submit = handleSubmit(async (v) => {
@@ -104,6 +115,9 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
       const taken = spaceTakenBy([space], eventWindow(v.date, v.time, Number(v.durationMinutes)), spaceBookings, events, spaces, event?.id);
       if (taken) return setError("spaceId", { message: `Erdvė šiuo laiku užimta: ${taken}.` });
     }
+    const sessionFullDay = v.category === "pirtis" && v.fullDay;
+    const fullDayMinutes = minutesUntilClose(v.time, closeHoursOf(saunas, v.saunaIds));
+    if (sessionFullDay && fullDayMinutes === null) return setError("durationMinutes", { message: "Visa diena: seansas turi prasidėti prieš pirties uždarymą." });
     const id = event?.id ?? crypto.randomUUID();
     const linkOnly = v.visibility === "link" && v.category === "pirtis";
     // Only a session with places can be booked from its link (the public readers skip one without a limit).
@@ -114,7 +128,7 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
       category: v.category as EventCategory,
       date: v.date,
       time: v.time,
-      durationMinutes: v.category === "pirtis" || space ? (v.durationMinutes ? Number(v.durationMinutes) : undefined) : source?.durationMinutes,
+      durationMinutes: sessionFullDay ? (fullDayMinutes ?? undefined) : v.category === "pirtis" || space ? (v.durationMinutes ? Number(v.durationMinutes) : undefined) : source?.durationMinutes,
       // A chosen master replaces the old "Pirtis · name" text suffix, which the public page reads as the host.
       place: v.category === "pirtis"
         ? saunaSessionLabel(
@@ -123,6 +137,8 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
           ) || (source?.place ?? "Pirtis")
         : v.place,
       blurb: v.blurb,
+      // Sent only when there is (or was) long text, so a save works before the description column exists.
+      description: v.category === "pirtis" && (v.description || source?.description) ? v.description : undefined,
       price: program ? program.price : v.salePrice !== "" ? Number(v.salePrice) : v.price === "" ? null : Number(v.price),
       regularPrice: !program && v.salePrice !== "" ? Number(v.price) : undefined,
       capacity: v.capacity === "" ? null : Number(v.capacity),
@@ -294,11 +310,36 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
           )}
           {field("date", "Data", <Controller control={control} name="date" render={({ field: f }) => <DatePicker id="date" value={f.value} onChange={f.onChange} invalid={!!err.date} />} />)}
           {field("time", "Laikas", <Input id="time" type="time" aria-invalid={!!err.time} {...register("time")} />)}
-          {category === "pirtis" ? field(
-            "durationMinutes",
-            "Trukmė (min.)",
-            <Input id="durationMinutes" inputMode="numeric" placeholder={String(program?.durationMinutes ?? 60)} aria-describedby="durationMinutes-hint" aria-invalid={!!err.durationMinutes} {...register("durationMinutes")} />,
-            program ? `Palikus tuščią, taikoma programos trukmė (${program.durationMinutes} min.).` : "Palikus tuščią, taikoma 60 min. trukmė.",
+          {category === "pirtis" ? (
+            <div className="space-y-2">
+              {field(
+                "durationMinutes",
+                "Trukmė (min.)",
+                fullDay ? (
+                  // The length follows the start and the saunas' closing hour; it is computed again on submit.
+                  <Input key="until-close" id="durationMinutes" readOnly value={untilClose ? String(untilClose) : ""} aria-describedby="durationMinutes-hint" aria-invalid={!!err.durationMinutes} />
+                ) : (
+                  <Input
+                    key="minutes"
+                    id="durationMinutes"
+                    inputMode="numeric"
+                    placeholder={String(program?.durationMinutes ?? 60)}
+                    aria-describedby="durationMinutes-hint"
+                    aria-invalid={!!err.durationMinutes}
+                    {...register("durationMinutes")}
+                  />
+                ),
+                fullDay
+                  ? untilClose ? `Iki pirties uždarymo: ${untilClose} min.` : "Pradžia turi būti prieš pirties uždarymą."
+                  : program ? `Palikus tuščią, taikoma programos trukmė (${program.durationMinutes} min.).` : "Palikus tuščią, taikoma 60 min. trukmė.",
+              )}
+              <Controller control={control} name="fullDay" render={({ field: f }) => (
+                <Label htmlFor="fullDay" className="flex min-h-11 cursor-pointer items-center gap-3 font-normal">
+                  <Checkbox id="fullDay" checked={f.value} onCheckedChange={(checked) => f.onChange(checked === true)} />
+                  Visa diena (iki pirties uždarymo)
+                </Label>
+              )} />
+            </div>
           ) : inSpace ? field(
             "durationMinutes",
             "Trukmė (min.)",
@@ -315,7 +356,17 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
                 "Svetainėje rodoma vietoje kainos, sena kaina perbraukta.",
               )}
           {field("capacity", "Vietų skaičius", <Input id="capacity" inputMode="numeric" placeholder="Neribota" aria-invalid={!!err.capacity} {...register("capacity")} />)}
-          <div className="sm:col-span-2">{field("blurb", "Aprašymas", <Textarea id="blurb" rows={3} aria-invalid={!!err.blurb} {...register("blurb")} />)}</div>
+          <div className="sm:col-span-2">{field("blurb", category === "pirtis" ? "Trumpas aprašymas" : "Aprašymas", <Textarea id="blurb" rows={3} aria-invalid={!!err.blurb} {...register("blurb")} />)}</div>
+          {category === "pirtis" ? (
+            <div className="sm:col-span-2">
+              {field(
+                "description",
+                "Platus aprašymas",
+                <Textarea id="description" rows={6} aria-describedby="description-hint" aria-invalid={!!err.description} {...register("description")} />,
+                "Rodomas seanso lange po trumpu aprašymu. Nebūtinas.",
+              )}
+            </div>
+          ) : null}
           <div className="sm:col-span-2">
             <Controller control={control} name="visibility" render={({ field: f }) => (
               <EventVisibilityField
