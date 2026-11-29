@@ -1,4 +1,5 @@
 import { WavesIcon } from "@phosphor-icons/react";
+import { ChoiceStep } from "@/components/booking/choice-step";
 import { BOOKING_CHOICE_CLASS, FilterChip } from "@/components/events/filter-chip";
 import { CONTACTS, MAIN_CONTACT } from "@/lib/contacts";
 import type { SaunaPageData } from "@/lib/data/public-types";
@@ -48,20 +49,23 @@ export function SaunaServicePrivateOptions({ venues, venueId, onVenue, disabled 
 
   return (
     <div className="space-y-5">
-      <fieldset disabled={disabled} className="min-w-0 disabled:opacity-50">
-        <legend className="mb-3 flex items-center gap-2 text-sm font-bold">
-          <WavesIcon size={18} aria-hidden /> Pirtis
-        </legend>
-        <div className="grid grid-cols-2 gap-2">
-          {venues.map(({ id, label, maxParty, comingSoon }) => (
-            <FilterChip key={id} active={id === venueId} disabled={comingSoon} onClick={() => onVenue(id)} className={comingSoon ? `${BOOKING_CHOICE_CLASS} border-dashed bg-dust-soft opacity-60` : BOOKING_CHOICE_CLASS}>
+      <ChoiceStep
+        id="sauna-step-sauna"
+        disabled={disabled}
+        legend={<><WavesIcon size={18} aria-hidden /> Pirtis</>}
+        // Side by side only where "Panoraminė" fits whole in a tile; the narrow desktop panel (1024 px) stacks them.
+        gridClassName="grid grid-cols-1 gap-2 @2xs:grid-cols-2"
+        items={venues.map(({ id, label, maxParty, comingSoon }) => ({
+          key: id,
+          node: (
+            <FilterChip active={id === venueId} disabled={comingSoon} onClick={() => onVenue(id)} className={`h-full w-full ${comingSoon ? `${BOOKING_CHOICE_CLASS} border-dashed bg-dust-soft opacity-60` : BOOKING_CHOICE_CLASS}`}>
               <span className="font-bold">{label}</span>
               <span className={id === venueId ? "text-dust/80" : "text-copy"}>Iki {maxParty} žmonių</span>
               {comingSoon ? <span className="text-copy">Netrukus atsidarys</span> : null}
             </FilterChip>
-          ))}
-        </div>
-      </fieldset>
+          ),
+        }))}
+      />
       {venue && !venue.hasPrices ? (
         <div className="space-y-1 border-t border-line pt-3">
           <p className="text-xs leading-relaxed text-copy">Dėl šios pirties laisvų laikų ir kainos susisiek su komanda.</p>

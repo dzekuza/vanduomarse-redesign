@@ -11,10 +11,10 @@ import type { MyCoupon, MyInquiry, MyPoints, MyRequest, MyRider, RequestKind } f
 const TABS: { id: string; label: string; kinds?: readonly RequestKind[] }[] = [
   { id: "visi", label: "Visi" },
   { id: "pirtis", label: "Pirtis", kinds: ["pirtis"] },
-  { id: "nakvyne", label: "Namukai", kinds: ["nakvyne"] },
+  { id: "nakvyne", label: "Nakvynė", kinds: ["nakvyne"] },
   { id: "keturraciai", label: "Keturračiai", kinds: ["keturraciai"] },
-  { id: "vandenlentes", label: "Vandenlentės" },
-  { id: "pasiulymai", label: "Pasiūlymai" },
+  { id: "vandenlentes", label: "Wake" },
+  { id: "pasiulymai", label: "Užklausos" },
   { id: "kuponai", label: "Kuponai" },
   { id: "taskai", label: "Taškai" },
 ];

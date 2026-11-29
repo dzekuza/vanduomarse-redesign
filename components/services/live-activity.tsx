@@ -51,6 +51,11 @@ export function useLiveData(): ReservationData {
   return useLive().data;
 }
 
+/** The live data when inside `LiveActivityProvider` (service pages), null elsewhere (/rezervacija passes its own). */
+export function useOptionalLiveData(): ReservationData | null {
+  return use(LiveContext)?.data ?? null;
+}
+
 function merge(
   initial: ReservationData,
   response: AvailabilityResponse,

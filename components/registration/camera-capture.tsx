@@ -55,7 +55,7 @@ export function CameraCapture({ onNext, onBack }: CameraCaptureProps) {
   function capture() {
     const video = videoRef.current;
     if (!video || video.videoWidth === 0 || video.videoHeight === 0) {
-      setCaptureError("Kamera dar nepasiruošusi. Palaukite akimirką ir bandykite dar kartą.");
+      setCaptureError("Kamera dar nepasiruošusi. Palauk akimirką ir bandyk dar kartą.");
       return;
     }
     setCaptureError(null);
@@ -70,7 +70,7 @@ export function CameraCapture({ onNext, onBack }: CameraCaptureProps) {
     canvas.toBlob(
       (blob) => {
         if (!blob) {
-          setCaptureError("Nepavyko padaryti nuotraukos. Bandykite dar kartą.");
+          setCaptureError("Nepavyko padaryti nuotraukos. Bandyk dar kartą.");
           return;
         }
         setPhotoBlob(blob);
@@ -147,11 +147,11 @@ export function CameraCapture({ onNext, onBack }: CameraCaptureProps) {
         {phase === "unavailable" ? (
           <div className="flex flex-col items-center gap-2 p-6 text-center text-sm text-muted-foreground">
             <WarningCircleIcon size={28} />
-            <p>Nepavyko pasiekti kameros. Įkelkite nuotrauką iš galerijos arba nutempkite ją čia.</p>
+            <p>Nepavyko pasiekti kameros. Įkelk nuotrauką iš galerijos arba nutempk ją čia.</p>
           </div>
         ) : phase === "captured" && previewUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- a local object URL, not a Next-optimizable remote image
-          <img src={previewUrl} alt="Jūsų nuotrauka" className="size-full object-cover" />
+          <img src={previewUrl} alt="Tavo nuotrauka" className="size-full object-cover" />
         ) : (
           <video
             ref={videoRef}
@@ -165,7 +165,7 @@ export function CameraCapture({ onNext, onBack }: CameraCaptureProps) {
         {dragging ? (
           <div aria-hidden className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-ink/70 text-sm font-bold text-dust">
             <UploadSimpleIcon size={32} />
-            Paleiskite nuotrauką čia
+            Paleisk nuotrauką čia
           </div>
         ) : null}
       </div>

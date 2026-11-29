@@ -42,7 +42,6 @@ export function MonthCalendar({ days, selected, onSelect, icons, dayDetails, all
   const grid = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(false);
   const [focusedKey, setFocusedKey] = useState<string>();
-  const departure = range?.selectingEnd ? range : undefined;
   const firstDay = days[0];
   const first = monthStart(firstDay ?? selected ?? month);
   const bookingEnd = days.at(-1);
@@ -73,7 +72,8 @@ export function MonthCalendar({ days, selected, onSelect, icons, dayDetails, all
   function dayState(date: Date) {
     const key = dateKey(date);
     const canSelect = canSelectDate(key, allowFutureDates && today ? key >= today : bookable.has(key), range);
-    const showDetails = canSelect && (!departure || key <= departure.start);
+    // Departure days show their marks too (owner): `dayDetails` counts what is free for every night up to that day.
+    const showDetails = canSelect;
     const details = showDetails ? dayDetails?.(date) : undefined;
     return { date, key, showDetails, details, disabled: !canSelect || details?.disabled === true };
   }
@@ -127,6 +127,7 @@ export function MonthCalendar({ days, selected, onSelect, icons, dayDetails, all
               date={date}
               active={key === selectedKey}
               rangePart={rangePart(key, range)}
+              previewed={Boolean(range?.previewEnd && range.previewEnd === key)}
               isToday={key === today}
               disabled={disabled}
               tabIndex={key === tabStop ? 0 : -1}

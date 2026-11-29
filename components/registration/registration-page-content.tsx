@@ -74,13 +74,13 @@ export async function RegistrationPageContent({ params, blackFriday = false }: {
   const header = (
     <BookingHeader
       crumb="Registracija"
-      introClassName="max-w-2xl"
-      title={blackFriday ? ["WAKE sezono", "abonementas"] : titleLine ? ["Užsakyk", titleLine] : ["Tapk Vanduo", "Marse nariu"]}
+      // The season pass reads the same as on the Black Friday page: "WAKE sezono / abonementas" (owner).
+      title={blackFriday || plan?.name.toLowerCase() === "wake sezono abonementas" ? ["WAKE sezono", "abonementas"] : titleLine ? ["Užsakyk", titleLine] : ["Tapk Vanduo", "Marse nariu"]}
       intro={plan && member !== null
         ? "Tavo registracija jau išsaugota, belieka apmokėti."
         : plan
         ? "Apmokėk dabar su vardu ir el. paštu. Gavęs abonemento kodą, pirkėjas ar jo draugas užsiregistruoja (kontaktai, nuotrauka, taisyklės) prieš gaudamas apyrankę."
-        : "Užpildyk kontaktus, nusifotografuok ir pasirašyk taisykles — darbuotojas kasoje iškart priskirs tau apyrankę."}
+        : "Užpildyk kontaktus, nusifotografuok ir pasirašyk taisykles, ir darbuotojas kasoje iškart priskirs tau apyrankę."}
     />
   );
 

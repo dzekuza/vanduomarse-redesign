@@ -35,12 +35,12 @@ export function CouponPaymentStatus({ coupon }: { coupon: CouponPaymentView | nu
 
   const paid = coupon.status === "aktyvus" || coupon.status === "panaudotas";
   const pending = coupon.status === "laukia_apmokejimo";
-  const title = paid ? "Apmokėta. Kuponas jūsų." : pending ? "Tikriname mokėjimą" : "Užsakymas atšauktas";
+  const title = paid ? "Apmokėta. Kuponas tavo." : pending ? "Tikriname mokėjimą" : "Užsakymas atšauktas";
   const text = paid
-    ? `Kupono kodą išsiuntėme į jūsų el. paštą${coupon.hasRecipient ? " ir gavėjui" : ""}. Jei laiško nematote, patikrinkite šiukšliadėžę, paspauskite „Siųsti dar kartą“ arba skambinkite ${MAIN_CONTACT.phone}.`
+    ? `Kupono kodą išsiuntėme į tavo el. paštą${coupon.hasRecipient ? " ir gavėjui" : ""}. Jei laiško nematai, patikrink šiukšliadėžę, paspausk „Siųsti dar kartą“ arba skambink ${MAIN_CONTACT.phone}.`
     : pending
       ? "Laukiame Stripe patvirtinimo. Puslapis atsinaujins pats."
-      : "Mokėjimas nebuvo atliktas arba grąžintas, kuponas neišduotas. Galite užsakyti iš naujo.";
+      : "Mokėjimas nebuvo atliktas arba grąžintas, kuponas neišduotas. Gali užsakyti iš naujo.";
 
   return (
     <PaymentCard title={title} text={text} refs={[coupon.reference]} amount={coupon.amount}>

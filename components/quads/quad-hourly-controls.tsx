@@ -121,7 +121,7 @@ export function QuadHourlyControls({ data, days, date, pick, busy, onDate, onPic
             </SelectTrigger>
             <SelectContent position="popper" className="rounded-none">
               {starts.map((hour) => (
-                <SelectItem key={hour} value={String(hour)} className="min-h-11">{hourLabel(hour)}–{hourLabel(hour + hours)}</SelectItem>
+                <SelectItem key={hour} value={String(hour)} className="min-h-11">{hourLabel(hour)}-{hourLabel(hour + hours)}</SelectItem>
               ))}
             </SelectContent>
           </Select>

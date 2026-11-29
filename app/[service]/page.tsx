@@ -14,6 +14,9 @@ import { WakeServiceBooking } from "@/components/services/wake-service-booking";
 import { ACADEMY_CONTACT } from "@/lib/contacts";
 import { getServicePageContent, isServicePageHidden } from "@/lib/data/page-content";
 import { getCabinPageData, getCalculatorCatalog, getCelebrationSchedule, getParkEvents, getQuadPageData, getSaunaPageData, getWakeOffers } from "@/lib/data/public";
+import { getHiddenServiceSlugs } from "@/lib/data/page-content";
+import { CelebrationDateProvider } from "@/components/calculator/celebration-date";
+import { calculatorStay } from "@/lib/cabin";
 import type { ActivityKind } from "@/lib/analytics";
 import { RESERVATION_DAYS } from "@/lib/reservation";
 import { SERVICE_OG_IMAGES, metaDescription, pageMetadata } from "@/lib/seo";
@@ -32,6 +35,13 @@ interface Props {
  * within that). Live availability and the signed-in customer load in the browser from /api/availability, and `?seansas=`
  * is read there too, so nothing here depends on the request.
  */
+
+/** The calculator's event type (`event_presets.id`) for each celebration page. */
+const CELEBRATION_PRESET: Partial<Record<string, string>> = {
+  vestuves: "vestuves",
+  gimtadieniai: "gimtadienis",
+  "imoniu-renginiai": "imones-svente",
+};
 export const revalidate = 300;
 
 export function generateStaticParams() {
@@ -87,7 +97,7 @@ export default async function ActivityPage({ params }: Props) {
               slug={service}
               quads={quads}
               photos={photos}
-              packages={<CiongoPackagesSection />}
+              packages={<CiongoPackagesSection celebrationsHref={(await getHiddenServiceSlugs()).includes("sventes") ? null : "/sventes#rezervuoti"} />}
               booking={<CiongoPackageBooking />}
               // Packages are requests to the team, so the quad availability table is not shown here.
               schedule={false}
@@ -119,13 +129,28 @@ export default async function ActivityPage({ params }: Props) {
     );
   }
   if (service === "sventes") {
-    const [calendar, catalog] = await Promise.all([getCelebrationSchedule(), getCalculatorCatalog()]);
+    const [calendar, catalog, cabin] = await Promise.all([getCelebrationSchedule(), getCalculatorCatalog(), getCabinPageData({ now: new Date() })]);
+    return (
+      <>
+        {schema}
+        {/* The calendar hands a picked day to the calculator in the panel (ADR-0147). */}
+        <CelebrationDateProvider>
+          <ServicePage slug={service}
+            booking={(header) => <CelebrationCalculator today={calendar.today} catalog={catalog} header={header} stay={calculatorStay(cabin)} />}
+            schedule={<CelebrationSchedule data={calendar} />} />
+        </CelebrationDateProvider>
+      </>
+    );
+  }
+  // The celebration pages price their own event type right in their panel instead of sending the visitor to /sventes (ADR-0147).
+  const celebrationPreset = CELEBRATION_PRESET[service];
+  if (celebrationPreset) {
+    const [calendar, catalog, cabin] = await Promise.all([getCelebrationSchedule(), getCalculatorCatalog(), getCabinPageData({ now: new Date() })]);
     return (
       <>
         {schema}
         <ServicePage slug={service}
-          booking={(header) => <CelebrationCalculator today={calendar.today} catalog={catalog} header={header} />}
-          schedule={<CelebrationSchedule data={calendar} />} />
+          booking={(header) => <CelebrationCalculator today={calendar.today} catalog={catalog} header={header} initialPreset={celebrationPreset} stay={calculatorStay(cabin)} />} />
       </>
     );
   }

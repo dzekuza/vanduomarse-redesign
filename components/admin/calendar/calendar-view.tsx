@@ -64,7 +64,7 @@ export function CalendarView() {
     const next = view === "menuo" ? new Date(y, m + dir, 1) : new Date(y, m, d + dir * (view === "savaite" ? 7 : 1));
     setSelected(dateKey(next));
   };
-  const label = view === "menuo" ? monthLabel.format(cursor) : view === "savaite" ? `${formatDay(week[0])} – ${formatDay(week[6])}` : formatDay(selected);
+  const label = view === "menuo" ? monthLabel.format(cursor) : view === "savaite" ? `${formatDay(week[0])} - ${formatDay(week[6])}` : formatDay(selected);
   const create = (action: DayAction, day: string) => {
     setSelected(day);
     setCreating({ action, day });

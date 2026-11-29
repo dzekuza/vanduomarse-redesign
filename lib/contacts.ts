@@ -59,7 +59,17 @@ export function serviceOfReference(reference: string): NotifyService {
 }
 
 /** Customer enquiries from the home hero and the reservation summary. */
-export const RESERVATION_PHONE = "+370 640 57504";
+export const RESERVATION_PHONE = "+370 640 57 504";
+
+/**
+ * Who to ask about a booking, by service: the same in its booking summary, after submitting and on the payment return page, so
+ * a sauna booking never switches to another number midway (ADR-0147).
+ */
+export function bookingHelpFor(service: NotifyService): Pick<Contact, "phone" | "email"> {
+  if (service === "pirtis") return SAUNA_CONTACT;
+  if (service === "kita") return MAIN_CONTACT;
+  return { phone: RESERVATION_PHONE, email: MAIN_CONTACT.email };
+}
 
 export const INSTAGRAM_URL = "https://www.instagram.com/vanduo_marse/";
 

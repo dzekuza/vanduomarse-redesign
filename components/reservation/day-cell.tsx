@@ -13,6 +13,8 @@ export interface ReservationDayDetails {
   opensDialog?: boolean;
   /** Interactive controls are rendered alongside, never inside, the date button. */
   actions?: ReactNode;
+  /** Shown in place of `indicator` while this day is the hovered departure (a stay's total price). */
+  previewLabel?: ReactNode;
 }
 
 export interface DateRangeSelection {
@@ -27,9 +29,11 @@ type RangePart = "arrival" | "departure" | "between";
 
 export function rangePart(day: string, range?: DateRangeSelection): RangePart | undefined {
   if (!range) return;
+  // While a departure is hovered, it is the departure (dark, "Išvyk.", the stay's price) and the stay runs up to it.
+  const end = range.previewEnd ?? range.end;
   if (day === range.start) return "arrival";
-  if (day === range.end) return "departure";
-  if (day > range.start && ((range.end && day < range.end) || (range.previewEnd && day <= range.previewEnd))) return "between";
+  if (day === end) return "departure";
+  if (day > range.start && end && day < end) return "between";
 }
 
 export function canSelectDeparture(day: string, range: DateRangeSelection): boolean {
@@ -47,6 +51,8 @@ interface DayCellProps {
   /** Outside the days that can be chosen for the current step. */
   disabled?: boolean;
   rangePart?: RangePart;
+  /** This day is the departure under the pointer (`DateRangeSelection.previewEnd`). */
+  previewed?: boolean;
   icons?: DayIcon[];
   details?: ReservationDayDetails;
   reserveIconSpace?: boolean;
@@ -60,7 +66,7 @@ interface DayCellProps {
 }
 
 /** One day: weekday, big number, a dot for today and the sauna / stay / quad availability marks. */
-export function DayCell({ date, active, isToday, disabled, rangePart, icons, details, reserveIconSpace, onSelect, fluid, compact, wide, tabIndex }: DayCellProps) {
+export function DayCell({ date, active, isToday, disabled, rangePart, previewed, icons, details, reserveIconSpace, onSelect, fluid, compact, wide, tabIndex }: DayCellProps) {
   const descriptionId = useId();
   const anyFree = details?.available ?? (!icons || icons.some((i) => i.on));
   const endpoint = rangePart === "arrival" ? "Atvykimas" : rangePart === "departure" ? "Išvykimas" : undefined;
@@ -68,7 +74,7 @@ export function DayCell({ date, active, isToday, disabled, rangePart, icons, det
   const compactMonth = compact && fluid;
   const hasActions = !disabled && Boolean(details?.actions);
   const appearance = selected
-    ? wide ? "border-ink bg-ink text-dust" : "border-ink bg-dust text-ink"
+    ? wide || endpoint ? "border-ink bg-ink text-dust" : "border-ink bg-dust text-ink"
     : rangePart === "between"
       ? "border-ink/30 bg-dust-soft text-ink hover:border-ink"
       : disabled
@@ -91,10 +97,10 @@ export function DayCell({ date, active, isToday, disabled, rangePart, icons, det
         fluid ? "w-full" : compact ? (wide ? "w-18 shrink-0" : "w-12 shrink-0") : "w-14 shrink-0 sm:w-16"
       } ${hasActions ? "border-transparent" : appearance} ${disabled ? "cursor-not-allowed" : ""}${details ? " min-w-0" : ""}`}
     >
-      {isToday && !disabled ? <span aria-hidden className={`absolute rounded-full bg-current ${compactMonth ? "right-0.5 top-0.5 size-1" : "right-1.5 top-1.5 size-1.5"}`} /> : null}
+      {isToday && !disabled ? <span aria-hidden className={`absolute rounded-full bg-current ${compactMonth ? "right-0.5 top-0.5 size-1" : fluid ? "right-0.5 top-0.5 size-1 sm:right-1.5 sm:top-1.5 sm:size-1.5" : "right-1.5 top-1.5 size-1.5"}`} /> : null}
       {/* The month calendar has a weekday header row; only the strip needs the weekday in each cell. */}
       {!fluid ? <span className="text-micro">{weekdayLabel(date)}</span> : null}
-      <span className={`${reserveIconSpace ? "flex h-5 items-center " : ""}${disabled && !rangePart ? "text-sm leading-none" : `font-display ${compactMonth ? "text-item" : "text-figure"} font-bold leading-none`}`}>{date.getDate()}</span>
+      <span className={`${reserveIconSpace ? "flex h-5 items-center " : ""}${disabled && !rangePart ? "text-sm leading-none" : `font-display ${compactMonth ? "text-item" : fluid ? "text-item sm:text-figure" : "text-figure"} font-bold leading-none`}`}>{date.getDate()}</span>
       {!disabled && icons ? (
         <span className={`flex items-center ${compactMonth ? "gap-0.5" : "gap-1"}`}>
           {icons.map(({ Icon, label, on }) => (
@@ -105,7 +111,12 @@ export function DayCell({ date, active, isToday, disabled, rangePart, icons, det
           ))}
         </span>
       ) : reserveIconSpace && !details?.indicator ? <span aria-hidden className="h-3" /> : null}
-      {details?.indicator ? (
+      {/* A stay's arrival and departure are dark and say so ("Atvyk." / "Išvyk."), and keep their free count (owner). */}
+      {endpoint && compactMonth ? <span aria-hidden className="text-calendar-status font-bold">{rangePart === "arrival" ? "Atvyk." : "Išvyk."}</span> : null}
+      {/* The departure under the pointer shows what the stay would cost up to it (owner). */}
+      {previewed && details?.previewLabel ? (
+        <span aria-hidden className="block w-full min-w-0 px-0.5 text-center text-calendar-status font-bold whitespace-nowrap">{details.previewLabel}</span>
+      ) : details?.indicator ? (
         <span aria-hidden className="block w-full min-w-0 px-0.5">{details.indicator}</span>
       ) : null}
       {details ? <span id={descriptionId} className="sr-only">{details.label}</span> : null}

@@ -118,7 +118,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     id: "adrenalinas-ir-pirtis",
     tag: "Bernvakario idėjos",
     title: "Bernvakaris",
-    summary: "Bernvakaris prie Kauno su adrenalinu: CIONGO keturračių turas su gidu miško trasa, privati pirtis ir vaišės įstiklintoje terasoje ar priešpirtyje. Bernvakario idėja, kai norisi daugiau nei vakarienės – pramogos, pirtis ir nakvynė nameliuose vienoje vietoje.",
+    summary: "Bernvakaris prie Kauno su adrenalinu: CIONGO keturračių turas su gidu miško trasa, privati pirtis ir vaišės įstiklintoje terasoje ar priešpirtyje. Bernvakario idėja, kai norisi daugiau nei vakarienės: pramogos, pirtis ir nakvynė nameliuose vienoje vietoje.",
     tileSummary: "Keturračiai, privati pirtis ir vaišės terasoje.",
     basePeople: 10,
     nights: 1,
@@ -132,8 +132,8 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     saunaStart: 16,
     // Draft program (the offer sheet had none for this package); the owner will refine it with the team.
     program: [
-      { time: "14:00–16:00", title: "Keturračiai", note: "Turas su gidu miško trasa" },
-      { time: "16:00–19:00", title: "Pirtis", note: SAUNA_STEP },
+      { time: "14:00-16:00", title: "Keturračiai", note: "Turas su gidu miško trasa" },
+      { time: "16:00-19:00", title: "Pirtis", note: SAUNA_STEP },
       { time: "Nuo 19:00", title: "Vaišės", note: "Įstiklintoje terasoje arba priešpirtyje" },
       { time: "Po vakarėlio", title: "Nakvynė · pasirinktinai", note: "Nameliuose visiems dalyviams" },
     ],
@@ -149,7 +149,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     id: "mergvakaris",
     tag: "Mergvakario pramogos",
     title: "Mergvakaris",
-    summary: "Mergvakaris prie vandens netoli Kauno: keturračių turas su gidu, pirties ritualas su pirtininku ir vakarienė terasoje. Mergvakario pramogos merginų kompanijai – nuo nuotykio miške iki ramaus vakaro prie vandens; nakvynė nameliuose pasirinktinai.",
+    summary: "Mergvakaris prie vandens netoli Kauno: keturračių turas su gidu, pirties ritualas su pirtininku ir vakarienė terasoje. Mergvakario pramogos merginų kompanijai: nuo nuotykio miške iki ramaus vakaro prie vandens; nakvynė nameliuose pasirinktinai.",
     tileSummary: "Keturračiai, pirties ritualas ir vakarienė terasoje.",
     basePeople: 10,
     nights: 1,
@@ -164,8 +164,8 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     saunaStart: 16,
     // Draft program for the hen party; the owner will refine it with the team.
     program: [
-      { time: "14:00–16:00", title: "Keturračiai", note: "Turas su gidu; galima važiuoti po dvi" },
-      { time: "16:00–19:00", title: "Pirties ritualas", note: "Lietuviška malkinė pirtis su pirtininku arba panoraminė elektrinė pirtis" },
+      { time: "14:00-16:00", title: "Keturračiai", note: "Turas su gidu; galima važiuoti po dvi" },
+      { time: "16:00-19:00", title: "Pirties ritualas", note: "Lietuviška malkinė pirtis su pirtininku arba panoraminė elektrinė pirtis" },
       { time: "Nuo 19:00", title: "Vakarienė terasoje", note: "Užkandžiai, gėrimai ir laikas šventei prie vandens" },
       { time: "Po vakarėlio", title: "Nakvynė · pasirinktinai", note: "Nameliuose visoms dalyvėms" },
     ],
@@ -194,8 +194,8 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     overnight: "optional",
     saunaStart: 16,
     program: [
-      { time: "14:00–16:00", title: "Keturračiai", note: "Visa grupė, po vieną ar po du keturratyje" },
-      { time: "16:00–19:00", title: "Pirtis", note: SAUNA_STEP },
+      { time: "14:00-16:00", title: "Keturračiai", note: "Visa grupė, po vieną ar po du keturratyje" },
+      { time: "16:00-19:00", title: "Pirtis", note: SAUNA_STEP },
       { time: "Nuo 19:00", title: "Vakarienė terasoje", note: "Maisto minimumas derinamas" },
       { time: "Po vakarėlio", title: "Nakvynė · pasirinktinai", note: "Nameliuose visiems dalyviams" },
     ],
@@ -211,7 +211,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     id: "komandos-diena",
     tag: "Įmonių renginiai",
     title: "Įmonėms",
-    summary: "Įmonių renginys ir team building prie Kauno: darbinė sesija ar mokymai kupole, pietūs, CIONGO keturračių turas su gidu ir pirtis. Komandos formavimo diena, kuri suburia kolegas – nuo susitikimo iki poilsio vienoje vietoje.",
+    summary: "Įmonių renginys ir team building prie Kauno: darbinė sesija ar mokymai kupole, pietūs, CIONGO keturračių turas su gidu ir pirtis. Komandos formavimo diena, kuri suburia kolegas: nuo susitikimo iki poilsio vienoje vietoje.",
     tileSummary: "Darbinė sesija kupole, pietūs, keturračiai ir pirtis.",
     basePeople: 10,
     nights: 1,
@@ -224,10 +224,10 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     overnight: "none",
     saunaStart: 15,
     program: [
-      { time: "09:30–12:00", title: "Atvykimas ir darbinė sesija", note: "Kava, pristatymas arba mokymai kupole" },
-      { time: "12:00–13:00", title: "Pietūs komandai", note: "Sotūs pietūs restorane arba terasoje" },
-      { time: "13:00–15:00", title: "CIONGO keturračių programa", note: "Instruktažas ir aktyvus laikas komandai" },
-      { time: "15:00–18:00", title: "Pirtis ir poilsis", note: SAUNA_STEP },
+      { time: "09:30-12:00", title: "Atvykimas ir darbinė sesija", note: "Kava, pristatymas arba mokymai kupole" },
+      { time: "12:00-13:00", title: "Pietūs komandai", note: "Sotūs pietūs restorane arba terasoje" },
+      { time: "13:00-15:00", title: "CIONGO keturračių programa", note: "Instruktažas ir aktyvus laikas komandai" },
+      { time: "15:00-18:00", title: "Pirtis ir poilsis", note: SAUNA_STEP },
     ],
     photos: [
       { src: "/quads/marse/group-lineup.webp", alt: "Grupė prie keturračių eilės prie vandens" },
@@ -247,7 +247,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     nights: 1,
     maxGuests: 250,
     items: [
-      { kind: "group", id: "kupolas", title: "Šildomas kupolas · iki 250 asm.", note: "Scena ir erdvė be garso apribojimų. 500 € + 21 % PVM.", price: range(605, 605) },
+      { kind: "group", id: "kupolas", title: "Šildomas kupolas · iki 250 žm.", note: "Scena ir erdvė be garso apribojimų. 500 € + 21 % PVM.", price: range(605, 605) },
       { kind: "quads" },
       { kind: "sauna" },
       { kind: "perPerson", id: "vakariene", title: "Šventinė vakarienė ir gėrimai", note: "Užkandžiai, karštasis patiekalas, gaivieji gėrimai ir pasitikimo gėrimas.", price: range(55, 80) },
@@ -256,9 +256,9 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     overnight: "optional",
     saunaStart: 15,
     program: [
-      { time: "13:00–15:00", title: "Atvykimas ir keturračiai", note: "1,5–2 val. išvyka miške; didesnė komanda – keliais reisais" },
-      { time: "15:00–18:00", title: "Pirtis", note: SAUNA_STEP },
-      { time: "18:00–22:00", title: "Šventinė vakarienė kupole", note: "Vakaro programa su vedėju arba gyva muzika" },
+      { time: "13:00-15:00", title: "Atvykimas ir keturračiai", note: "1,5-2 val. išvyka miške; didesnė komanda važiuoja keliais reisais" },
+      { time: "15:00-18:00", title: "Pirtis", note: SAUNA_STEP },
+      { time: "18:00-22:00", title: "Šventinė vakarienė kupole", note: "Vakaro programa su vedėju arba gyva muzika" },
       { time: "Nuo 22:00", title: "Šokiai ir DJ programa", note: "Be garso ir laiko apribojimų" },
     ],
     photos: [
@@ -288,8 +288,8 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     saunaStart: 16,
     program: [
       { day: "Penktadienis", time: "Nuo 17:00", title: "Atvykimas ir įsikūrimas", note: "Nameliai prie vandens visai grupei" },
-      { day: "Šeštadienis", time: "13:00–15:00", title: "Keturračiai", note: "Turas su gidu miške" },
-      { day: "Šeštadienis", time: "16:00–19:00", title: "Pirtis", note: SAUNA_STEP },
+      { day: "Šeštadienis", time: "13:00-15:00", title: "Keturračiai", note: "Turas su gidu miške" },
+      { day: "Šeštadienis", time: "16:00-19:00", title: "Pirtis", note: SAUNA_STEP },
       { day: "Šeštadienis", time: "Nuo 19:00", title: "Vakarienė terasoje", note: "Laikas kartu prie vandens" },
       { day: "Sekmadienis", time: "Iki 12:00", title: "Ramus rytas ir išvykimas" },
     ],
@@ -348,8 +348,12 @@ export interface CiongoChoice {
   /** Runs of the tour for a big event (`maxGuests` packages), each with `quads`; default 1. */
   runs?: number;
   sauna: CiongoSaunaChoice;
+  /** How many of the group go to the sauna (not everyone who rides does); defaults to the whole group, up to what it holds. */
+  saunaPeople?: number;
   /** Cabins for an "optional" package; ignored otherwise. */
   overnight: boolean;
+  /** How many stay the night (not everyone does); defaults to the whole group. */
+  overnightPeople?: number;
   /** Optional items the visitor added, by `ciongoItemKey`. */
   extras?: readonly string[];
   /** yyyy-mm-dd, or null: the sauna is then a weekday-weekend range. */
@@ -400,6 +404,11 @@ export const CIONGO_SAUNA_LABEL: Record<CiongoSaunaChoice, { title: string; note
   malkine: { title: "Lietuviška malkinė pirtis su pirtininku · 3 val.", note: "Pirtininkas veda programą." },
 };
 
+/** How many can be in the sauna: from one up to the group, never over what the sauna holds (`maxParty`). */
+export function ciongoSaunaPeopleRange(people: number, rates: SaunaRates | undefined): { min: number; max: number } {
+  return { min: 1, max: Math.max(1, Math.min(people, rates?.maxParty || people)) };
+}
+
 /** The key of an optional item in `CiongoChoice.extras`. */
 export function ciongoItemKey(item: PackageItem): string | null {
   if (item.kind === "sauna") return CIONGO_SAUNA_KEY;
@@ -412,7 +421,7 @@ export function ciongoOptionalItems(pkg: CiongoPackage): { key: string; title: s
     if (!("optional" in item) || !item.optional) return [];
     if (item.kind === "sauna") return [{ key: CIONGO_SAUNA_KEY, title: "Pirtis", note: `${CIONGO_SAUNA_HOURS} val. panoraminė elektrinė arba lietuviška malkinė su pirtininku`, priceLabel: "" }];
     if (item.kind !== "group" && item.kind !== "perPerson") return [];
-    const amount = item.price.min === item.price.max ? `${item.price.min}` : `${item.price.min}–${item.price.max}`;
+    const amount = item.price.min === item.price.max ? `${item.price.min}` : `${item.price.min}-${item.price.max}`;
     return [{ key: item.id, title: item.title, note: item.note, priceLabel: `${amount} €${item.kind === "perPerson" ? " žmogui" : " grupei"}` }];
   });
 }
@@ -443,22 +452,25 @@ export function ciongoEstimate(pkg: CiongoPackage, choice: CiongoChoice, sources
         }];
       }
       case "sauna": {
-        const price = ciongoSaunaPrice(choice.sauna, people, sources, choice.day, pkg.weekend);
+        const range = ciongoSaunaPeopleRange(people, sources.saunas[choice.sauna]);
+        const bathers = Math.min(range.max, Math.max(range.min, choice.saunaPeople ?? range.max));
+        const price = ciongoSaunaPrice(choice.sauna, bathers, sources, choice.day, pkg.weekend);
         const label = CIONGO_SAUNA_LABEL[choice.sauna];
-        return price ? [{ id: "pirtis", title: label.title, detail: label.note, amount: price }] : [];
+        return price ? [{ id: "pirtis", title: label.title, detail: `${bathers} žm. · ${label.note}`, amount: price }] : [];
       }
       case "overnight": {
         if (pkg.overnight === "none" || (pkg.overnight === "optional" && !choice.overnight)) return [];
         const nights = pkg.nights;
+        const sleepers = Math.min(people, Math.max(1, choice.overnightPeople ?? people));
         return [{
           id: "nakvyne",
           title: nights > 1 ? `Nakvynė nameliuose · ${nights} naktys` : "Nakvynė nameliuose",
-          detail: `${people} žm.${nights > 1 ? ` × ${nights} n.` : ""} × ${CIONGO_OVERNIGHT_PER_PERSON.min}–${CIONGO_OVERNIGHT_PER_PERSON.max} €`,
-          amount: range(CIONGO_OVERNIGHT_PER_PERSON.min * people * nights, CIONGO_OVERNIGHT_PER_PERSON.max * people * nights),
+          detail: `${sleepers} žm.${nights > 1 ? ` × ${nights} n.` : ""} × ${CIONGO_OVERNIGHT_PER_PERSON.min}-${CIONGO_OVERNIGHT_PER_PERSON.max} €`,
+          amount: range(CIONGO_OVERNIGHT_PER_PERSON.min * sleepers * nights, CIONGO_OVERNIGHT_PER_PERSON.max * sleepers * nights),
         }];
       }
       case "perPerson":
-        return [{ id: item.id, title: item.title, detail: `${people} žm. × ${item.price.min === item.price.max ? item.price.min : `${item.price.min}–${item.price.max}`} €`, amount: range(item.price.min * people, item.price.max * people) }];
+        return [{ id: item.id, title: item.title, detail: `${people} žm. × ${item.price.min === item.price.max ? item.price.min : `${item.price.min}-${item.price.max}`} €`, amount: range(item.price.min * people, item.price.max * people) }];
       case "group":
         return [{ id: item.id, title: item.title, detail: item.note, amount: item.price }];
     }

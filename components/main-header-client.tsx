@@ -1,8 +1,10 @@
 "use client";
 
-import { UserIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon, UserIcon } from "@phosphor-icons/react";
 import Link from "next/link";
-import { Cta } from "@/components/cta";
+import { CTA_ARROW_CLASS, ctaClass } from "@/components/cta";
+import { scrollToBooking } from "@/components/services/schedule-request";
+import { Button } from "@/components/ui/button";
 import { MenuPanel } from "@/components/menu-panel";
 import { ACCOUNT_LINK, SECTION_LINKS, type NavLink } from "@/components/nav-links";
 import { SiteHeader } from "@/components/site-header";
@@ -15,7 +17,7 @@ export function MainHeaderClient({ placement, nav }: { placement: "overlay" | "b
       placement={placement}
       logoHref="/"
       nav={nav}
-      cta={(menuOpen) => (
+      cta={(menuOpen, closeMenu) => (
         <>
           <Link
             href={ACCOUNT_LINK.href}
@@ -25,9 +27,23 @@ export function MainHeaderClient({ placement, nav }: { placement: "overlay" | "b
           >
             <UserIcon aria-hidden size={20} />
           </Link>
-          <Cta tone={menuOpen ? "cream" : "coral"} small href="/rezervacija" className={cn("px-3 text-xs md:px-5", menuOpen && "bg-foam hover:bg-dust")}>
-            Rezervuok
-          </Cta>
+          {/* Always the general booking page (owner). Only on /rezervacija itself it brings the booking card into view instead
+              of reloading the page, which would also drop the choice already made. */}
+          <Button asChild className={ctaClass({ tone: menuOpen ? "cream" : "coral", small: true, className: cn("gap-3 px-3 text-xs md:px-5", menuOpen && "bg-foam hover:bg-dust") })}>
+            <Link
+              prefetch={false}
+              href="/rezervacija"
+              onClick={(event) => {
+                if (window.location.pathname !== "/rezervacija") return;
+                event.preventDefault();
+                closeMenu();
+                scrollToBooking();
+              }}
+            >
+              Rezervacija
+              <ArrowUpRightIcon aria-hidden className={CTA_ARROW_CLASS} />
+            </Link>
+          </Button>
         </>
       )}
       menu={(close) => <MenuPanel items={[...nav, ACCOUNT_LINK]} secondary={SECTION_LINKS} secondaryTitle="Pagrindinis puslapis" onNavigate={close} />}

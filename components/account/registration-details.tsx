@@ -8,7 +8,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-micro uppercase text-copy">{label}</dt>
-      <dd className="mt-1 break-words font-bold">{value || "—"}</dd>
+      <dd className="mt-1 break-words font-bold">{value || "-"}</dd>
     </div>
   );
 }

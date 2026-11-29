@@ -23,7 +23,7 @@ export const NAV_LINKS: readonly NavLink[] = [
     ]),
   },
   { href: "/renginiai", label: "Renginiai" },
-  { href: "/skaiciuokle", label: "Kainų skaičiuoklė" },
+  { href: "/skaiciuokle", label: "Šventės skaičiuoklė" },
   { href: "/kuponai", label: "Dovanų kuponai" },
   // Campaign link, kept rightmost: remove it when the Black Friday offer ends.
   { href: WAKE_BLACK_FRIDAY_PATH, label: "Black Friday" },

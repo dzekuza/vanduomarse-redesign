@@ -51,7 +51,7 @@ export async function deleteRidePlan(id: string): Promise<ActionResult> {
   if (!ctx.ok) return ctx.error;
   if (!z.uuid().safeParse(id).success) return fail("Netinkamos reikšmės.", "invalid");
   const { error } = await ctx.supabase.from("ride_plans").delete().eq("id", id);
-  if (error?.code === "23503") return fail("Šiuo planu dar naudojasi naudotojai – pirmiausia pakeiskite jų planą.", "in_use");
+  if (error?.code === "23503") return fail("Šiuo planu dar naudojasi naudotojai, todėl pirmiausia pakeiskite jų planą.", "in_use");
   return error ? dbError(error) : done(null);
 }
 

@@ -1,3 +1,218 @@
+- 2026-11-29 Coupon cards (`OptionCard`, /kuponai) lose the coral radio mark; the chosen card is dark, like every choice on the site (owner). The `indicator` prop is gone.
+- 2026-11-29 /kuponai order panel uses the light `bg-foam` like every booking panel (was the translucent `bg-card`), owner.
+- 2026-11-29 /renginiai: tapping an event card anywhere but its button opens a details popup (owner), `EventDetailsDialog`. It shows date, time span, place, free places, the sauna master when set, the full text, price and the same button. `ParkEvent` gets `endTime` (start + `duration_minutes`) and `host` (`sauna_masters.name` by `sauna_master_id`). The card shows a dark border on hover. Browser-checked: click on the text opens it, the button still goes to its link.
+- 2026-11-29 Header CTA reads "Rezervacija" (was "Rezervuok"), with a 12 px gap to the arrow (`gap-3`, was 20 px); it fits at 360 px. The /renginiai side panel's "Skaičiuoti šventės kainą" is the dark CTA (`tone="dark"`, was coral), like the booking panels (owner).
+- 2026-11-29 No long dashes anywhere (owner, ADR-0149):
+  - **Sentences:** every "–"/"—" in UI copy, SEO texts, FAQ, admin messages and errors was rewritten by hand with a comma, colon or new sentence.
+  - **Ranges and blanks:** ranges and empty-value placeholders use "-" ("17:00-19:30", "I-IV", "Pr-Kt").
+  - **Database:** migration `20261129120000_no_long_dashes.sql` covers the one database text (`spaces.blurb` "I–V, 9:00–15:00") and the space clash message in `private.space_window_taken`. It is not applied yet.
+  - **Wake copy:** "Sportininkus traukia rato sistema" replaces "Vandenlentininką traukia kabelių sistema" (owner).
+  - **Checks:** tsc, eslint, 309 tests. 20 public pages fetched with no long dash in their text.
+- 2026-11-29 /vandenlentes SEO copy (owner: outrank the other Kaunas wake parks). H1 is now "Wake parkas Kaune: wakeboard ir vandenlentės prie Kauno", with meta title "Wake parkas Kaune: wakeboard ir vandenlentės" and a new meta description. Longer summary and description: cable park, 20 min from Kaunas, beginners with Marso Akademija, WAKE sezono abonementas, bernvakariai, mergvakariai, gimtadieniai and įmonių renginiai, and the saunas, cabins and CIONGO in the same park. 5 facts and 8 FAQ (also in FAQPage JSON-LD). No prices in the text; nothing new is claimed (no "ežeras"). `page_content` has no override for the page, so the code copy is live.
+- 2026-11-29 /registracija for the WAKE season pass has the same title as the Black Friday page: "WAKE sezono / abonementas" (was "Užsakyk / WAKE sezono abonementą").
+- 2026-11-29 Discount code fields open at once everywhere (owner): the booking checkout (`DiscountCodeField`) and the coupon / WAKE pass order (`CouponDiscountField`) no longer hide the input behind "Turiu nuolaidos kodą" / "Turi nuolaidos kodą?". The /registracija intro text spans the full column, like the Black Friday page (`max-w-2xl` dropped).
+- 2026-11-29 Wake "Tipas": "WAKE abonementas" is the first tile and comes preselected whenever a season pass is on sale, on /vandenlentes and on /rezervacija's Wake tab (owner). "Plaukimas" is second.
+- 2026-11-29 /vandenlentes panel: a wake type with a single offer (the WAKE season pass) is chosen with its "Tipas" tile; the "Abonementai" / "Plaukimo pasirinkimai" step shows only when there are two or more offers (owner).
+- 2026-11-29 Cabin calendar: the arrival and departure days say "Atvyk." / "Išvyk." again, above their free count (owner). While a departure is picked with a mouse, the hovered day becomes the departure (dark, "Išvyk.") and shows the whole stay's price, e.g. from 14 Dec: 15th 100 €, 16th 140 €, 21st 420 €. The price comes from `stayPrice` (night tiers and seasons, mirrors `private.stay_price()`), the same figure the summary shows after the pick (140 € checked). New `previewLabel` on `ReservationDayDetails` and `previewed` on `DayCell`; `rangePart` treats `previewEnd` as the departure. Touch screens have no hover, so they see the price in the summary after the tap.
+- 2026-11-29 Cabin calendar: the dark arrival and departure days keep their free count (owner), in the on-ink colours (`StayDayIndicator` `onInk`), in place of the words "Atvyk." / "Išvyk.". The boxes above the calendar still name them.
+- 2026-11-29 Cabin calendar keeps its counts while the departure day is picked (owner: after the arrival they vanished). `MonthCalendar` used to hide day marks on departure candidates. Each now shows the units free for every night from the arrival up to that day, e.g. 6 Dec "🏠 4" when two nights are fuller. Checked on /nakvyne from 29 Nov.
+- 2026-11-29 Cabin dates read as a clear "nuo – iki" (owner: "neaiškus pasirinkimas nuo iki"). Above the calendar sit two boxes, "Atvykimas" and "Išvykimas", with the chosen dates ("Lapkričio 29 d."); the one being picked has a dark frame and reads "Pasirink kalendoriuje" in red. In the month calendar the arrival and departure days are dark and say "Atvyk." / "Išvyk." in place of the availability mark (`DayCell`, ranges only). `BookingDatePicker` gets an `intro` slot. Checked on /nakvyne: idle → arrival → departure.
+- 2026-11-29 Cabin calendar: a type without a unit count (camper pitches) shows "Laisva" in green instead of "∞" ("Infinity") and has no key line (owner).
+- 2026-11-29 Cabin calendar works like the sauna one (owner). Each day shows a house icon with the free units of the chosen type ("Pilna" in red when none, orange with 1–2 left) and the thin `SeatsMeter` bar. Under the calendar a key reads "🏠 3 – laisvi nameliai" / "laisvos aikštelės". New `components/reservation/stay-day-indicator.tsx` (`StayDayIndicator`, `StayCalendarKey`). `AvailabilityCount` gets `unit="house"` and `srLabel`. The first stay type comes preselected on /nakvyne and /rezervacija's Nakvynė, so the calendar shows at once.
+- 2026-11-29 Cabin "Tipas" tiles in one row of three again (owner). Names read "Namelis 2 asm." in the tiles ("asmenims"/"asmenys" → "asm."; the full name stays in the summary), so no word is cut. Padding is `px-2`. They stack only where the panel is under 288 px (`@2xs`): the ~1024–1160 px desktop panel and phones narrower than ~370 px. Checked at 375, 393, 1024, 1280 and 1440 px, and on /rezervacija.
+- 2026-11-29 Bed note rewritten and smaller (owner): "**Svarbu:** visos lovos yra dvigulės ir jų negalima išskirti į dvi atskiras. Keturviečiuose nameliuose yra du aukštai – į antrą patenkama kopėtėlėmis." Only "Svarbu:" is bold (`BED_NOTICE` in `lib/cabin.ts`). New `text-fine` token (10 px, line height 1.6) in `globals.css`, used only by this note. It is now 48 px tall on /nakvyne, was 72. Note: Turbopack kept serving the old stylesheet after the `@theme` edit until `.next` was cleared and `next dev` restarted.
+- 2026-11-29 Bed note without its bed icon (owner): just the 11 px text.
+- 2026-11-29 Session card: "Apie seansą" (was "Daugiau informacijos") on the left, the "Žmonių" stepper on the right (owner); the stepper stays right if the row wraps.
+- 2026-11-29 Chosen sauna session card tidied (owner: "gražesnis išdėstymas"). Under the title, time and price, the free places read like the calendar: person icon, count and "laisvų vietų iš 20" with the thin `SeatsMeter` bar; "Pilna" when full. Below: the "Žmonių" stepper on the left and "Daugiau informacijos" on the right (they stack in a narrow panel). Spacing is 12 px top and bottom with 16 px between blocks, replacing the cramped single row. `SaunaServiceSessions`.
+- 2026-11-29 /pirtis panel: "Pirties seansas" is the first "Tipas" tile and comes preselected when sessions run, so the session calendar with free places shows at once (owner). "Privati pirtis" is second. A link or schedule pick that names a type still wins. With no sessions, nothing is preselected and the "Pirmiausia pasirink…" line shows.
+- 2026-11-29 /nakvyne panel: the gap between the panel text and "Tipas" is 20 px, as on /pirtis (was 40). `ReservationFlow`'s header slot was empty on service pages but still took a `space-y-5` gap; it is now `empty:hidden`. /rezervacija still shows its header there. Checked at 375 and 1280 px.
+- 2026-11-29 Bed note smaller (owner): `text-micro` (11 px, normal tracking) instead of `text-xs`, 14 px bed icon. Shows everywhere the note does.
+- 2026-11-29 Session day cells turn orange with 1–2 places left (owner): the count uses `AvailabilityCount`'s low colour (no longer `binary`), and `SeatsMeter` fills `bg-signal`. 3 or more stay green; 0 is "Pilna" in red.
+- 2026-11-29 Session seats icon: Lucide `User` with a 3 px-at-24 line (`strokeWidth={3}`) replaces Phosphor's bold person, whose line could not get thicker (owner).
+- 2026-11-29 Session day cells: 2 px more space between the start time and the seats line (`gap-y-0.5`, owner).
+- 2026-11-29 Session seats: the person icon is an outline again, at its boldest weight and a size larger (`size-3`, owner: stroke, not filled). The key is one small line (`text-micro`, normal tracking): "17:00 – pradžia  👤 10 – laisvos vietos". It fits on one line at 360, 1024 and 1280 px.
+- 2026-11-29 Session day cells: "Liko 10" replaced by a person icon with the free places ("👤 10", green; screen readers hear "Laisvų vietų: 10"), "Pilna" in red when full (owner picked it from four options). One line in every cell at 375, 1024 and 1280 px. The key under the calendar has two lines: "17:00 – seanso pradžia." and "👤 10 – laisvos vietos."
+- 2026-11-29 Session day cells say "Liko 10" (green) or "Pilna" (red) instead of "10/20" (owner: the fraction read both ways). The counts stay free seats. `AvailabilityCount` gets `words`; the words may wrap ("Liko" / "10") in the narrowest cells, while numbers never break. The thin green `SeatsMeter` bar stays. `SessionSeatsKey` is down to one line: "17:00 – seanso pradžia." Checked at 375, 1024 and 1280 px: fits in every cell.
+- 2026-11-29 Seats bar thinner (2 px, `h-0.5`) and the key no longer says "žalia juosta rodo, kiek vietų dar laisva" (owner).
+- 2026-11-29 Session day cells get a thin green "free seats" bar under the count (owner: "loaderį su žalia spalva, mažiuką"). New `SeatsMeter` (`components/services/availability-count.tsx`): a 4 px track that fills by the share of free seats, in tenths (full = all free, empty = none). It uses tokens only: fixed `w-N/10` classes, `bg-availability-open`, and the on-ink colours on a selected day. `SaunaSessionDayIndicator` shows it in the booking panel and Tvarkaraštis. `SessionSeatsKey` shows the count with its bar: "10/20 – laisvos 10 vietų iš 20; žalia juosta rodo, kiek vietų dar laisva." tsc, eslint; browser-checked.
+- 2026-11-29 Session calendars explain their numbers (owner: "kad 0/20 yra užimta, o 20/20 – 20 laisvų vietų"). New `SessionSeatsKey` (`components/services/sauna-session-day-details.tsx`) sits under the session calendar in the /pirtis panel (Pirties seansas) and in Tvarkaraštis (Pirties seansai). It has three lines, with the examples in the calendar's own colours: "17:00 – seanso pradžia.", "10/20 – laisvos 10 vietų iš 20.", "0/20 – laisvų vietų nebėra." tsc, eslint; browser-checked in both places.
+- 2026-11-29 /pirtis first step: the reworked look was tried and reverted the same day. The step was renamed "Pasirink, kaip nori lankytis", with hints, a dark frame and a radio circle with a tick. The owner chose "back to before": "Tipas" with the two plain tiles. Only the line under it is kept, shown until a pick: "Pirmiausia pasirink apsilankymo tipą – tada galėsi rinktis pirtį ir datą." tsc, eslint; browser-checked.
+- 2026-11-29 No more words cut in half in the booking panels (owner: "Panoraminė" read "Panoramin / ė" at 1024 px):
+  - **Cause:** at 1024 px, where the two-column layout starts, the right-hand booking panel is only ~243 px wide.
+    - Two tiles in a row left "Panoraminė" (sauna) and "abonementas" (wake) 1–15 px short.
+    - Three cabin types in a row cut "Namelis", "asmenims", "Kemperio" and "aikštelė" at 1024 px, and "asmenims" on phones too.
+  - **Fix:** the tile grids follow the step's own width (container queries, like the CIONGO tiles already did).
+    - The sauna "Pirtis" and the wake "Tipas" sit side by side from `@2xs` (288 px) and stack below that, which in practice means only between ~1024 and ~1160 px.
+    - The cabin "Tipas" stacks and goes three in a row only from `@sm` (384 px): tablets and /rezervacija's wider card. Its tiles get the usual `px-3` padding.
+    - The rule is in `design-system.md`.
+  - **Checks:** tsc, eslint. Browser: every booking panel (/pirtis, /nakvyne, /vandenlentes, /keturraciu-nuoma, /rezervacija with Privati pirtis, Nakvynė and Wake) at 375, 768, 1024 and 1280 px, with a script that measures each word against its tile: no word is cut anywhere. Screenshots at 1024 px (/pirtis, /nakvyne) and 375 px (/nakvyne).
+- 2026-11-28 Booking steps no longer fold (owner: "nedarom niekur to keisti, paliekam kaip buvo prieš tai"; ADR-0148 supersedes ADR-0146):
+  - **Every panel:** each one-of-several step keeps all its options in view, the chosen one highlighted. That covers the CIONGO "Tipas" and "Pirtis", the sauna "Tipas", "Pirtis", "Trukmė" and "Pirtininkas", the cabin "Tipas", the wake "Tipas" and its options, and /rezervacija's "Ką rezervuoji?". There is no "Keisti" / "Uždaryti" toggle, and a pick no longer moves focus or scrolls. Later steps still appear only once the earlier choice is made.
+  - **Code:**
+    - `ChoiceStep` is a plain fieldset again: no `selectedKey`, `pickSignal` or `initiallyFolded`, plus a new `aside` slot.
+    - `CiongoPackageProvider` drops its `picks` counter, and `CiongoPackageBooking` its `popupPicks`.
+    - "Rinktis" in the CIONGO info popup closes it and picks the package at once.
+  - **/rezervacija:** "Ką rezervuoji?" shows every type, also when a link names one. The info button sits at the end of the row in grey, as before the fold.
+  - **Sauna "Trukmė" fills the width (owner: "darom per visą plotį šituos 3 pasirinkimus"):**
+    - There is a column per length, up to four (`LENGTH_COLUMNS`). The malkinė pirtis' three lengths are now three equal tiles instead of three of four columns.
+    - The sum and "€" are joined by a no-break space, so a narrow tile wraps before the sum, never before the sign.
+  - **Checks:** tsc, eslint, 309 tests. Browser-checked:
+    - At 375 px: /pirtis (Tipas, Pirtis and Trukmė stay open; 3 lengths → 3 × 94 px with the price on one line, 4 lengths → 4 × 68 px).
+    - At 375 px: /keturraciu-nuoma (all 7 tiles stay after a tile tap and after "Rinktis" in the popup, which closes), /nakvyne, /vandenlentes and /rezervacija (5 types, info button at the end of the row).
+    - At 1280 px: the /pirtis "Trukmė" and the /rezervacija row opened from a `?veikla=pirtis&tipas=privati` link.
+- 2026-11-28 Header "Rezervuok" leads to `/rezervacija` again on every page (owner: it used to go to the general booking and now "seems not to work"). This reverts the Phase 1 scroll-to-own-panel. On /rezervacija itself it still brings the booking card into view with the coral outline and keeps the choice. The in-panel buttons (sauna cards, Tvarkaraštis) keep scrolling to the page's panel. Browser-checked: /pirtis → /rezervacija, /nakvyne → /rezervacija, /rezervacija → card in view and outlined.
+- 2026-11-28 Header "Rezervuok" did nothing visible on desktop (owner: "kodėl neveikia"):
+  - **Service pages:** the sticky booking panel is already on screen, so the scroll went nowhere.
+  - **/rezervacija:** it linked to the page itself, and from `?veikla=…` it reloaded the flow and dropped the choice.
+  - **Fix:** `scrollToBooking` now also outlines the panel in coral for 1.5 s (`data-flash`, `BOOKING_FLASH_CLASS`) and moves focus to its heading (`[data-booking-focus]` on the service panel's "Rezervuoti").
+  - **/rezervacija's booking card** is now `#rezervuoti` too, so the button stays on the page and keeps the choice.
+  - **Plain module:** the class constant lives in `components/services/booking-flash.ts`, since a server component (`ServicePage`) can't import a value from the "use client" `schedule-request.tsx`.
+  - **Checks:** tsc, eslint, 309 tests. Browser-checked at 1280 px (/pirtis scrolled far down: outline solid 2 px coral, focus on the heading, still /pirtis; /rezervacija: card in view, outlined, focused, "Panoraminė" still chosen, same URL) and 375 px (/pirtis panel at 240 px, outlined, focused).
+- 2026-11-28 Bed note text shortened (owner): the last sentence "Nė viename namelyje lovų atskirti negalima." repeated the bold lead and is gone (`BED_NOTICE.detail` in `lib/cabin.ts`, used everywhere the note shows).
+- 2026-11-28 The cabin bed note (`BedNotice`) no longer looks like a choice tile (owner). It used a dark frame, a fill and larger text; now it is a plain note like the sauna's cancellation terms: a 16 px icon, `text-xs` grey text, the rule in bold. It applies everywhere the note shows (/nakvyne, /rezervacija, the calculator, cabin info). Browser-checked at 375 px.
+- 2026-11-28 Booking UX Phase 4 — events and celebrations (audit A11, F14 rest, F16, F17, part of F4):
+  - **One name, one button:**
+    - The tool is "Šventės skaičiuoklė" (nav, /skaiciuokle H1 and crumb, celebration panels).
+    - Every "get a price" button reads "Skaičiuoti šventės kainą" and leads to `/sventes#rezervuoti`, replacing "Apskaičiuok (šventės) kainą", "Gauti pasiūlymą" and "Į skaičiuoklę". That covers home (all-in, night, celebration card), /renginiai and the account.
+  - **Same features:** the celebration calculator on /sventes and the celebration pages gets the free-cabin hint (`stay`, new `calculatorStay` in `lib/cabin.ts`, also used by /skaiciuokle).
+  - **Calendar → calculator** (new `CelebrationDateProvider`, `components/calculator/celebration-date.tsx`):
+    - A free day in the /sventes calendar becomes the calculator's date and scrolls to it.
+    - A day with park events opens them as before, now with "Skaičiuoti šios dienos kainą" (not on privately booked days).
+    - The calendar note explains this.
+  - **Cross-links:**
+    - Celebration pages show "Su keturračiais: CIONGO paketai" (→ `/keturraciu-nuoma#paketai`).
+    - The quads "Paketai" intro links back: "Didesnei šventei be keturračių – šventės skaičiuoklė".
+    - Both are left out while the target page is switched off. Celebration chips now skip switched-off pages too.
+  - **Request form:** after sending, "Siųsti kitą užklausą" reopens it with the contact details kept.
+  - **Checks:** tsc, eslint, 309 tests. Browser-checked:
+    - /sventes at 1280 px (free day 30 Nov → "Pasirinkta: lapkričio 30 d." and "Renginio laikas"; 29 Nov event dialog → button → date 29; cabin hint shown) and at 375 px (the tap scrolls from the calendar to the panel at 240 px, no overflow).
+    - The link labels on /, /keturraciu-nuoma, /skaiciuokle and /gimtadieniai.
+    - The CIONGO chip could not be seen: the quads page is switched off in the admin, so it is correctly hidden.
+- 2026-11-28 Booking UX Phase 3 — words and contacts (audit A10, B5, C1–C5, D1 part, F5 part, F7 part, F9, F10, F11, F12, F13):
+  - **Sauna names:** the home card is now "MALKINĖ IR PANORAMINĖ PIRTIS" and the gallery caption "03 / PANORAMINĖ PIRTIS" (was "SUOMIŠKA SAUNA / PIRTIS"). The sauna line title is the sauna's name, so no more "Pirtis · Lietuviška malkinė pirtis". The /rezervacija chip says "Pirties seansas", like the panel and the schedule.
+  - **Dates and times:**
+    - `longDateLabel` now gives "lapkričio 29 d." and the new `dateLineLabel` gives "Lapkričio 29 d." for line starts (booking lines, event rows, schedule, account lists, payment lines).
+    - Visitor-facing time ranges use "–" (booking lines, account, quad tour); SMS keeps "-".
+  - **People counts:** "žm." in the calculator, the account, the cabin guest labels, the CIONGO dome and the price warnings. Per-person prices stay "€ / asm." The calculator says "vienam žmogui".
+  - **"Tu" everywhere in the visitor flows:** about 50 strings in the account, coupon, registration, payment-status, login, discount and phone-check texts. Legal texts, e-mails, SMS and the old embed-only forms are untouched.
+  - **Vocabulary:**
+    - Paid bookings are a "rezervacija" ("Rezervacija atšaukta, vietos atlaisvintos"); an unpaid request is a "rezervacijos užklausa".
+    - The account tabs read Nakvynė / Wake / Užklausos, and the request form points to "Mano rezervacijos".
+    - Wake is bought: the panel title is "Pirkti" (/vandenlentes and /rezervacija); the button reads "Pirkti plaukimą" / "Pirkti abonementą" and appears once an offer is picked; the pass note says pay first, register later; the wake Tvarkaraštis button reads "Pirkti plaukimą" instead of "Rinktis datą".
+    - Wake Kainos and /kainos no longer say prices come only from the academy, and pass buyers go back to /vandenlentes.
+  - **Contacts:**
+    - `bookingHelpFor(service)` (`lib/contacts.ts`) is the one help contact per booking: the summary, the done screen and the Stripe return page now agree (a sauna booking no longer switches to +370 630 80 444 after paying).
+    - The done and paid screens link to "Mano rezervacijos".
+    - A paid booking held for review no longer says "patvirtinta"; the paid note says the confirmation comes "SMS žinute arba el. paštu".
+  - **Amounts:** formatted with `formatEuro` in the checkout summary, done screen, payment page, account list and event rows.
+  - **Base price:** "Bazinė kaina" under Trukmė shows only before a date (the weekday / weekend split).
+  - **Checks:** tsc, eslint, 309 tests (one test text updated). Browser-checked at 1280 px:
+    - /pirtis line "Panoraminė elektrinė pirtis · 2 val. · Lapkričio 29 d., 10:00–12:00"; base price before / after the date.
+    - Page text on /, /rezervacija, /vandenlentes, /paskyra, /sventes and /kuponai.
+    - Not checked: the paid / held-for-review states of the Stripe return page (no local payment).
+- 2026-11-28 Booking UX Phase 2 — the same controls everywhere (audit B1–B4, A4, A5, F14):
+  - **People count:** "Žmonių" `CompactStepper` everywhere.
+    - The private sauna's slider (`SaunaServicePeople`) and the celebration calculator's slider (`GuestSlider`) are gone.
+    - The session card's unlabelled −/+ now has the label.
+    - Units are "žm." ("Į kainą įskaičiuota iki 10 žm., kiekvienas papildomas +15 €. Telpa iki 20 žm.").
+  - **Calendar:**
+    - Cabins use the same always-open month calendar as the sauna and quads: `BookingDatePicker` gained `range`, `label` and `footer`, and the "Juosta / Kalendorius" switch is gone.
+    - Cabin days say "Laisva" / "Pilna" (counts kept for screen readers) instead of "8/8", following what can actually be booked.
+    - The bed note appears only once a cabin type is chosen.
+    - Sessions: days without a session are greyed out, so the calendar never leads to "Seansų nėra".
+  - **Cabins on /rezervacija:** the Nakvynė tab uses the same `StayServiceBooking` as /nakvyne (type, then dates, then count). The old dates-first list and its components are removed: `ActivitiesStep`, `StayOptions`, `SaunaOptions`, `SessionList`, `SaunaFilters`, `SaunaHourlyOptions`, `MasterPicker`, `QuadTourCard`, the `WhenStep` component and `stayDayDetails`.
+  - **Step names:**
+    - /rezervacija asks "Ką rezervuoji?" (compass icon).
+    - Every activity's own first step is "Tipas" (four squares), identical on its service page and on /rezervacija: CIONGO's `stepLabel="Paketas"` and wake's "Paslauga" are gone.
+  - **Request form:** opening it puts the cursor in the name field. Its duplicate "Preliminari kaina, su PVM" (the total was already shown above it) and the `total` prop are removed.
+  - **/nakvyne panel:** no double separator above "Reikalinga pagalba?" before dates are chosen.
+  - **Checks:** tsc, eslint, 309 tests. Browser-checked:
+    - /pirtis private (stepper, note) and sessions (greyed days 28 / 30, "Žmonių" in the card) at 375 px.
+    - /nakvyne at 375 px (calendar only, "Laisva", bed note after the type).
+    - /rezervacija at 1280 px ("Ką rezervuoji?" → "Tipas" on Nakvynė / CIONGO / Wake; a full cabin booking "2 × Namelis 4 asmenims, 1 n." 240 €).
+    - The CIONGO request form (focus on the name, one total).
+    - /sventes stepper at 375 px.
+- 2026-11-28 Booking UX Phase 1 (ADR-0147, owner: one booking per visit, buttons act where you are):
+  - **/rezervacija, one booking at a time:**
+    - It opens with nothing chosen (a neutral right panel: "Pasirink, ką nori rezervuoti…", main contact) unless a link names the type, which opens it folded.
+    - "Tipas" is a `ChoiceStep` with "Keisti".
+    - Picking another type clears the previous choice (`startFresh`). The coral "included" dots and the "Dienos planas" list are gone.
+    - The session calendar no longer preselects today, so it no longer opens on "Seansų nėra".
+  - **One summary everywhere:**
+    - `PlanPanel` lists the booking with the new shared `BookingSummaryLines` (also used by the CIONGO summary), then one "Iš viso, su PVM" (no more "Galutinė" vs "Preliminari" for the same price) and the sauna's cancellation note on both pages.
+    - One "Rezervuoti" button, shown only once there is something to book.
+    - Help contacts come per service: the sauna shows +370 640 57 504 / renginiai@ on /pirtis and /rezervacija alike. `RESERVATION_PHONE` is now written "+370 640 57 504".
+    - The summary is read-only. `PlanLines`, `plan-quantities` and `MobilePlanDock` are removed. On phones the summary follows the form, with no bottom bar.
+  - **Checkout:**
+    - "Atsiskaitysiu vietoj grynais" moved into the dialog as "03 / Mokėjimas" ("Kortele dabar" / "Vietoje grynais", only when Stripe is on).
+    - The button reads "Mokėti {formatEuro}" or "Rezervuoti".
+    - The card note now says "Apmokėjus rezervacija patvirtinama iš karto." instead of "užklausas patvirtinsime".
+  - **/nakvyne:** a "Namelių" / "Aikštelių" stepper sets the count in the form (it used to live in the summary's "Keisti kiekį").
+  - **No page hops:**
+    - The header "Rezervuok" on a page with its own panel closes the menu and scrolls to it (`SiteHeader` `cta(menuOpen, closeMenu)`, shared `CTA_ARROW_CLASS`).
+    - /vestuves, /gimtadieniai and /imoniu-renginiai show the celebration calculator in their own panel, preset to their event type (`initialPreset`), instead of "Skaičiuoti šventės kainą" → /sventes.
+    - The Tvarkaraštis "Rinktis datą" / "Susisiekti dėl datos" button is a scroll button, not a `#rezervuoti` link.
+    - /renginiai quad tours register in place ("Registruotis") instead of "Registruotis į žygį" → the /rezervacija package panel.
+  - **Checks:** tsc, eslint and 309 tests pass. Browser-checked at 1280 and 375 px:
+    - /rezervacija: empty start; private sauna end to end; switching types clears the choice; payment choice and button labels (with payments switched on temporarily, then restored).
+    - /pirtis: panel and header CTA, including with the phone menu open.
+    - /nakvyne: count stepper → "2 × Namelis 2 asmenims".
+    - Home → /rezervacija; /gimtadieniai with its preset; /vestuves and /imoniu-renginiai; /vandenlentes; /renginiai.
+    - Not checked: a real card payment or SMS, and the legacy `/keturraciai` beyond rendering.
+- 2026-11-28 Docs: booking UX audit `obsidian/frontend/ux-audit-2026-11-28.md` covers the findings from a browser walkthrough of every booking path at 1280 / 375 px and a phased plan. ADR-0147 records the owner's decisions: one booking per visit (no combined "Dienos planas" on /rezervacija), and booking buttons act in place. No code changed.
+- 2026-11-28 /rezervacija "CIONGO keturračiai" tab: the package's price lines, total and "Siųsti užklausą" now sit in the right-hand panel, like the quads page. Before, the panel showed the empty day plan with "0 €" (owner).
+  - **Right panel:** `CiongoPackageBooking` renders its summary through a portal (`summaryTarget`) into a `BookingPanel` "Rezervuoti", the same way the wake tab swaps the panel.
+  - **Phones:** the panel follows the form, and the "Rezervuoti · 0 €" bottom dock is hidden on this tab.
+  - **No nested forms:** the request form would otherwise sit inside the day-plan `<form>`, so `ReservationFlow` uses a plain `div` root on this tab.
+  - **Other tabs:** keep the form root and the day plan.
+  - **Checks:** browser-checked at 1280 px (summary on the right; the request form opens there; no nested forms; switching to "Privati pirtis" brings the plan back) and at 375 px (panel below the choices, no dock, no overflow).
+- 2026-11-28 /rezervacija "CIONGO keturračiai" tab shows the same CIONGO package panel as /keturraciu-nuoma, replacing the old tour form ("Trasa" + date strip). Owner: "keturračių dalis tokia pat turi būti kaip keturračių puslapyje".
+  - **Data:** `CiongoPackageBooking` takes a `data` prop and its own `CiongoPackageProvider` there. On service pages it reads `useOptionalLiveData()`, new in `live-activity.tsx`.
+  - **Label:** the step is labelled "Paketas" with the package icon (`stepLabel`), since the page already has a "Tipas" row for the activities.
+  - **Inquiry:** the package goes to the team on its own, apart from the day plan. `QuadServiceBooking` stays only for the `activity` path.
+  - **Checks:** browser-checked at 1280 and 375 px (Bernvakaris → people / quads → sauna → calendar → price and request form; no overflow).
+- 2026-11-28 The fold-and-"Keisti" step pattern now applies to every booking panel (owner liked it on the quads page; ADR-0146 extended):
+  - **Shared component:** new `components/booking/choice-step.tsx` (`ChoiceStep`).
+  - **Quads:** "Tipas" and "Pirtis" use it. "Rinktis" on a card or in the info popup folds "Tipas" through `pickSignal`; `CiongoPackageProvider` now counts `picks`.
+  - **/pirtis and /rezervacija sauna:** "Tipas", "Pirtis", "Trukmė" and "Pirtininkas" use it. Steps appear one at a time ("Pirtis" after "Privati pirtis", the calendar after the sauna), which replaces the `StepLock` overlays and red hints (removed).
+  - **/nakvyne:** "Tipas", with the dates shown only after a type.
+  - **/rezervacija cabins:** "Paslauga", shown only after dates.
+  - **/vandenlentes:** "Paslauga" and the plaukimas / abonementai options.
+  - **Behaviour:** defaults stay open until picked. Focus stays on the chosen option, and the step scrolls back into view only if needed.
+  - **Checks:** tsc, eslint, 309 tests; browser-checked at 375 px on /pirtis (step by step, "Keisti" → Pirties seansas, card "Rezervuoti …"), /nakvyne, /keturraciu-nuoma (tile, sauna, "Rinktis" from a card), /rezervacija (sauna, cabin dates → Paslauga → fold) and /vandenlentes ("Paslauga"). The wake options step could not be checked: no local wake offers.
+- 2026-11-28 /keturraciu-nuoma: the note under the package calendar is now just "Užklausą pateik bent prieš 2 dienas, kad spėtume susiruošti." (owner). Dropped: why (CIONGO brings the quads to the park), what "Laisva" means (the calendar shows it) and the I–IV / V–VII sauna remark (the sauna tiles show it). The server's `quad_lead_days` error now ends the same way. Browser-checked.
+- 2026-11-28 /keturraciu-nuoma package panel: picking a package folds the "Tipas" tiles into the chosen one (owner: the jump to "Žmonių" landed "ne ten").
+  - **Why:** the earlier scroll past the 7 tiles was a long jump on phones that hid the choice. On desktop the sticky panel scrolled within itself.
+  - **Now:** the picked tile stays, full width, with a "Keisti" link top-right that opens all 7 again ("Uždaryti" closes them; `aria-expanded`). The next step comes right below the choice, so no long scroll is needed.
+  - **Focus and scroll:** focus stays on the chosen tile. "Tipas" (`#ciongo-step-type`, `scroll-mt-32`) only scrolls back into view if the fold left it above the screen.
+  - **Other ways in:** "Rinktis" from the Paketai cards and from the info popup shows the same folded state.
+  - **Checks:** browser-checked at 375 px (Komandos vakaras: "Tipas" at 382 px and "Žmonių" at 552 px after the pick; Keisti → 7 tiles → Gimtadienis folds again) and at 1280 px (panel pick and Paketai "Rinktis").
+- 2026-11-28 /keturraciu-nuoma: the package info popup (ⓘ on a "Tipas" tile) now shows exactly the "Paketai" card. Owner: "turėtų būti identiška info ir išdėstymas… išlaikyti tuos pačius UI/UX sprendimus".
+  - **Shared card:** the new `CiongoPackageCard` is used by both `CiongoPackagesSection` and `CiongoPackageDialog`: photo carousel, tag, title, summary, program, price lines, then "nuo … €" and "Rinktis".
+  - **What it replaces:** the popup had a single cover photo, the price lines before the program, "Visai grupei / Vienam žmogui" totals, a hairline-divided program, a note and a coral "Rinktis šį tipą".
+  - **Rinktis:** picks the package after the popup has closed, so the panel scrolls on to "Žmonių".
+  - **Cleanup:** `CiongoProgram` loses its now-unused `divided` prop.
+  - **Checks:** browser-checked at 1280 px (popup text identical to the card, accessible name and description set) and at 375 px (no overflow; "Rinktis" picks Bernvakaris, closes and lands on "Žmonių").
+- 2026-11-28 /keturraciu-nuoma package panel (owner: picking a package felt like nothing happened): a tapped "Tipas" tile now leads on to the next step. When the "Žmonių" step (`#ciongo-step-group`, `scroll-mt-32`) is below 60% of the viewport, it scrolls into view 50 ms after the re-render, animated by the page's CSS scroll-behavior. On phones the page scrolls, with the bottom of the picked tile still visible above; on desktop the sticky panel scrolls within itself. Browser-checked at 375 px (three packages, step lands at 240 px under the header and tabs) and at 1280 px.
+- 2026-11-28 Every booking panel's "Tipas" heading uses the same four-squares icon (`SquaresFourIcon`, as on /pirtis and /rezervacija). Changed: /keturraciu-nuoma (was a box, `PackageIcon`) and /nakvyne (was a house, `HouseIcon`). Owner: "tipo ikona visame puslapyje ta pati". Browser-checked on all three service pages.
+- 2026-11-28 /keturraciu-nuoma "Tipas" tiles (owner): the info button sits on the title line (`-top-1`, the icon centred on the title), and only the title leaves room for it (`pr-8`). The summary and the "nuo" price now use the full tile width instead of the whole tile being padded (`pr-11`). Browser-checked at 768 px: the icon ends 2 px above the summary.
+- 2026-11-28 /keturraciu-nuoma "Tipas" tiles (owner): the title and summary sit at the top of the tile and the "nuo … / N žm." price at the bottom (`justify-start`, price `mt-auto`), so prices line up across a two-column row instead of everything centring vertically. Browser-checked at 375, 768 and 1280 px.
+- 2026-11-28 Bigger switches in the /keturraciu-nuoma package panel ("Nakvynė" and the optional dishes), at the owner's request: new local `size="lg"` on `components/ui/switch.tsx` (48×28 px track, 24 px thumb; the tap area grows to 72×44 px). Admin switches stay the default size. Browser-checked at 375 px (on and off).
+- 2026-11-28 /keturraciu-nuoma package panel (owner):
+  - **Date:** the month calendar shows directly, as on the other booking panels (`BookingDatePicker` `wide={false}` `calendarOnly`), instead of a "Pasirink datą" field to open.
+  - **Overnight count:** a "Nakvos žmonių" stepper (1 up to the group, default the whole group, kept per package) shows when cabins are on, or always for Draugų savaitgalis, whose heading reads "Nakvynė (įskaičiuota)". The cabin line is priced for those who stay (`CiongoChoice.overnightPeople`); the request says "Su nakvyne nameliuose · N žm." and sends `overnightPeople`.
+  - **Checks:** +1 test (309); browser-checked at 375 px (Bernvakaris, 20 people with 12 staying: 1 000–1 200 € → 600–720 €; calendar picks a day).
+- 2026-11-28 /keturraciu-nuoma package panel: the sauna has its own guest count (owner: "20 can ride the quads but 16 go to the sauna"):
+  - **New stepper:** "Pirtyje žmonių" under the sauna tiles. It runs from 1 up to the group size or what the sauna holds (`maxParty`), defaults to the most, and is kept per package. The sauna price (tiles and line) follows it.
+  - **Order:** the "Žmonių" (whole group) and "Keturračių" steppers now come before the sauna.
+  - **Request:** says "Pirtis · … (N žm.)" and sends `saunaPeople` in `calculatorInput`.
+  - **Pricing:** `CiongoChoice.saunaPeople`, `ciongoSaunaPeopleRange`; the sauna line detail starts with "N žm.". Food and cabins still count the whole group.
+  - **Checks:** +1 test (308); browser-checked at 375 px (Bernvakaris, 20 ride and 16 in the sauna: sauna 360–420 € → 300–360 €).
+- 2026-11-28 /pirtis H1 is now "Pirties nuoma Kaune ir pirties seansai su pirtininku" (owner, who chose "Kaune" over "prie Kauno" for search). It was "Pirtys prie Kauno: lietuviška malkinė ir panoraminė elektrinė pirtis". The search title (`metaTitle`) is now "Pirties nuoma Kaune ir seansai su pirtininku". The lead still says the saunas are 20 min from Kaunas. Browser-checked: H1, `<title>`, `og:title`.
+- 2026-11-28 /pirtis Tvarkaraštis on phones (owner):
+  - private-hire day cells under 56 px go back to each sauna's icon with "1" (free) / "0" (booked) instead of a single "Laisva" (reverts `aa549b60d`);
+  - month calendars on phones (under `sm`) show the day number at 16 px (`text-item`) instead of 20 px, the same size as the booking panel's, and the "today" dot sits in the corner (`right-0.5 top-0.5 size-1`). `DayCell` with `fluid` and without `compact`, so every roomy month calendar (also /rezervacija and quads) gets this on phones; from `sm` up nothing changes.
+  - Browser-checked at 375 px (16 px numbers in both calendars, dot 3 px from the corner, no overflow).
 - 2026-11-28 /pirtis Tvarkaraštis, private hire, on phones: day cells under 56 px now show the same single "Laisva" / "Pilna" as the booking panel's calendar (shared `bookingDayAvailability`; "Laisva" when either sauna is free), replacing the per-sauna icon + 1 / 0 from earlier today (owner: "mobile darom tokį patį kalendorių"). Wider cells keep one row per sauna with its icon and Laisva / Užimta. The per-sauna detail stays in the day's description. Browser-checked at 375 and 768 px.
 - 2026-11-28 /pirtis Tvarkaraštis, private hire: day cells too narrow for the word (phones, < 56 px) show each sauna's icon with "1" (free) or "0" (booked) instead of "Laisva" / "Užimta", which overflowed the cell (owner). Wider cells keep the word, and the widest add "Malkinė" / "Elektrinė". The day's description still reads in full ("Lietuviška malkinė pirtis: laisva, laisvų laikų 10…"). Browser-checked at 375 px (1/0, no overflow) and 768 px (word).
 - 2026-11-28 /pirtis on phones: the "Rezervuoti …" buttons on the sauna cards now work. They were `#rezervuoti` hash links that landed mid-panel on phones and did nothing on a second tap. New `BookRoomButton` (`components/services/book-room-button.tsx`): it opens the booking form on private hire with that sauna picked (the shared-spaces card only scrolls), then scrolls to the panel. `scrollToBooking()` (`schedule-request.tsx`, new `requestVenue`) waits 50 ms for the form to re-render (a scroll in the same frame got cut short) and leaves the animation to the page's CSS `scroll-behavior`. The locked-step reminder in `SaunaServiceBooking` scrolls the same way; before this the red hint ended up above the screen on phones. Browser-checked at 375 px: all three card buttons, repeated taps, a private-hire day from Tvarkaraštis, both step hints, no horizontal overflow.

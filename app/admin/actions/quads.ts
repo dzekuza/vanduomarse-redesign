@@ -40,7 +40,7 @@ export async function deleteQuadType(id: string): Promise<ActionResult> {
   if (!ctx.ok) return ctx.error;
   if (!z.string().regex(/^[a-z0-9-]+$/).safeParse(id).success) return fail("Netinkamos reikšmės.", "invalid");
   const { error } = await ctx.supabase.from("quad_types").delete().eq("id", id);
-  if (error?.code === "23503") return fail("Šio tipo jau buvo nuomų – jį galima tik išjungti.", "in_use");
+  if (error?.code === "23503") return fail("Šio tipo jau buvo nuomų, todėl jį galima tik išjungti.", "in_use");
   revalidatePath("/embed/keturraciai");
   revalidatePath("/rezervacija");
   return error ? dbError(error) : done(null);
@@ -106,7 +106,7 @@ export async function deleteQuadTourRoute(id: string): Promise<ActionResult> {
   if (!ctx.ok) return ctx.error;
   if (!z.string().regex(/^[a-z0-9-]+$/).safeParse(id).success) return fail("Netinkamos reikšmės.", "invalid");
   const { error } = await ctx.supabase.from("quad_tour_routes").delete().eq("id", id);
-  if (error?.code === "23503") return fail("Šio turo jau buvo rezervacijų – jį galima tik išjungti.", "in_use");
+  if (error?.code === "23503") return fail("Šio turo jau buvo rezervacijų, todėl jį galima tik išjungti.", "in_use");
   revalidateTours();
   return error ? dbError(error) : done(null);
 }

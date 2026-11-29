@@ -7,7 +7,7 @@ import { PARK_ADDRESS, SERVICE_GALLERY, SERVICES, type ServicePhoto } from "@/co
 import { LandingAccordion } from "@/components/landing/landing-accordion";
 import { ServiceGallery } from "@/components/landing/service-gallery";
 import { CONTACTS, MAIN_CONTACT, MAPS_URL, telHref } from "@/lib/contacts";
-import { getServicePageContent } from "@/lib/data/page-content";
+import { getHiddenServiceSlugs, getServicePageContent } from "@/lib/data/page-content";
 import { guestsLabel, type StayType } from "@/lib/cabin";
 import type { QuadPageData, SaunaPageData } from "@/lib/data/public-types";
 import type { ParkEventData } from "@/lib/park-events";
@@ -20,6 +20,7 @@ import { ServicePricing } from "./service-pricing";
 import { ServiceReviews } from "./service-reviews";
 import { SectionTabs } from "./section-tabs";
 import { CalendarSchedule, InquirySchedule } from "./service-schedule";
+import { BOOKING_FLASH_CLASS } from "./booking-flash";
 import { quadTourUnitsNote } from "@/lib/quads";
 import { hoursLabel } from "@/lib/sauna";
 
@@ -61,6 +62,8 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
   wake?: ParkEventData[];
 }) {
   const { copy, photos: customPhotos }: { copy: ServicePageCopy; photos: ServicePhoto[] | undefined } = await getServicePageContent(slug);
+  // Pages switched off in /admin/puslapiai get no links from here.
+  const hiddenPages = copy.service === "party" ? await getHiddenServiceSlugs() : [];
   const facts = [
     // With the "Pirtys" section (rooms) each sauna is described there; Informacija keeps the shared facts only.
     ...(rooms ? [] : sauna?.saunas ?? []).map(({ id, name, description, rates }) => ({
@@ -79,13 +82,13 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
   const gallery = customPhotos ?? photos ?? SERVICE_GALLERY[copy.service];
   const contact = CONTACTS.find(({ name }) => name === SERVICES[copy.service].contact) ?? MAIN_CONTACT;
   const isCelebration = copy.service === "party";
-  const bookingTitle = slug === "vandenlentes" ? "Užsakyti" : slug === "sventes" ? "Šventės skaičiuoklė"
+  const bookingTitle = slug === "vandenlentes" ? "Pirkti" : isCelebration && booking ? "Šventės skaičiuoklė"
     : booking ? "Rezervuoti" : isCelebration ? "Gauk šventės pasiūlymą"
     : slug === "restoranas" ? "Rezervuok staliuką" : "Sužinok plaukimo laikus";
   const bookingHeader = (
     <div className="mb-5 space-y-2">
       <p className="text-micro uppercase text-copy">{copy.label}</p>
-      <h2 id="service-booking-title" className="text-tile font-bold">{bookingTitle}</h2>
+      <h2 id="service-booking-title" tabIndex={-1} data-booking-focus className="text-tile font-bold outline-none">{bookingTitle}</h2>
       {copy.bookingIntro ? <p className="text-xs leading-relaxed text-copy">{copy.bookingIntro}</p> : null}
     </div>
   );
@@ -104,6 +107,7 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
           <SectionTabs tabs={SECTIONS.filter(({ id }) => (id !== "paketai" || packages) && (id !== "pirtys" || rooms) && (id !== "tvarkarastis" || schedule !== false))} className="sticky top-21.5 z-10 -mx-gutter min-w-0 bg-dust px-gutter py-1 md:top-26.5 lg:col-span-8 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:px-0" />
           <aside id="rezervuoti" aria-labelledby="service-booking-title" className={cn(
             "min-w-0 scroll-mt-32 border border-line bg-foam lg:sticky lg:top-32 lg:col-span-4 lg:col-start-9 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-9rem)]",
+            BOOKING_FLASH_CLASS,
             customBookingLayout ? "lg:flex lg:flex-col" : "p-4 sm:p-6 lg:overflow-y-auto",
           )}>
             {customBookingLayout ? booking(bookingHeader) : <>{bookingHeader}{booking}</>}
@@ -120,9 +124,13 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
             <Section id="aprasymas">
               <p className="text-sm leading-loose text-copy">{copy.description}</p>
               {isCelebration ? <div className="flex flex-wrap gap-2">
-                {Object.entries(CELEBRATION_LINKS).filter(([key]) => key !== slug).map(([key, label]) => (
+                {Object.entries(CELEBRATION_LINKS).filter(([key]) => key !== slug && !hiddenPages.includes(key)).map(([key, label]) => (
                   <Link prefetch={false} key={key} href={`/${key}`} className="inline-flex min-h-11 items-center border border-line px-3 text-xs font-bold hover:border-ink">{label}</Link>
                 ))}
+                {/* A celebration with quads and the sauna is a CIONGO package: point there instead of pricing it twice. */}
+                {hiddenPages.includes("keturraciu-nuoma") ? null : (
+                  <Link prefetch={false} href="/keturraciu-nuoma#paketai" className="inline-flex min-h-11 items-center border border-line px-3 text-xs font-bold hover:border-ink">Su keturračiais: CIONGO paketai</Link>
+                )}
               </div> : null}
             </Section>
             {rooms ? <Section id="pirtys">{rooms}</Section> : null}
@@ -143,7 +151,7 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
             </Section>
             <Section id="kainos"><ServicePricing slug={slug} sauna={sauna} quads={quads} stayTypes={stayTypes} /></Section>
             <Section id="galerija"><ServicePhotoMosaic photos={gallery} label={`${copy.label}: galerija`} /></Section>
-            {schedule === false ? null : <Section id="tvarkarastis">{schedule ?? (booking ? <CalendarSchedule wake={wake} note={copy.availabilityNote} /> : <InquirySchedule wake={wake} note={copy.availabilityNote} />)}</Section>}
+            {schedule === false ? null : <Section id="tvarkarastis">{schedule ?? (booking ? <CalendarSchedule wake={wake} note={copy.availabilityNote} ctaLabel={slug === "vandenlentes" ? "Pirkti plaukimą" : undefined} /> : <InquirySchedule wake={wake} note={copy.availabilityNote} />)}</Section>}
             <Section id="atsiliepimai"><ServiceReviews service={copy.service} /></Section>
             <Section id="duk">
               <LandingAccordion rows={copy.questions.map((question, index) => ({ ...question, id: `${slug}-${index}` }))} variant="faq" mode="multiple" />

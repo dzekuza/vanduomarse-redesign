@@ -25,7 +25,7 @@ export function CancelRequestButton({ request }: { request: MyRequest }) {
   if (request.cancel === "late") {
     return (
       <p className="max-w-xs text-sm text-copy">
-        Atšaukti internetu galima likus bent {CANCEL_REFUND_HOURS} val. iki pradžios. Skambinkite{" "}
+        Atšaukti internetu galima likus bent {CANCEL_REFUND_HOURS} val. iki pradžios. Skambink{" "}
         <a href={telHref(MAIN_CONTACT.phone)} className="font-bold underline">
           {MAIN_CONTACT.phone}
         </a>
@@ -45,7 +45,7 @@ export function CancelRequestButton({ request }: { request: MyRequest }) {
       result.data.refundFailed
         ? `${request.reference} atšaukta. Pinigus grąžinsime ranka, susisieksime.`
         : result.data.refunded > 0
-          ? `${request.reference} atšaukta. Grąžiname ${euro(result.data.refunded)} į jūsų kortelę.`
+          ? `${request.reference} atšaukta. Grąžiname ${euro(result.data.refunded)} į tavo kortelę.`
           : `${request.reference} atšaukta.`,
     );
     router.refresh();
@@ -61,7 +61,7 @@ export function CancelRequestButton({ request }: { request: MyRequest }) {
           <DialogHeader>
             <DialogTitle>Atšaukti {request.reference}?</DialogTitle>
             <DialogDescription>
-              {request.title}, {request.date}. {request.refund > 0 ? `Grąžinsime ${euro(request.refund)} į kortelę, kuria mokėjote (kelios darbo dienos).` : "Šio veiksmo atšaukti negalėsite."}
+              {request.title}, {request.date}. {request.refund > 0 ? `Grąžinsime ${euro(request.refund)} į kortelę, kuria mokėjai (kelios darbo dienos).` : "Šio veiksmo atšaukti negalėsi."}
             </DialogDescription>
           </DialogHeader>
           {error ? <p className="text-sm text-destructive">{error}</p> : null}

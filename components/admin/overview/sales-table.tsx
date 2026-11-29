@@ -116,7 +116,7 @@ export function SalesTable({ all, filters }: SalesTableProps) {
                     </div>
                   </TableCell>
                   <TableCell className="hidden xl:table-cell">{CATEGORY_LABEL[s.category]}</TableCell>
-                  <TableCell className="hidden xl:table-cell">{s.when || "—"}</TableCell>
+                  <TableCell className="hidden xl:table-cell">{s.when || "-"}</TableCell>
                   <TableCell className="hidden max-w-48 truncate sm:table-cell">{cleanName(s.customer)}</TableCell>
                   <TableCell className="whitespace-nowrap text-right tabular-nums">{formatEur(s.total)}</TableCell>
                   <TableCell className="hidden whitespace-nowrap sm:table-cell">

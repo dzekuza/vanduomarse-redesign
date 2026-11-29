@@ -1,13 +1,30 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { formatMoney, type CalculatorCatalog } from "@/lib/event-pricing";
 import { CalculatorGroups } from "./calculator-groups";
 import { EstimateBreakdown } from "./estimate-summary";
+import { useCelebrationDate } from "./celebration-date";
+import type { StayAvailability } from "./stay-fit-details";
 import { useEventCalculator } from "./use-event-calculator";
 
-export function CelebrationCalculator({ today, catalog, header }: { today: string; catalog: CalculatorCatalog; header: ReactNode }) {
-  const calc = useEventCalculator(today, catalog);
+export function CelebrationCalculator({ today, catalog, header, initialPreset, stay }: {
+  today: string;
+  catalog: CalculatorCatalog;
+  header: ReactNode;
+  /** The event type the page is about (`event_presets.id`): its calculator opens on it. */
+  initialPreset?: string;
+  /** Cabin availability, for the same "free cabins" hint under each day as on /skaiciuokle. */
+  stay?: StayAvailability;
+}) {
+  const calc = useEventCalculator(today, catalog, stay, initialPreset);
+  // A day picked in the page's calendar becomes the event date (state adjusted during render, not in an effect).
+  const { request } = useCelebrationDate();
+  const [seenRequest, setSeenRequest] = useState(request?.nonce);
+  if (request && request.nonce !== seenRequest) {
+    setSeenRequest(request.nonce);
+    calc.chooseDate(request.date);
+  }
   const { result, input, guests, spaceLabel, preset } = calc;
   return (
     <div className="min-w-0 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">

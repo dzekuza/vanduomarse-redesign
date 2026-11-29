@@ -18,7 +18,7 @@ export function MasterRow({ master: m, onEdit, onDelete }: MasterRowProps) {
       <div className="min-w-0 flex-1">
         <p className={`truncate text-sm font-medium ${m.active ? "" : "text-muted-foreground line-through"}`}>{m.name}</p>
         {m.description ? <p className="truncate text-xs text-muted-foreground">{m.description}</p> : null}
-        <p className="truncate text-xs text-muted-foreground">Pagal valandas – nuo {m.minHours} val.</p>
+        <p className="truncate text-xs text-muted-foreground">Pagal valandas, nuo {m.minHours} val.</p>
       </div>
       <p className="shrink-0 text-right text-sm tabular-nums">
         <span className="font-display font-bold">{m.price} €</span>

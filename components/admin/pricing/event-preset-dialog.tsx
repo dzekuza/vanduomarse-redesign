@@ -72,7 +72,7 @@ export function EventPresetDialog({ preset, nextOrder, onOpenChange }: EventPres
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{preset ? "Redaguoti renginio tipą" : "Naujas renginio tipas"}</DialogTitle>
-          <DialogDescription>Rodomas skaičiuoklėje. Svečių skaičius – tai, ką pasirinkus tipą pasiūlome klientui.</DialogDescription>
+          <DialogDescription>Rodomas skaičiuoklėje. Svečių skaičius yra tai, ką pasirinkus tipą pasiūlome klientui.</DialogDescription>
         </DialogHeader>
         <form id="event-preset" onSubmit={submit} className="grid grid-cols-2 gap-3">
           <FormField id="ep-label" label="Pavadinimas" error={err.label?.message} className="col-span-2">

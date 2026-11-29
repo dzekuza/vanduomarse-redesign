@@ -45,7 +45,7 @@ export function ToursTab() {
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
               <p>
-                {formatDay(r.date)} · {hourLabel(r.startHour)}–{hourLabel(r.startHour + r.hours)}
+                {formatDay(r.date)} · {hourLabel(r.startHour)}-{hourLabel(r.startHour + r.hours)}
               </p>
               <p>
                 <span className="font-display text-figure font-bold">{r.units}</span> keturr. · {r.total} €

@@ -371,12 +371,21 @@ export async function getCabinPageData(
   return { today, stayTypes, availability };
 }
 
+/** "HH:MM" a start ("HH:MM[:SS]") plus `minutes` reaches, within the day. */
+function endClock(start: string, minutes: number): string {
+  const total = Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5)) + minutes;
+  return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
 async function loadParkEvents(
   windowDays = EVENTS_WINDOW_DAYS,
   date?: string,
 ): Promise<ParkEventData[]> {
   const supabase = createPublicClient();
   const today = date ?? todayKey();
+  // Sauna masters' names for the details popup; a failed read only leaves the name out.
+  const masters = await supabase.from("sauna_masters").select("id, name");
+  const masterNames = new Map((masters.data ?? []).map((m) => [m.id, m.name]));
   const rows = await readAvailabilityRows(
     (from, to) =>
       supabase
@@ -404,15 +413,14 @@ async function loadParkEvents(
     regularPrice: e.regular_price ?? undefined,
     spotsLeft: spotsLeft(e),
     capacity: e.capacity ?? undefined,
+    endTime: e.duration_minutes ? endClock(e.start_time, e.duration_minutes) : undefined,
+    host: e.sauna_master_id ? masterNames.get(e.sauna_master_id) : undefined,
+    // A quad tour registers in place like every other event (ADR-0147): /rezervacija's CIONGO tab is a package inquiry with no
+    // date, so it could not book that departure.
     cta:
       e.category === "pirtis" && e.capacity !== null
         ? { label: "Pirkti bilietą", href: saunaSessionHref(e.id) }
-        : e.category === "keturratis" && e.capacity !== null
-          ? {
-              label: "Registruotis į žygį",
-              href: "/rezervacija?veikla=keturraciai",
-            }
-          : { label: "Registruotis" },
+        : { label: "Registruotis" },
   }));
 }
 

@@ -29,7 +29,7 @@ export function SpacesCard({ onEdit }: { onEdit: (space: ManagedSpace) => void }
       </CardHeader>
       <CardContent className="divide-y">
         <p className="pb-3 text-xs text-muted-foreground">
-          Kainos su PVM, už nuomą. Pirma kaina – I–IV dieną (pradžia iki 17:00), antra – vakare ir V–VII. Išjungta erdvė nerodoma naujoje rezervacijoje, senos nuomos lieka.
+          Kainos su PVM, už nuomą. Pirma kaina: I-IV dieną (pradžia iki 17:00), antra: vakare ir V-VII. Išjungta erdvė nerodoma naujoje rezervacijoje, senos nuomos lieka.
         </p>
         {spaces.length === 0 ? <p className="py-3 text-sm text-muted-foreground">Erdvių dar nėra.</p> : null}
         {spaces.map((s) => (

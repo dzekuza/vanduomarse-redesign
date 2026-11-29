@@ -25,7 +25,7 @@ export function AddPhone({ onAdded, startOpen = false }: { onAdded?: (customer: 
     setError(null);
     const result = await sendPhoneChangeCode(phone).catch(() => null);
     setBusy(false);
-    if (!result || "error" in result) return setError(result?.error.message ?? "Nepavyko išsiųsti kodo. Bandykite dar kartą.");
+    if (!result || "error" in result) return setError(result?.error.message ?? "Nepavyko išsiųsti kodo. Bandyk dar kartą.");
     setSentTo(result.data.value);
   }
 
@@ -35,7 +35,7 @@ export function AddPhone({ onAdded, startOpen = false }: { onAdded?: (customer: 
     setError(null);
     const result = await confirmPhoneChange({ phone: sentTo, code }).catch(() => null);
     setBusy(false);
-    if (!result || "error" in result) return setError(result?.error.message ?? "Nepavyko patvirtinti. Bandykite dar kartą.");
+    if (!result || "error" in result) return setError(result?.error.message ?? "Nepavyko patvirtinti. Bandyk dar kartą.");
     if (onAdded) onAdded(result.data);
     else router.refresh();
   }

@@ -11,10 +11,9 @@ import { hourlyStartHours, RESERVATION_DAYS, sessionRows, type SessionRow } from
 import { dateKey, nextDays } from "@/lib/sauna";
 import { cn } from "@/lib/utils";
 import { AvailabilityCount } from "./availability-count";
-import { bookingDayAvailability } from "@/components/reservation/booking-day-availability";
 import { scrollToBooking, useScheduleRequest } from "./schedule-request";
 import { SaunaScheduleChooser } from "./sauna-schedule-chooser";
-import { SESSION_PREVIEW_LIMIT, SaunaSessionDayIndicator } from "./sauna-session-day-details";
+import { SESSION_PREVIEW_LIMIT, SaunaSessionDayIndicator, SessionSeatsKey } from "./sauna-session-day-details";
 import { SCHEDULE_DAY_CARD, ScheduleDayCards } from "./schedule-day-cards";
 
 interface SaunaServiceScheduleProps {
@@ -38,27 +37,23 @@ const SAUNA_MARKS: Record<string, { short: string; Icon: ComponentType<{ size?: 
   "suomiska-sauna": { short: "Elektrinė", Icon: LightningIcon },
 };
 
-/**
- * A private-hire day cell. Phone-width cells show the same single "Laisva" / "Pilna" as the booking panel's calendar;
- * wider cells show one row per sauna: its icon (and name, where there's room) with Laisva / Užimta.
- */
+/** One row per sauna in a day cell: its icon (and name, where the cell is wide enough) with Laisva / Užimta. */
 function PrivateDayIndicator({ saunas }: { saunas: { id: string; free: boolean }[] }) {
   return (
-    <span className="@container block w-full">
-      <span className="block @[3.5rem]:hidden">{bookingDayAvailability(saunas.some(({ free }) => free), false).indicator}</span>
-      <span className="hidden space-y-0.5 @[3.5rem]:block">
-        {saunas.map(({ id, free }) => {
-          const mark = SAUNA_MARKS[id];
-          const Mark = mark?.Icon ?? LightningIcon;
-          return (
-            <span key={id} className={`flex items-center justify-center gap-0.5 text-calendar-status font-bold ${free ? "text-availability-open" : "text-rust-ink"}`}>
-              <Mark size={12} weight="bold" aria-hidden className="shrink-0" />
-              {mark ? <span className="hidden @[6.5rem]:inline">{mark.short}</span> : null}
-              <span>{free ? "Laisva" : "Užimta"}</span>
-            </span>
-          );
-        })}
-      </span>
+    <span className="@container block w-full space-y-0.5">
+      {saunas.map(({ id, free }) => {
+        const mark = SAUNA_MARKS[id];
+        const Mark = mark?.Icon ?? LightningIcon;
+        return (
+          <span key={id} className={`flex items-center justify-center gap-0.5 text-calendar-status font-bold ${free ? "text-availability-open" : "text-rust-ink"}`}>
+            <Mark size={12} weight="bold" aria-hidden className="shrink-0" />
+            {mark ? <span className="hidden @[6.5rem]:inline">{mark.short}</span> : null}
+            {/* Phone-width cells can't fit the word: 1 = free, 0 = booked (the day button's label says it in full). */}
+            <span className="hidden @[3.5rem]:inline">{free ? "Laisva" : "Užimta"}</span>
+            <span className="@[3.5rem]:hidden">{free ? 1 : 0}</span>
+          </span>
+        );
+      })}
     </span>
   );
 }
@@ -111,7 +106,7 @@ function ScheduleDayLinks({ sessions }: { sessions: PublishedSession[] }) {
       {sessions.slice(0, SESSION_PREVIEW_LIMIT).map((row) => (
         <SessionInfoLink key={row.key} id={row.eventId} className={SCHEDULE_DAY_CARD}>
           <span className="block tabular-nums">
-            <span aria-hidden>{row.time.split("–")[0]}</span>
+            <span aria-hidden>{row.time.split("-")[0]}</span>
             <span className="sr-only">{row.time}</span>
           </span>
           <span className="line-clamp-2 font-bold wrap-anywhere">{row.title}</span>
@@ -194,6 +189,7 @@ export function SaunaServiceSchedule({ data, initialDay }: SaunaServiceScheduleP
           };
         }}
       />
+      {kind === "private" ? null : <SessionSeatsKey />}
       <SaunaScheduleChooser date={selected} sessions={sessions} open={chooserOpen} onOpenChange={setChooserOpen} opener={opener} />
     </div>
   );

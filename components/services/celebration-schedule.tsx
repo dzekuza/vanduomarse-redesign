@@ -1,6 +1,9 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { useCelebrationDate } from "@/components/calculator/celebration-date";
+import { Cta } from "@/components/cta";
+import { scrollToBooking } from "./schedule-request";
 import { EventRow } from "@/components/events/event-row";
 import { DatePicker } from "@/components/reservation/date-picker";
 import { DialogPhotoClose } from "@/components/reservation/dialog-photo-close";
@@ -66,10 +69,18 @@ export function CelebrationSchedule({ data }: { data: CelebrationScheduleData })
   const events = (eventsByDate.get(selectedDay) ?? []).filter(({ key }) => openedEntry === undefined || key === openedEntry);
   const showPrivate = privateDates.has(selectedDay) && (openedEntry === undefined || openedEntry === "private");
 
+  // A free day goes straight to the page's calculator (ADR-0147); a day with events opens them, with the same option inside.
+  const { requestDate } = useCelebrationDate();
+  const priceAfterClose = useRef(false);
+  function priceDay(key: string) {
+    requestDate(key);
+    scrollToBooking();
+  }
+
   function showDay(date: Date, entry?: string, trigger?: HTMLButtonElement) {
     setSelected(date);
     const key = dateKey(date);
-    if (!eventsByDate.has(key) && !privateDates.has(key)) return;
+    if (!eventsByDate.has(key) && !privateDates.has(key)) return priceDay(key);
     opener.current = trigger ?? calendar.current?.querySelector<HTMLButtonElement>(`button[data-date="${key}"]`) ?? null;
     setOpenedEntry(entry);
     setOpen(true);
@@ -77,7 +88,7 @@ export function CelebrationSchedule({ data }: { data: CelebrationScheduleData })
 
   return (
     <div ref={calendar} className="@container/schedule min-w-0 space-y-5">
-      <p className="text-sm text-copy">Pasirink renginį arba jo dieną, kad peržiūrėtum informaciją. Privačios šventės kalendoriuje pažymėtos atskirai.</p>
+      <p className="text-sm text-copy">Pasirink laisvą dieną, ir skaičiuoklė perims ją kaip šventės datą. Renginių dienos atidaro jų informaciją; privačios šventės pažymėtos atskirai.</p>
       <DatePicker days={days} selected={selected} onSelect={showDay} initialView="calendar" dayDetails={(date, view) => {
         const key = dateKey(date);
         const entries = eventsByDate.get(key) ?? [];
@@ -122,6 +133,12 @@ export function CelebrationSchedule({ data }: { data: CelebrationScheduleData })
           className="flex max-h-9/10 flex-col gap-0 overflow-hidden rounded-none border-line bg-popover p-0 text-ink sm:max-w-3xl"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
+            // "Skaičiuoti šios dienos kainą": hand the day over once the dialog has gone (its scroll lock would stop the scroll).
+            if (priceAfterClose.current) {
+              priceAfterClose.current = false;
+              priceDay(selectedDay);
+              return;
+            }
             opener.current?.focus({ preventScroll: true });
           }}>
           <DialogPhotoClose />
@@ -135,6 +152,17 @@ export function CelebrationSchedule({ data }: { data: CelebrationScheduleData })
               {showPrivate ? <p className="border border-line bg-foam p-3 text-sm font-bold">{PRIVATE_EVENT}</p> : null}
             </div>
           ) : null}
+          {/* Park events don't take the day for a private celebration; a private one does. */}
+          {privateDates.has(selectedDay) ? null : (
+            <div className="shrink-0 border-t border-line p-5 sm:p-6">
+              <Cta tone="dark" small className="w-full" onClick={() => {
+                priceAfterClose.current = true;
+                setOpen(false);
+              }}>
+                Skaičiuoti šios dienos kainą
+              </Cta>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

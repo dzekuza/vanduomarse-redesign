@@ -132,7 +132,7 @@ export function CalendarGrid({ value, onSelect, min, max, dayDetails, openOn }: 
             <ArrowLeftIcon aria-hidden size={18} />
           </button>
           <p aria-live="polite" className="text-sm font-bold">
-            {yearPageStart}–{yearPageStart + YEARS_PER_PAGE - 1}
+            {yearPageStart}-{yearPageStart + YEARS_PER_PAGE - 1}
           </p>
           <button type="button" aria-label="Kiti metai" disabled={yearPageNextOff} onClick={() => setYearPageStart((y) => y + YEARS_PER_PAGE)} className="grid size-11 place-items-center transition-[scale,opacity] duration-150 enabled:hover:bg-ink/5 disabled:opacity-30 motion-safe:enabled:active:scale-95">
             <ArrowRightIcon aria-hidden size={18} />

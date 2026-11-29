@@ -88,7 +88,7 @@ export async function deleteSauna(id: string): Promise<ActionResult> {
   if (!ctx.ok) return ctx.error;
   if (!saunaIdSchema.safeParse(id).success) return fail("Netinkamos reikšmės.", "invalid");
   const { data, error } = await ctx.supabase.from("saunas").delete().eq("id", id).select("photos").maybeSingle();
-  if (error?.code === "23503") return fail("Pirtis turi rezervacijų – ją galima tik paslėpti.", "in_use");
+  if (error?.code === "23503") return fail("Pirtis turi rezervacijų, todėl ją galima tik paslėpti.", "in_use");
   if (error) return dbError(error);
   if (data?.photos.length) await ctx.supabase.storage.from(SAUNA_PHOTO_BUCKET).remove(data.photos);
   saunaRevalidate();

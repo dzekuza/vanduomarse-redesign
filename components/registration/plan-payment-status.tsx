@@ -82,8 +82,8 @@ export function PlanPaymentStatus({ order, cancelled }: { order: PlanPaymentView
           Užsiregistruoti dabar
         </Link>
       ) : null}
-      <Link href="/rezervacija?veikla=wake" className="inline-flex min-h-11 items-center text-sm font-normal text-ink/70 underline underline-offset-4 hover:text-rust">
-        {paid ? "Grįžti į rezervaciją" : "Atgal į WAKE pasiūlymus"}
+      <Link href="/vandenlentes" className="inline-flex min-h-11 items-center text-sm font-normal text-ink/70 underline underline-offset-4 hover:text-rust">
+        {paid ? "Į vandenlenčių puslapį" : "Atgal į WAKE pasiūlymus"}
       </Link>
     </PaymentCard>
   );
@@ -105,8 +105,8 @@ function DepositPaid({ order, parts, gift }: { order: PlanPaymentView; parts: No
           Užsiregistruoti dabar
         </Link>
       )}
-      <Link href="/rezervacija?veikla=wake" className="inline-flex min-h-11 items-center text-sm font-normal text-ink/70 underline underline-offset-4 hover:text-rust">
-        Grįžti į rezervaciją
+      <Link href="/vandenlentes" className="inline-flex min-h-11 items-center text-sm font-normal text-ink/70 underline underline-offset-4 hover:text-rust">
+        Į vandenlenčių puslapį
       </Link>
     </PaymentCard>
   );

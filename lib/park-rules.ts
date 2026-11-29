@@ -11,9 +11,9 @@ export const PARK_RULES_TITLE = "VANDENLENČIŲ PARKO “VANDUO MARSE” TAISYKL
 
 export const PARK_RULES_TEXT = `1. BENDROSIOS NUOSTATOS
 
-1.1. Šios taisyklės (toliau – Taisyklės) nustato vandenlenčių parko “Vanduo Marse”, esančio adresu Sausinės g. 20, Žemaitkiemio km., Kauno raj., Lietuva (toliau – Parkas), ir prie Parko esančios teritorijos, lankytojų aptarnavimo ir Parke esančių įrenginių naudojimo ir elgesio juose tvarką, privalomuosius saugumo, higienos ir kitus reikalavimus lankytojams, jų teises, pareigas ir atsakomybės ribas, taip pat UAB „Vanduo Marse“, juridinio asmens kodas 303251936, buveinės adresas Sausinės g. 20, Žemaitkiemio km., Kauno raj., el. pašto adresas info@vanduomarse.lt, interneto svetainės adresas www.vanduomarse.lt, kuris yra Parko operatorius (toliau – Operatorius), teises ir pareigas. Taisyklės sudarytos, siekiant užtikrinti lankytojų saugų ir malonų poilsį, gerą nuotaiką Parke ir prie Parko esančioje teritorijoje ir išvengti nesusipratimų, traumų ar kitų praradimų.
+1.1. Šios taisyklės (toliau: Taisyklės) nustato vandenlenčių parko “Vanduo Marse”, esančio adresu Sausinės g. 20, Žemaitkiemio km., Kauno raj., Lietuva (toliau: Parkas), ir prie Parko esančios teritorijos, lankytojų aptarnavimo ir Parke esančių įrenginių naudojimo ir elgesio juose tvarką, privalomuosius saugumo, higienos ir kitus reikalavimus lankytojams, jų teises, pareigas ir atsakomybės ribas, taip pat UAB „Vanduo Marse“, juridinio asmens kodas 303251936, buveinės adresas Sausinės g. 20, Žemaitkiemio km., Kauno raj., el. pašto adresas info@vanduomarse.lt, interneto svetainės adresas www.vanduomarse.lt, kuris yra Parko operatorius (toliau: Operatorius), teises ir pareigas. Taisyklės sudarytos, siekiant užtikrinti lankytojų saugų ir malonų poilsį, gerą nuotaiką Parke ir prie Parko esančioje teritorijoje ir išvengti nesusipratimų, traumų ar kitų praradimų.
 
-1.2. Lankytojas yra kiekvienas Parke esantis asmuo, Operatoriaus nustatytu būdu įsigijęs bilietą į Parką arba kitaip teisėtai įgijęs/gavęs Operatoriaus leidimą patekti į Parką (toliau – Lankytojas). Lankytojo ir Operatoriaus teisinius santykius reglamentuoja šios Taisyklės ir taikytini teisės aktai.
+1.2. Lankytojas yra kiekvienas Parke esantis asmuo, Operatoriaus nustatytu būdu įsigijęs bilietą į Parką arba kitaip teisėtai įgijęs/gavęs Operatoriaus leidimą patekti į Parką (toliau: Lankytojas). Lankytojo ir Operatoriaus teisinius santykius reglamentuoja šios Taisyklės ir taikytini teisės aktai.
 
 1.3. Operatorius suteikia teisę Lankytojui būti ir pramogauti Parke tik laikantis Taisyklių nuostatų.
 
@@ -35,7 +35,7 @@ export const PARK_RULES_TEXT = `1. BENDROSIOS NUOSTATOS
 
 2.4. Visi Lankytojai, esantys Parke, privalo dėvėti apsaugos priemones t.y. šalmą ir gelbėjimo liemenę. Lankytojai į Parką gali atsinešti savo šalmą ir gelbėjimo liemenę, jeigu tokios priemonės yra tinkamos naudoti Parke, arba už Operatoriaus nustatytą mokestį jas išsinuomoti ir (arba) įsigyti Parke esančioje kasoje.
 
-2.5. Asmenys, nurodyti šių Taisyklių 2.1. – 2.2. punktuose, gali naudotis ne visais Parke esančiais įrenginiais. Informacija apie apribojimus naudotis Parke esančiais įrenginiais yra nurodyta prie kiekvieno įrenginio arba tokią informaciją turi teisę nurodyti Darbuotojai.
+2.5. Asmenys, nurodyti šių Taisyklių 2.1. - 2.2. punktuose, gali naudotis ne visais Parke esančiais įrenginiais. Informacija apie apribojimus naudotis Parke esančiais įrenginiais yra nurodyta prie kiekvieno įrenginio arba tokią informaciją turi teisę nurodyti Darbuotojai.
 
 3. BILIETŲ Į PARKĄ KAINA IR JŲ ĮSIGIJIMO TVARKA
 
@@ -115,9 +115,9 @@ export const PARK_RULES_TEXT = `1. BENDROSIOS NUOSTATOS
 
 6.1.15. lankytis asmenims, sergantiems infekcinėmis, virusinėmis ar kitomis užkrečiamomis ligomis, taip pat asmenims, turintiems atvirų žaizdų ir (arba) kitų sveikatos sutrikimų, kurie gali kelti pavojų paties asmens ir (arba) kitų Parke esančių asmenų sveikatai ir (arba) gyvybei;
 
-6.1.16. lankytis asmenims, apsvaigusiems nuo alkoholio, narkotinių ir (arba) psichotropinių medžiagų. Darbuotojai turi teisę pareikalauti pasitikrinti blaivumą (maksimali leidžiama norma – 0,4 promilės) ir pašalinti neblaivų Lankytoją iš Parko, negrąžinant pinigų už bilieto į Parką įsigijimą.
+6.1.16. lankytis asmenims, apsvaigusiems nuo alkoholio, narkotinių ir (arba) psichotropinių medžiagų. Darbuotojai turi teisę pareikalauti pasitikrinti blaivumą (maksimali leidžiama norma 0,4 promilės) ir pašalinti neblaivų Lankytoją iš Parko, negrąžinant pinigų už bilieto į Parką įsigijimą.
 
-6.2. Darbuotojams pastebėjus, kad Lankytojas nesilaiko Taisyklių 6.1.1 – 6.1.16 punktuose nustatytų taisyklių, šias Taisykles pažeidžiantis Lankytojas Darbuotojų yra apie tai informuojamas.
+6.2. Darbuotojams pastebėjus, kad Lankytojas nesilaiko Taisyklių 6.1.1 - 6.1.16 punktuose nustatytų taisyklių, šias Taisykles pažeidžiantis Lankytojas Darbuotojų yra apie tai informuojamas.
 
 6.3. Prieš pradedant naudotis Parko paslaugomis, Lankytojas privalo susipažinti su Taisyklėmis.
 
@@ -139,9 +139,9 @@ export const PARK_RULES_TEXT = `1. BENDROSIOS NUOSTATOS
 
 8.2. Nepilnamečių asmenų tėvai, globėjai, rūpintojai yra atsakingi už nepilnamečių asmenų supažindinimą su Taisyklėmis ir už šių Taisyklių laikymąsi.
 
-8.3. Jei Lankytojas padaro esminį šių Taisyklių pažeidimą, Darbuotojai turi teisę pašalinti tokį Lankytoją iš Parko, negrąžinant pinigų, sumokėtų už bilietą į Parką, bei terminuotai arba neterminuotai uždrausti Lankytojui lankytis Parke. Esminiai šių Taisyklių pažeidimai yra laikomi Taisyklių 2.4. punkte, 4.2.1 – 4.2.5 punkte bei 6.1.1 – 6.1.16 punktuose esančių nuostatų pažeidimai, taip pat Taisyklių nuostatų pažeidimai, dėl kurių pažeidimo Operatorius/Darbuotojai įspėja Lankytoją ir Lankytojas per Operatoriaus/Darbuotojo nustatytą terminą neištaiso tokių Taisyklių nuostatų pažeidimo arba pakartotinai padaro šių Taisyklių pažeidimą.
+8.3. Jei Lankytojas padaro esminį šių Taisyklių pažeidimą, Darbuotojai turi teisę pašalinti tokį Lankytoją iš Parko, negrąžinant pinigų, sumokėtų už bilietą į Parką, bei terminuotai arba neterminuotai uždrausti Lankytojui lankytis Parke. Esminiai šių Taisyklių pažeidimai yra laikomi Taisyklių 2.4. punkte, 4.2.1 - 4.2.5 punkte bei 6.1.1 - 6.1.16 punktuose esančių nuostatų pažeidimai, taip pat Taisyklių nuostatų pažeidimai, dėl kurių pažeidimo Operatorius/Darbuotojai įspėja Lankytoją ir Lankytojas per Operatoriaus/Darbuotojo nustatytą terminą neištaiso tokių Taisyklių nuostatų pažeidimo arba pakartotinai padaro šių Taisyklių pažeidimą.
 
-8.4. Dėl nuo Operatoriaus nepriklausančių aplinkybių (netinkamų oro sąlygų, techninių kliūčių ir kitų nenumatytų įvykių Parke (toliau – Techninės kliūtys)) Parke laikinai gali būti draudžiama naudotis tam tikromis paslaugomis. Apie tokias Technines kliūtis Operatorius praneša Lankytojui prieš jam įsigyjant bilietą Parke esančioje kasoje. Tokiu atveju, bilieto kaina neperskaičiuojama ir pinigai Lankytojui negrąžinami.
+8.4. Dėl nuo Operatoriaus nepriklausančių aplinkybių (netinkamų oro sąlygų, techninių kliūčių ir kitų nenumatytų įvykių Parke (toliau: Techninės kliūtys)) Parke laikinai gali būti draudžiama naudotis tam tikromis paslaugomis. Apie tokias Technines kliūtis Operatorius praneša Lankytojui prieš jam įsigyjant bilietą Parke esančioje kasoje. Tokiu atveju, bilieto kaina neperskaičiuojama ir pinigai Lankytojui negrąžinami.
 
 8.5. Jeigu Techninės kliūtys, dėl kurių Parke laikinai draudžiama naudotis tam tikromis Parke teikiamomis paslaugomis, atsiranda ne dėl Operatoriaus kaltės Lankytojo apsilankymo Parke metu, tokiu atveju bilieto į Parką kaina neperskaičiuojama, pinigai, sumokėti už bilietą į Parką, nėra grąžinami ir bilietas nėra keičiamas kitai datai ir laikui.
 
@@ -165,9 +165,9 @@ export const POOL_RULES_TITLE = "NAUDOJIMOSI BASEINU TAISYKLĖS";
 
 export const POOL_RULES_TEXT = `1. BENDROSIOS NUOSTATOS
 
-1.1. Šios taisyklės (toliau – Taisyklės) nustato naudojimosi baseinu (toliau - Baseinas), esančiu vandenlenčių parke “Vanduo Marse”, adresu Sausinės g. 20, Žemaitkiemio km., Kauno raj., Lietuva (toliau – Parkas), ir prie Baseino esančia teritorija, lankytojų aptarnavimo ir Parke esančių įrenginių naudojimo ir elgesio juose tvarką, privalomuosius saugumo, higienos ir kitus reikalavimus lankytojams, jų teises, pareigas ir atsakomybės ribas, taip pat UAB „Vanduo Marse“, juridinio asmens kodas 303251936, buveinės adresas Sausinės g. 20, Žemaitkiemio km., Kauno raj., el. pašto adresas info@vanduomarse.lt, interneto svetainės adresas www.vanduomarse.lt, kuris yra Parko ir jame esančio Baseino valdytojas (toliau – Operatorius), teises ir pareigas. Taisyklės sudarytos, siekiant užtikrinti lankytojų saugų ir malonų poilsį lankantis Parko teritorijoje bei naudojantis Baseinu.
+1.1. Šios taisyklės (toliau: Taisyklės) nustato naudojimosi baseinu (toliau: Baseinas), esančiu vandenlenčių parke “Vanduo Marse”, adresu Sausinės g. 20, Žemaitkiemio km., Kauno raj., Lietuva (toliau: Parkas), ir prie Baseino esančia teritorija, lankytojų aptarnavimo ir Parke esančių įrenginių naudojimo ir elgesio juose tvarką, privalomuosius saugumo, higienos ir kitus reikalavimus lankytojams, jų teises, pareigas ir atsakomybės ribas, taip pat UAB „Vanduo Marse“, juridinio asmens kodas 303251936, buveinės adresas Sausinės g. 20, Žemaitkiemio km., Kauno raj., el. pašto adresas info@vanduomarse.lt, interneto svetainės adresas www.vanduomarse.lt, kuris yra Parko ir jame esančio Baseino valdytojas (toliau: Operatorius), teises ir pareigas. Taisyklės sudarytos, siekiant užtikrinti lankytojų saugų ir malonų poilsį lankantis Parko teritorijoje bei naudojantis Baseinu.
 
-1.2. Lankytojas yra kiekvienas asmuo, kuris Operatoriaus nustatytu būdu įsigijo bilietą, leidžianti naudotis Baseinu, arba kitaip teisėtai įgijęs/gavęs Operatoriaus leidimą naudotis Baseinu (toliau – Lankytojas). Lankytojo ir Operatoriaus teisinius santykius reglamentuoja šios Taisyklės ir taikytini teisės aktai.
+1.2. Lankytojas yra kiekvienas asmuo, kuris Operatoriaus nustatytu būdu įsigijo bilietą, leidžianti naudotis Baseinu, arba kitaip teisėtai įgijęs/gavęs Operatoriaus leidimą naudotis Baseinu (toliau: Lankytojas). Lankytojo ir Operatoriaus teisinius santykius reglamentuoja šios Taisyklės ir taikytini teisės aktai.
 
 1.3. Taisyklės nustato Baseino Lankytojų aptarnavimo tvarką, privalomus saugumo, higienos ir kitus reikalavimus Lankytojams, Operatoriaus ir Lankytojų teises, pareigas bei jų atsakomybės ribas, bilietų pardavimo sąlygas.
 
@@ -175,7 +175,7 @@ export const POOL_RULES_TEXT = `1. BENDROSIOS NUOSTATOS
 
 1.5. Lankytojas, prieš įsigydamas apsilankymo Baseine bilietą, privalo susipažinti su šiomis Taisyklėmis ir naudodamasis Baseinu, jų laikytis. Įsigijęs bilietą Lankytojas patvirtina, kad sutinka su Taisyklėmis.
 
-1.6. Lankytojas yra visiškai atsakingas už savo sveikatos būklę ir galimybę naudotis Baseinu ir tai patvirtina įsigydamas Baseino bilietą. Operatorius ir jo darbuotojai (toliau – Darbuotojai) neatsako už Lankytojo sveikatos sutrikimus, sužalojimus ir nelaimingus atsitikimus, atsiradusius lankantis Baseine, nesilaikant nustatytų taisyklių.
+1.6. Lankytojas yra visiškai atsakingas už savo sveikatos būklę ir galimybę naudotis Baseinu ir tai patvirtina įsigydamas Baseino bilietą. Operatorius ir jo darbuotojai (toliau: Darbuotojai) neatsako už Lankytojo sveikatos sutrikimus, sužalojimus ir nelaimingus atsitikimus, atsiradusius lankantis Baseine, nesilaikant nustatytų taisyklių.
 
 1.7. Baseine draudžiama lankytis šiems asmenims:
 
@@ -279,9 +279,9 @@ export const POOL_RULES_TEXT = `1. BENDROSIOS NUOSTATOS
 
 5.1.12. lankytis asmenims, sergantiems infekcinėmis, virusinėmis ar kitomis užkrečiamomis ligomis, taip pat asmenims, turintiems atvirų žaizdų ir (arba) kitų sveikatos sutrikimų, kurie gali kelti pavojų paties asmens ir (arba) kitų Parke esančių asmenų sveikatai ir (arba) gyvybei;
 
-5.1.13. lankytis asmenims, apsvaigusiems nuo alkoholio, narkotinių ir (arba) psichotropinių medžiagų. Darbuotojai turi teisę pareikalauti pasitikrinti blaivumą (maksimali leidžiama norma – 0,4 promilės) ir pašalinti neblaivų Lankytoją iš Parko, negrąžinant pinigų už bilieto įsigijimą.
+5.1.13. lankytis asmenims, apsvaigusiems nuo alkoholio, narkotinių ir (arba) psichotropinių medžiagų. Darbuotojai turi teisę pareikalauti pasitikrinti blaivumą (maksimali leidžiama norma 0,4 promilės) ir pašalinti neblaivų Lankytoją iš Parko, negrąžinant pinigų už bilieto įsigijimą.
 
-5.2. Darbuotojams pastebėjus, kad Lankytojas nesilaiko Taisyklių 5.1.1 – 5.1.13 punktuose nustatytų taisyklių, šias Taisykles pažeidžiantis Lankytojas Darbuotojų yra apie tai informuojamas.
+5.2. Darbuotojams pastebėjus, kad Lankytojas nesilaiko Taisyklių 5.1.1 - 5.1.13 punktuose nustatytų taisyklių, šias Taisykles pažeidžiantis Lankytojas Darbuotojų yra apie tai informuojamas.
 
 5.3. Prieš pradedant naudotis Parko paslaugomis, Lankytojas privalo susipažinti su Taisyklėmis.
 
@@ -291,7 +291,7 @@ export const POOL_RULES_TEXT = `1. BENDROSIOS NUOSTATOS
 
 6.2. Nepilnamečių asmenų tėvai, globėjai, rūpintojai yra atsakingi už nepilnamečių asmenų supažindinimą su Taisyklėmis ir už šių Taisyklių laikymąsi.
 
-6.3. Jei Lankytojas padaro esminį šių Taisyklių pažeidimą, Darbuotojai turi teisę pašalinti tokį Lankytoją iš Parko, negrąžinant pinigų, sumokėtų už bilietą, bei terminuotai arba neterminuotai uždrausti Lankytojui lankytis Parke. Esminiai šių Taisyklių pažeidimai yra laikomi Taisyklių 1.7. punkte bei 5.1.1 – 5.1.12 punktuose esančių nuostatų pažeidimai, taip pat Taisyklių nuostatų pažeidimai, dėl kurių pažeidimo Operatorius/Darbuotojai įspėja Lankytoją ir Lankytojas per Operatoriaus/Darbuotojo nustatytą terminą neištaiso tokių Taisyklių nuostatų pažeidimo arba pakartotinai padaro šių Taisyklių pažeidimą.
+6.3. Jei Lankytojas padaro esminį šių Taisyklių pažeidimą, Darbuotojai turi teisę pašalinti tokį Lankytoją iš Parko, negrąžinant pinigų, sumokėtų už bilietą, bei terminuotai arba neterminuotai uždrausti Lankytojui lankytis Parke. Esminiai šių Taisyklių pažeidimai yra laikomi Taisyklių 1.7. punkte bei 5.1.1 - 5.1.12 punktuose esančių nuostatų pažeidimai, taip pat Taisyklių nuostatų pažeidimai, dėl kurių pažeidimo Operatorius/Darbuotojai įspėja Lankytoją ir Lankytojas per Operatoriaus/Darbuotojo nustatytą terminą neištaiso tokių Taisyklių nuostatų pažeidimo arba pakartotinai padaro šių Taisyklių pažeidimą.
 
 6.4. Operatorius neprisiima atsakomybės už nelaimingus atsitikimus arba nuostolius, atsiradusius Lankytojui pažeidus Taisyklių ir (arba) teisės aktų nuostatas, bendrojo pobūdžio elgtis atidžiai ir rūpestingai pareigas.
 

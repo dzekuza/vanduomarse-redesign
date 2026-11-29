@@ -157,7 +157,7 @@ export function SalesTab() {
         </CardHeader>
         <CardContent className="space-y-3">
           {cart.length === 0 ? (
-            <p className="rounded-lg bg-muted/50 px-2.5 py-2 text-sm text-muted-foreground">Pridėkite planą kairėje — kiekvienai kortelei priskirsite savo klientą.</p>
+            <p className="rounded-lg bg-muted/50 px-2.5 py-2 text-sm text-muted-foreground">Pridėkite planą kairėje, ir kiekvienai kortelei priskirsite savo klientą.</p>
           ) : (
             <div className="space-y-2">
               {cart.map((item) => {
@@ -165,7 +165,7 @@ export function SalesTab() {
                 return (
                   <div key={item.id} className="space-y-1.5 rounded-lg border p-2.5">
                     <div className="flex items-center justify-between gap-2 text-sm">
-                      <span className="truncate font-bold">{plan?.name ?? "—"}</span>
+                      <span className="truncate font-bold">{plan?.name ?? "-"}</span>
                       <div className="flex shrink-0 items-center gap-1.5">
                         <span className="text-muted-foreground">{formatPlanPrice(plan?.price ?? null)}</span>
                         {item.status === "pending" ? (
@@ -233,12 +233,12 @@ export function SalesTab() {
                     <p className="text-xs text-muted-foreground">Pasirinkus naudotoją atsidarys langas apyrankei nuskenuoti.</p>
                   </>
                 ) : (
-                  <p className="rounded-xl bg-secondary px-3 py-2 text-sm text-secondary-foreground">Naudotojų dar nėra — pasirinkite „Naujas svečias“.</p>
+                  <p className="rounded-xl bg-secondary px-3 py-2 text-sm text-secondary-foreground">Naudotojų dar nėra, pasirinkite „Naujas svečias“.</p>
                 )
               ) : (
                 <div className="space-y-3">
                   <p className="rounded-xl bg-secondary px-3 py-2 text-sm text-secondary-foreground">
-                    Be vardo ir pavardės — pridėsite juos vėliau naudotojo profilyje, jei reikės.
+                    Be vardo ir pavardės: pridėsite juos vėliau naudotojo profilyje, jei reikės.
                   </p>
                   <Button className="min-h-10 w-full" disabled={saving} onClick={() => assignNewGuest(active.item)}>
                     Priskirti kaip naują svečią
@@ -254,7 +254,7 @@ export function SalesTab() {
                 <DialogTitle>
                   {active.rider.name} {active.rider.surname}
                 </DialogTitle>
-                <DialogDescription>{ridePlans.find((p) => p.id === active.item.planId)?.name ?? "Planas"} priskirtas — priglauskite apyrankę.</DialogDescription>
+                <DialogDescription>{ridePlans.find((p) => p.id === active.item.planId)?.name ?? "Planas"} priskirtas, priglauskite apyrankę.</DialogDescription>
               </DialogHeader>
               <ScanTarget
                 enabled={!saving}
@@ -309,7 +309,7 @@ export function SalesTab() {
               {active.paymentMethod ? <p className="text-sm text-muted-foreground">Apmokėta: {PURCHASE_PAYMENT_LABELS[active.paymentMethod]}</p> : null}
               {active.replaced ? (
                 <p className="text-sm text-destructive">
-                  Perkelta nuo {active.replaced.name} {active.replaced.surname} — jie nebeturi apyrankės.
+                  Perkelta nuo {active.replaced.name} {active.replaced.surname}, jie nebeturi apyrankės.
                 </p>
               ) : null}
               <Button onClick={closeDialog}>Uždaryti</Button>

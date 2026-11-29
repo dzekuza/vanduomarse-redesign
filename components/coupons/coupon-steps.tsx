@@ -1,7 +1,7 @@
 const STEPS = [
-  { title: "Pasirinkite", text: "Kupono vertę arba konkrečią patirtį." },
-  { title: "Užsisakykite", text: "Įrašyk savo ir gavėjo vardą, palinkėjimą." },
-  { title: "Gaukite dovanų kuponą", text: "Gavę apmokėjimą atsiųsime dovanų kuponą nurodytu el. paštu." },
+  { title: "Pasirink", text: "Kupono vertę arba konkrečią patirtį." },
+  { title: "Užsisakyk", text: "Įrašyk savo ir gavėjo vardą, palinkėjimą." },
+  { title: "Gauk dovanų kuponą", text: "Gavę apmokėjimą atsiųsime dovanų kuponą nurodytu el. paštu." },
 ] as const;
 
 /** The three steps of buying a coupon, as a hairline-separated row. */

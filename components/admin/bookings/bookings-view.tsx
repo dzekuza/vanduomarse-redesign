@@ -157,7 +157,7 @@ export function BookingsView() {
                     </TableCell>
                     <BookedOnCell createdAt={b.createdAt} payment={b.payment} />
                     <TableCell className="hidden md:table-cell">{bookingTypeLabel(b, stayTypes)}</TableCell>
-                    <TableCell className="hidden lg:table-cell">{b.guests ?? "—"}</TableCell>
+                    <TableCell className="hidden lg:table-cell">{b.guests ?? "-"}</TableCell>
                     <TableCell className="hidden sm:table-cell text-right tabular-nums">{formatEur(b.total)}</TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">

@@ -31,7 +31,7 @@ export function CiongoPriceLines({ pkg, sources }: { pkg: CiongoPackage; sources
         const optional = !included.has(line.id);
         const title = line.id === "pirtis" ? `Pirtis · ${CIONGO_SAUNA_HOURS} val.` : line.id === "nakvyne" && optional ? "Nakvynė" : line.title;
         const detail = line.id === "pirtis"
-          ? `${saunaText} (${pkg.weekend ? "savaitgalį" : "I–IV / V–VII"}).`
+          ? `${saunaText} (${pkg.weekend ? "savaitgalį" : "I-IV / V-VII"}).`
           : line.id === "nakvyne" && optional ? "Nameliuose visiems dalyviams." : line.detail;
         return (
           <li key={line.id} className="flex items-start justify-between gap-3 text-xs">

@@ -19,7 +19,7 @@ export function SaunaRooms({ saunas }: { saunas: readonly Sauna[] }) {
     <div className="space-y-5">
       <p className="text-sm leading-loose text-copy">
         Pirčių kompleksas Vanduo Marse parke, Žemaitkiemyje, maždaug 20 minučių nuo Kauno: erdvus priepirtis su virtuve
-        šventėms ir laisvalaikiui, o šalia – dvi skirtingos pirtys, lietuviška malkinė ir panoraminė elektrinė prie vandens.
+        šventėms ir laisvalaikiui, o šalia dvi skirtingos pirtys, lietuviška malkinė ir panoraminė elektrinė prie vandens.
       </p>
       <div className="space-y-3">
         <RoomCard room={SAUNA_SHARED_SPACE} />

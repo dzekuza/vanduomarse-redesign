@@ -129,7 +129,7 @@ export function RiderSelect({ value, onChange, label = "Naudotojas" }: RiderSele
             ))
           )}
           {filtered.length === MAX_RESULTS ? (
-            <p className="px-2 py-2 text-center text-xs text-muted-foreground">Rodomi pirmi {MAX_RESULTS} rezultatai — siaurinkite paiešką.</p>
+            <p className="px-2 py-2 text-center text-xs text-muted-foreground">Rodomi pirmi {MAX_RESULTS} rezultatai, siaurinkite paiešką.</p>
           ) : null}
         </div>
       </PopoverContent>

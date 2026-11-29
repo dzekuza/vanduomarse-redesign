@@ -40,7 +40,7 @@ export async function deleteCouponProduct(id: string): Promise<ActionResult> {
   if (!ctx.ok) return ctx.error;
   if (!z.string().regex(/^[a-z0-9-]+$/).safeParse(id).success) return fail("Netinkamos reikšmės.", "invalid");
   const { error } = await ctx.supabase.from("coupon_products").delete().eq("id", id);
-  if (error?.code === "23503") return fail("Šio kupono jau yra užsakymų – jį galima tik išjungti.", "in_use");
+  if (error?.code === "23503") return fail("Šio kupono jau yra užsakymų, todėl jį galima tik išjungti.", "in_use");
   revalidatePath("/kuponai");
   return error ? dbError(error) : done(null);
 }

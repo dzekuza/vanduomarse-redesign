@@ -35,7 +35,7 @@ export function DurationPicker({ lengths, price, startHour, maxHours, selected, 
           />
         ))}
       </div>
-      {selected > 0 ? <p className="text-xs text-copy">Seansas {formatHour(startHour)}–{formatHour(startHour + sessionHours)}</p> : null}
+      {selected > 0 ? <p className="text-xs text-copy">Seansas {formatHour(startHour)}-{formatHour(startHour + sessionHours)}</p> : null}
     </div>
   );
 }

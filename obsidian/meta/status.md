@@ -1,13 +1,61 @@
 ---
 tags: [meta, status]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
+
+**Now (2026-11-29): owner polish of the booking panels and copy, all uncommitted.**
+- **Done:**
+  - No long dashes anywhere (ADR-0149).
+  - Wake SEO copy ("rato sistema", 8 FAQ).
+  - Cabin calendar: house icon with the free count, "Atvyk." / "Išvyk.", the stay price on a hovered departure, and the "Atvykimas / Išvykimas" boxes.
+  - Session cells: person icon with the free count, the thin bar, orange at 1-2 left.
+  - Preselected first choices on /pirtis (Pirties seansas), /nakvyne and /vandenlentes (WAKE abonementas).
+  - Discount code fields always open.
+  - Header CTA "Rezervacija".
+  - /renginiai cards open an event details popup.
+- **Pending for the owner:** run `20261129120000_no_long_dashes.sql` (plus the earlier `20261127140000`, `20261128120000`, `20261128130000`) in the SQL editor.
+- **Next:** commit when asked.
+
+**Now (2026-11-28): booking UX Phases 1–4 done, uncommitted.** Phase 4 covered:
+- one celebration calculator name and button;
+- the /sventes calendar hands its day to the calculator;
+- celebration ↔ CIONGO cross-links;
+- "Siųsti kitą užklausą".
+
+Open owner decisions are in audit section F. The cabin bed note is now a plain note, not a framed box, without its repeated last sentence. The header "Rezervuok" leads to `/rezervacija` on every page again (owner). On /rezervacija it brings the booking card into view without reloading. Booking steps no longer fold: the owner dropped "Keisti" everywhere (ADR-0148, supersedes ADR-0146). Every option stays in view with the chosen one highlighted, and later steps still wait for the earlier choice. The sauna "Trukmė" tiles fill the panel's width (uncommitted). No booking tile cuts a word in half any more (2026-11-29): the sauna "Pirtis", wake "Tipas" and cabin "Tipas" stack where the panel is too narrow (checked at 375 / 768 / 1024 / 1280 px, uncommitted).
+
+Phase 3: Phase 3 covered:
+- dates "lapkričio 29 d.";
+- "žm." counts;
+- "tu" everywhere;
+- Rezervuoti / Pirkti / Siųsti užklausą;
+- one booking contact on every screen;
+- formatted amounts.
+
+Earlier phases: (ADR-0147, audit in `obsidian/frontend/ux-audit-2026-11-28.md`). Phase 2 brought the same controls everywhere:
+- the "Žmonių" stepper;
+- the month calendar with "Laisva / Pilna" for cabins too;
+- cabins type-first on /rezervacija;
+- greyed-out days without a session;
+- "Ką rezervuoji?" then "Tipas".
+
+Phase 1 was:
+- **/rezervacija:** books one thing per visit, with nothing chosen at the start.
+- **Summary:** one summary and one "Rezervuoti" button everywhere; card or cash is chosen in the checkout; no phone dock.
+- **/nakvyne:** a count stepper.
+- **Navigation:** the header "Rezervuok" scrolls to the page's own panel; the celebration pages have their own calculator; quad tour events register in place.
+
+Open:
+- **Phases 2–4.**
+- **Owner decisions in audit section F:** the WAKE pass sold at two prices during Black Friday, the old `/keturraciai` page and embeds still selling, coupons not accepted at checkout, hidden pages still linked.
+
+The wood-fired sauna's 25-guest migration appears applied (both pages show "Iki 25 žmonių").
 
 **Copy rule (2026-11-28):** never "ežeras" on the site; the water is a pond: "vanduo / vandens telkinys" (blue, very clean, checked by ecology specialists). All 53 mentions replaced, uncommitted.
 
 **Committed 2026-11-28 on `copy/anchor-pramogos`: `48a0eb2b2` (sauna page, CIONGO sync, quad notice, no "ežeras"), on top of `4faa5efc6`; not pushed. Migrations `20261127140000`, `20261128120000`, `20261128130000` still to be run by the owner.**
 
-**After that (2026-11-28):** the /pirtis card "Rezervuoti …" buttons work on phones (committed `2e5f58385`). 1 / 0 day cells committed `48c10c7e2`, then replaced (uncommitted): on phones the Tvarkaraštis private-hire calendar shows the booking panel's single "Laisva" / "Pilna" per day.
+**After that (2026-11-28):** the /pirtis card "Rezervuoti …" buttons work on phones (committed `2e5f58385`). 1 / 0 day cells committed `48c10c7e2`, briefly replaced by a single "Laisva" (`aa549b60d`), then restored (owner, uncommitted); month calendars on phones also get 16 px day numbers and a corner "today" dot. /pirtis H1 is now "Pirties nuoma Kaune ir pirties seansai su pirtininku" (uncommitted). CIONGO package panel: separate "Pirtyje žmonių" and "Nakvos žmonių" counts price the sauna and cabins; the calendar shows directly; bigger switches (`Switch size="lg"`); package tiles with the text at the top, the price at the bottom and the info icon on the title line; one "Tipas" icon (four squares) on every booking panel; picking a package folded the tiles into the chosen one with "Keisti" (ADR-0146, later dropped everywhere by the owner, ADR-0148); `ChoiceStep` on every booking panel keeps later steps hidden until the earlier choice; /rezervacija's quads tab shows the same package panel as the quads page, with its price and request in the right-hand panel; shorter 2-day notice ("kad spėtume susiruošti"); the info popup shows the same card as "Paketai" (`CiongoPackageCard`) (uncommitted).
 
 **Sauna page, latest (2026-11-28):** "Pirtys" opens with a "Priepirtis ir bendros erdvės" card (same layout as the saunas; four points, birthdays included, the water folded into the lounge point; basketball only in the lead / tags / FAQ), then the two saunas; FAQ has a birthday question. The booking panel shows the month calendar directly (no "Pasirink datą" step, no Juosta / Kalendorius switch). Locked steps show a red hint under the missing step ("Pirmiausia pasirinkite tipą / pirtį"). The next-month-from-the-25th opening was reverted. The Tvarkaraštis calendar has no Juosta / Kalendorius switch either. Next: the owner runs `20261128130000_sauna_names.sql` (25 guests), then commit.
 

@@ -65,7 +65,7 @@ export const SAUNA_ROOMS: readonly SaunaRoomCopy[] = [
     kicker: "Panoraminė pirtis",
     lead: "Moderni elektrinė pirtis su vaizdu į vandenį netoli Kauno: didžiulis langas atveria vaizdą į vandenį ir gamtą, o natūrali mediena, subtilus apšvietimas ir erdvūs kelių lygių plautai kuria jaukią, šiuolaikišką erdvę ramiam poilsiui ir pirties programoms.",
     highlights: [
-      { icon: SunHorizonIcon, label: "Gamta už lango", value: "Pro panoraminį langą – vandens raibuliavimas, saulėlydžiai ir žiemos peizažas. Vanduo už lango ir garas garinėje tampa viena patirtimi." },
+      { icon: SunHorizonIcon, label: "Gamta už lango", value: "Pro panoraminį langą matyti vandens raibuliavimas, saulėlydžiai ir žiemos peizažas. Vanduo už lango ir garas garinėje tampa viena patirtimi." },
       { icon: LightningIcon, label: "Krosnelė „HUUM HIVE“", value: "Estijos gamintojo elektrinė krosnelė su iki 250 kg pirties akmenų: švelnus, sodrus ir ilgai išliekantis garas net per ilgesnes programas." },
       { icon: ThermometerIcon, label: "Pasirenkamas mikroklimatas", value: "Nuo karštesnio ir sausesnio, suomiškai saunai būdingo, iki švelnesnio, drėgno sodraus garo, artimo lietuviškai pirčiai." },
       { icon: LeafIcon, label: "Kelių lygių plautai", value: "Erdvūs plautai ir apgalvota garinės ergonomika: patogu ir savarankiškam pirties lankymui, ir pirtininko vedamai programai su vantomis bei žolynų garais." },
@@ -99,9 +99,9 @@ export const SAUNA_SHARED_SPACE: SaunaRoomCopy = {
   id: "bendros-erdves",
   title: "Priepirtis ir bendros erdvės",
   kicker: "Abiem pirtims",
-  lead: "Erdvus priepirtis su virtuve prie vandens – vieta, kur pirties patirtis tęsiasi ir už garinės. Atsikvėpk tarp užėjimų su žolelių arbata, švęsk gimtadienį, kartu su draugais žiūrėk krepšinį ar tiesiog leisk laisvalaikį pirtyje netoli Kauno.",
+  lead: "Erdvus priepirtis su virtuve prie vandens: vieta, kur pirties patirtis tęsiasi ir už garinės. Atsikvėpk tarp užėjimų su žolelių arbata, švęsk gimtadienį, kartu su draugais žiūrėk krepšinį ar tiesiog leisk laisvalaikį pirtyje netoli Kauno.",
   highlights: [
-    { icon: CoffeeIcon, label: "Priepirtis su virtuve", value: "Bendras erdvus priepirtis abiem pirtims: atsikvėpti tarp užėjimų, atsigerti vandens ar žolelių arbatos, užkąsti ir pabendrauti. Pro duris – keli žingsniai iki žydro, švaraus vandens telkinio atsigaivinti po pirties visais metų laikais." },
+    { icon: CoffeeIcon, label: "Priepirtis su virtuve", value: "Bendras erdvus priepirtis abiem pirtims: atsikvėpti tarp užėjimų, atsigerti vandens ar žolelių arbatos, užkąsti ir pabendrauti. Pro duris vos keli žingsniai iki žydro, švaraus vandens telkinio atsigaivinti po pirties visais metų laikais." },
     { icon: CakeIcon, label: "Gimtadieniai ir šventės", value: "Priepirtyje galima švęsti gimtadienį ar kitą progą: pirtis, vaišės ir laikas kartu vienoje vietoje, 20 min. nuo Kauno." },
     { icon: HandHeartIcon, label: "Masažo kabinetas", value: "Atskira erdvė individualioms kūno procedūroms ir masažams po pirties." },
     { icon: ShowerIcon, label: "Persirengimas, dušai ir WC", value: "Persirengimo kambarys, dušinės ir WC svečių patogumui." },

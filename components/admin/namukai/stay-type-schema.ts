@@ -5,7 +5,7 @@ const priceField = z
   .string()
   .trim()
   .min(1, "Įveskite kainą, pvz. 50.")
-  .regex(/^\d+([.,]\d{1,2})?$/, "Kaina – skaičius, pvz. 50 arba 49,50.")
+  .regex(/^\d+([.,]\d{1,2})?$/, "Kaina turi būti skaičius, pvz. 50 arba 49,50.")
   .refine((v) => Number(v.replace(",", ".")) <= 10000, "Kaina negali viršyti 10 000 €.");
 const dateField = z
   .string()

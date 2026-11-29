@@ -1,12 +1,71 @@
 ---
 tags: [meta, decision]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 # Decisions Log (ADRs)
 
 Architecture Decision Records. Each entry captures a choice, its context, and its
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
+
+---
+
+## ADR-0149: No long dashes in site text
+
+- **Status:** Accepted (owner, 2026-11-29).
+- **Context:** the copy used "–" both as a sentence dash and in ranges ("17:00–19:30", "I–IV"); the owner wants none: "niekur nenaudojam ilgų brūkšnių, čia visame puslapyje galioja".
+- **Decision:** no "–" or "—" in any text a visitor or staff member reads (UI, SEO copy, errors, messages, database text). Sentences are rewritten with a comma, colon or a new sentence; ranges, generated or written, use a short hyphen. Code comments, developer-only errors and the admin agent's system prompt are out of scope. The SMS normaliser keeps turning any stray long dash into "-".
+- **Consequences:** about 190 strings changed in `app/`, `components/` and `lib/`. The generated session time "17:00-19:30" and everything that splits it now use "-". Migration `20261129120000_no_long_dashes.sql` fixes one `spaces.blurb` and the `private.space_window_taken` clash message (the owner runs it in the SQL editor).
+
+---
+
+## ADR-0148 — Choice steps keep every option in view (the fold and "Keisti" are dropped)
+
+- **Status:** Accepted (owner, 2026-11-28). Supersedes ADR-0146.
+- **Date:** 2026-11-28
+- **Context:** ADR-0146 folded a one-of-several booking step onto the picked option, with a "Keisti" toggle to reopen the list: first on the quads page, then on every booking panel. Seeing it on the sauna "Tipas" (folded to "Privati pirtis" with "Keisti"), the owner asked to drop it everywhere and keep things as they were before ("nedarom niekur to keisti, paliekam kaip buvo prieš tai").
+- **Decision:** every `ChoiceStep` shows all its options at all times, the chosen one highlighted (`aria-pressed`). Nothing folds, there is no "Keisti" / "Uždaryti" toggle, and a pick moves neither focus nor the page. Kept from ADR-0146: the shared `ChoiceStep` markup, and later steps stay hidden until the earlier choice is made. On /rezervacija the "Ką rezervuoji?" row shows every type, also when a link names one, with the info button at the end of the row as before.
+- **Consequences:** comparing options costs no extra tap, but a panel is longer after a pick (the CIONGO "Tipas" keeps its seven tiles above the next step). `ChoiceStep` loses `selectedKey`, `pickSignal` and `initiallyFolded` and gains `aside` (the end-of-row slot). `CiongoPackageProvider` no longer counts picks, and the CIONGO info popup picks its package as it closes.
+
+---
+
+## ADR-0147 — One booking per visit; booking buttons act where the visitor is
+
+- **Status:** Accepted (owner, 2026-11-28). Phase 1 implemented the same day (see the changelog and `obsidian/frontend/ux-audit-2026-11-28.md`).
+- **Date:** 2026-11-28
+- **Context:** `/rezervacija` lets a visitor combine a sauna, a cabin and a quad tour into one "Dienos planas" before a single
+  checkout. Service pages book one activity in their own panel. The two therefore look and word things differently (the same
+  sauna price is "Galutinė" on /pirtis and "Preliminari" in the plan). The header "Rezervuok" also leaves a service page for
+  `/rezervacija`. The owner wants the site dead simple and without logical jumps.
+- **Decision:** a visit books exactly one thing (a sauna session, a private sauna, a cabin stay, a CIONGO package, a wake
+  order…). Choosing another activity on `/rezervacija` starts that booking fresh. There is no combined plan, no "included" dots
+  and no "Dienos planas". "Rezervuoti" and "Siųsti užklausą" open the checkout or the request form in place (panel or dialog)
+  and never send the visitor to another page first. On a service page the header "Rezervuok" leads to that page's own
+  booking panel.
+- **Revised (owner, same day):** the header "Rezervuok" always leads to the general `/rezervacija` again. Scrolling to the service page's own panel looked dead on desktop, where that panel is always on screen. Only on /rezervacija itself does it bring the booking card into view, so the choice isn't lost. The in-panel buttons (cards, schedule) still act in place.
+- **Phase 2 (same day):**
+  - /rezervacija's Nakvynė tab uses `StayServiceBooking` like /nakvyne (type first).
+  - The old dates-first list is removed: `ActivitiesStep`, `StayOptions`, `SaunaOptions`, `SessionList`, `SaunaFilters`, `SaunaHourlyOptions`, `MasterPicker`, `QuadTourCard` and the `WhenStep` component.
+- **Phase 4 (same day), celebrations follow the same pattern as bookings:**
+  - Each celebration page (/sventes, /vestuves, /gimtadieniai, /imoniu-renginiai) prices in its own panel. /skaiciuokle is the general calculator ("Šventės skaičiuoklė" in the nav), as /rezervacija is for bookings.
+  - Every "get a price" button reads "Skaičiuoti šventės kainą" and leads to `/sventes#rezervuoti`.
+  - The /sventes calendar hands a picked day to the calculator.
+  - Celebrations and the CIONGO packages link to each other (hidden pages excluded).
+- **Consequences:** `ReservationFlow` can drop the multi-activity `picks` bookkeeping (and the cross-activity time clashes it
+  guards against), and `PlanPanel` can show the one booking's lines with a single total. Service pages and `/rezervacija`
+  can share one summary. A guest who wants a sauna and a cabin books twice. The checkout and the server actions still accept
+  several lines, which does no harm.
+
+---
+
+## ADR-0146 — A long choice list folds into the chosen item once picked
+
+- **Status:** Superseded by ADR-0148 (owner, 2026-11-28): nothing folds any more.
+- **Date:** 2026-11-28
+- **Context:** the /keturraciu-nuoma booking panel opens with seven package tiles (about a full phone screen). After a pick the visitor could not tell anything had happened. Scrolling down to the next step ("Žmonių") was tried, but the owner found it landed "ne ten": a long jump on phones that hid what was picked, and an inner scroll of the sticky panel on desktop.
+- **Decision:** once picked, the list shows only the chosen tile, at full width, with a "Keisti" toggle top-right (`aria-expanded` / `aria-controls`) that reopens the whole list. The next step then sits directly under the choice. Focus stays on the chosen tile. The page scrolls only when the fold leaves the step heading above the screen. Entry points from elsewhere ("Rinktis" on cards and in the info popup) end in the same folded state.
+- **Consequences:** the panel reads as a step-by-step form with the choice always visible, and needs no long scrolls. It costs one tap ("Keisti") to compare packages again.
+- **Extended site-wide (2026-11-28, owner: "darom visame puslapyje tokį patį UX sprendimą"):** every one-of-several booking step uses the shared `ChoiceStep` (`components/booking/choice-step.tsx`). That covers the CIONGO "Tipas" and "Pirtis", the sauna "Tipas", "Pirtis", "Trukmė" and "Pirtininkas", the cabin "Tipas", the /rezervacija stay "Paslauga" and the wake "Paslauga" and its options. Later steps are hidden, not greyed out, until the earlier choice is made ("nesimato nieko kito, kol nepaspaudi"). This replaces the sauna panel's `StepLock` overlays and red "Pirmiausia pasirinkite …" hints, since nothing can be tapped too early now. A preselected default (2 val., Be pirtininko, the package's sauna) stays open until the visitor picks in that step. The /rezervacija activity chips stay an open row: they switch forms, they are not a choice that folds.
 
 ---
 

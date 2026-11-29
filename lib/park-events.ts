@@ -28,6 +28,10 @@ export interface ParkEvent {
   capacity?: number;
   /** No `href`: registration happens in an inline form (events without a seat limit). */
   cta: { label: string; href?: string };
+  /** "HH:MM" the event ends (start + duration), for the details popup. */
+  endTime?: string;
+  /** The sauna master leading a sauna event, when one is set. */
+  host?: string;
 }
 
 export const EVENTS_WINDOW_DAYS = 30;

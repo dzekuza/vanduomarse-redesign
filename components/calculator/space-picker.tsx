@@ -16,7 +16,7 @@ interface SpacePickerProps {
 
 const VARIANT_LABEL: Partial<Record<SpaceId, string>> = {
   "kupolas-svente": "Šventė",
-  "kupolas-seminaras": "Seminaras (I–V)",
+  "kupolas-seminaras": "Seminaras (I-V)",
   parkas: "Be WAKE",
   "parkas-wake": "Su WAKE",
 };

@@ -26,7 +26,7 @@ export default async function QuadsPreviewPage() {
   const distances = data.tourRoutes.map(({ kilometres }) => kilometres);
   const shortest = Math.min(...distances);
   const longest = Math.max(...distances);
-  const distanceLabel = shortest === longest ? `${shortest} km` : `${shortest}–${longest} km`;
+  const distanceLabel = shortest === longest ? `${shortest} km` : `${shortest}-${longest} km`;
 
   return (
     <BookingPage>

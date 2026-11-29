@@ -4,19 +4,23 @@ import { trackCheckout, trackLead } from "@/lib/analytics";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSearchParams } from "next/navigation";
 import { z } from "zod";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { saveCustomerName } from "@/app/actions/customer";
 import { startReservationCheckout } from "@/app/actions/payments";
 import { SERVICE_GALLERY } from "@/components/landing/content";
 import { BookingPanel } from "@/components/booking/booking-panel";
+import { ServiceBookingHelp } from "@/components/services/service-booking-help";
 import { useWakeBooking, WakeBookingChoices, WakeBookingSummary } from "@/components/services/wake-service-booking";
 import { useReleaseOnBrowserBack } from "@/hooks/use-release-on-back";
-import { ACADEMY_CONTACT } from "@/lib/contacts";
+import { ACADEMY_CONTACT, MAIN_CONTACT } from "@/lib/contacts";
 import type { WakeOffer } from "@/lib/coupons";
+import { CiongoPackageBooking } from "@/components/quads/ciongo-package-booking";
+import { CiongoPackageProvider } from "@/components/quads/ciongo-package-state";
 import { QuadServiceBooking } from "@/components/quads/quad-service-booking";
 import { quadTourPlan, type QuadTourPick } from "@/components/quads/quad-tour-plan";
 import { SaunaServiceBooking, saunaHasSessions, type SaunaMode } from "@/components/services/sauna-service-booking";
+import { BOOKING_FLASH_CLASS } from "@/components/services/booking-flash";
 import { MAX_STAY_NIGHTS, stayBookingDays } from "@/lib/cabin";
 import { loadSpendablePoints } from "@/app/actions/points";
 import { trackingForPlans } from "@/lib/analytics-kind";
@@ -29,37 +33,29 @@ import {
   bookable,
   chosen,
   ACTIVITY_TAB_ORDER,
-  ACTIVITY_TITLE,
-  dayAvailability,
   defaultPick,
   describePlans,
   offered,
   planAll,
   planHours,
-  sessionRows,
   totalOf,
   type ActivityId,
   type Picks,
   type ReservationData,
   type When,
 } from "@/lib/reservation";
-import { dateKey, longDateLabel, nextDays } from "@/lib/sauna";
+import { dateKey, nextDays } from "@/lib/sauna";
 import type { AccountValues } from "./account-step";
-import { ActivitiesStep } from "./activities-step";
 import { ActivityAbout } from "./activity-about";
 import { activityPhotos } from "./activity-photos";
-import { MobilePlanDock } from "./mobile-plan-dock";
 import { PlanPanel } from "./plan-panel";
 import { reservationHref } from "@/lib/reservation-links";
 import { ReservationTypeChips, type ReservationTab, type ReservationType } from "./reservation-type-chips";
-import { planQuantities } from "./plan-quantities";
 import { ReservationDone } from "./reservation-done";
 import { ReservationAccountDialog } from "./reservation-account-dialog";
 import { requestsFor, submitReservation, type Outcome } from "./submit-reservation";
 import { StayServiceBooking } from "./stay-service-booking";
-import { stayDayDetails } from "./stay-day-details";
-import type { ReservationDayDetails } from "./day-cell";
-import { WhenStep, type StayDatePhase } from "./when-step";
+import type { StayDatePhase } from "./when-step";
 
 /** Selection, then verified contact and final submission inside the dialog. */
 const accountSchema = z.object({ customerName: customerNameSchema, discountCode: z.string().trim().max(40, "Per ilgas kodas.") });
@@ -102,6 +98,8 @@ export function ReservationFlow({
   initialCustomer: Customer | null;
 }) {
   const { today } = data.sauna;
+  /** Where the CIONGO package's price and request render (the right panel on the CIONGO tab). */
+  const [ciongoSummary, setCiongoSummary] = useState<HTMLDivElement | null>(null);
   const [step, setStep] = useState(0);
   const [payOnSite, setPayOnSite] = useState(false);
   const selectionHeader = useRef<HTMLDivElement>(null);
@@ -122,7 +120,9 @@ export function ReservationFlow({
   /** The sauna's two ways to book are separate chips on /rezervacija; session when there are any, otherwise private hire. */
   const [saunaMode, setSaunaMode] = useState<SaunaMode>(() => initialSaunaMode === "private" ? "private" : sessionId || saunaHasSessions(data.sauna) ? "session" : "private");
   const chipTypes: ReservationType[] = availableTabs.flatMap<ReservationType>((id) => id === "pirtis" ? [...(saunaHasSessions(data.sauna) ? ["session" as const] : []), "private"] : [id]);
-  const activeChip: ReservationType = activeTab === "pirtis" ? saunaMode : activeTab;
+  // One booking per visit (ADR-0147): without a link that names it, /rezervacija opens with nothing chosen.
+  const [typeChosen, setTypeChosen] = useState(() => Boolean(activity || initialTab || sessionId));
+  const activeChip: ReservationType | null = typeChosen ? (activeTab === "pirtis" ? saunaMode : activeTab) : null;
   const [date, setDate] = useState(() => days.find((candidate) => dateKey(candidate) === initialDay) ?? days[0]);
   const [dayChosen, setDayChosen] = useState(() => days.some((candidate) => dateKey(candidate) === initialDay));
   const [draftNights, setDraftNights] = useState(1);
@@ -172,7 +172,6 @@ export function ReservationFlow({
   const stayNights = picks.nakvyne?.nights ?? draftNights;
   const stayDates = nextDays(day, MAX_STAY_NIGHTS + 1);
   const stayEnd = stayDatePhase !== "idle" ? stayDates[stayNights] : null;
-  const showStayDates = picks.nakvyne !== undefined || (step === 0 && tab === "nakvyne");
   const when: When = { day, people };
   const plans = planAll(picks, data, when);
   const quadTour = quadTourPlan(data.quads, when, tourPick, planHours(plans.pirtis));
@@ -188,42 +187,6 @@ export function ReservationFlow({
   // Points only pay an online payment, and never take the cash charge under the Stripe minimum.
   const spend = payments && !payOnSite && usePoints ? spendPreview(points, total - discountAmount) : { points: 0, euros: 0 };
   const cashTotal = Math.max(Math.round((total - discountAmount - spend.euros) * 100) / 100, 0);
-  const tracksPeople = Boolean(plans.pirtis && plans.pirtis.mode !== "private");
-  const dateLabel = longDateLabel(date);
-  const checkoutLabel = showStayDates && stayEnd ? longDateLabel(stayEnd) : null;
-  const datesLabel = checkoutLabel ? `${dateLabel} iki ${checkoutLabel}` : dateLabel;
-  const whenLabel = tracksPeople ? `${datesLabel}, ${people} žm.` : datesLabel;
-  /**
-   * Per-day marks for the active tab: whether it is still free (faded days are not) and, for the sauna and quads,
-   * how many scheduled sauna sessions there are.
-   */
-  const dayDetails = (d: Date, view: "strip" | "calendar"): ReservationDayDetails => {
-    const key = dateKey(d);
-    const available = dayAvailability(data, key, people, stayEnd ? stayNights : 1)[tab];
-    const status = `${ACTIVITY_TITLE[tab]} ${available ? "laisva" : "užimta"}`;
-    if (tab === "nakvyne") {
-      const onInk = !activity && view === "strip" && stayEnd !== null && (key === day || key === dateKey(stayEnd));
-      const cabins = stayDayDetails(data.cabin.stayTypes, data.cabin.availability, d, stayEnd ? stayNights : 1, onInk);
-      // The count covers cabins only; `available` also counts camper pitches.
-      return cabins ? { ...cabins, available } : { label: status, available };
-    }
-    const count = tab === "pirtis" ? data.sauna.events.filter((e) => e.date === key).length : 0;
-    // An empty marker keeps every day the same height, with or without sessions.
-    if (count === 0) return { label: status, available, indicator: <span className="block h-3" /> };
-    const noun = tab === "pirtis" ? (count === 1 ? "seansas" : count < 10 ? "seansai" : "seansų") : count === 1 ? "turas" : count < 10 ? "turai" : "turų";
-    return {
-      label: `${status}, ${count} ${noun}`,
-      available,
-      indicator: (
-        <span className="flex items-center justify-center gap-1 text-micro font-bold text-rust-ink group-aria-pressed/day:text-dust">
-          <span aria-hidden className="size-1.5 rounded-full bg-rust" />
-          {count}
-        </span>
-      ),
-    };
-  };
-  const inPlan = tabs.filter((id) => picks[id] !== undefined || (id === "keturraciai" && tourPick !== null));
-  const includedChips = inPlan.map<ReservationType>((id) => id === "pirtis" ? (picks.pirtis?.eventId ? "session" : "private") : id);
   const selectionReady = tourPick === null
     ? bookable(plans)
     : Boolean(quadTour?.ok && (chosen(plans).length === 0 || bookable(plans)));
@@ -311,46 +274,22 @@ export function ReservationFlow({
     setPeople(next);
   };
 
-  const privateSauna = plans.pirtis?.mode === "private" ? plans.pirtis : null;
-  const privateStarts = privateSauna
-    ? sessionRows(data.sauna, day, [...planHours(plans.keturraciai), ...(quadTour?.hours ?? [])])
-      .find((row) => row.mode === "private" && row.programId === privateSauna.program.id)?.startHours ?? []
-    : [];
-  const quantities = planQuantities(plans, data, when, editPicks, editPeople);
-  if (tourPick && quadTour && quadTour.maxUnits > 0) {
-    quantities.keturraciai = [{
-      id: "tour",
-      label: "Keturračių kiekis",
-      value: tourPick.units,
-      min: quadTour.route.minUnits,
-      max: quadTour.maxUnits,
-      onChange: (units) => {
-        if (busy) return;
-        setStep(0);
-        setTourPick((current) => current ? { ...current, units } : current);
-      },
-    }];
+  /** Another activity starts its own booking: nothing carries over (ADR-0147). */
+  function startFresh() {
+    setPicks({});
+    setTourPick(null);
+    setPeople(1);
+    setDraftNights(1);
+    setStayDatePhase("idle");
+    setDayChosen(false);
+    setStep(0);
   }
-  const planDetails = {
-    lines,
-    total,
-    quantities,
-    saunaTime: privateSauna ? {
-      value: privateSauna.startHour,
-      starts: privateStarts,
-      onChange: (startHour: number) => {
-        if (busy || !privateStarts.includes(startHour)) return;
-        setStep(0);
-        setPicks((current) => current.pirtis ? { ...current, pirtis: { ...current.pirtis, startHour } } : current);
-      },
-    } : undefined,
-    busy,
-    onRemove: removeActivity,
-  };
 
-  function next(cash = payOnSite) {
+  const planDetails = { lines, total };
+
+  /** "Rezervuoti": the checkout dialog, where the visitor also picks card or cash. */
+  function next() {
     if (!selectionReady || busy) return;
-    setPayOnSite(cash);
     setStep(LAST);
   }
 
@@ -434,29 +373,37 @@ export function ReservationFlow({
     );
   }
 
-  const continueAction = { label: "Rezervuoti", disabled: !selectionReady || busy, onClick: () => next(false) };
-  const secondaryAction = { label: "Atsiskaitysiu vietoj grynais", disabled: !selectionReady || busy, onClick: () => next(true) };
+  // The button appears once there is something to book (ADR-0147); until then the summary says what to choose.
+  const continueAction = selectionReady ? { label: "Rezervuoti", disabled: busy, onClick: next } : undefined;
+  const emptyHint = typeChosen ? "Kai pasirinksi, čia matysi, ką rezervuoji, ir sumą." : "Pasirink, ką nori rezervuoti: pirties seansą, privačią pirtį, nakvynę ar kitą veiklą.";
   const photos = activityPhotos(tab, data);
+  // The CIONGO tab is a package inquiry (same panel as /keturraciu-nuoma): its price and request sit in the right panel instead
+  // of the day plan, and its request form must not sit inside this one, so the page wraps it in a plain block.
+  const ciongo = typeChosen && tab === "keturraciai" && !activity && !wake;
+  const Root = ciongo ? "div" : "form";
   return (
     <FormProvider {...form}>
-      <form onSubmit={(event) => {
+      <Root onSubmit={ciongo ? undefined : (event: FormEvent<HTMLElement>) => {
         event.preventDefault();
         next();
-      }} noValidate className={activity ? undefined : "px-gutter pt-10 pb-16 md:pt-14 md:pb-24"}>
+      }} noValidate={ciongo ? undefined : true} className={activity ? undefined : "px-gutter pt-10 pb-16 md:pt-14 md:pb-24"}>
         <div className={inline ? `grid ${activity === "keturraciai" ? "gap-4" : "gap-6"}` : "grid gap-10 lg:grid-cols-3 lg:gap-12"}>
           <div className={inline ? "min-w-0 space-y-5" : "min-w-0 space-y-8 lg:col-span-2"}>
-            {activity === "pirtis" || activity === "keturraciai" ? null : <div ref={selectionHeader} tabIndex={-1} className="scroll-mt-32 outline-none">{header}</div>}
-            <div className={activity ? "space-y-5" : "space-y-5 border border-line bg-foam p-4 sm:p-6"}>
+            {activity === "pirtis" || activity === "keturraciai" ? null : <div ref={selectionHeader} tabIndex={-1} className="scroll-mt-32 outline-none empty:hidden">{header}</div>}
+            {/* On /rezervacija the booking card is the page's booking panel: the header "Rezervuok" brings it into view and outlines it
+                instead of reloading the page (ADR-0147). On a service page the panel around the flow carries the id. */}
+            <div id={activity ? undefined : "rezervuoti"} tabIndex={activity ? undefined : -1}
+              className={activity ? "space-y-5" : `scroll-mt-32 space-y-5 border border-line bg-foam p-4 outline-none sm:p-6 ${BOOKING_FLASH_CLASS}`}>
             {activity ? null : <ReservationTypeChips
               types={chipTypes}
               active={activeChip}
-              included={includedChips}
               disabled={busy}
               details={wake ? null : <ActivityAbout id={tab} data={data} active={false} />}
               onChange={(type) => {
                 if (busy) return;
+                if (type !== activeChip) startFresh();
+                setTypeChosen(true);
                 if (type === "session" || type === "private") {
-                  if (type !== saunaMode) removeActivity("pirtis");
                   setSaunaMode(type);
                   setTab("pirtis");
                 } else {
@@ -472,14 +419,14 @@ export function ReservationFlow({
                 setStep(0);
               }}
             />}
-            {wake ? <WakeBookingChoices {...wakeBooking} /> : tab === "pirtis" ? <SaunaServiceBooking
+            {!typeChosen ? null : wake ? <WakeBookingChoices {...wakeBooking} /> : tab === "pirtis" ? <SaunaServiceBooking
               key={activity ? "service" : saunaMode}
               mode={activity ? undefined : saunaMode}
               initialMode={activity ? initialSaunaMode : undefined}
               initialVenueId={activity ? initialSaunaVenue : undefined}
               data={data.sauna}
               days={days}
-              date={dayChosen || (!activity && saunaMode === "session") ? date : null}
+              date={dayChosen ? date : null}
               plan={plans.pirtis}
               pick={picks.pirtis ?? defaultPick("pirtis", data)}
               people={people}
@@ -498,10 +445,15 @@ export function ReservationFlow({
               onPeople={editPeople}
               onRemove={() => removeActivity("pirtis")}
               onReserve={() => {
-                if (selectionReady) next(false);
+                if (selectionReady) next();
                 else (inline ? inlinePlan.current : selectionHeader.current)?.focus();
               }}
-            /> : tab === "keturraciai" ? <QuadServiceBooking
+            /> : tab === "keturraciai" && !activity ? (
+              // The same CIONGO package panel as /keturraciu-nuoma (owner): a package inquiry, apart from the day plan.
+              <CiongoPackageProvider>
+                <CiongoPackageBooking data={data} summaryTarget={ciongoSummary} />
+              </CiongoPackageProvider>
+            ) : tab === "keturraciai" ? <QuadServiceBooking
               data={data.quads}
               days={days}
               date={dayChosen ? date : null}
@@ -525,7 +477,9 @@ export function ReservationFlow({
                   return rest;
                 });
               }}
-            /> : inline && tab === "nakvyne" ? <StayServiceBooking
+            /> : (
+              // Cabins book the same way here as on /nakvyne: the type first, then the dates (ADR-0147).
+              <StayServiceBooking
               data={data.cabin}
               days={days}
               date={date}
@@ -536,65 +490,29 @@ export function ReservationFlow({
               onDate={selectStayDate}
               onPick={(nakvyne) => editPicks((current) => ({ ...current, nakvyne }))}
               onClear={() => removeActivity("nakvyne")}
-            /> : <>
-              {/* With the month calendar open and room to spare, the day's results sit beside it instead of below. */}
-              <div className="@container">
-                <div className="grid grid-cols-1 gap-8 has-[[data-view=calendar]]:@4xl:grid-cols-[3fr_2fr] has-[[data-view=calendar]]:@4xl:items-start">
-                  <WhenStep
-                    days={days}
-                    date={date}
-                    onDate={selectDate}
-                    dayDetails={dayDetails}
-                    compact={Boolean(activity)}
-                    stay={tab === "nakvyne" ? { phase: stayDatePhase, end: stayEnd, lastEnd: stayDates[MAX_STAY_NIGHTS], onSelect: selectStayDate } : undefined}
-                  />
-                  <ActivitiesStep
-                    data={data}
-                    when={when}
-                    tab={tab}
-                    sessionId={sessionId}
-                    onSessionSelectedFocus={activity ? () => inlinePlan.current?.focus() : undefined}
-                    onSessionDay={(key) => {
-                      const next = days.find((candidate) => dateKey(candidate) === key);
-                      if (next && !busy) {
-                        setTab("pirtis");
-                        selectDate(next);
-                      }
-                    }}
-                    picks={picks}
-                    plans={plans}
-                    stayNights={stayEnd ? stayNights : null}
-                    tourPick={tourPick}
-                    tourHours={quadTour?.hours ?? []}
-                    onTourPick={(next) => {
-                      if (busy) return;
-                      setStep(0);
-                      setTourPick(next);
-                      if (next) setPicks((current) => {
-                        const remaining = { ...current };
-                        delete remaining.keturraciai;
-                        return remaining;
-                      });
-                    }}
-                    onRemove={removeActivity}
-                    onPick={editPicks}
-                    onPeople={editPeople}
-                  />
-                </div>
-              </div>
-            </>}
+            />
+            )}
             </div>
           </div>
-          {wake ? (
-            <BookingPanel title="Užsakyti" label="WAKE užsakymas" photos={SERVICE_GALLERY.wake} photoLabel="WAKE nuotraukos" showOnMobile>
+          {!typeChosen ? (
+            // Nothing chosen yet: a neutral panel (no activity's terms or contact) that says what to do first.
+            <BookingPanel title="Rezervuoti" photos={photos} photoLabel="Vanduo Marse nuotraukos" showOnMobile>
+              <p className="text-xs text-copy">{emptyHint}</p>
+              <ServiceBookingHelp contact={MAIN_CONTACT} />
+            </BookingPanel>
+          ) : wake ? (
+            <BookingPanel title="Pirkti" label="WAKE pirkimas" photos={SERVICE_GALLERY.wake} photoLabel="WAKE nuotraukos" showOnMobile>
               <WakeBookingSummary product={wakeBooking.product} contact={ACADEMY_CONTACT} />
             </BookingPanel>
+          ) : ciongo ? (
+            <BookingPanel title="Rezervuoti" label="CIONGO paketo užklausa" photos={photos} photoLabel="CIONGO keturračių nuotraukos" showOnMobile>
+              <div ref={setCiongoSummary} />
+            </BookingPanel>
           ) : (
-            <PlanPanel ref={inline ? inlinePlan : undefined} activity={tab} photos={photos} inline={inline} continueAction={continueAction} secondaryAction={secondaryAction} {...planDetails} />
+            <PlanPanel ref={inline ? inlinePlan : undefined} activity={tab} photos={photos} inline={inline} continueAction={continueAction} emptyHint={inline ? undefined : emptyHint} {...planDetails} />
           )}
         </div>
-      </form>
-      {inline || wake ? null : <MobilePlanDock activity={tab} photos={photos} whenLabel={whenLabel} continueAction={continueAction} secondaryAction={secondaryAction} {...planDetails} />}
+      </Root>
       <ReservationAccountDialog
         open={step === LAST}
         onClose={() => { if (!busy) setStep(0); }}
@@ -616,6 +534,7 @@ export function ReservationFlow({
         onCheckingCode={onCheckingCode}
         payments={payments}
         payOnSite={payOnSite}
+        onPayOnSite={setPayOnSite}
         ready={ready}
         busy={busy}
         redirecting={redirecting}

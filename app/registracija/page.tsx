@@ -3,7 +3,7 @@ import { RegistrationPageContent, type RegistrationParams } from "@/components/r
 
 export const metadata: Metadata = {
   title: "Registracija",
-  description: "Užsiregistruok internetu — kontaktai, nuotrauka ir taisyklių sutikimas — ir darbuotojas kasoje iškart priskirs tau apyrankę.",
+  description: "Užsiregistruok internetu (kontaktai, nuotrauka ir taisyklių sutikimas), ir darbuotojas kasoje iškart priskirs tau apyrankę.",
   // A personal form with ?abonementas= variants: not for search results.
   alternates: { canonical: "/registracija" },
   robots: { index: false, follow: true },

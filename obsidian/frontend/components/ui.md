@@ -36,7 +36,7 @@ files are listed in the last column; re-running `shadcn add` would overwrite the
 | Sidebar | `components/ui/sidebar.tsx` | Provider, Sidebar, Menu*, Inset, Trigger | desktop breakpoint md → lg (`useIsMobile(1024)`); `SidebarMenuButton` centers its icon horizontally in icon-collapsed mode (`group-data-[collapsible=icon]:justify-center`) regardless of `size` — the `lg` variant zeroes padding there, which otherwise left the icon flush left with no `justify-center`; `SidebarMenuBadge` is vertically centred (`top-1/2 -translate-y-1/2`) on `size="lg"` rows |
 | Skeleton | `components/ui/skeleton.tsx` | — | — |
 | Sonner | `components/ui/sonner.tsx` | `Toaster` | — (admin passes `theme="light"`) |
-| Switch | `components/ui/switch.tsx` | `checked`, `onCheckedChange` | — |
+| Switch | `components/ui/switch.tsx` | `checked`, `onCheckedChange`, `size` (`sm` / `default` / `lg`) | local `lg` size (48×28 px track, 24 px thumb, 72×44 tap area) for public booking panels (CIONGO package panel); admin keeps `default` |
 | Checkbox | `components/ui/checkbox.tsx` | `checked` (`true`/`false`/`"indeterminate"`), `onCheckedChange`; 44 px tap area | `EventsView` bulk select |
 | Table | `components/ui/table.tsx` | table parts | Locally modified: container has `border`; `TableRow` stripes even rows (`even:bg-muted/60`), hover / expanded / selected use `bg-muted` |
 | Tabs | `components/ui/tabs.tsx` | Radix tabs | list height auto (was h-11); `bg-muted` on both variants |

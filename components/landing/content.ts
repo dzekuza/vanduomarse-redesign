@@ -99,7 +99,7 @@ export const SERVICES: Record<ServiceId, Service> = {
     ],
     priceNote: "Individualus pasiūlymas pagal jūsų progą.",
     contact: "Vanduo Marse",
-    cta: { href: "/sventes#rezervuoti", label: "Apskaičiuok šventės kainą" },
+    cta: { href: "/sventes#rezervuoti", label: "Skaičiuoti šventės kainą" },
   },
   cabins: {
     id: "cabins",
@@ -181,8 +181,8 @@ export interface ActivityCard {
 }
 
 export const ACTIVITY_CARDS: ActivityCard[] = [
-  { id: "sauna", categories: ["rest"], alt: SAUNA_COVER.alt, tag: "SUOMIŠKA SAUNA", num: "01 / ATSIKVĖPK", title: "PIRTIS MARSE.", note: ["Privati pirtis", "ir bendri seansai."] },
-  { id: "ciongo", categories: ["action"], alt: "Ciongo keturratis važiuoja miško trasa", tag: "VANDUO MARSE × CIONGO", num: "02 / IŠSITAŠKYK", title: "CIONGO KETURRAČIŲ NUOMA.", note: ["Po pasivažinėjimų –", "į pirtį atsigauti."] },
+  { id: "sauna", categories: ["rest"], alt: SAUNA_COVER.alt, tag: "MALKINĖ IR PANORAMINĖ PIRTIS", num: "01 / ATSIKVĖPK", title: "PIRTIS MARSE.", note: ["Privati pirtis", "ir bendri seansai."] },
+  { id: "ciongo", categories: ["action"], alt: "Ciongo keturratis važiuoja miško trasa", tag: "VANDUO MARSE × CIONGO", num: "02 / IŠSITAŠKYK", title: "CIONGO KETURRAČIŲ NUOMA.", note: ["Po pasivažinėjimų", "į pirtį atsigauti."] },
   { id: "party", categories: ["celebrate"], alt: "Kupolas ir šventės erdvė prie vandens", tag: "KUPOLAS · RESTORANAS · TERASA", num: "03 / ŠVĘSK", title: "ŠVENTĖS MARSE.", note: ["Vestuvės, gimtadieniai,", "įmonių renginiai."] },
   { id: "cabins", categories: ["rest"], alt: CABINS_COVER.alt, tag: "NAMELIAI PRIE VANDENS", num: "04 / PASILIK", title: "NAKVYNĖ MARSE.", note: ["Apsistokite jaukiuose", "nameliuose prie vandens."] },
   { id: "wake", categories: ["action"], alt: "Vandenlentės ir šuoliai Marso parke", tag: "WAKE PARKAS", num: "05 / VANDENLENČIŲ SPORTAS", title: "WAKEBOARD", note: ["Wake grupinės treniruotės", "kartu su Handle The Watter."] },
@@ -222,7 +222,7 @@ export const FAQ_ITEMS = [
 export const GALLERY_SLIDES = [
   { src: "/landing/aerial.webp", alt: "Vanduo Marse parkas iš drono: vandens telkinys, sala, nameliai ir kupolas", caption: "01 / VISAS PARKAS" },
   { src: "/landing/wake-dusk.webp", alt: "Vandenlentininkas šuolyje vakaro šviesoje", caption: "02 / VANDENLENTĖS" },
-  { ...SAUNA_COVER, caption: "03 / SUOMIŠKA PIRTIS" },
+  { ...SAUNA_COVER, caption: "03 / PANORAMINĖ PIRTIS" },
   { ...CABINS_COVER, caption: "04 / NAMELIAI" },
 ] as const;
 

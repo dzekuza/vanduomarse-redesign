@@ -66,7 +66,7 @@ export function CouponList({ coupons, emptyText, onOpen }: CouponListProps) {
                     </p>
                     <p className="truncate text-xs text-muted-foreground">{c.buyer.email}</p>
                   </TableCell>
-                  <TableCell className="hidden font-mono tracking-wide lg:table-cell">{c.code ? formatCode(c.code) : "—"}</TableCell>
+                  <TableCell className="hidden font-mono tracking-wide lg:table-cell">{c.code ? formatCode(c.code) : "-"}</TableCell>
                   <TableCell className="text-right tabular-nums">
                     {partlyUsed ? `${formatEuro(c.balance)} iš ${formatEuro(c.faceValue)}` : formatEuro(c.faceValue)}
                   </TableCell>

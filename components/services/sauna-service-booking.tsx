@@ -1,7 +1,8 @@
 "use client";
 
 import { SquaresFourIcon } from "@phosphor-icons/react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import { ChoiceStep } from "@/components/booking/choice-step";
 import { CompactStepper } from "@/components/booking/stepper";
 import { FilterChip } from "@/components/events/filter-chip";
 import { SaunaSessionDialog } from "@/components/reservation/sauna-session-dialog";
@@ -17,7 +18,7 @@ import { StartTimePicker } from "@/components/reservation/start-time-picker";
 import { SaunaServiceHourly, SaunaServicePeople } from "./sauna-service-hourly";
 import { SaunaServicePrivateOptions, saunaServiceVenues } from "./sauna-service-options";
 import { SaunaServiceSessions } from "./sauna-service-sessions";
-import { saunaSessionDayDetails } from "./sauna-session-day-details";
+import { SessionSeatsKey, saunaSessionDayDetails } from "./sauna-session-day-details";
 
 interface SaunaServiceBookingProps {
   data: SaunaPageData;
@@ -48,15 +49,17 @@ type Mode = SaunaMode;
 export const saunaHasSessions = (data: SaunaPageData) => data.events.length > 0 || data.programs.some((program) => program.active && program.kind === "session");
 
 const TYPES: { id: Mode; title: string }[] = [
-  { id: "private", title: "Privati pirtis" },
   { id: "session", title: "Pirties seansas" },
+  { id: "private", title: "Privati pirtis" },
 ];
 
 /** Type, date and time lead into the existing reservation plan. */
 export function SaunaServiceBooking({
   data, days, date, plan, pick, people, busy, sessionId, onDate, onPick, onPeople, onRemove, onReserve, mode: lockedMode, initialMode, initialVenueId,
 }: SaunaServiceBookingProps) {
-  const [ownMode, setMode] = useState<Mode | null>(() => sessionId ? "session" : initialMode ?? null);
+  const [ownMode, setMode] = useState<Mode | null>(() =>
+    // "Pirties seansas" comes first and is chosen at once when sessions run, so the calendar with free places shows straight away (owner).
+    sessionId ? "session" : initialMode ?? (saunaHasSessions(data) ? "session" : null));
   const mode = lockedMode ?? ownMode;
   const [venueId, setVenueId] = useState<string | undefined>(initialVenueId);
   /** Length and pirtininkas asked before a time is chosen; once a time is picked they live in `pick`. */
@@ -80,17 +83,6 @@ export function SaunaServiceBooking({
     onPick({ ...pick, masterId: next });
   }
   const canPickDate = mode === "session" || (mode === "private" && Boolean(venue?.hasPrices));
-  // A step tapped before its turn shows a red hint under the step still missing (type first, then the sauna).
-  const missing: "type" | "sauna" | null = mode === null ? "type" : mode === "private" && !venue ? "sauna" : null;
-  const [nudge, setNudge] = useState<"type" | "sauna" | null>(null);
-  const hint = nudge && nudge === missing ? nudge : null;
-  function remind() {
-    if (!missing) return;
-    setNudge(missing);
-    // After the red hint has rendered (a scroll in the same frame gets cut short); the page's CSS scroll-behavior animates it.
-    const step = missing;
-    window.setTimeout(() => document.getElementById(`sauna-step-${step}`)?.scrollIntoView({ block: "center" }), 50);
-  }
   /** A private booking is by the hour: one row holding the day's free starts; length and pirtininkas follow the start. */
   const hourlyRow = (day: string): SessionRow[] => {
     if (!sauna) return [];
@@ -109,7 +101,7 @@ export function SaunaServiceBooking({
     for (const next of days) {
       const key = dateKey(next);
       if (key <= selectedDay || !eventDays.has(key)) continue;
-      const starts = rowsFor(key).filter((row) => !row.blocked).map((row) => row.time.split("–")[0]);
+      const starts = rowsFor(key).filter((row) => !row.blocked).map((row) => row.time.split("-")[0]);
       if (starts.length === 0) continue;
       nextSessionDay = { date: next, starts: [...new Set(starts)] };
       break;
@@ -150,43 +142,48 @@ export function SaunaServiceBooking({
 
   return (
     <div className="space-y-5">
-      {lockedMode ? null : <fieldset id="sauna-step-type" disabled={busy}>
-        <legend className="mb-3 flex items-center gap-2 text-sm font-bold"><SquaresFourIcon size={18} aria-hidden /> Tipas</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {TYPES.filter(({ id }) => id === "private" || hasSessions).map(({ id, title }) => (
-            <FilterChip key={id} active={mode === id} onClick={() => {
-              if (mode === id) return;
-              setMode(id);
-              onRemove();
-            }} className="min-w-0 justify-center px-2 py-2 text-center font-bold">
-              {title}
-            </FilterChip>
-          ))}
-        </div>
-        {hint === "type" ? <p role="alert" className="mt-2 text-xs font-bold text-rust-ink">Pirmiausia pasirinkite tipą: privati pirtis ar pirties seansas.</p> : null}
-      </fieldset>}
-      {mode !== "session" && venues.length > 0 ? (
-        <div id="sauna-step-sauna" className="space-y-2">
-          <StepLock locked={!busy && mode === null} label="Pirmiausia pasirinkite tipą" onTry={remind}>
-            <SaunaServicePrivateOptions venues={venues} venueId={venueId} disabled={busy || mode === null}
-              onVenue={(id) => {
-                if (id === venueId) return;
-                setVenueId(id);
+      {/* One step at a time: the next step only appears when the one before is answered, so nothing can be tapped too early. */}
+      {lockedMode ? null : (
+        <ChoiceStep
+          id="sauna-step-type"
+          disabled={busy}
+          legend={<><SquaresFourIcon size={18} aria-hidden /> Tipas</>}
+          gridClassName="grid grid-cols-2 gap-2"
+          items={TYPES.filter(({ id }) => id === "private" || hasSessions).map(({ id, title }) => ({
+            key: id,
+            node: (
+              <FilterChip active={mode === id} onClick={() => {
+                if (mode === id) return;
+                setMode(id);
                 onRemove();
-              }}
-            />
-          </StepLock>
-          {hint === "sauna" ? <p role="alert" className="text-xs font-bold text-rust-ink">Pirmiausia pasirinkite pirtį: lietuvišką malkinę ar panoraminę elektrinę.</p> : null}
-        </div>
+              }} className="w-full min-w-0 justify-center px-2 py-2 text-center font-bold">
+                {title}
+              </FilterChip>
+            ),
+          }))}
+        >
+          {/* Nothing below shows until a type is picked: say so, so the panel doesn't look broken. */}
+          {mode === null ? <p className="mt-3 text-xs text-copy">Pirmiausia pasirink apsilankymo tipą, tada galėsi rinktis pirtį ir datą.</p> : null}
+        </ChoiceStep>
+      )}
+      {mode === "private" && venues.length > 0 ? (
+        <SaunaServicePrivateOptions venues={venues} venueId={venueId} disabled={busy}
+          onVenue={(id) => {
+            if (id === venueId) return;
+            setVenueId(id);
+            onRemove();
+          }}
+        />
       ) : null}
       {mode === "private" && sauna?.rates && venue?.hasPrices ? (
         <SaunaServiceHourly sauna={sauna} masters={data.masters} day={date ? dateKey(date) : null} hours={wantedHours} onHours={setHours}
           masterId={masterId} onMaster={setMaster} disabled={busy} />
       ) : null}
-      {/* Always open (no "Pasirink datą" step), and only the month calendar: the panel already has enough choices (owner). */}
-      <StepLock locked={!busy && !canPickDate} label={missing === "sauna" ? "Pirmiausia pasirinkite pirtį" : "Pirmiausia pasirinkite tipą"} onTry={remind}>
-        <BookingDatePicker wide={false} calendarOnly disabled={busy || !canPickDate} days={days} selected={canPickDate ? date : null} dayDetails={dayDetails} onSelect={chooseDate} />
-      </StepLock>
+      {/* Only the month calendar, once the type (and for private hire the sauna) is chosen. */}
+      {canPickDate ? (
+        <BookingDatePicker wide={false} calendarOnly disabled={busy} days={days} selected={date} dayDetails={dayDetails} onSelect={chooseDate}
+          footer={mode === "session" ? <SessionSeatsKey /> : undefined} />
+      ) : null}
       {mode === "session" && date ? (
         <SaunaServiceSessions rows={rows} selectedKey={selectedRow?.key} busy={busy} onSelect={(row) => selectSession(row, 1)}
           upcoming={nextSessionDay && {
@@ -252,15 +249,3 @@ export function SaunaServiceBooking({
   );
 }
 
-/**
- * A step that can't be used yet: an invisible button over it catches the tap (disabled controls swallow clicks) and asks
- * for the missing earlier step instead of doing nothing.
- */
-function StepLock({ locked, label, onTry, children }: { locked: boolean; label: string; onTry: () => void; children: ReactNode }) {
-  return (
-    <div className="relative">
-      {children}
-      {locked ? <button type="button" aria-label={label} onClick={onTry} className="absolute inset-0 z-10 cursor-not-allowed" /> : null}
-    </div>
-  );
-}

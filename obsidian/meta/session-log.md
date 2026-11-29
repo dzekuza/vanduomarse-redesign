@@ -1,3 +1,200 @@
+## 2026-11-29: Coupon cards without radio mark
+
+- **Changed:** `OptionCard` has no radio/check mark; the dark fill alone marks the choice.
+- **Status:** browser-checked on /kuponai. Uncommitted.
+
+## 2026-11-29: Coupon order panel light
+
+- **Changed:** `OrderForm` panel `bg-foam`.
+- **Status:** browser-checked. Uncommitted.
+
+## 2026-11-29: Event details popup
+
+- **Changed:** /renginiai cards open `EventDetailsDialog` when tapped (not on the button); `ParkEvent` carries `endTime` and `host`.
+- **Status:** tsc, eslint; browser-checked. Uncommitted.
+
+## 2026-11-29: Header "Rezervacija", dark events CTA
+
+- **Changed:** the header CTA label is "Rezervacija" with a tighter arrow gap (`gap-3`); the /renginiai panel's "Skaičiuoti šventės kainą" is the dark CTA.
+- **Status:** browser-checked at 360, 375 and 1280 px. Uncommitted.
+
+## 2026-11-29: No long dashes, wake SEO, cabin calendar, preselects
+
+- **Changed:**
+  - Long dashes are removed from all site text: sentences were rewritten and ranges use "-" (ADR-0149, migration `20261129120000_no_long_dashes.sql`).
+  - Wake page SEO copy and FAQ ("Sportininkus traukia rato sistema").
+  - Cabin calendar: house counts, "Atvyk." / "Išvyk.", hover stay price via `stayPrice`, date boxes, counts on departure days.
+  - Cabin tiles in one row with "asm."
+  - Preselected first type on /pirtis, /nakvyne and /vandenlentes (season pass first; one offer needs no second step).
+  - Discount fields always open; /registracija title and full-width intro like Black Friday.
+  - Session card: "Apie seansą" left, stepper right.
+  - Bed note: "Svarbu:" at 10 px (`text-fine`).
+- **Status:** tsc, eslint, 309 tests; browser-checked. Uncommitted; the migration is not applied.
+- **Next:** the owner runs the migration; commit when asked.
+
+## 2026-11-29 — Session calendar key
+
+- **Changed:** `SessionSeatsKey` explains "17:00", "10/20" and "0/20" under the session calendars (booking panel and Tvarkaraštis). Each count also gets a thin green `SeatsMeter` bar (share of free seats). The cells then switched to "Liko N" / "Pilna", and finally to a person icon with the free places / "Pilna" (owner). The key explains "17:00" and the icon.
+- **Status:** tsc, eslint; browser-checked. Uncommitted.
+
+## 2026-11-29 — Sauna first step: hint line only
+
+- **Changed:** a stronger first step was tried, with a new heading, hints, and a radio circle with a tick. The owner chose "back to before": "Tipas" with plain tiles. The only addition kept is the "Pirmiausia pasirink apsilankymo tipą…" line until a pick.
+- **Status:** tsc, eslint; browser-checked. Uncommitted.
+
+## 2026-11-29 — No words cut in half in booking tiles
+
+- **Changed:** container-query columns so no tile word breaks.
+  - Sauna "Pirtis" and wake "Tipas" stack below `@2xs`; "Panoraminė" and "abonementas" broke in the 1024 px panel.
+  - Cabin "Tipas" stacks below `@sm`; three in a row cut "asmenims" at 375 and 1024 px.
+  - The rule is added to `design-system.md`.
+- **Status:** tsc, eslint; every booking panel measured at 375 / 768 / 1024 / 1280 px with no cut words. Uncommitted.
+
+## 2026-11-28 — Booking steps stop folding (ADR-0148)
+
+- **Changed:**
+  - `ChoiceStep` shows every option with the chosen one highlighted (owner): no fold, no "Keisti", and a pick moves neither focus nor the page.
+  - The fold props and the CIONGO pick counters are removed.
+  - "Ką rezervuoji?" shows all types, with the info button at the end of the row.
+  - Sauna "Trukmė" has one column per length, so three lengths fill the width, and a no-break space before "€".
+- **Status:** tsc, eslint, 309 tests; browser-checked at 375 and 1280 px. Uncommitted.
+
+## 2026-11-28 — Header "Rezervuok" back to /rezervacija
+
+- **Changed:** the header CTA links to `/rezervacija` on every page again (owner). Only on /rezervacija does it scroll to and outline the booking card. ADR-0147 is updated.
+- **Status:** tsc, eslint; browser-checked. Uncommitted.
+
+## 2026-11-28 — Header "Rezervuok" visible on desktop
+
+- **Changed:** `scrollToBooking` also outlines the panel (`data-flash`, `BOOKING_FLASH_CLASS` in the new `components/services/booking-flash.ts`) and focuses its heading. /rezervacija's booking card is `#rezervuoti`, so the header button stays on the page and keeps the choice.
+- **Status:** tsc, eslint, 309 tests; browser-checked at 1280 and 375 px. Uncommitted.
+
+## 2026-11-28 — Bed note as a plain note
+
+- **Changed:** `BedNotice` without its frame and fill: a small icon, small grey text (it read as a choice tile). Its repeated last sentence ("Nė viename namelyje lovų atskirti negalima.") was dropped from `BED_NOTICE.detail`.
+- **Status:** tsc; browser-checked at 375 px. Uncommitted.
+
+## 2026-11-28 — Booking UX Phase 4: events and celebrations
+
+- **Changed:**
+  - "Šventės skaičiuoklė" as the one name; "Skaičiuoti šventės kainą" → `/sventes#rezervuoti` everywhere.
+  - Cabin hint (`calculatorStay`) in the celebration calculator.
+  - The /sventes calendar hands a day to the calculator (`CelebrationDateProvider`).
+  - Celebration ↔ CIONGO cross-links that skip hidden pages; "Siųsti kitą užklausą".
+- **Status:** tsc, eslint, 309 tests; browser-checked at 1280 / 375 px. Uncommitted.
+- **Next:** the owner reviews and commits; open owner decisions in audit section F (WAKE pass price, `/keturraciai`, coupons at checkout, the academy contact, the CIONGO date rule).
+
+## 2026-11-28 — Booking UX Phase 3: words and contacts
+
+- **Changed:**
+  - Home sauna names, "Pirties seansas" and no doubled sauna title.
+  - Dates "lapkričio 29 d." / "Lapkričio 29 d." (`dateLineLabel`) with en-dash time ranges.
+  - "žm." counts; "tu" across the visitor flows (~50 strings).
+  - Rezervuoti / Pirkti / Siųsti užklausą vocabulary (wake "Pirkti", pass-first note, account tabs, "Mano rezervacijos").
+  - `bookingHelpFor` on the summary, done and payment screens; review-held payments not called "patvirtinta"; `formatEuro` amounts; "Bazinė kaina" only before a date.
+- **Status:** tsc, eslint, 309 tests; browser-checked at 1280 px. Uncommitted.
+- **Next:** Phase 4 (events and celebrations), the owner decisions in audit section F, and the academy contact.
+
+## 2026-11-28 — Booking UX Phase 2: same controls everywhere
+
+- **Changed:**
+  - "Žmonių" stepper replaces the sauna and calculator sliders and labels the session counter.
+  - Cabins: month calendar only (`BookingDatePicker` with `range`), "Laisva / Pilna" marks, bed note after the type, and the same `StayServiceBooking` on /rezervacija.
+  - Sessions grey out days without a session.
+  - Step names: "Ką rezervuoji?" on /rezervacija, then "Tipas" for every activity.
+  - Request form: focuses the name, no duplicate total.
+  - Removed the old dates-first chain (8 files) and `stayDayDetails`.
+- **Status:** tsc, eslint, 309 tests; browser-checked at 375 / 1280 px. Uncommitted.
+- **Next:** Phase 3 (wording and contacts), Phase 4 (events and celebrations), and the owner decisions in audit section F.
+
+## 2026-11-28 — Booking UX Phase 1 (ADR-0147)
+
+- **Changed:**
+  - **Flow:** /rezervacija books one thing per visit (nothing chosen at the start, `startFresh` on a type change, no dots, no "Dienos planas").
+  - **Summary:** one panel (`PlanPanel` + new `BookingSummaryLines`, shared with CIONGO) with "Iš viso, su PVM", one "Rezervuoti" button, a per-service contact, and no phone dock.
+  - **Checkout:** "03 / Mokėjimas" choice, `formatEuro` on the pay button, "Apmokėjus rezervacija patvirtinama iš karto.".
+  - **/nakvyne:** count stepper.
+  - **Navigation:** the header "Rezervuok" scrolls to the page's own panel; celebration pages get their own preset calculator; schedule buttons scroll; quad tour events register in place.
+  - **Removed:** `MobilePlanDock`, `PlanLines`, `plan-quantities`.
+- **Status:** tsc, eslint, 309 tests; browser-checked at 1280 / 375 px. Payment choice checked with payments switched on temporarily (restored). Uncommitted.
+- **Next:** the owner reviews; then Phase 2 (same controls) and the owner decisions in audit section F (WAKE pass price, `/keturraciai`, coupons at checkout, hidden-page links).
+
+## 2026-11-28 — Booking UX audit; one booking per visit (ADR-0147)
+
+- **Done:** browser walkthrough of every booking path (1280 / 375 px); findings and a phased plan in `obsidian/frontend/ux-audit-2026-11-28.md`. Owner decisions recorded as ADR-0147: no combined day plan on /rezervacija, booking buttons act in place.
+- **Pending:** merge the two read-only code reviews (entry points / CTAs; checkout and side flows) into the audit; then Phase 1 on the owner's go-ahead. No code changed.
+
+## 2026-11-28 — /rezervacija quads tab = the CIONGO package panel
+
+- **Changed:** `ReservationFlow` renders `CiongoPackageBooking` (data prop, "Paketas" label) on the quads tab instead of `QuadServiceBooking`; `useOptionalLiveData` added.
+- **Status:** tsc, eslint; browser-checked at 1280 and 375 px. Uncommitted.
+- **Follow-up (same day):** the package summary and request moved into the right-hand panel via a portal (`summaryTarget`), replacing the empty "0 €" day plan; the bottom dock is hidden and the flow root is a `div` on this tab (no nested forms).
+
+## 2026-11-28 — Fold-and-"Keisti" steps on every booking panel (ADR-0146)
+
+- **Changed:** new `ChoiceStep`; used in CIONGO (Tipas, Pirtis), sauna (Tipas, Pirtis, Trukmė, Pirtininkas), cabins (Tipas), /rezervacija stay (Paslauga), wake (Paslauga, options). Later steps hidden until the earlier choice; sauna `StepLock` and red hints removed.
+- **Status:** tsc, eslint, 309 tests; browser-checked at 375 px on all five pages. Wake options untested (no local offers). Uncommitted.
+
+## 2026-11-28 — Shorter 2-day notice
+
+- **Changed:** calendar note in `CiongoPackageBooking` and the `quad_lead_days` error in `app/actions/quads.ts`: "…bent prieš 2 dienas, kad spėtume susiruošti."
+- **Status:** tsc; browser-checked. Uncommitted.
+
+## 2026-11-28 — CIONGO package tiles fold into the choice (ADR-0146)
+
+- **Changed:** `CiongoPackageBooking`: after a pick only the chosen tile shows, with a "Keisti" toggle; this replaces the scroll to `#ciongo-step-group`; focus is kept on the chosen tile; "Tipas" scrolls back into view if needed.
+- **Status:** tsc, eslint; browser-checked at 375 and 1280 px. Uncommitted.
+
+## 2026-11-28 — CIONGO info popup = the Paketai card
+
+- **Changed:** new `CiongoPackageCard` shared by the "Paketai" section and `CiongoPackageDialog`; the popup's "Rinktis" picks after close; `CiongoProgram.divided` removed.
+- **Status:** tsc, eslint; browser-checked at 1280 and 375 px. Uncommitted.
+
+## 2026-11-28 — CIONGO package pick moves on to the next step
+
+- **Changed:** `choosePackage` in `CiongoPackageBooking` scrolls to `#ciongo-step-group` after a tile pick when that step is out of view.
+- **Status:** tsc, eslint; browser-checked at 375 and 1280 px. Uncommitted.
+
+## 2026-11-28 — One "Tipas" icon site-wide
+
+- **Changed:** quads package panel and cabin panel "Tipas" use `SquaresFourIcon` like /pirtis; rule noted in `design-system.md`.
+- **Status:** tsc, eslint; browser-checked on /pirtis, /keturraciu-nuoma, /nakvyne. Uncommitted.
+
+## 2026-11-28 — CIONGO package tiles: info icon on the title line
+
+- **Changed:** only the title is padded for the info button; summary and price run full width; button nudged up to centre on the title.
+- **Status:** tsc; browser-checked at 768 px. Uncommitted.
+
+## 2026-11-28 — CIONGO package tiles: text top, price bottom
+
+- **Changed:** package tiles in `CiongoPackageBooking` top-align title and summary and pin the price to the bottom.
+- **Status:** tsc; browser-checked at 375 / 768 / 1280 px. Uncommitted.
+
+## 2026-11-28 — Bigger switch in the CIONGO package panel
+
+- **Changed:** `Switch` gets a local `lg` size; the package panel's switches use it.
+- **Status:** tsc; browser-checked at 375 px. Uncommitted.
+
+## 2026-11-28 — CIONGO packages: open calendar, separate overnight count
+
+- **Changed:** `CiongoPackageBooking` uses `BookingDatePicker` (calendar only) instead of `DateField`; "Nakvos žmonių" stepper + `CiongoChoice.overnightPeople` price the cabins for who stays.
+- **Status:** tsc, eslint, 309 tests; browser-checked at 375 px. Uncommitted.
+
+## 2026-11-28 — CIONGO packages: separate sauna guest count
+
+- **Changed:** `CiongoChoice.saunaPeople` + `ciongoSaunaPeopleRange`; the panel has a "Pirtyje žmonių" stepper under the sauna tiles, and the group / quads steppers moved above the sauna. The sauna price follows who goes in.
+- **Status:** tsc, eslint, 308 tests; browser-checked at 375 px. Uncommitted.
+
+## 2026-11-28 — /pirtis H1: "Pirties nuoma Kaune ir pirties seansai su pirtininku"
+
+- **Changed:** pirtis `title` and `metaTitle` in `service-content.ts` ("Kaune" chosen by the owner over "prie Kauno"; the meta description and lead still say 20 min from Kaunas).
+- **Status:** tsc; browser-checked H1 and titles. Uncommitted.
+
+## 2026-11-28 — Tvarkaraštis on phones: icon + 1 / 0 back, smaller numbers, corner dot
+
+- **Changed:** `PrivateDayIndicator` back to icon + 1 / 0 in narrow cells (owner). `DayCell` (fluid, not compact) on phones: day number `text-item`, today dot `right-0.5 top-0.5 size-1`; `sm` and up unchanged.
+- **Status:** tsc; browser-checked at 375 px. Uncommitted.
+
 ## 2026-11-28 — Tvarkaraštis on phones matches the booking panel calendar
 
 - **Changed:** `PrivateDayIndicator` shows the panel's single "Laisva" / "Pilna" (`bookingDayAvailability`) in cells under 56 px instead of icon + 1 / 0; wider cells keep the per-sauna rows.

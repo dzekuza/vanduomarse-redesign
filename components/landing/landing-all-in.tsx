@@ -23,11 +23,11 @@ export function LandingAllIn() {
             <span className="text-dust">ORBITOJE.</span>
           </h2>
           <p className="mt-7 mb-3 max-w-102 text-xs leading-loose">
-            Jums nereikia derinti kelių skirtingų vietų – pasakykite, ką švenčiate, o mes pateiksime Jums
+            Jums nereikia derinti kelių skirtingų vietų: pasakykite, ką švenčiate, o mes pateiksime Jums
             paruoštą planą.
           </p>
           <Link prefetch={false} href="/sventes#rezervuoti" className={textCtaClass()}>
-            Gauti pasiūlymą
+            Skaičiuoti šventės kainą
             <TextCtaArrow />
           </Link>
         </Reveal>

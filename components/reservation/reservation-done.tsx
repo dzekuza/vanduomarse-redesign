@@ -1,4 +1,6 @@
-import { telHref, MAIN_CONTACT } from "@/lib/contacts";
+import Link from "next/link";
+import { bookingHelpFor, telHref } from "@/lib/contacts";
+import { formatEuro } from "@/lib/coupons";
 import type { PlanLine } from "@/lib/reservation";
 import type { Outcome } from "./submit-reservation";
 
@@ -18,6 +20,8 @@ export function ReservationDone({ compact, lines, outcome, payOnSite, busy, onRe
   const { sent, error } = outcome;
   const pending = lines.some((l) => !sent[l.id]);
   const pad = compact ? "px-4" : "px-6";
+  // The same contact as the booking summary showed (one booking per visit, ADR-0147).
+  const help = bookingHelpFor(lines[0]?.id ?? "kita");
   return (
     <div className="border border-line bg-foam/15 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-97 motion-safe:duration-300 motion-safe:ease-out-strong">
       <div className={`border-b border-dashed border-ink ${pad} py-4`}>
@@ -34,17 +38,17 @@ export function ReservationDone({ compact, lines, outcome, payOnSite, busy, onRe
             </span>
             <span className="shrink-0 text-right">
               <span className="block font-display text-figure font-bold text-rust-ink">{sent[l.id]?.reference ?? "-"}</span>
-              <span className="block text-sm">{sent[l.id]?.total ?? l.price} €</span>
+              <span className="block text-sm">{formatEuro(sent[l.id]?.total ?? l.price)}</span>
             </span>
           </li>
         ))}
       </ul>
       <p className={`border-t border-dashed border-ink ${pad} py-4 text-sm text-copy`}>
         {pending
-          ? `Išsiųstos užklausos jau pas mus, pakartojus jos nesiunčiamos antrą kartą. Reikia pagalbos? Skambink ${MAIN_CONTACT.phone}.`
+          ? `Kas jau išsiųsta, pas mus: pakartojus antrą kartą nesiunčiama. Reikia pagalbos? Skambink ${help.phone}.`
           : payOnSite
             ? "Rezervacija patvirtinta, vietos užtikrintos. Atsiskaitysi vietoje grynais."
-            : "Užklausas gavome. Patvirtinsime telefonu arba el. paštu; kol kas vietos dar nėra garantuotos ir mokėti nereikia."}
+            : "Rezervacijos užklausą gavome. Patvirtinsime telefonu arba el. paštu; kol kas vieta dar negarantuota ir mokėti nereikia."}
       </p>
       <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-ink ${pad} py-3`}>
         {pending ? (
@@ -52,13 +56,20 @@ export function ReservationDone({ compact, lines, outcome, payOnSite, busy, onRe
             {busy ? "Siunčiama..." : "Bandyti dar kartą"}
           </button>
         ) : (
-          <a href={telHref(MAIN_CONTACT.phone)} className="inline-flex min-h-11 items-center border-b border-current text-sm font-bold">
-            Skambinti: {MAIN_CONTACT.phone}
+          <a href={telHref(help.phone)} className="inline-flex min-h-11 items-center border-b border-current text-sm font-bold">
+            Skambinti: {help.phone}
           </a>
         )}
-        <button type="button" onClick={onReset} className="inline-flex min-h-11 items-center text-sm font-normal text-ink/70 underline underline-offset-4 hover:text-rust">
-          Rezervuoti iš naujo
-        </button>
+        <span className="flex flex-wrap items-center gap-x-4">
+          {pending ? null : (
+            <Link prefetch={false} href="/paskyra" className="inline-flex min-h-11 items-center text-sm font-normal underline underline-offset-4 hover:text-rust">
+              Mano rezervacijos
+            </Link>
+          )}
+          <button type="button" onClick={onReset} className="inline-flex min-h-11 items-center text-sm font-normal text-ink/70 underline underline-offset-4 hover:text-rust">
+            Rezervuoti iš naujo
+          </button>
+        </span>
       </div>
     </div>
   );

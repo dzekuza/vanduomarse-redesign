@@ -21,11 +21,23 @@ export const ScheduleRequestContext = createContext<{ request: ScheduleRequest |
   requestVenue: () => {},
 });
 
-/** Brings the booking panel into view (its `scroll-mt` keeps it clear of the fixed header). Reliable on every tap, unlike a repeated `#rezervuoti` link. */
+/**
+ * Brings the booking panel (`#rezervuoti`) into view, reliably on every tap, unlike a repeated `#rezervuoti` link. Its
+ * `scroll-mt` keeps it clear of the fixed header. It always shows something: on desktop the sticky panel is usually already
+ * on screen, so the panel also gets a brief coral outline and keyboard focus moves into it (its `[data-booking-focus]`
+ * heading, or the panel itself).
+ */
 export function scrollToBooking() {
   // Waits for the booking form to reopen on the pick (a scroll in the same frame as that re-render gets cut short). No
   // explicit behavior: the page's CSS `scroll-behavior` animates it, and turns it off for reduced motion.
-  window.setTimeout(() => document.getElementById("rezervuoti")?.scrollIntoView({ block: "start" }), 50);
+  window.setTimeout(() => {
+    const panel = document.getElementById("rezervuoti");
+    if (!panel) return;
+    panel.scrollIntoView({ block: "start" });
+    (panel.querySelector<HTMLElement>("[data-booking-focus]") ?? panel).focus({ preventScroll: true });
+    panel.dataset.flash = "true";
+    window.setTimeout(() => { delete panel.dataset.flash; }, 1500);
+  }, 50);
 }
 
 /** Lets the schedule hand a picked private-hire day to the booking form. */

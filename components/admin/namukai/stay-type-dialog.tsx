@@ -126,7 +126,7 @@ export function StayTypeDialog({ kind, stayType, onOpenChange }: StayTypeDialogP
               )}
             />
             <p id="st-until-hint" className="text-xs text-muted-foreground">
-              Svetainėje šią dieną ir vėliau nakvoti negalima; išvykti šią dieną galima. Pvz. gegužės 1 d.: paskutinė naktis – balandžio 30. Darbuotojai rezervuoti gali visada.
+              Svetainėje šią dieną ir vėliau nakvoti negalima; išvykti šią dieną galima. Pvz. gegužės 1 d.: paskutinė naktis balandžio 30. Darbuotojai rezervuoti gali visada.
             </p>
           </div>
           {err.maxGuests || err.units ? <p className="text-xs text-destructive">{err.maxGuests?.message ?? err.units?.message}</p> : null}

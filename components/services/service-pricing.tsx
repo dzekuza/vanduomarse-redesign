@@ -59,7 +59,7 @@ export function ServicePricing({ slug, sauna, quads, stayTypes }: { slug: Servic
         </ul>
       ) : hire ? null : (
         <p className="text-sm text-copy">{slug === "restoranas" ? "Dienos meniu ir kainas sužinosi susisiekęs su restoranu. Renginių meniu parengiame pagal svečių skaičių ir progą."
-          : slug === "vandenlentes" ? "Dėl aktualių plaukimų, treniruočių ir įrangos kainų susisiek su Marso Akademija."
+          : slug === "vandenlentes" ? "Plaukimus ir abonementus gali pirkti šio puslapio skiltyje „Pirkti“. Dėl treniruočių ir įrangos kainų susisiek su Marso Akademija."
             : "Dėl privačios nuomos kainų susisiek su Pirtis Marse komanda."}</p>
       )}
       {slug === "pirtis" ? <p className="text-xs text-copy">Suplanuotų seansų kainos ir laisvos vietos nurodytos tvarkaraštyje.</p> : null}

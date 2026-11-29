@@ -176,6 +176,9 @@
 
   /* Labels and kickers only (11 px). Anything a visitor reads as a sentence uses text-xs or larger. */
   --text-micro: 0.6875rem;
+  /* 10 px fine print (the cabin bed note): one step under `text-micro`, normal tracking. */
+  --text-fine: 0.625rem;
+  --text-fine--line-height: 1.6;
   --text-micro--line-height: 1.7;
   --text-micro--letter-spacing: 0.07em;
   --text-calendar-status: clamp(0.5rem, 31cqi, 0.625rem);
