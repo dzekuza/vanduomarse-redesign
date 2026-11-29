@@ -28,7 +28,7 @@ const eventInput = z.object({
   calendarPrivate: z.boolean().optional(),
   programId: z.string().regex(/^[a-z0-9-]+$/).max(60).optional(),
   saunaMasterId: z.string().min(1).max(60).optional(),
-  /** A sauna session's saunas (ADR-0144); the database checks they exist and fills them from `place` when empty. */
+  /** A sauna session's saunas (ADR-0151); the database checks they exist and fills them from `place` when empty. */
   saunaIds: z.array(z.string().regex(/^[a-z0-9-]+$/).max(60)).max(20).optional(),
   spaceId: z.string().regex(/^[a-z0-9-]+$/).max(60).optional(),
 })
@@ -79,7 +79,7 @@ export async function deleteEvent(id: string): Promise<ActionResult> {
   if (!ctx.ok) return ctx.error;
   if (!z.uuid().safeParse(id).success) return fail("Netinkamos reikšmės.", "invalid");
   const { error } = await ctx.supabase.from("events").delete().eq("id", id);
-  if (error?.code === "23503") return fail("Renginiui jau parduota bilietų – jį galima tik paslėpti.", "in_use");
+  if (error?.code === "23503") return fail("Renginiui jau parduota bilietų, todėl jį galima tik paslėpti.", "in_use");
   return error ? dbError(error) : done(null);
 }
 

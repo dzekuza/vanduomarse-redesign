@@ -7,7 +7,7 @@ import {
 } from "@/lib/meta-purchase";
 
 /**
- * Sends a paid order to Omnisend as a `placed order` event (ADR-0143), so Omnisend can credit the sale to the email
+ * Sends a paid order to Omnisend as a `placed order` event (ADR-0150), so Omnisend can credit the sale to the email
  * campaign or automation the buyer clicked and show revenue in its reports.
  *
  * Called from the Stripe webhook next to the Meta report. Only buyers who are already Omnisend contacts are reported:

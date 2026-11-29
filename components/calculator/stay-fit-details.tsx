@@ -37,7 +37,7 @@ export function stayFitDetails(types: readonly StayType[], stay: StayAvailabilit
     cabinsNeeded += take;
   }
   return {
-    label: `Laisvų namelių: ${freeCabins} iš ${stock}. ${fits ? `${guests} asm. grupei pakanka (${cabinsNeeded} nam.)` : `${guests} asm. grupei nepakanka, tilptų ${housed} asm.`}`,
+    label: `Laisvų namelių: ${freeCabins} iš ${stock}. ${fits ? `${guests} žm. grupei pakanka (${cabinsNeeded} nam.)` : `${guests} žm. grupei nepakanka, tilptų ${housed} asm.`}`,
     available: fits,
     indicator: (
       <span className="@container block">

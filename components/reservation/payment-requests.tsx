@@ -1,5 +1,5 @@
 import { formatEuro } from "@/lib/coupons";
-import { formatHour, longDateLabel } from "@/lib/sauna";
+import { dateLineLabel, formatHour, longDateLabel } from "@/lib/sauna";
 
 /** One request a payment covers, as the page shows it (see the `payment_requests` database function). */
 export interface PaymentRequestView {
@@ -36,8 +36,11 @@ function detailLines(r: PaymentRequestView): string[] {
   const lines: string[] = [];
   const stay = r.kind === "namelis" || r.kind === "kemperis";
   if (r.date && stay) lines.push(`Atvykimas ${dayLabel(r.date)}`, `Išvykimas ${dayAfter(r.date, r.nights ?? 1)}`);
-  else if (r.date) lines.push(dayLabel(r.date));
-  if (r.startHour !== null && r.hours !== null) lines.push(`${formatHour(r.startHour)}–${formatHour(r.startHour + r.hours)} (${plural(r.hours, "val.", "val.")})`);
+  else if (r.date) {
+    const [y, m, d] = r.date.split("-").map(Number);
+    lines.push(dateLineLabel(new Date(y, m - 1, d)));
+  }
+  if (r.startHour !== null && r.hours !== null) lines.push(`${formatHour(r.startHour)}-${formatHour(r.startHour + r.hours)} (${plural(r.hours, "val.", "val.")})`);
   if (r.startTime) lines.push(r.startTime);
   if (stay) {
     const units = r.units ?? 1;

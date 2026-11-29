@@ -83,7 +83,7 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
   const sauna = kind === "pirtis";
   const ticket = kind === "renginys";
   const stayKind = kind === "namelis" || kind === "kemperis" ? kind : null;
-  // The ticked saunas in display order; several = one booking each at the same time (ADR-0144).
+  // The ticked saunas in display order; several = one booking each at the same time (ADR-0151).
   const chosenSaunas = saunas.filter((s) => saunaIds.includes(s.id));
   const chosen = chosenSaunas[0];
   const group = sauna && chosenSaunas.length > 1;
@@ -215,7 +215,7 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
       return onCreated(made.data.bookings[0].id);
     }
     if (!sauna) {
-      if (!stayType) return setError("kind", { message: "Šio tipo nakvynės nėra – pridėkite ją skiltyje Namukai." });
+      if (!stayType) return setError("kind", { message: "Šio tipo nakvynės nėra, pridėkite ją skiltyje Namukai." });
       const full = fullStayNights(bookings, v.date, Number(v.nights), stayType, externalBlocks);
       if (full.length) return setError("nights", { message: `„${stayType.label}“ užimti: ${full.join(", ")}` });
     }

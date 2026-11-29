@@ -12,7 +12,7 @@ import { eventsSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({
   title: "Renginiai Marse: pirties ritualai ir vakarai",
-  description: "Artimiausi Vanduo Marse renginiai Kauno rajone: pirties ritualai, vakarai prie ežero, Marso Akademijos treniruotės ir šventės.",
+  description: "Artimiausi Vanduo Marse renginiai Kauno rajone: pirties ritualai, vakarai prie vandens, Marso Akademijos treniruotės ir šventės.",
   path: "/renginiai",
 });
 

@@ -17,7 +17,6 @@ export function InquiryForm({ estimate, input, guests, eventLabel, spaceLabel }:
     <QuoteRequestForm
       kicker="Skaičiuoklė"
       idPrefix="inquiry"
-      total={estimate.total}
       messageLines={() => [
         `Renginio laikas · ${input.eventTime === "evening" ? "Vakare (nuo 17:00)" : "Dienos metu"}`,
         input.endDate ? `Renginio pabaiga · ${input.endDate}` : "",

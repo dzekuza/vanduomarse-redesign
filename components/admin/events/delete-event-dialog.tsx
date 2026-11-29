@@ -16,7 +16,7 @@ export function DeleteEventDialog({ event, onOpenChange }: { event: ManagedEvent
           <DialogTitle>Ištrinti renginį?</DialogTitle>
           <DialogDescription>
             „{event?.title}“ bus pašalintas iš sąrašo.
-            {event && event.sold > 0 ? ` Jau parduota bilietų: ${event.sold} – su pirkėjais reikės susisiekti.` : ""}
+            {event && event.sold > 0 ? ` Jau parduota bilietų: ${event.sold}, su pirkėjais reikės susisiekti.` : ""}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

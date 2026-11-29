@@ -10,7 +10,7 @@ export interface DayOptions {
   events: { event: ManagedEvent; left: number | null }[];
   /** Active cabin and camper types with the units still free for the night; `free` null = no limit. */
   stays: { type: StayType; free: number | null }[];
-  /** Active private saunas with how many start times are still free (public sessions held in a sauna close it, ADR-0144). */
+  /** Active private saunas with how many start times are still free (public sessions held in a sauna close it, ADR-0151). */
   saunas: { sauna: Sauna; freeStarts: number }[];
 }
 

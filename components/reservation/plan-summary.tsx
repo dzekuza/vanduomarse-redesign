@@ -29,8 +29,8 @@ export function PlanSummary({ lines, total, discount, compact = false }: { lines
                 <BookingPrice amount={saving > 0 ? <><PriceWas>{formatEuro(total + saving)}</PriceWas>{formatEuro(total)}</> : formatEuro(total)} />
               ) : (
                 <p className="font-bold">
-                  {line.regularPrice !== undefined ? <PriceWas>{line.regularPrice} €</PriceWas> : null}
-                  {line.price} €
+                  {line.regularPrice !== undefined ? <PriceWas>{formatEuro(line.regularPrice)}</PriceWas> : null}
+                  {formatEuro(line.price)}
                 </p>
               )}
             </div>
@@ -40,7 +40,7 @@ export function PlanSummary({ lines, total, discount, compact = false }: { lines
       {discounted ? (
         <div className={`flex items-baseline justify-between gap-4 ${compact ? "text-xs" : "text-sm"}`}>
           <span>Nuolaida ({discounted.code})</span>
-          <span className="shrink-0 font-bold">−{discounted.amount} €</span>
+          <span className="shrink-0 font-bold">−{formatEuro(discounted.amount)}</span>
         </div>
       ) : null}
       {totalInLine ? null : (

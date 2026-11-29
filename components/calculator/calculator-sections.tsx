@@ -1,11 +1,11 @@
 "use client";
 
-import { ClockIcon, UsersIcon } from "@phosphor-icons/react";
-import { useId, type ComponentType } from "react";
+import { ClockIcon } from "@phosphor-icons/react";
+import type { ComponentType } from "react";
 import { ChoiceTile } from "@/components/booking/choice-tile";
 import { FieldHeading } from "@/components/booking/field-heading";
 import { StepLabel } from "@/components/booking/step-label";
-import { Stepper } from "@/components/booking/stepper";
+import { CompactStepper, Stepper } from "@/components/booking/stepper";
 import { WakeCards } from "./entertainment-section";
 import { EventDatePicker } from "./event-date-picker";
 import { CateringSection, DrinksSection, HospitalitySection } from "./food-section";
@@ -23,7 +23,7 @@ function TypeSection({ calc: { input, set, applyPreset, catalog } }: SectionProp
     <section className="@container">
       <StepLabel step={1}>Renginio tipas</StepLabel>
       <PresetPicker presets={catalog.presets} selected={input.preset} onSelect={(id) => (input.preset === id ? set("preset", null) : applyPreset(id))} />
-      <p className="mt-3 text-xs text-copy">Pagal renginio tipą parenkame įprastą asmenų skaičių. Erdvę, datą ir kitus pasirinkimus gali keisti.</p>
+      <p className="mt-3 text-xs text-copy">Pagal renginio tipą parenkame įprastą žmonių skaičių. Erdvę, datą ir kitus pasirinkimus gali keisti.</p>
     </section>
   );
 }
@@ -32,7 +32,7 @@ function DateTimeFields({ calc: { input, chooseDate, chooseEnd, chooseTime, toda
   return (
     <div className="space-y-3">
       <EventDatePicker today={today} value={input.date} end={input.endDate} onChange={chooseDate} onEnd={chooseEnd} stayDetails={stayDetails} />
-      {stayDetails ? <p className="text-xs text-copy">Po kiekviena diena rodome laisvus namelius iš visų (žalia, kai jų pakanka {guests} asm. grupei; pasirinkus pabaigos datą, skaičiuojamos visos naktys).</p> : null}
+      {stayDetails ? <p className="text-xs text-copy">Po kiekviena diena rodome laisvus namelius iš visų (žalia, kai jų pakanka {guests} žm. grupei; pasirinkus pabaigos datą, skaičiuojamos visos naktys).</p> : null}
       {input.date ? (
         <fieldset>
           <FieldHeading as="legend" icon={ClockIcon} className="mb-2">Renginio laikas</FieldHeading>
@@ -48,25 +48,13 @@ function DateTimeFields({ calc: { input, chooseDate, chooseEnd, chooseTime, toda
 }
 
 function GuestSlider({ calc: { set, guests, guestLimit, input } }: SectionProps) {
-  const guestsId = useId();
-
+  // The same "Žmonių" stepper as every booking panel (typing a number works for big groups too).
   return (
-    <div className="border border-line p-3">
-      <div className="flex items-center justify-between gap-3">
-        <label htmlFor={guestsId} className="flex items-center gap-2 text-sm font-bold"><UsersIcon size={18} aria-hidden /> Asmenų skaičius</label>
-        <span className="bg-ink px-2 py-1 text-xs font-bold text-dust">{guests} asm.</span>
-      </div>
-      <input
-        id={guestsId}
-        type="range"
-        min={1}
-        max={guestLimit}
-        value={guests}
-        onChange={(event) => set("adults", event.currentTarget.valueAsNumber)}
-        className="block h-11 w-full accent-ink"
-      />
-      <div className="flex justify-between text-xs text-copy"><span>1 asm.</span><span>{guestLimit} asm.</span></div>
-      {input.preset === "stovykla" ? <p className="mt-2 text-xs text-copy">Stovyklos asmenų skaičius ribojamas miegamų vietų namelių skaičiumi.</p> : null}
+    <div className="space-y-2">
+      <CompactStepper label="Žmonių" value={guests} min={1} max={guestLimit} onChange={(value) => set("adults", value)} editable />
+      <p className="text-xs text-copy">
+        Nuo 1 iki {guestLimit} žm.{input.preset === "stovykla" ? " Stovyklos žmonių skaičius ribojamas miegamų vietų nameliuose skaičiumi." : ""}
+      </p>
     </div>
   );
 }

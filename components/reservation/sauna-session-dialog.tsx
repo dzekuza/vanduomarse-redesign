@@ -89,9 +89,10 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
                 </div>
               ))}
             </dl>
-            {details.row.description || details.row.host ? (
+            {details.row.description || details.row.host || details.row.venue ? (
               <section className="space-y-2 border border-line p-4">
                 <h3 className="text-micro font-bold uppercase">Apie seansą</h3>
+                {details.row.venue ? <p className="text-xs font-bold">{details.row.venue.saunas > 1 ? "Pirtys" : "Pirtis"} · {details.row.venue.label}</p> : null}
                 {details.row.host ? <p className="text-xs font-bold">Pirtininkas · {details.row.host}</p> : null}
                 {details.row.description ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{details.row.description}</p> : null}
               </section>

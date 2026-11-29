@@ -15,7 +15,7 @@ const ARROW =
  */
 export function ServiceGallery({ photos, variant = "default", label = "Veiklos nuotraukos", initialIndex = 0 }: {
   photos: ServicePhoto[];
-  variant?: "default" | "panel" | "hero" | "lightbox";
+  variant?: "default" | "panel" | "card" | "hero" | "lightbox";
   label?: string;
   initialIndex?: number;
 }) {
@@ -24,7 +24,8 @@ export function ServiceGallery({ photos, variant = "default", label = "Veiklos n
   const [index, setIndex] = useState(initialIndex);
   const last = photos.length - 1;
   const hero = variant === "hero";
-  const panel = variant === "panel";
+  // "card": the panel frame without the 192 px cap, for photos at the top of a content card.
+  const panel = variant === "panel" || variant === "card";
 
   useLayoutEffect(() => {
     if (initialIndex && track.current) track.current.scrollLeft = initialIndex * track.current.clientWidth;
@@ -73,7 +74,8 @@ export function ServiceGallery({ photos, variant = "default", label = "Veiklos n
         </div>
       ) : null}
       <div data-vaul-no-drag className={cn("relative", {
-        "aspect-video max-h-48 w-full overflow-hidden bg-dust-soft": panel,
+        "aspect-video max-h-48 w-full overflow-hidden bg-dust-soft": variant === "panel",
+        "aspect-video w-full overflow-hidden bg-dust-soft lg:aspect-16/7": variant === "card",
         "h-44 md:h-60": variant === "default",
         "aspect-4/3 min-w-0 bg-dust-soft lg:col-span-7 lg:aspect-2/1": hero,
         "h-72 bg-ink sm:h-100 lg:h-124": variant === "lightbox",
@@ -100,7 +102,7 @@ export function ServiceGallery({ photos, variant = "default", label = "Veiklos n
         >
           {photos.map((photo, i) => (
             <div key={photo.src} className={cn("relative w-full shrink-0 snap-start", !panel && "h-full")}>
-              <Image src={photo.src} alt={photo.alt} fill loading={i === initialIndex && variant !== "lightbox" ? "eager" : "lazy"} sizes={variant === "panel" ? "(min-width: 1024px) 33vw, 100vw" : hero ? "(min-width: 1024px) 58vw, 100vw" : "(min-width: 640px) 768px, 100vw"} className={variant === "lightbox" ? "object-contain" : "object-cover"} />
+              <Image src={photo.src} alt={photo.alt} fill loading={i === initialIndex && variant !== "lightbox" && variant !== "card" ? "eager" : "lazy"} sizes={variant === "panel" ? "(min-width: 1024px) 33vw, 100vw" : variant === "card" ? "(min-width: 1024px) 768px, 100vw" : hero ? "(min-width: 1024px) 58vw, 100vw" : "(min-width: 640px) 768px, 100vw"} className={variant === "lightbox" ? "object-contain" : "object-cover"} />
             </div>
           ))}
         </div>
@@ -114,7 +116,7 @@ export function ServiceGallery({ photos, variant = "default", label = "Veiklos n
                 <span key={photo.src} className={cn("h-1 w-6 transition-colors duration-200", i === index ? "bg-dust" : "bg-dust/40")} />
               ))}
             </div>}
-            <div className={variant === "panel" ? "absolute right-3 bottom-3 flex gap-2" : "absolute right-4 bottom-3 flex gap-2 md:right-8"}>
+            <div className={variant !== "default" ? "absolute right-3 bottom-3 flex gap-2" : "absolute right-4 bottom-3 flex gap-2 md:right-8"}>
               <button type="button" aria-label="Ankstesnė nuotrauka" onClick={() => goTo(index === 0 ? last : index - 1)} className={ARROW}>
                 <ArrowLeftIcon aria-hidden size={20} />
               </button>

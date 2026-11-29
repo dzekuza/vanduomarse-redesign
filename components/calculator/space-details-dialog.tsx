@@ -36,7 +36,7 @@ export function SpaceDetailsDialog({ space, rentLabel, minimumSpend, children, c
           <dl className="grid grid-cols-2 gap-x-4 gap-y-5 border-y border-line py-4">
             <div>
               <dt className="text-micro uppercase text-copy">Talpa</dt>
-              <dd className="mt-1 text-xs font-bold">Iki {space.maxGuests} asm.</dd>
+              <dd className="mt-1 text-xs font-bold">Iki {space.maxGuests} žm.</dd>
             </div>
             <div>
               <dt className="text-micro uppercase text-copy">Trukmė</dt>

@@ -37,7 +37,7 @@ interface EventDialogProps {
 
 /**
  * A sauna session's place is its saunas' names ("Malkinė pirtis + Suomiška sauna"), built on submit from the ticked
- * saunas (ADR-0144); an old "Sauna · attendant" suffix is kept while no master is chosen.
+ * saunas (ADR-0151); an old "Sauna · attendant" suffix is kept while no master is chosen.
  */
 function toValues(saunas: readonly Sauna[], e?: ManagedEvent, presetCategory?: EventCategory, presetDate?: string, defaultPlace = "Skoniai Marse", presetSpaceId = ""): EventFormValues {
   const firstSauna = (saunas.find((s) => s.active) ?? saunas[0])?.id;

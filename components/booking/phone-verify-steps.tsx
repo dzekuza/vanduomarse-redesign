@@ -28,7 +28,7 @@ function FieldError({ message }: { message?: string }) {
 }
 
 /** Step 1: which number to text. */
-export function PhoneNumberStep({ onSent, initialPhone = "", description = "Prieš rezervuodami patvirtinkite telefono numerį: atsiųsime 6 skaitmenų kodą SMS žinute." }: { onSent: (phone: string, resendAt: number) => void; initialPhone?: string; description?: string }) {
+export function PhoneNumberStep({ onSent, initialPhone = "", description = "Pirmiausia patvirtink telefono numerį: atsiųsime 6 skaitmenų kodą SMS žinute." }: { onSent: (phone: string, resendAt: number) => void; initialPhone?: string; description?: string }) {
   const form = useForm<PhoneNumberValues>({ resolver: zodResolver(phoneNumberSchema), defaultValues: { phone: initialPhone } });
   const { errors, isSubmitting } = form.formState;
   const id = useId();
@@ -125,7 +125,7 @@ export function PhoneCodeStep({ phone, resendAt, onResent, onChangeNumber }: Cod
       form.clearErrors("code");
       onResent(secondsFromNow(result.data.resendIn));
     } catch {
-      form.setError("code", { message: "Nepavyko išsiųsti kodo. Patikrinkite ryšį ir bandykite dar kartą." });
+      form.setError("code", { message: "Nepavyko išsiųsti kodo. Patikrink ryšį ir bandyk dar kartą." });
     } finally {
       setResending(false);
     }

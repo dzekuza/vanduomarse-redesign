@@ -8,12 +8,12 @@ import { Cta } from "@/components/cta";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { MyInquiry } from "@/lib/account";
 import { formatMoney } from "@/lib/event-pricing";
-import { longDateLabel } from "@/lib/sauna";
+import { dateLineLabel } from "@/lib/sauna";
 
 const dayLabel = (key: string) => {
   if (!key) return "Data nepasirinkta";
   const [y, m, d] = key.split("-").map(Number);
-  return longDateLabel(new Date(y, m - 1, d));
+  return dateLineLabel(new Date(y, m - 1, d));
 };
 
 const GROUP_ORDER = ["Erdvė", "Maistas ir gėrimai", "Paslaugos", "Pramogos", "Nakvynė"];
@@ -28,7 +28,7 @@ export function InquiryList({ inquiries }: { inquiries: MyInquiry[] }) {
       <div className="space-y-3 border border-line p-5 sm:p-6">
         <p className="text-copy">Pasiūlymų dar nėra. Suskaičiuok savo šventę skaičiuoklėje ir išsiųsk užklausą, ji atsiras čia.</p>
         <Link href="/sventes#rezervuoti" className="inline-flex min-h-11 items-center border-b border-current text-sm font-bold">
-          Į skaičiuoklę
+          Skaičiuoti šventės kainą
         </Link>
       </div>
     );
@@ -46,7 +46,7 @@ export function InquiryList({ inquiries }: { inquiries: MyInquiry[] }) {
             >
               <span className="min-w-0 space-y-1">
                 <span className="block font-bold">{q.eventType}</span>
-                <span className="block text-sm text-copy">{[dayLabel(q.date), `${q.guests} asm.`, q.space].filter(Boolean).join(", ")}</span>
+                <span className="block text-sm text-copy">{[dayLabel(q.date), `${q.guests} žm.`, q.space].filter(Boolean).join(", ")}</span>
                 {q.accepted ? (
                   <span className="block text-sm">
                     <StatusTag tone="confirmed" label="Priimta, nameliai ir pirtys užimti" />
@@ -82,7 +82,7 @@ function InquiryDetails({ inquiry: q }: { inquiry: MyInquiry }) {
   const groups = GROUP_ORDER.filter((g) => q.lines.some((l) => l.group === g));
   const facts = [
     ["Data", dayLabel(q.date)],
-    ["Svečių", `${q.guests} asm.`],
+    ["Svečių", `${q.guests} žm.`],
     ["Erdvė", q.space || "-"],
     ["Išsiųsta", sent],
   ];

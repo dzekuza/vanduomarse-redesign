@@ -1,11 +1,13 @@
-import { Cta } from "@/components/cta";
 import { toParkEvent, type ParkEventData } from "@/lib/park-events";
-import { longDateLabel } from "@/lib/sauna";
+import { BookRoomButton } from "./book-room-button";
+import { dateLineLabel } from "@/lib/sauna";
 
 interface ScheduleProps {
   wake?: ParkEventData[];
   /** Overrides the default sentence above the list. */
   note?: string;
+  /** Overrides the button label (wake: "Pirkti plaukimą", since its panel has no date to choose). */
+  ctaLabel?: string;
 }
 
 interface ScheduleBodyProps extends ScheduleProps {
@@ -23,21 +25,22 @@ function ScheduleBody({ wake, note, ctaLabel }: ScheduleBodyProps) {
             const event = toParkEvent(entry);
             return (
               <li key={event.key} className="py-3">
-                <p className="text-micro text-copy">{longDateLabel(event.date)} · {event.time}</p>
+                <p className="text-micro text-copy">{dateLineLabel(event.date)} · {event.time}</p>
                 <h3 className="mt-1 text-sm font-bold">{event.title}</h3>
               </li>
             );
           })}
         </ul>
       ) : <p className="text-sm text-copy">Marso Akademijos renginių kol kas nepaskelbta.</p>)}
-      <Cta small tone="dark" href="#rezervuoti">{ctaLabel}</Cta>
+      {/* A button that scrolls, not a #rezervuoti link: a repeated hash link does nothing and lands mid-panel on phones. */}
+      <BookRoomButton>{ctaLabel}</BookRoomButton>
     </div>
   );
 }
 
 /** For services with a booking calendar on the page: points to it. */
-export function CalendarSchedule({ wake, note }: ScheduleProps) {
-  return <ScheduleBody wake={wake} note={note ?? "Laisvas datas ir pasirinkimus rasi šio puslapio rezervacijos kalendoriuje."} ctaLabel="Rinktis datą" />;
+export function CalendarSchedule({ wake, note, ctaLabel }: ScheduleProps) {
+  return <ScheduleBody wake={wake} note={note ?? "Laisvas datas ir pasirinkimus rasi šio puslapio rezervacijos kalendoriuje."} ctaLabel={ctaLabel ?? "Rinktis datą"} />;
 }
 
 /** For services booked by inquiry: availability is confirmed after the request. */

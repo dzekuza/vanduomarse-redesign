@@ -87,7 +87,7 @@ export async function BlackFridayHero() {
           floatingClassName="fixed right-gutter bottom-20 max-lg:size-24 lg:right-6 lg:bottom-6"
           inkClassName="text-black"
         />
-        <Link href="#kryptys" className={textCtaClass("col-span-2 row-start-2 justify-self-center gap-2 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:justify-self-end")}>
+        <Link href="#pramogos-ir-poilsis" className={textCtaClass("col-span-2 row-start-2 justify-self-center gap-2 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:justify-self-end")}>
           Ką gali rezervuoti?
           <ArrowDownIcon aria-hidden className="size-6 transition-transform motion-safe:group-hover/cta:translate-y-1" />
         </Link>

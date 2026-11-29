@@ -29,7 +29,7 @@ export function CouponList({ coupons }: { coupons: MyCoupon[] }) {
             <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
               <div className="min-w-0 space-y-1">
                 <p className="text-micro uppercase text-copy">
-                  {c.role === "recipient" ? `Dovana nuo ${c.buyerName}` : c.recipientName ? `Dovana: ${c.recipientName}` : "Jūsų kuponas"}
+                  {c.role === "recipient" ? `Dovana nuo ${c.buyerName}` : c.recipientName ? `Dovana: ${c.recipientName}` : "Tavo kuponas"}
                 </p>
                 <h3 className="font-display text-heading font-bold uppercase">{c.productName}</h3>
                 <p className="text-sm">

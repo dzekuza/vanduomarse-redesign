@@ -31,7 +31,7 @@ export interface SaunaEventData {
   description?: string;
   /** Set for sessions of a sauna program (priced from the program, booked through it). */
   programId: string | null;
-  /** Saunas the session uses (ADR-0144); each is closed to private bookings while it runs and the hour after. */
+  /** Saunas the session uses (ADR-0151); each is closed to private bookings while it runs and the hour after. */
   saunaIds: string[];
 }
 
@@ -51,10 +51,10 @@ export function openEventCount(events: readonly { spotsLeft: number }[]): number
   return events.filter((e) => e.spotsLeft > 0).length;
 }
 
-/** Where sessions ran before they named their saunas (ADR-0144): the last fallback for an old row. */
+/** Where sessions ran before they named their saunas (ADR-0151): the last fallback for an old row. */
 export const LEGACY_SESSION_SAUNA_ID = "pirtis-marse";
 
-/** A session with places also blocks private bookings of its saunas this long after it ends (cleaning; live migration session_blocks_private_sauna, ADR-0144). */
+/** A session with places also blocks private bookings of its saunas this long after it ends (cleaning; live migration session_blocks_private_sauna, ADR-0151). */
 export const SESSION_BUFFER_MINUTES = 60;
 
 /** Longest `events.place` the database takes. */
@@ -81,7 +81,7 @@ export function saunasNamed(place: string, saunas: readonly NamedSauna[]): strin
 
 /**
  * The saunas a session uses: its `sauna_ids`; for an old row without them, the saunas its place names; failing that the
- * main sauna, where every session used to run. The database fills `sauna_ids` the same way (ADR-0144).
+ * main sauna, where every session used to run. The database fills `sauna_ids` the same way (ADR-0151).
  */
 export function sessionSaunaIds(event: { saunaIds?: readonly string[]; place: string }, saunas: readonly NamedSauna[]): string[] {
   if (event.saunaIds && event.saunaIds.length > 0) return [...new Set(event.saunaIds)];

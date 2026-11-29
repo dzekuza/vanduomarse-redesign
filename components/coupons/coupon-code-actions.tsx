@@ -21,7 +21,7 @@ export function CouponCodeActions({ code, sessionId }: { code: string; /** Only 
       await navigator.clipboard.writeText(code);
       setCopied(true);
     } catch {
-      setMessage({ text: "Nepavyko nukopijuoti. Pažymėkite kodą ir kopijuokite ranka.", ok: false });
+      setMessage({ text: "Nepavyko nukopijuoti. Pažymėk kodą ir nukopijuok ranka.", ok: false });
     }
   }
 
@@ -31,7 +31,7 @@ export function CouponCodeActions({ code, sessionId }: { code: string; /** Only 
     if (!sessionId) return;
     const result = await resendCouponEmail(sessionId);
     setBusy(false);
-    setMessage("error" in result ? { text: result.error.message, ok: false } : { text: "Laišką išsiuntėme į jūsų el. paštą. Patikrinkite ir šiukšliadėžę.", ok: true });
+    setMessage("error" in result ? { text: result.error.message, ok: false } : { text: "Laišką išsiuntėme į tavo el. paštą. Patikrink ir šiukšliadėžę.", ok: true });
   }
 
   return (

@@ -1,11 +1,11 @@
 import { InfoIcon, WavesIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import { StepperControls } from "@/components/booking/stepper";
+import { CompactStepper } from "@/components/booking/stepper";
 import { FilterChip } from "@/components/events/filter-chip";
 import { SessionInfoLink } from "@/components/reservation/session-info-link";
 import type { SessionRow } from "@/lib/reservation";
 import { cn } from "@/lib/utils";
-import { AvailabilityCount } from "./availability-count";
+import { AvailabilityCount, SeatsMeter } from "./availability-count";
 import { PriceWas } from "@/components/price-was";
 
 interface SaunaServiceSessionsProps {
@@ -60,18 +60,26 @@ export function SaunaServiceSessions({ rows, selectedKey, upcoming, quantity, fa
                 </span>
               </FilterChip>
               {active && quantity && row.eventId ? (
-                <div className="space-y-2 border-t border-line-on-ink px-3 py-1 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-dust [&_input:focus-visible]:border-dust [&_input:focus-visible]:ring-dust">
-                  <div className="flex flex-wrap items-center justify-between gap-x-2">
-                    <div className="flex min-w-0 flex-wrap items-center gap-x-3">
-                      <p className="inline-flex flex-wrap gap-1 text-xs text-dust/80">
-                        Laisvos vietos <AvailabilityCount free={row.maxPeople} capacity={row.capacity} binary onInk />
-                      </p>
-                      <SessionInfoLink id={row.eventId} className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-dust underline underline-offset-4 hover:text-dust/80 focus-visible:outline-2 focus-visible:outline-dust">
-                        <InfoIcon size={16} className="shrink-0" aria-hidden />
-                        Daugiau informacijos
-                      </SessionInfoLink>
+                <div className="space-y-4 border-t border-line-on-ink px-3 pt-3 pb-3 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-dust [&_input:focus-visible]:border-dust [&_input:focus-visible]:ring-dust">
+                  {/* Free places read like the calendar: the person icon, the count and the thin bar. */}
+                  <div className="space-y-1.5">
+                    <p className="flex flex-wrap items-center gap-1 text-xs text-dust/80">
+                      <AvailabilityCount free={row.maxPeople} capacity={row.capacity} words onInk />
+                      {/* The count already says "Laisvų vietų:" to screen readers; they only need "iš 20". */}
+                      {row.maxPeople > 0 ? <span aria-hidden>{row.capacity ? `laisvų vietų iš ${row.capacity}` : "laisvų vietų"}</span> : null}
+                      {row.maxPeople > 0 && row.capacity ? <span className="sr-only">iš {row.capacity}</span> : null}
+                    </p>
+                    {row.capacity ? <SeatsMeter free={row.maxPeople} capacity={row.capacity} onInk /> : null}
+                  </div>
+                  {/* "Apie seansą" on the left, the group size on the right (owner); the stepper keeps right when the row wraps. */}
+                  <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+                    <SessionInfoLink id={row.eventId} className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-dust underline underline-offset-4 hover:text-dust/80 focus-visible:outline-2 focus-visible:outline-dust">
+                      <InfoIcon size={16} className="shrink-0" aria-hidden />
+                      Apie seansą
+                    </SessionInfoLink>
+                    <div className="ml-auto">
+                      <CompactStepper label="Žmonių" min={1} max={quantity.max} value={quantity.value} onChange={quantity.onChange} editable />
                     </div>
-                    <StepperControls label="Vietų skaičius" min={1} max={quantity.max} value={quantity.value} onChange={quantity.onChange} editable tone="current" />
                   </div>
                   {familyControls}
                 </div>

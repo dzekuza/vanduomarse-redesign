@@ -16,7 +16,7 @@ export const eventSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pasirinkite datą."),
   time: z.string().regex(/^\d{2}:\d{2}$/, "Pasirinkite laiką."),
   durationMinutes: z.string().trim(),
-  /** Free text for an event; a sauna session's place is built from its saunas on submit (ADR-0144). */
+  /** Free text for an event; a sauna session's place is built from its saunas on submit (ADR-0151). */
   place: z.string().trim().max(80),
   price: optionalAmount,
   /** Sale price ("akcijos kaina"), "" = no sale; must be below `price`. */
@@ -30,7 +30,7 @@ export const eventSchema = z.object({
   saunaMasterId: z.string(),
   /** Event space the event books, or "" for none (ADR-0136). */
   spaceId: z.string(),
-  /** A sauna session's saunas (ADR-0144); ignored for other categories. */
+  /** A sauna session's saunas (ADR-0151); ignored for other categories. */
   saunaIds: z.array(z.string()),
 }).refine(
   ({ category, place }) => category === "pirtis" || place.length >= 2,

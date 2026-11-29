@@ -1,8 +1,9 @@
 "use client";
 
-import { ListBulletsIcon, TicketIcon, WavesIcon } from "@phosphor-icons/react";
+import { SquaresFourIcon, TicketIcon, WavesIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { BookingPrice } from "@/components/booking/booking-price";
+import { ChoiceStep } from "@/components/booking/choice-step";
 import { Cta } from "@/components/cta";
 import { BOOKING_CHOICE_CLASS, FilterChip } from "@/components/events/filter-chip";
 import { BookingDetailCard } from "@/components/reservation/booking-detail-card";
@@ -12,24 +13,27 @@ import { formatEuro, isWakeSeasonPass, type WakeOffer } from "@/lib/coupons";
 import { ServiceBookingHelp } from "./service-booking-help";
 import { WakeCheckoutDialog } from "./wake-checkout-dialog";
 
+// The season pass comes first and is chosen on arrival (owner); "Plaukimas" second.
 const TYPES = [
-  { id: "ride", label: "Plaukimas" },
   { id: "season", label: "WAKE abonementas" },
+  { id: "ride", label: "Plaukimas" },
 ] as const;
 
 type WakeType = (typeof TYPES)[number]["id"];
 
 export function useWakeBooking(products?: WakeOffer[], { autoSelect = false } = {}) {
-  const [type, setType] = useState<WakeType | null>(autoSelect ? "ride" : null);
+  const hasSeason = (products ?? []).some(isWakeSeasonPass);
+  const [type, setType] = useState<WakeType | null>(hasSeason ? "season" : autoSelect ? "ride" : null);
   const [selected, setSelected] = useState<Partial<Record<WakeType, string>>>({});
   const offers: Record<WakeType, WakeOffer[]> = { ride: [], season: [] };
   for (const product of products ?? []) {
     offers[isWakeSeasonPass(product) ? "season" : "ride"].push(product);
   }
-  const offerType = type ?? (offers.ride.length > 0 ? "ride" : "season");
+  const offerType = type ?? (offers.season.length > 0 ? "season" : "ride");
   const options = offers[offerType];
   const product = type
-    ? options.find(({ id }) => id === selected[type]) ?? (autoSelect ? options[0] : undefined)
+    // A single offer of the type is chosen with the type: there is nothing else to pick (owner).
+    ? options.find(({ id }) => id === selected[type]) ?? (autoSelect || options.length === 1 ? options[0] : undefined)
     : undefined;
 
   return {
@@ -51,37 +55,38 @@ export function WakeBookingChoices({ type, setType, offers, offerType, options, 
 
   return (
     <div className="space-y-5">
-      <fieldset>
-        <legend className="mb-3 flex items-center gap-2 text-sm font-bold">
-          <ListBulletsIcon size={18} aria-hidden /> Paslauga
-        </legend>
-        <div className="grid grid-cols-2 gap-2">
-          {TYPES.map(({ id, label }) => {
-            const prices = offers[id].map(({ value }) => value);
-            const active = id === type;
-            const lowest = prices.length ? Math.min(...prices) : undefined;
-            const from = prices.some((price) => price !== lowest);
-
-            return (
-              <FilterChip key={id} active={active} onClick={() => setType(id)} className={BOOKING_CHOICE_CLASS}>
+      {/* One step at a time: the options follow the service. */}
+      <ChoiceStep
+        legend={<><SquaresFourIcon size={18} aria-hidden /> Tipas</>}
+        // Side by side only where "abonementas" fits whole in a tile; the narrow desktop panel (1024 px) stacks them.
+        gridClassName="grid grid-cols-1 gap-2 @2xs:grid-cols-2"
+        items={TYPES.map(({ id, label }) => {
+          const prices = offers[id].map(({ value }) => value);
+          const active = id === type;
+          const lowest = prices.length ? Math.min(...prices) : undefined;
+          const from = prices.some((price) => price !== lowest);
+          return {
+            key: id,
+            node: (
+              <FilterChip active={active} onClick={() => setType(id)} className={`h-full w-full ${BOOKING_CHOICE_CLASS}`}>
                 <span className="font-bold">{label}</span>
                 {lowest !== undefined ? (
                   <span className={active ? "text-dust/80" : "text-copy"}>{from ? "nuo " : ""}{formatEuro(lowest)}</span>
                 ) : null}
               </FilterChip>
-            );
-          })}
-        </div>
-      </fieldset>
-      {options.length > 0 ? (
-        <fieldset disabled={type === null} className="@container min-w-0 disabled:pointer-events-none disabled:opacity-50">
-          <legend className="mb-3 flex items-center gap-2 text-sm font-bold">
-            <OfferIcon size={18} aria-hidden /> {season ? "Abonementai" : "Plaukimo pasirinkimai"}
-          </legend>
-          <div className="grid gap-3 lg:@md:grid-cols-3">
-            {options.map((option) => (
+            ),
+          };
+        })}
+      />
+      {/* The offers step only when there is a choice; one offer is already picked by its type tile. */}
+      {type && options.length > 1 ? (
+        <ChoiceStep
+          legend={<><OfferIcon size={18} aria-hidden /> {season ? "Abonementai" : "Plaukimo pasirinkimai"}</>}
+          gridClassName="grid gap-3 lg:@md:grid-cols-3"
+          items={options.map((option) => ({
+            key: option.id,
+            node: (
               <BookingDetailCard
-                key={option.id}
                 eyebrow={season ? "Abonementas" : "Plaukimas"}
                 title={option.name}
                 description={option.description}
@@ -89,10 +94,10 @@ export function WakeBookingChoices({ type, setType, offers, offerType, options, 
                 selected={option.id === product?.id}
                 onSelect={() => selectProduct(option.id)}
               />
-            ))}
-          </div>
-        </fieldset>
-      ) : type ? (
+            ),
+          }))}
+        />
+      ) : type && options.length === 0 ? (
         <p className="text-sm text-copy">{season ? "Dėl WAKE abonemento susisiek su Marso Akademija."
           : "Dėl plaukimo susisiek su Marso Akademija."}</p>
       ) : null}
@@ -110,16 +115,18 @@ export function WakeBookingSummary({ product, contact }: { product?: WakeOffer; 
         <BookingPrice
           amount={formatEuro(product?.value ?? 0)}
           note={!product ? "Pasirink pasiūlymą, kad matytum kainą."
-            : product.planId ? `Užsiregistruosi (kontaktai, nuotrauka, taisyklės) ir apmokėsi. ${season ? "Abonementas" : "Planas"} priskiriamas tau, apyrankę parke priskirs darbuotojas.`
+            : product.planId ? `Atsidarys apmokėjimo puslapis: apmokėk dabar, užsiregistruosi vėliau (kontaktai, nuotrauka, taisyklės). ${season ? "Abonementas" : "Planas"} priskiriamas tau, apyrankę parke priskirs darbuotojas.`
             : season ? "Apmokėjus gausi kupono kodą. Abonementą su šiuo kodu aktyvuos komanda parke."
               : "Apmokėjus gausi plaukimo kupono kodą. Plaukimo laiką suderink su Marso Akademija."}
         />
-        <Cta tone="dark" small className={PLAN_PRIMARY_CLASS}
-          href={product?.planId ? `/registracija?abonementas=${encodeURIComponent(product.planId)}` : undefined}
-          onClick={product?.planId ? undefined : () => setCheckout(true)}
-          disabled={!product}>
-          {!product ? "Užsakyti" : season ? "Užsakyti abonementą" : "Užsakyti plaukimą"}
-        </Cta>
+        {/* One verb per kind of action (ADR-0147): a ride or a pass is bought ("Pirkti"); the button appears once one is picked. */}
+        {product ? (
+          <Cta tone="dark" small className={PLAN_PRIMARY_CLASS}
+            href={product.planId ? `/registracija?abonementas=${encodeURIComponent(product.planId)}` : undefined}
+            onClick={product.planId ? undefined : () => setCheckout(true)}>
+            {season ? "Pirkti abonementą" : "Pirkti plaukimą"}
+          </Cta>
+        ) : null}
       </div>
       {product && !product.planId ? <WakeCheckoutDialog product={product} open={checkout} onClose={() => setCheckout(false)} /> : null}
       <ServiceBookingHelp contact={contact} />

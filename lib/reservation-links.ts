@@ -2,7 +2,7 @@
 export type ReservationType = "session" | "private" | "nakvyne" | "keturraciai" | "wake";
 
 export const RESERVATION_TYPE_LABEL: Record<ReservationType, string> = {
-  session: "Pirties seansai",
+  session: "Pirties seansas",
   private: "Privati pirtis",
   nakvyne: "Nakvynė",
   keturraciai: "CIONGO keturračiai",

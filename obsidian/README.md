@@ -40,6 +40,7 @@ and AI agents (Claude Code, Cursor).
 - [[components/common|Common components catalog]]
 - [[hooks]] — custom hooks catalog
 - [[utils]] — utility functions catalog
+- [[ux-audit-2026-11-28]] — booking UX audit: findings, owner decisions (ADR-0147) and the phased plan
 
 ### 03 — Backend
 - [[backend/README|Backend overview]]

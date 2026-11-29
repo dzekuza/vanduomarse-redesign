@@ -9,7 +9,7 @@ export interface CalendarEvent {
   allDay?: boolean;
 }
 
-export const VENUE = "Vanduo Marse, ežero krantas, Lietuva";
+export const VENUE = "Vanduo Marse, Žemaitkiemis, Kauno r., Lietuva";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

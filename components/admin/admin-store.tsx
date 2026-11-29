@@ -390,7 +390,7 @@ function useAdminReducer(initial: AdminData) {
         if ("data" in result) dispatch({ type: "booking/add", booking: result.data.booking });
         return result;
       },
-      /** Several saunas at once (ADR-0144), one booking each; not optimistic either. */
+      /** Several saunas at once (ADR-0151), one booking each; not optimistic either. */
       createSaunaBookings: async (input: SaunaGroupInput) => {
         const result = await actions.createSaunaBookings(input);
         if ("data" in result) for (const booking of result.data.bookings) dispatch({ type: "booking/add", booking });

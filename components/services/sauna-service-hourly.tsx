@@ -1,12 +1,15 @@
 "use client";
 
-import { ClockIcon, UsersIcon, UserIcon } from "@phosphor-icons/react";
+import { ClockIcon, UsersIcon } from "@phosphor-icons/react";
+import { ChoiceStep } from "@/components/booking/choice-step";
+import { CompactStepper } from "@/components/booking/stepper";
 import { FilterChip } from "@/components/events/filter-chip";
 import { hoursLabel, pricesFor, type Sauna } from "@/lib/sauna";
 import type { SaunaMaster } from "@/lib/sauna-masters";
 
-const LEGEND = "mb-3 flex items-center gap-2 text-sm font-bold";
 const TILE = "min-h-14 min-w-0 flex-col justify-center gap-1 px-1 py-2 text-center leading-tight";
+/** A column per length (up to four), so the lengths always fill the panel's width. Full class names, so Tailwind sees them. */
+const LENGTH_COLUMNS = ["grid-cols-1", "grid-cols-1", "grid-cols-2", "grid-cols-3", "grid-cols-4"] as const;
 
 interface SaunaServiceHourlyProps {
   sauna: Sauna;
@@ -21,7 +24,8 @@ interface SaunaServiceHourlyProps {
   disabled?: boolean;
 }
 
-const euro = (n: number) => `${String(n).replace(".", ",")} €`;
+/** The sum and "€" never part (a no-break space), so a narrow tile wraps before the sum, not before the sign. */
+const euro = (n: number) => `${String(n).replace(".", ",")} €`;
 
 /** Length and pirtininkas of a private booking, asked before the date (the price follows the day). */
 export function SaunaServiceHourly({ sauna, masters, day, hours, onHours, masterId, onMaster, disabled }: SaunaServiceHourlyProps) {
@@ -42,57 +46,66 @@ export function SaunaServiceHourly({ sauna, masters, day, hours, onHours, master
 
   return (
     <div className="space-y-5">
-      <fieldset disabled={disabled}>
-        <legend className={LEGEND}><ClockIcon size={18} aria-hidden /> Trukmė</legend>
-        <div className="grid grid-cols-4 gap-2">
-          {lengths.map((hours) => {
-            const tariffs = [weekdayPrices[hours], weekendPrices[hours]].filter((price) => price !== undefined);
-            const lowest = Math.min(...tariffs);
-            const price = dayPrices === null ? lowest : dayPrices[hours];
-            const from = dayPrices === null && tariffs.some((tariff) => tariff !== lowest);
-
-            return (
-              <FilterChip key={hours} active={hours === chosen} disabled={!offered(hours)} onClick={() => onHours(hours)} className={TILE}>
+      <ChoiceStep
+        disabled={disabled}
+        legend={<><ClockIcon size={18} aria-hidden /> Trukmė</>}
+        gridClassName={`grid gap-2 ${LENGTH_COLUMNS[Math.min(lengths.length, LENGTH_COLUMNS.length - 1)]}`}
+        items={lengths.map((hours) => {
+          const tariffs = [weekdayPrices[hours], weekendPrices[hours]].filter((price) => price !== undefined);
+          const lowest = Math.min(...tariffs);
+          const price = dayPrices === null ? lowest : dayPrices[hours];
+          const from = dayPrices === null && tariffs.some((tariff) => tariff !== lowest);
+          return {
+            key: String(hours),
+            node: (
+              <FilterChip active={hours === chosen} disabled={!offered(hours)} onClick={() => onHours(hours)} className={`w-full ${TILE}`}>
                 <span className="font-bold">{hoursLabel(hours)}</span>
                 <span className={hours === chosen ? "text-dust/80" : "text-copy"}>
-                  {price === undefined ? "–" : `${from ? "nuo " : ""}${euro(price)}`}
+                  {price === undefined ? "-" : `${from ? "nuo " : ""}${euro(price)}`}
                 </span>
               </FilterChip>
-            );
-          })}
-        </div>
-        {chosen !== undefined ? (
+            ),
+          };
+        })}
+      >
+        {/* Before a date the tiles show "nuo" prices, so the weekday / weekend split is spelled out; after it the tile says it all. */}
+        {chosen !== undefined && basePrice === undefined ? (
           <p className="mt-2 text-sm text-copy">
             Bazinė kaina{" "}
-            {basePrice !== undefined ? (
-              <strong className="text-ink">{euro(basePrice)}</strong>
-            ) : (
-              <>
-                <strong className="text-ink">{weekday === undefined ? "–" : euro(weekday)}</strong> I–IV ·{" "}
-                <strong className="text-ink">{weekend === undefined ? "–" : euro(weekend)}</strong> V–VII
-              </>
-            )}
+            <strong className="text-ink">{weekday === undefined ? "-" : euro(weekday)}</strong> I-IV ·{" "}
+            <strong className="text-ink">{weekend === undefined ? "-" : euro(weekend)}</strong> V-VII
           </p>
         ) : null}
-      </fieldset>
+      </ChoiceStep>
 
       {masters.length > 0 ? (
-        <fieldset disabled={disabled}>
-          <legend className={LEGEND}><UsersIcon size={18} aria-hidden /> Pirtininkas</legend>
-          <div className="grid grid-cols-2 gap-2">
-            <FilterChip active={masterId === null} onClick={() => onMaster(null)} className="min-h-14 min-w-0 flex-col items-start justify-center gap-1 px-3 py-2 text-left">
-              <span className="font-bold">Be pirtininko</span>
-              <span className={masterId === null ? "text-dust/80" : "text-copy"}>0 €</span>
-            </FilterChip>
-            {masters.map((m) => (
-              <FilterChip key={m.id} active={masterId === m.id} onClick={() => onMaster(m.id)} className="min-h-14 min-w-0 flex-col items-start justify-center gap-1 px-3 py-2 text-left">
-                <span className="font-bold">{masters.length === 1 ? "Su pirtininku" : m.name}</span>
-                <span className={masterId === m.id ? "text-dust/80" : "text-copy"}>+{euro(m.price)}</span>
-              </FilterChip>
-            ))}
-          </div>
+        <ChoiceStep
+          disabled={disabled}
+          legend={<><UsersIcon size={18} aria-hidden /> Pirtininkas</>}
+          gridClassName="grid grid-cols-2 gap-2"
+          items={[
+            {
+              key: "be-pirtininko",
+              node: (
+                <FilterChip active={masterId === null} onClick={() => onMaster(null)} className="min-h-14 w-full min-w-0 flex-col items-start justify-center gap-1 px-3 py-2 text-left">
+                  <span className="font-bold">Be pirtininko</span>
+                  <span className={masterId === null ? "text-dust/80" : "text-copy"}>0 €</span>
+                </FilterChip>
+              ),
+            },
+            ...masters.map((m) => ({
+              key: m.id,
+              node: (
+                <FilterChip active={masterId === m.id} onClick={() => onMaster(m.id)} className="min-h-14 w-full min-w-0 flex-col items-start justify-center gap-1 px-3 py-2 text-left">
+                  <span className="font-bold">{masters.length === 1 ? "Su pirtininku" : m.name}</span>
+                  <span className={masterId === m.id ? "text-dust/80" : "text-copy"}>+{euro(m.price)}</span>
+                </FilterChip>
+              ),
+            })),
+          ]}
+        >
           {master ? <p className="mt-2 text-xs text-copy">Su pirtininku pirtis rezervuojama bent {master.minHours} val.</p> : null}
-        </fieldset>
+        </ChoiceStep>
       ) : null}
 
     </div>
@@ -106,31 +119,18 @@ interface SaunaServicePeopleProps {
   disabled?: boolean;
 }
 
-/** Group size slider with the included-guests note; asked after the time. */
+/** Group size, asked after the time: the same "Žmonių" stepper as every booking panel, with the included-guests note. */
 export function SaunaServicePeople({ sauna, people, onPeople, disabled }: SaunaServicePeopleProps) {
   const { rates } = sauna;
   const surcharge = Math.max(0, people - rates.includedGuests) * rates.extraGuestFee;
   return (
-    <fieldset disabled={disabled} className="space-y-3 border border-line p-3">
-        <legend className="sr-only">Asmenų skaičius</legend>
-        <div className="flex items-center justify-between gap-3">
-          <label htmlFor="sauna-people" className="flex items-center gap-2 text-sm font-bold"><UserIcon size={18} aria-hidden /> Asmenų skaičius</label>
-          <output htmlFor="sauna-people" className="bg-ink px-2 py-1 text-xs font-bold text-dust">{people} asm.</output>
-        </div>
-        <input
-          id="sauna-people"
-          type="range"
-          min={1}
-          max={rates.maxParty}
-          value={people}
-          onChange={(e) => onPeople(Number(e.target.value))}
-          className="block h-11 w-full accent-ink"
-        />
-        <div className="flex justify-between text-xs text-copy"><span>1 asm.</span><span>{rates.maxParty} asm.</span></div>
-        <p className="border-t border-line pt-2 text-xs text-copy">
-          Į kainą įskaičiuota iki {rates.includedGuests} asm. Papildomas svečias +{euro(rates.extraGuestFee)}.
-          {surcharge > 0 ? ` Jūsų grupei: +${euro(surcharge)}.` : ""}
-        </p>
+    <fieldset disabled={disabled} className="space-y-2">
+      <legend className="sr-only">Žmonių skaičius</legend>
+      <CompactStepper label="Žmonių" value={people} min={1} max={rates.maxParty} onChange={onPeople} editable />
+      <p className="text-xs text-copy">
+        Į kainą įskaičiuota iki {rates.includedGuests} žm., kiekvienas papildomas +{euro(rates.extraGuestFee)}. Telpa iki {rates.maxParty} žm.
+        {surcharge > 0 ? ` Tavo grupei: +${euro(surcharge)}.` : ""}
+      </p>
     </fieldset>
   );
 }

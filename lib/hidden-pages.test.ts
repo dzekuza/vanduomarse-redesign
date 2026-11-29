@@ -7,7 +7,7 @@ describe("hidden service page links", () => {
     expect(hrefSlug("/sventes#rezervuoti")).toBe("sventes");
     expect(hrefSlug("/rezervacija?veikla=pirtis")).toBe("rezervacija");
     expect(hrefSlug("/")).toBeNull();
-    expect(hrefSlug("/#kryptys")).toBeNull();
+    expect(hrefSlug("/#pramogos-ir-poilsis")).toBeNull();
     expect(hrefSlug("https://example.com/pirtis")).toBeNull();
     expect(hrefSlug("//example.com")).toBeNull();
   });
@@ -19,12 +19,12 @@ describe("hidden service page links", () => {
 
   it("drops hidden links and dropdown children", () => {
     const links = [
-      { href: "/#kryptys", label: "Pramogos", children: [{ href: "/pirtis", label: "Pirtis" }, { href: "/keturraciu-nuoma", label: "Keturračiai" }] },
+      { href: "/#pramogos-ir-poilsis", label: "Pramogos", children: [{ href: "/pirtis", label: "Pirtis" }, { href: "/keturraciu-nuoma", label: "Keturračiai" }] },
       { href: "/restoranas", label: "Skoniai" },
       { href: "/renginiai", label: "Renginiai" },
     ];
     expect(withoutHiddenLinks(links, ["keturraciu-nuoma", "restoranas"])).toEqual([
-      { href: "/#kryptys", label: "Pramogos", children: [{ href: "/pirtis", label: "Pirtis" }] },
+      { href: "/#pramogos-ir-poilsis", label: "Pramogos", children: [{ href: "/pirtis", label: "Pirtis" }] },
       { href: "/renginiai", label: "Renginiai" },
     ]);
     expect(withoutHiddenLinks(links, [])).toEqual(links);

@@ -45,7 +45,7 @@ describe("space bookings", () => {
     expect(suggestedSpacePrice(["parkas"], "2026-11-21", SPACES)).toBe(7000);
   });
 
-  it("uses the weekday price only for Mon–Thu daytime hires", () => {
+  it("uses the weekday price only for Mon-Thu daytime hires", () => {
     // 2026-11-24 is a Tuesday.
     expect(spaceRent(SPACES[5], "2026-11-24", "10:00")).toBe(6000);
     expect(spaceRent(SPACES[5], "2026-11-24", "18:00")).toBe(7000);
@@ -69,7 +69,7 @@ describe("events in a space (ADR-0136)", () => {
   const event = { id: "e1", title: "Koncertas", date: "2027-06-12", time: "20:00", durationMinutes: 120, spaceId: "kupolas-svente" };
 
   it("finds a live hire or another event in the same space, or the whole park", () => {
-    expect(spaceTakenBy(["corona"], eventWindow("2027-06-11", "17:00", 60), [hire], [], SPACES)).toBe("nuoma 2027-06-11 12:00–18:00");
+    expect(spaceTakenBy(["corona"], eventWindow("2027-06-11", "17:00", 60), [hire], [], SPACES)).toBe("nuoma 2027-06-11 12:00-18:00");
     expect(spaceTakenBy(["parkas"], eventWindow("2027-06-11", "17:00", 60), [hire], [], SPACES)).not.toBeNull();
     expect(spaceTakenBy(["kupolas-svente"], eventWindow("2027-06-12", "21:00", 60), [], [event], SPACES)).toBe("renginys „Koncertas“ 2027-06-12 20:00");
   });

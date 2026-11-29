@@ -31,7 +31,7 @@ export function SaunasCard() {
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>Ištrinti „{deleting?.name}“?</DialogTitle>
-            <DialogDescription>Kartu ištrinamos nuotraukos ir uždarytos valandos. Pirties su rezervacijomis ištrinti negalima – ją galima paslėpti.</DialogDescription>
+            <DialogDescription>Kartu ištrinamos nuotraukos ir uždarytos valandos. Pirties su rezervacijomis ištrinti negalima, bet ją galima paslėpti.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleting(null)}>

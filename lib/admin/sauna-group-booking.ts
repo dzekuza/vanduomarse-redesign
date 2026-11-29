@@ -3,7 +3,7 @@ import { sessionPrice, type Sauna } from "@/lib/sauna";
 import { upsellTotal, type Upsell } from "@/lib/sauna-upsells";
 
 /**
- * A staff reservation of several private saunas for the same date, start and length (ADR-0144): one booking row per
+ * A staff reservation of several private saunas for the same date, start and length (ADR-0151): one booking row per
  * sauna, each priced with its own sauna's rates through `sessionPrice`. Pure, so the dialog and the server action
  * price it the same way.
  */

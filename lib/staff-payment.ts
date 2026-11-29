@@ -91,7 +91,7 @@ export function staffPaymentProblem(
   return null;
 }
 
-/** One reference, or several that go into one payment (a staff reservation of several saunas, ADR-0144). */
+/** One reference, or several that go into one payment (a staff reservation of several saunas, ADR-0151). */
 type References = string | readonly string[];
 const refList = (reference: References): string[] => (typeof reference === "string" ? [reference] : [...reference]);
 

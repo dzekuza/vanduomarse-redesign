@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { MAIN_CONTACT, telHref } from "@/lib/contacts";
+import { bookingHelpFor, MAIN_CONTACT, serviceOfReference, telHref } from "@/lib/contacts";
+import { formatEuro } from "@/lib/coupons";
 import { TrackPurchase } from "@/components/analytics/track-purchase";
 import { trackingForRequests } from "@/lib/analytics-kind";
 import { PayAgain, PaymentPoller } from "./payment-actions";
@@ -18,11 +19,11 @@ export interface PaymentView {
 const LINK = "inline-flex min-h-11 items-center border-b border-current text-sm font-bold";
 
 const COPY: Record<string, { title: string; text: string }> = {
-  apmoketa: { title: "Apmokėta. Gavom.", text: "Mokėjimą gavome, rezervacija patvirtinta. Patvirtinimą su rezervacijos detalėmis gausite SMS žinute." },
+  apmoketa: { title: "Apmokėta. Gavom.", text: "Mokėjimą gavome, rezervacija patvirtinta. Patvirtinimą su detalėmis atsiųsime SMS žinute arba el. paštu." },
   laukia: { title: "Tikriname mokėjimą", text: "Laukiame Stripe patvirtinimo. Puslapis atsinaujins pats." },
-  pasibaige: { title: "Mokėjimo laikas baigėsi", text: "Užklausos atšauktos ir vietos paleistos. Rezervuokite iš naujo." },
-  nepavyko: { title: "Mokėjimas nepavyko", text: "Užklausos atšauktos ir vietos paleistos. Rezervuokite iš naujo." },
-  grazinta: { title: "Mokėjimas grąžintas", text: "Pinigus grąžinome į jūsų kortelę; bankui to atvaizdavimas gali užtrukti kelias dienas." },
+  pasibaige: { title: "Mokėjimo laikas baigėsi", text: "Rezervacija atšaukta, vietos atlaisvintos. Gali rezervuoti iš naujo." },
+  nepavyko: { title: "Mokėjimas nepavyko", text: "Rezervacija atšaukta, vietos atlaisvintos. Gali rezervuoti iš naujo." },
+  grazinta: { title: "Mokėjimas grąžintas", text: "Pinigus grąžinome į tavo kortelę; bankui to atvaizdavimas gali užtrukti kelias dienas." },
 };
 
 /** What happened to a reservation payment: paid, still being checked, cancelled at Stripe, expired or refunded. */
@@ -38,11 +39,16 @@ export function PaymentStatus({ payment, cancelled }: { payment: PaymentView | n
   }
 
   const tracked = trackingForRequests(payment.requests);
+  // The same contact as the booking summary showed (ADR-0147): the sauna's for a sauna booking, and so on.
+  const help = bookingHelpFor(serviceOfReference(payment.refs[0] ?? ""));
   const open = payment.status === "laukia";
   const copy = cancelled && payment.status === "pasibaige"
-    ? { title: "Mokėjimas nebaigtas", text: "Mokėjimas nebuvo atliktas, todėl vietų nelaikome. Rezervuokite iš naujo." }
+    ? { title: "Mokėjimas nebaigtas", text: "Mokėjimas nebuvo atliktas, todėl vietų nelaikome. Gali rezervuoti iš naujo." }
     : open && cancelled
-    ? { title: "Mokėjimas nebaigtas", text: "Mokėjimas nebuvo atliktas. Nepavyko iškart atlaisvinti vietų: jos bus atlaisvintos netrukus. Galite pabandyti dar kartą." }
+    ? { title: "Mokėjimas nebaigtas", text: "Mokėjimas nebuvo atliktas. Nepavyko iškart atlaisvinti vietų: jos bus atlaisvintos netrukus. Gali pabandyti dar kartą." }
+    : payment.status === "apmoketa" && payment.needsReview
+    // Held for review: paid, but not confirmed until staff look at it.
+    ? { title: "Apmokėta. Gavom.", text: "Mokėjimą gavome. Rezervaciją patvirtinsime, kai darbuotojai peržiūrės mokėjimą, ir pranešime SMS žinute arba el. paštu." }
     : (COPY[payment.status] ?? COPY.laukia);
 
   return (
@@ -51,19 +57,26 @@ export function PaymentStatus({ payment, cancelled }: { payment: PaymentView | n
       {open && !cancelled ? <PaymentPoller /> : null}
       {open && cancelled ? <PayAgain paymentId={payment.id} /> : null}
       {payment.needsReview ? (
-        <p className="text-sm text-copy">Šį mokėjimą peržiūrės darbuotojai. Jei kils klausimų, skambink {MAIN_CONTACT.phone}.</p>
+        <p className="text-sm text-copy">Jei kils klausimų, skambink {help.phone}.</p>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-4">
         {payment.status === "apmoketa" ? (
-          <a href={telHref(MAIN_CONTACT.phone)} className={LINK}>
-            Skambinti: {MAIN_CONTACT.phone}
+          <a href={telHref(help.phone)} className={LINK}>
+            Skambinti: {help.phone}
           </a>
         ) : (
           <span />
         )}
-        <Link href="/rezervacija" className="inline-flex min-h-11 items-center text-sm font-normal text-ink/70 underline underline-offset-4 hover:text-rust">
-          {payment.status === "apmoketa" ? "Rezervuoti dar kartą" : "Atgal į rezervaciją"}
-        </Link>
+        <span className="flex flex-wrap items-center gap-x-4">
+          {payment.status === "apmoketa" ? (
+            <Link href="/paskyra" className="inline-flex min-h-11 items-center text-sm font-normal underline underline-offset-4 hover:text-rust">
+              Mano rezervacijos
+            </Link>
+          ) : null}
+          <Link href="/rezervacija" className="inline-flex min-h-11 items-center text-sm font-normal text-ink/70 underline underline-offset-4 hover:text-rust">
+            {payment.status === "apmoketa" ? "Rezervuoti dar kartą" : "Atgal į rezervaciją"}
+          </Link>
+        </span>
       </div>
     </PaymentCard>
   );
@@ -74,7 +87,7 @@ export function PaymentCard({ title, text, refs, amount, details, children }: { 
     <div className="max-w-xl border border-line bg-foam/15">
       <div className="border-b border-dashed border-ink px-6 py-4">
         <p className="font-display text-figure font-bold uppercase">{title}</p>
-        {amount !== undefined ? <p className="mt-1 text-sm text-copy">{amount} €</p> : null}
+        {amount !== undefined ? <p className="mt-1 text-sm text-copy">{formatEuro(amount)}</p> : null}
       </div>
       {refs && refs.length > 0 ? (
         <ul className="divide-y divide-line px-6">

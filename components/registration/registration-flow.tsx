@@ -37,7 +37,7 @@ export function RegistrationFlow({ initial }: RegistrationFlowProps) {
           <CheckIcon size={36} className="text-primary-foreground" />
         </div>
         <p className="text-lg font-bold">Registracija baigta!</p>
-        <p className="max-w-sm text-sm text-muted-foreground">Prieikite prie kasos: darbuotojas suras jus vardu ir priskirs apyrankę. Jei abonementą pirkote internetu, pasakykite jo kodą.</p>
+        <p className="max-w-sm text-sm text-muted-foreground">Prieik prie kasos: darbuotojas suras tave vardu ir priskirs apyrankę. Jei abonementą pirkai internetu, pasakyk jo kodą.</p>
       </div>
     );
   }

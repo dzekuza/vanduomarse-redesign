@@ -23,6 +23,7 @@ import {
   sessionLengths,
   sessionPrice,
   type Sauna,
+  dateLineLabel,
 } from "@/lib/sauna";
 import { LEGACY_SESSION_SAUNA_ID, SESSION_BUFFER_MINUTES, sessionBlockedHours, type SaunaEventData } from "@/lib/sauna-events";
 import type { SaunaMaster } from "@/lib/sauna-masters";
@@ -214,7 +215,7 @@ function sessionMinutes(event: SaunaEventData, program?: SaunaProgram | null): n
 
 /**
  * Hours of one sauna that are taken on `day`: bookings and closed hours from `sauna_taken`, plus the public sessions held
- * in it (all of a multi-sauna session's saunas, ADR-0144), which occupy it even when every ticket is sold and for
+ * in it (all of a multi-sauna session's saunas, ADR-0151), which occupy it even when every ticket is sold and for
  * `SESSION_BUFFER_MINUTES` after. `sauna_taken` already lists those hours; the events are added again in case the
  * availability RPC lags behind (an older database).
  */
@@ -310,7 +311,7 @@ export function sessionRows(data: SaunaPageData, day: string, busy: readonly num
     const minutes = sessionMinutes(event, program);
     const overlaps = spanHours(start, minutes).some((hour) => busy.includes(hour));
     rows.push({
-      key: `s-${event.key}`, mode: "session", time: `${event.time}–${clock(start + minutes)}`,
+      key: `s-${event.key}`, mode: "session", time: `${event.time}-${clock(start + minutes)}`,
       title: event.title, label: program?.label ?? "Seansas", description: event.blurb,
       rate: program ? programRateLine(program) : `${event.pricePerPerson.toLocaleString("lt-LT")} € / asm.`,
       regularRate: !program && event.regularPrice !== undefined ? `${event.regularPrice.toLocaleString("lt-LT")} €` : undefined,
@@ -493,21 +494,22 @@ export function describePlans(plans: Plans, when: When): PlanLine[] {
   const lines: PlanLine[] = [];
   const { pirtis, keturraciai, nakvyne } = plans;
   const dayLabel = longDateLabel(nextDays(when.day, 1)[0]);
+  const dayLine = dateLineLabel(nextDays(when.day, 1)[0]);
   if (keturraciai) {
     const time = keturraciai.startHour === null ? "Pasirink laiką" : `${hourLabel(keturraciai.startHour)}-${hourLabel(keturraciai.startHour + keturraciai.hours)}`;
     const quantities = keturraciai.items.map(({ type, units }) => `${units} × ${type.name}`);
-    lines.push({ id: "keturraciai", title: "Keturračiai", detail: quantities.join(", "), schedule: `${dayLabel}, ${time}`, price: keturraciai.price });
+    lines.push({ id: "keturraciai", title: "Keturračiai", detail: quantities.join(", "), schedule: `${dayLine}, ${time}`, price: keturraciai.price });
   }
   if (pirtis?.mode === "hourly") {
     const extras = upsellSummary(pirtis.upsells, pirtis.extras);
     const time = pirtis.startHour === null ? "Pasirink laiką" : `${formatHour(pirtis.startHour)}-${formatHour(pirtis.startHour + pirtis.hours)}`;
-    lines.push({ id: "pirtis", title: pirtis.sauna.name.startsWith("Pirtis") ? pirtis.sauna.name : `Pirtis · ${pirtis.sauna.name}`, detail: [hoursLabel(pirtis.fullDay ? FULL_DAY_HOURS : pirtis.hours), ...(pirtis.master ? [`pirtininkas ${pirtis.master.name}`] : []), ...extras].join(", "), schedule: `${dayLabel}, ${time}`, price: pirtis.price });
+    lines.push({ id: "pirtis", title: pirtis.sauna.name, detail: [hoursLabel(pirtis.fullDay ? FULL_DAY_HOURS : pirtis.hours), ...(pirtis.master ? [`pirtininkas ${pirtis.master.name}`] : []), ...extras].join(", "), schedule: `${dayLine}, ${time}`, price: pirtis.price });
   } else if (pirtis) {
     const who = `${pirtis.adults} ${pirtis.children ? "suaug." : "žm."}${pirtis.children ? ` + ${pirtis.children} vaik.` : ""}`;
     const start = pirtis.mode === "session" && pirtis.session ? startMinute(pirtis.session.time) : (pirtis.startHour ?? 0) * 60;
-    const time = pirtis.startHour === null ? "Pasirink laiką" : `${clock(start)}–${clock(start + pirtis.hours * 60)}`;
+    const time = pirtis.startHour === null ? "Pasirink laiką" : `${clock(start)}-${clock(start + pirtis.hours * 60)}`;
     const title = (pirtis.mode === "session" ? pirtis.session?.title : pirtis.program.name) ?? pirtis.program?.name ?? "Pirties seansas";
-    const date = pirtis.mode === "session" && pirtis.session ? longDateLabel(nextDays(pirtis.session.date, 1)[0]) : dayLabel;
+    const date = pirtis.mode === "session" && pirtis.session ? dateLineLabel(nextDays(pirtis.session.date, 1)[0]) : dayLine;
     // A session on sale (no program: the program sets the price) shows what it would cost at the regular price.
     const regular = pirtis.mode === "session" && !pirtis.program && pirtis.session?.regularPrice && pirtis.ok
       ? Math.round(pirtis.session.regularPrice * pirtis.adults * 100) / 100

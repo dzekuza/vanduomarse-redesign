@@ -196,7 +196,7 @@ export function SaunaBooking({ today, nowHour, days: dayCount, sauna, upsells, t
               : `Kaina visai pirčiai, galioja iki ${rates.includedGuests} asm.`}
           </p>
           <p className="mt-1 text-sm text-ink/60">
-            Kiekvienas svečias virš {rates.includedGuests} asm. – +{rates.extraGuestFee} €. Daugiausia {rates.maxParty} asm.
+            Kiekvienas svečias virš {rates.includedGuests} asm.: +{rates.extraGuestFee} €. Daugiausia {rates.maxParty} asm.
           </p>
         </div>
       ),
@@ -211,8 +211,8 @@ export function SaunaBooking({ today, nowHour, days: dayCount, sauna, upsells, t
             <StepLabel step={firstStep + 2}>Pradžios laikas</StepLabel>
             <StartTimeGrid taken={taken} rates={rates} pastHour={pastHour} minHours={minHours} selected={startHour} onSelect={selectStart} />
             <p className="mt-2 text-sm text-ink/60">
-              {isWeekendDay(dateK) ? `Penktadienį–sekmadienį trumpiausias seansas – ${minHours} val. ` : ""}
-              {extrasMin > 0 ? `Su pirtininku – mažiausiai ${extrasMin} val. ` : ""}
+              {isWeekendDay(dateK) ? `Penktadienį-sekmadienį trumpiausias seansas: ${minHours} val. ` : ""}
+              {extrasMin > 0 ? `Su pirtininku mažiausiai ${extrasMin} val. ` : ""}
               {rates.turnaroundHours > 0 ? `Tarp seansų paliekame ${rates.turnaroundHours} val. pirčiai paruošti.` : ""}
             </p>
           </div>

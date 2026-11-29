@@ -105,7 +105,7 @@ export function BookingChooser({ date, onDateChange, options, canTickets, quads,
               key={route.id}
               title={`${route.name} turas`}
               detail={`${route.kilometres} km · ${route.durationLabel}`}
-              meta={`${route.minUnits}–${route.maxUnits} keturr. · ${quadTourPriceLabel(route)}`}
+              meta={`${route.minUnits}-${route.maxUnits} keturr. · ${quadTourPriceLabel(route)}`}
               onPick={() => onPickTour(route)}
             />
           ))}

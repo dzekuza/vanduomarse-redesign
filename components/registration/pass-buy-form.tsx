@@ -66,7 +66,7 @@ export function PassBuyForm({
     try {
       result = await buyPlanPass({ ...values, paymentPlan, gift, discountCode });
     } catch {
-      setError("root", { message: "Nepavyko pradėti mokėjimo. Patikrinkite ryšį ir bandykite dar kartą." });
+      setError("root", { message: "Nepavyko pradėti mokėjimo. Patikrink ryšį ir bandyk dar kartą." });
       setBusy(false);
       return;
     }
@@ -89,7 +89,7 @@ export function PassBuyForm({
     <form onSubmit={submit} noValidate className="space-y-5">
       <Field
         id={`buyerName-${gift}`}
-        label={gift ? "Jūsų vardas ir pavardė" : "Vardas ir pavardė"}
+        label={gift ? "Tavo vardas ir pavardė" : "Vardas ir pavardė"}
         error={errors.buyerName?.message}
       >
         <Input
@@ -123,7 +123,7 @@ export function PassBuyForm({
       ) : null}
       {partsOffered ? (
         <fieldset className="space-y-2">
-          <legend className="mb-2 text-sm text-ink/70">Kaip mokėsite?</legend>
+          <legend className="mb-2 text-sm text-ink/70">Kaip mokėsi?</legend>
           <div className="grid grid-cols-2 gap-2">
             <ChoiceTile
               primary="Visa suma"
@@ -145,7 +145,7 @@ export function PassBuyForm({
               <p>
                 Mokėti dalimis: 50 % dabar, 50 % vėliau. Likučio ({formatEuro(parts.balance)}) apmokėjimo nuorodą atsiųsime el. paštu. Likutį reikės apmokėti prieš sezono startą arba jo metu (tik nepamirškite, kad abonementas skirtas 2027 metų sezonui).
               </p>
-              <p>Abonemento kodą-aktyvaciją gausite apmokėję visą sumą.</p>
+              <p>Abonemento kodą-aktyvaciją atsiųsime, kai bus apmokėta visa suma.</p>
             </div>
           ) : null}
         </fieldset>
@@ -165,7 +165,7 @@ export function PassBuyForm({
       ) : null}
       <p className="text-sm text-copy">
         {gift
-          ? "Gausite el. laišką su kodu: perduokite jį draugui. Draugas užsiregistruos pats ir parke pasakys kodą."
+          ? "Gausi el. laišką su kodu: perduok jį draugui. Draugas užsiregistruos pats ir parke pasakys kodą."
           : "Registraciją (kontaktai, nuotrauka, taisyklės) užpildysi vėliau, prieš gaudamas apyrankę."}
       </p>
       <div className="flex justify-end">

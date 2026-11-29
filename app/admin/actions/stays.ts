@@ -91,7 +91,7 @@ export async function deleteStayType(id: string): Promise<ActionResult> {
   if (!ctx.ok) return ctx.error;
   if (!z.string().regex(/^[a-z0-9-]+$/).safeParse(id).success) return fail("Netinkamos reikšmės.", "invalid");
   const { error } = await ctx.supabase.from("stay_types").delete().eq("id", id);
-  if (error?.code === "23503") return fail("Šio tipo jau buvo rezervacijų – jį galima tik išjungti.", "in_use");
+  if (error?.code === "23503") return fail("Šio tipo jau buvo rezervacijų, todėl jį galima tik išjungti.", "in_use");
   revalidateStays();
   return error ? dbError(error) : done(null);
 }

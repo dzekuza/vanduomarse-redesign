@@ -109,7 +109,7 @@ export function InstruktoriusView() {
             {result ? (
               <ScanResultCard result={result} onDone={() => setResult(null)} />
             ) : (
-              <ScanTarget enabled={!scanning} title="Pasiruošta skenuoti" subtitle="Priglauskite apyrankę — atvykimui arba išvykimui" onScan={handleScan} />
+              <ScanTarget enabled={!scanning} title="Pasiruošta skenuoti" subtitle="Priglauskite apyrankę atvykimui arba išvykimui" onScan={handleScan} />
             )}
           </CardContent>
         </Card>

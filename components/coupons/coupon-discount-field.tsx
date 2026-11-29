@@ -22,13 +22,12 @@ interface CouponDiscountFieldProps {
 
 /** "Turite nuolaidos kodą?": expands to a code field; once applied shows what it takes off. The database prices the code again on submit. */
 export function CouponDiscountField({ discount, amount, disabled, onChange, service = "kuponai", hint }: CouponDiscountFieldProps) {
-  const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
   function apply() {
-    if (!code.trim()) return setError("Įveskite nuolaidos kodą.");
+    if (!code.trim()) return setError("Įvesk nuolaidos kodą.");
     setError("");
     startTransition(async () => {
       const result = await checkDiscountCode(code);
@@ -52,14 +51,7 @@ export function CouponDiscountField({ discount, amount, disabled, onChange, serv
     );
   }
 
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="min-h-11 text-sm text-ink/70 underline underline-offset-4 hover:text-rust">
-        Turite nuolaidos kodą?
-      </button>
-    );
-  }
-
+  // Always open (owner): no "Turi nuolaidos kodą?" link to reveal it first.
   return (
     <div className="space-y-1.5">
       <Label htmlFor={`discount-${service}`}>Nuolaidos kodas</Label>

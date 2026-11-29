@@ -21,7 +21,7 @@ interface SaunaMultiPickerProps {
 }
 
 /**
- * Several saunas at once, with a "Visos pirtys" shortcut (ADR-0144): a sauna session held in more than one sauna, or a
+ * Several saunas at once, with a "Visos pirtys" shortcut (ADR-0151): a sauna session held in more than one sauna, or a
  * staff reservation of several saunas for the same time.
  */
 export function SaunaMultiPicker({

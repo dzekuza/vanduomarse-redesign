@@ -196,8 +196,8 @@ function takenSaunaHours(bookings: Booking[], blocks: Block[], sauna: Sauna, dat
 /** Why a start and length cannot be booked, or null when it fits the sauna's hours, length limits and free run. */
 function saunaSlotProblem(sauna: Sauna, taken: number[], date: string, startHour: number, hours: number, guests: number): string | null {
   const { rates } = sauna;
-  if (startHour < rates.openHour || startHour + rates.minHours > rates.closeHour) return `Pirtis dirba ${rates.openHour}:00–${rates.closeHour}:00; tokia pradžia netinka.`;
-  if (hours < rates.minHours || hours > rates.maxHours) return `Seanso trukmė turi būti ${rates.minHours}–${rates.maxHours} val.`;
+  if (startHour < rates.openHour || startHour + rates.minHours > rates.closeHour) return `Pirtis dirba ${rates.openHour}:00-${rates.closeHour}:00; tokia pradžia netinka.`;
+  if (hours < rates.minHours || hours > rates.maxHours) return `Seanso trukmė turi būti ${rates.minHours}-${rates.maxHours} val.`;
   if (guests > rates.maxParty) return `Daugiausia ${rates.maxParty} svečių.`;
   if (date === todayKey() && startHour <= vilniusHour()) return "Ši valanda jau praėjo.";
   if (maxHoursFrom(taken, startHour, rates) < hours) return "Šis laikas užimtas arba per trumpas laisvas tarpas.";

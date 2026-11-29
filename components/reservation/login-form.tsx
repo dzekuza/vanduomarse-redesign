@@ -63,7 +63,7 @@ export function LoginForm({ onCustomer, showAccountNote = true }: { onCustomer: 
       setSent({ to: result.data, resendAt: secondsFromNow(result.data.resendIn) });
       setCode("");
     } catch {
-      setError("Nepavyko išsiųsti kodo. Patikrinkite ryšį ir bandykite dar kartą.");
+      setError("Nepavyko išsiųsti kodo. Patikrink ryšį ir bandyk dar kartą.");
     } finally {
       setBusy(false);
     }
@@ -79,7 +79,7 @@ export function LoginForm({ onCustomer, showAccountNote = true }: { onCustomer: 
       setSent(null);
       onCustomer(result.data);
     } catch {
-      setError("Nepavyko patikrinti kodo. Bandykite dar kartą.");
+      setError("Nepavyko patikrinti kodo. Bandyk dar kartą.");
     } finally {
       setBusy(false);
     }

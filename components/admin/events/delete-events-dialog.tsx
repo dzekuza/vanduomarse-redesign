@@ -25,7 +25,7 @@ export function DeleteEventsDialog({
           <DialogTitle>Ištrinti pasirinktus renginius?</DialogTitle>
           <DialogDescription>
             Bus pašalinta renginių: {events.length}.
-            {sold > 0 ? ` Jau parduota bilietų: ${sold} – su pirkėjais reikės susisiekti.` : ""}
+            {sold > 0 ? ` Jau parduota bilietų: ${sold}, su pirkėjais reikės susisiekti.` : ""}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

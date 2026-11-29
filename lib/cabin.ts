@@ -99,10 +99,10 @@ export function seasonsProblem(seasons: readonly Pick<StaySeason, "startsOn" | "
     for (let j = i + 1; j < seasons.length; j++) {
       const a = seasons[i];
       const b = seasons[j];
-      if (a.startsOn === b.startsOn && a.endsOn === b.endsOn) return `Du sezonai turi tas pačias datas (${a.startsOn} – ${a.endsOn}).`;
+      if (a.startsOn === b.startsOn && a.endsOn === b.endsOn) return `Du sezonai turi tas pačias datas (${a.startsOn} - ${a.endsOn}).`;
       const overlap = a.startsOn <= b.endsOn && b.startsOn <= a.endsOn;
       const nested = (a.startsOn <= b.startsOn && b.endsOn <= a.endsOn) || (b.startsOn <= a.startsOn && a.endsOn <= b.endsOn);
-      if (overlap && !nested) return `Sezonai ${a.startsOn} – ${a.endsOn} ir ${b.startsOn} – ${b.endsOn} kertasi. Trumpesnis sezonas turi būti visas ilgesniojo viduje.`;
+      if (overlap && !nested) return `Sezonai ${a.startsOn} - ${a.endsOn} ir ${b.startsOn} - ${b.endsOn} kertasi. Trumpesnis sezonas turi būti visas ilgesniojo viduje.`;
     }
   }
   return null;
@@ -189,8 +189,8 @@ export function freeStayUnitsOfKind(types: readonly StayType[], availability: Ca
 /** Id for a new type: the kind plus a short random suffix, within the `^[a-z0-9-]+$` the table requires. */
 export const newStayTypeId = (kind: StayKind) => `${kind}-${crypto.randomUUID().slice(0, 8)}`;
 
-/** "iki 4 asmenų" */
-export const guestsLabel = (maxGuests: number) => `iki ${maxGuests} ${maxGuests === 1 ? "asmens" : "asmenų"}`;
+/** "iki 4 žmonių" */
+export const guestsLabel = (maxGuests: number) => `iki ${maxGuests} ${maxGuests === 1 ? "žmogaus" : "žmonių"}`;
 
 /** The active type a phone booking gets: the smallest of the kind that fits the party, else the largest. */
 export function pickStayType(types: readonly StayType[], kind: StayKind, guests: number): StayType | undefined {
@@ -213,9 +213,17 @@ export function nightsLabel(n: number): string {
 }
 /** What guests must know about the cabin beds: they are double beds that cannot be split into two single ones. */
 export const BED_NOTICE = {
-  lead: "Lovos dvigulės ir jų negalima išskirti į dvi atskiras.",
-  detail: "Dvigulės lovos yra pirmame aukšte ir antrame, kopėčiomis užlipus. Antras aukštas yra tik keturviečiuose nameliuose. Nė viename namelyje lovų atskirti negalima.",
+  lead: "Svarbu:",
+  detail: "visos lovos yra dvigulės ir jų negalima išskirti į dvi atskiras. Keturviečiuose nameliuose yra du aukštai, į antrą patenkama kopėtėlėmis.",
 } as const;
 
 /** Cabins for four or more guests have the upper floor with the second double bed. */
 export const hasUpperFloor = (type: Pick<StayType, "kind" | "maxGuests">): boolean => type.kind === "namelis" && type.maxGuests >= 4;
+
+/**
+ * The cabin availability the celebration calculator checks a group against (the free cabins under each day): everything
+ * loaded from `today` to the last bookable arrival plus the longest stay. Shared by /skaiciuokle and the celebration pages.
+ */
+export function calculatorStay(cabin: { availability: CabinAvailability; today: string }): { availability: CabinAvailability; through: string } {
+  return { availability: cabin.availability, through: dateKey(nextDays(cabin.today, STAY_BOOKING_DAYS + MAX_STAY_NIGHTS + 1).at(-1)!) };
+}

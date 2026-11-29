@@ -27,7 +27,7 @@ const LEGEND = [
   { swatch: "bg-rust/85", label: "Laukia" },
   { swatch: "bg-lake", label: "Viešas seansas" },
   { swatch: "bg-hatch border", label: "Uždaryta" },
-  { swatch: "border bg-card", label: "Laisva (spustelėkite, kad sukurtumėte rezervaciją; dešiniu pelės mygtuku – daugiau)" },
+  { swatch: "border bg-card", label: "Laisva (spustelėkite, kad sukurtumėte rezervaciją; dešiniu pelės mygtuku: daugiau)" },
 ];
 
 /** Rezervacijos' "Kalendorius" tab: nightly stays and quad fleet load for the week, plus sauna hours. Merged from the old Užimtumas page. */

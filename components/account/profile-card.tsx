@@ -22,7 +22,7 @@ export function ProfileCard({ customer, photoUrl }: { customer: Customer; photoU
     setMessage(null);
     const result = await saveCustomerName(name).catch(() => null);
     setBusy(false);
-    if (!result || "error" in result) return setMessage({ text: result?.error.message ?? "Nepavyko išsaugoti. Bandykite dar kartą.", ok: false });
+    if (!result || "error" in result) return setMessage({ text: result?.error.message ?? "Nepavyko išsaugoti. Bandyk dar kartą.", ok: false });
     setMessage({ text: "Išsaugota", ok: true });
     router.refresh();
   }

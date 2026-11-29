@@ -148,7 +148,7 @@ export function SpaceDialog({
           <div className="hidden sm:block" />
           <FormField
             id="sp-weekday"
-            label="Kaina I–IV dieną, €"
+            label="Kaina I-IV dieną, €"
             error={err.priceWeekday?.message}
             hint="Kai nuoma prasideda iki 17:00."
           >
@@ -163,7 +163,7 @@ export function SpaceDialog({
           </FormField>
           <FormField
             id="sp-weekend"
-            label="Kaina vakare ir V–VII, €"
+            label="Kaina vakare ir V-VII, €"
             error={err.priceWeekend?.message}
             hint="Vakarais nuo 17:00 ir savaitgaliais."
           >

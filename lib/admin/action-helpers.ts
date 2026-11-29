@@ -32,7 +32,7 @@ export function dbError(e: DbError) {
       quad_full: "Tiek keturračių šiuo laiku nebėra.",
       space_taken: "Ši erdvė šiuo laiku jau užimta (nuoma ar kitas renginys).",
     };
-    return fail(byHint[e.hint ?? ""] ?? "Šis laikas jau užimtas – pasirinkite kitą.", "conflict");
+    return fail(byHint[e.hint ?? ""] ?? "Šis laikas jau užimtas, pasirinkite kitą.", "conflict");
   }
   if (e.code === "23503" && e.hint === "sauna_missing") return fail("Pasirinkta pirtis nerasta. Atnaujinkite puslapį.", "invalid");
   if (e.code === "23503") return fail("Įrašas susietas su kitais duomenimis, todėl jo pašalinti negalima.", "in_use");

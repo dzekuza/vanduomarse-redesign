@@ -12,7 +12,7 @@ const int = (msg: string) => z.string().trim().regex(/^\d+$/, msg);
 export const newBookingSchema = z
   .object({
     kind: z.enum(["pirtis", "namelis", "kemperis", "renginys"]),
-    /** The private saunas, in display order; several = one booking per sauna at the same time (ADR-0144). */
+    /** The private saunas, in display order; several = one booking per sauna at the same time (ADR-0151). */
     saunaIds: z.array(z.string()),
     /** The cabin or camper type picked in the first step ("" = the smallest that fits the party). */
     stayTypeId: z.string(),

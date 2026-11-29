@@ -122,7 +122,7 @@ export function UpsellDialog({ upsell, onOpenChange }: UpsellDialogProps) {
           <div className="space-y-1.5">
             <Label htmlFor="up-min">Minimali seanso trukmė, val.</Label>
             <Input id="up-min" inputMode="numeric" placeholder="Nereikalaujama" aria-invalid={!!err.minHours} {...register("minHours")} />
-            {err.minHours ? <p className="text-xs text-destructive">{err.minHours.message}</p> : <p className="text-xs text-muted-foreground">Pasirinkus šią paslaugą trumpesnių seansų pasirinkti nebus galima (pirtininkui – 3 val.).</p>}
+            {err.minHours ? <p className="text-xs text-destructive">{err.minHours.message}</p> : <p className="text-xs text-muted-foreground">Pasirinkus šią paslaugą trumpesnių seansų pasirinkti nebus galima (pirtininkui 3 val.).</p>}
           </div>
           <Controller
             control={control}

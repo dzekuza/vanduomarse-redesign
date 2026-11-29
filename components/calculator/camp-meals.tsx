@@ -34,7 +34,7 @@ export function CampMeals({ calc: { input, set } }: { calc: EventCalculatorState
           editable
         />
       ))}
-      <p className="text-xs text-copy">Pusryčiai su gėrimais (vanduo, kava, arbata), sultys papildomai. Kaina vienam asmeniui už kiekvieną porciją.</p>
+      <p className="text-xs text-copy">Pusryčiai su gėrimais (vanduo, kava, arbata), sultys papildomai. Kaina vienam žmogui už kiekvieną porciją.</p>
     </div>
   );
 }

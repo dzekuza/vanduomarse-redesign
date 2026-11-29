@@ -1,6 +1,7 @@
-**Multi-sauna sessions and bookings (2026-11-29, ADR-0144): built on `feat/multi-sauna-sessions`, DRAFT PR, not merged or deployed. Run migration `20261129120000_multi_sauna_sessions.sql` in the Supabase SQL editor first (the connector was down; nothing was applied). Checked: tsc, eslint, vitest, next build; the migration chain plus backfill, per-sauna blocking, the hour after a session, the publish guard and the all-or-nothing staff RPC on a local Postgres 18 with stubs; public /rezervacija and /renginiai in the browser at 1280 and 375 px (live data, old schema: the one live session falls back to the main sauna). NOT checked: the admin dialogs in the browser (no login), a real grouped payment link (live Stripe key). Next: owner applies the migration, ticks the right saunas on the live session placed "Suomiska sauna", creates a session in both saunas and one two-sauna booking, then merge.**
+**Multi-sauna sessions and bookings (2026-11-29, ADR-0151): built on `feat/multi-sauna-sessions`, DRAFT PR, not merged or deployed. Run migration `20261129120000_multi_sauna_sessions.sql` in the Supabase SQL editor first (the connector was down; nothing was applied). Checked: tsc, eslint, vitest, next build; the migration chain plus backfill, per-sauna blocking, the hour after a session, the publish guard and the all-or-nothing staff RPC on a local Postgres 18 with stubs; public /rezervacija and /renginiai in the browser at 1280 and 375 px (live data, old schema: the one live session falls back to the main sauna). NOT checked: the admin dialogs in the browser (no login), a real grouped payment link (live Stripe key). Next: owner applies the migration, ticks the right saunas on the live session placed "Suomiska sauna", creates a session in both saunas and one two-sauna booking, then merge.**
 
 **Omnisend purchase tracking (2026-11-27, ADR-0143): MERGED to main (PR #175), deploying. The Stripe webhook sends paid orders to Omnisend as `placed order` for existing contacts, so campaign revenue shows in Omnisend. `OMNISEND_API_KEY` is set in Vercel (owner). Not yet seen working live. Next: after the deploy, check that the next real purchase appears on that contact's activity and in the campaign report.**
+**Omnisend purchase tracking (2026-11-27, ADR-0150): MERGED to main (PR #175), deploying. The Stripe webhook sends paid orders to Omnisend as `placed order` for existing contacts, so campaign revenue shows in Omnisend. `OMNISEND_API_KEY` is set in Vercel (owner). Not yet seen working live. Next: after the deploy, check that the next real purchase appears on that contact's activity and in the campaign report.**
 
 **WAKE Black Friday e-mail (2026-11-27): Omnisend draft 4 is image-based (survives Gmail dark mode), images in `public/email/wake-black-friday-2026/`, merged to main. Tests sent; countdown on dark background in Gmail dark mode unconfirmed. Next: owner reviews the test and schedules the campaign.**
 
@@ -9,9 +10,89 @@ tags: [meta, status]
 updated: 2026-11-29
 ---
 
-**CIONGO packages (2026-11-27, ADR-0142): on branch `copy/coupons-title`, uncommitted (on top of commit `586907bf0`). /keturraciu-nuoma has a Paketai section (5 packages) and its booking panel offers only the packages (heading "Tipas", no tour-only form; tours stay on /rezervacija); a package is sent as a request (inquiry) with the sauna choice (suomiška 210/270 € or malkinė su pirtininku 530/600 €), 5–15 people, optional cabins and a date. Since then: no Tvarkaraštis on the quads page (requests only); Paketai shown as Renginiai-style rows with a photo (tag, title, what is included, "nuo" price, program (plain style) before each item's price (no list heading), panel total set off by a hairline; footer bottom bar is just logo + "© VANDUO MARSE" on the right (site-wide); new "Marketingas" contact in the footer and on /kontaktai; tags without "pusdienis" / "maxi", program shown open where there is one, price left and "Rinktis" right under a hairline at every width; details popup only from the panel's info icon); packages listed cheapest first everywhere (`ciongoPackagesByPrice`, numbers by position); panel is packages only ("Tipas" tiles with a summary line and an info popup, `CiongoPackageDialog`), Laisva / Pilna date marks, "Nakvynė" switch row, plain card prices with a coral button, compact 3-photo strip, "Turas" info card, Kainos without the tour row, tighter `ServiceBookingHelp` contacts site-wide. Checked at 800 and 375 px; no request sent. Mini/Maxi already inactive in the live DB (owner), tour migration still NOT applied. Next: owner runs `20261127140000_quad_tour_group_rules.sql` (prices then use 80/72 €), reviews the packages, commit and push on their word.**
+**Now (2026-11-29): owner polish of the booking panels and copy, all uncommitted.**
+- **Done:**
+  - No long dashes anywhere (ADR-0149).
+  - Wake SEO copy ("rato sistema", 8 FAQ).
+  - Cabin calendar: house icon with the free count, "Atvyk." / "Išvyk.", the stay price on a hovered departure, and the "Atvykimas / Išvykimas" boxes.
+  - Session cells: person icon with the free count, the thin bar, orange at 1-2 left.
+  - Preselected first choices on /pirtis (Pirties seansas), /nakvyne and /vandenlentes (WAKE abonementas).
+  - Discount code fields always open.
+  - Header CTA "Rezervacija".
+  - /renginiai cards open an event details popup.
+- **Pending for the owner:** run `20261129120000_no_long_dashes.sql` (plus the earlier `20261127140000`, `20261128120000`, `20261128130000`) in the SQL editor.
+- **Next:** commit when asked.
 
-**Quad tour rules and CIONGO naming (2026-11-27, ADR-0141): committed locally as `586907bf0` on `copy/coupons-title`, not pushed. One tour (Midi) 80 € / 72 € from 10 quads, max 15 customer quads, 2 guide quads from 11; menu and titles say "CIONGO keturračiai" / "CIONGO keturračių nuoma". Migration `20261127140000_quad_tour_group_rules.sql` NOT applied (owner runs it in the Supabase SQL editor); until then the site shows all routes and the DB prices 79 €. Also uncommitted on the branch: coupons title, equal-height date strip (not browser-checked), `SHOW_HIDDEN_PAGES`, new quad photos. Checked: tsc, eslint, 261 tests, `/keturraciu-nuoma` locally (pre-migration). Next: owner runs the SQL, then commit, PR, merge on the owner's OK; later installment payments for passes and the GTM live check.**
+**Now (2026-11-28): booking UX Phases 1–4 done, uncommitted.** Phase 4 covered:
+- one celebration calculator name and button;
+- the /sventes calendar hands its day to the calculator;
+- celebration ↔ CIONGO cross-links;
+- "Siųsti kitą užklausą".
+
+Open owner decisions are in audit section F. The cabin bed note is now a plain note, not a framed box, without its repeated last sentence. The header "Rezervuok" leads to `/rezervacija` on every page again (owner). On /rezervacija it brings the booking card into view without reloading. Booking steps no longer fold: the owner dropped "Keisti" everywhere (ADR-0148, supersedes ADR-0146). Every option stays in view with the chosen one highlighted, and later steps still wait for the earlier choice. The sauna "Trukmė" tiles fill the panel's width (uncommitted). No booking tile cuts a word in half any more (2026-11-29): the sauna "Pirtis", wake "Tipas" and cabin "Tipas" stack where the panel is too narrow (checked at 375 / 768 / 1024 / 1280 px, uncommitted).
+
+Phase 3: Phase 3 covered:
+- dates "lapkričio 29 d.";
+- "žm." counts;
+- "tu" everywhere;
+- Rezervuoti / Pirkti / Siųsti užklausą;
+- one booking contact on every screen;
+- formatted amounts.
+
+Earlier phases: (ADR-0147, audit in `obsidian/frontend/ux-audit-2026-11-28.md`). Phase 2 brought the same controls everywhere:
+- the "Žmonių" stepper;
+- the month calendar with "Laisva / Pilna" for cabins too;
+- cabins type-first on /rezervacija;
+- greyed-out days without a session;
+- "Ką rezervuoji?" then "Tipas".
+
+Phase 1 was:
+- **/rezervacija:** books one thing per visit, with nothing chosen at the start.
+- **Summary:** one summary and one "Rezervuoti" button everywhere; card or cash is chosen in the checkout; no phone dock.
+- **/nakvyne:** a count stepper.
+- **Navigation:** the header "Rezervuok" scrolls to the page's own panel; the celebration pages have their own calculator; quad tour events register in place.
+
+Open:
+- **Phases 2–4.**
+- **Owner decisions in audit section F:** the WAKE pass sold at two prices during Black Friday, the old `/keturraciai` page and embeds still selling, coupons not accepted at checkout, hidden pages still linked.
+
+The wood-fired sauna's 25-guest migration appears applied (both pages show "Iki 25 žmonių").
+
+**Copy rule (2026-11-28):** never "ežeras" on the site; the water is a pond: "vanduo / vandens telkinys" (blue, very clean, checked by ecology specialists). All 53 mentions replaced, uncommitted.
+
+**Committed 2026-11-28 on `copy/anchor-pramogos`: `48a0eb2b2` (sauna page, CIONGO sync, quad notice, no "ežeras"), on top of `4faa5efc6`; not pushed. Migrations `20261127140000`, `20261128120000`, `20261128130000` still to be run by the owner.**
+
+**After that (2026-11-28):** the /pirtis card "Rezervuoti …" buttons work on phones (committed `2e5f58385`). 1 / 0 day cells committed `48c10c7e2`, briefly replaced by a single "Laisva" (`aa549b60d`), then restored (owner, uncommitted); month calendars on phones also get 16 px day numbers and a corner "today" dot. /pirtis H1 is now "Pirties nuoma Kaune ir pirties seansai su pirtininku" (uncommitted). CIONGO package panel: separate "Pirtyje žmonių" and "Nakvos žmonių" counts price the sauna and cabins; the calendar shows directly; bigger switches (`Switch size="lg"`); package tiles with the text at the top, the price at the bottom and the info icon on the title line; one "Tipas" icon (four squares) on every booking panel; picking a package folded the tiles into the chosen one with "Keisti" (ADR-0146, later dropped everywhere by the owner, ADR-0148); `ChoiceStep` on every booking panel keeps later steps hidden until the earlier choice; /rezervacija's quads tab shows the same package panel as the quads page, with its price and request in the right-hand panel; shorter 2-day notice ("kad spėtume susiruošti"); the info popup shows the same card as "Paketai" (`CiongoPackageCard`) (uncommitted).
+
+**Sauna page, latest (2026-11-28):** "Pirtys" opens with a "Priepirtis ir bendros erdvės" card (same layout as the saunas; four points, birthdays included, the water folded into the lounge point; basketball only in the lead / tags / FAQ), then the two saunas; FAQ has a birthday question. The booking panel shows the month calendar directly (no "Pasirink datą" step, no Juosta / Kalendorius switch). Locked steps show a red hint under the missing step ("Pirmiausia pasirinkite tipą / pirtį"). The next-month-from-the-25th opening was reverted. The Tvarkaraštis calendar has no Juosta / Kalendorius switch either. Next: the owner runs `20261128130000_sauna_names.sql` (25 guests), then commit.
+
+**Sauna page update (2026-11-28, later, uncommitted):** audit fixes done (Informacija without sauna rows, CIONGO wood price = rate + master, panel order from DB, short search title via `metaTitle`, wording). 7 more photos added (16 in the gallery, a "Bendros erdvės" card with photos). Sauna phone fixed to +370 640 57 504. Open for the owner: run `20261128130000_sauna_names.sql` (25 guests for the malkinė + descriptions); sauna-specific reviews.
+
+**Sauna page (2026-11-28, uncommitted):** /pirtis now separates "Lietuviška malkinė pirtis" (GROM 80) and "Panoraminė elektrinė pirtis" (HUUM HIVE) in a new "Pirtys" section (`SaunaRooms`), with SEO copy and FAQ from the owner's presentations and 4 new wood-fired photos. These two names are used everywhere, the CIONGO packages included (internal keys unchanged). The DB names are already updated (checked 2026-11-28); still open: the owner confirms `max_party` 25 for the wood-fired sauna (DB says 20). The Tvarkaraštis has a "Privati pirtis / Pirties seansai" switch; a picked private day fills the booking form (ADR-0145). "Tipas" has its own icon (four squares), "Pirtis" keeps the waves. The private calendar shows per day a bold-outline flame (Lucide flame via `components/flame-icon.tsx`, malkinė) and a bold-outline lightning; the sauna cards use the same flame and a leaf for the benches (elektrinė) row with Laisva / Užimta.
+
+**Current focus (2026-11-28): the CIONGO quads page (/keturraciu-nuoma), worked on locally with the owner.**
+
+- **Branch:** committed on `copy/anchor-pramogos` (`7b4272aeb`, not pushed), together with the `#kryptys` → `#pramogos-ir-poilsis` anchor rename (checked with curl on /: the id and both links are there).
+- **Packages (7)**, sorted by their "nuo" price: Gimtadienis, Įmonėms, Bernvakaris, Mergvakaris, Draugų savaitgalis (2 nights), Komandos vakaras (quoted for 20, up to 250 guests), then Individualus paketas (optional sauna / dinner / cabins, always last). Every package and the page carry SEO-rich descriptions (full card width).
+  - Labels use the SEO wording and the tiles have short descriptions.
+  - "Vakarėlis su nakvyne" is removed.
+  - Bernvakaris has the terrace / sauna-lounge food line and optional cabins.
+- **Booking panel:** people (5–30) and quads (1–2 per quad, 5–15) are counted apart.
+- **Photos:** package cards open with a photo carousel (16:7 on desktop, the hero's height; 16:9 on phones); 14 new CIONGO photos, 27 in the gallery; gallery arrows evenly 12 px from the corner on every service hero.
+- **Programs:** draft programs for Bernvakaris and Mergvakaris; the multi-day program has day headings.
+- **Audit fixes:** meta and FAQ updated (6 questions); Komandos vakaras takes up to 250 guests; Mergvakaris priced from the wood-fired sauna; Draugų savaitgalis at the weekend sauna rate.
+- **Komandos vakaras runs:** up to 30 ride at once; bigger groups ride in up to 3 runs. The panel has a "Reisų" stepper (default from the guest count), and every run is priced.
+- **2-day notice (ADR-0143):** quad tours and CIONGO requests start the day after tomorrow. UI done; migration `20261128120000_quad_tour_lead_days.sql` NOT applied (run after `20261127140000`). Uncommitted.
+- **CIONGO calendar sync (ADR-0144, interim):** built by reading their public Odoo calendar, cached 30 min; tours show "Pilna" when CIONGO is booked out. The tour calendar runs to 1 May 2027 (`QUAD_TOUR_BOOK_UNTIL`). Later: replace with their API or iCal. Uncommitted.
+- **Still open (owner):** CIONGO-specific reviews (Atsiliepimai shows generic park reviews); vague "Apranga" and the "išvyka iš Vanduo Marse" sentence; how many guests the cabins hold (overnight is offered per person for up to 250).
+- **Checks:** tsc, eslint and 297 tests pass; browser-checked at 1283 / 375 px.
+- **Next:**
+  - owner confirms the cabin arrival / departure times (assumed 17:00 / 12:00) and the draft programs;
+  - commit and push on their word;
+  - owner runs the quad-tour migration and switches the page on.
+
+**CIONGO tour + packages, quads page, coupons title, footer (2026-11-27, ADR-0141 / ADR-0142): PR #172 MERGED to main (`b74322264`) and LIVE (Vercel production success; /kuponai shows "dovanų kuponas", /kontaktai shows marketingas@; /keturraciu-nuoma answers 404 because the page is switched off in /admin/puslapiai). One tour (Midi) 80 € / 72 € from 10, max 15 customers, 2 guide quads from 11; "CIONGO keturračiai" naming. /keturraciu-nuoma: panel offers only the five packages ("Tipas" tiles with info popups; request = inquiry with sauna choice, 5–15 people, optional cabins, date with Laisva / Pilna); Paketai section as event-style rows (photo, tag, program, line prices, "nuo" price, "Rinktis"), cheapest first; no Tvarkaraštis, no tour row in Kainos. Footer bottom bar is logo + copyright; new Marketingas contact (footer, /kontaktai); tighter help contacts. Checked: tsc, eslint, 291 tests, browser at 1067 / 375 px; no real inquiry sent. Open: migration `20261127140000_quad_tour_group_rules.sql` NOT applied (live prices stay 79 € per quad, no 15-quad / guide rule in the DB until the owner runs it); the quads page is still switched off in /admin/puslapiai.**
+
 **Pass checkout copy and mobile order (2026-11-27): PR #171 MERGED to main, deploying. New "Mokėti dalimis" wording; price card above the form below `lg`. Browser-checked at 375 / 768 / 1280 px.**
 
 **Meta Schedule for sauna bookings (2026-11-27, ADR-0140): PR #170 MERGED to main, deploying. Sauna bookings (private and sessions) send Meta `Schedule` instead of `Lead`; paid sauna bookings also send `Schedule` beside `Purchase`; event enquiries stay `Lead`; GA unchanged. tsc, eslint, 256 tests; not browser-checked (needs a real booking). Next: PR, merge, owner watches Events Manager for `Schedule`.**

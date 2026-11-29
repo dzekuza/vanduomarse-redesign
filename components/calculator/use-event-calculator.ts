@@ -13,8 +13,12 @@ import { stayFitDetails, type StayAvailability } from "./stay-fit-details";
 /** Largest group the slider offers for any event. */
 const MAX_GUESTS = 500;
 
-export function useEventCalculator(today = todayKey(), catalog: CalculatorCatalog = EMPTY_CATALOG, stay?: StayAvailability) {
-  const [input, setInput] = useState<EstimateInput>(DEFAULT_INPUT);
+export function useEventCalculator(today = todayKey(), catalog: CalculatorCatalog = EMPTY_CATALOG, stay?: StayAvailability, initialPreset?: string) {
+  // A celebration page (/vestuves, /gimtadieniai…) opens its calculator on its own event type with the typical group size.
+  const [input, setInput] = useState<EstimateInput>(() => {
+    const p = initialPreset ? catalog.presets.find((x) => x.id === initialPreset) : undefined;
+    return p ? { ...DEFAULT_INPUT, preset: p.id, adults: Math.max(1, Math.min(p.adults + p.kids, MAX_GUESTS)) } : DEFAULT_INPUT;
+  });
   const set = <K extends keyof EstimateInput>(key: K, value: EstimateInput[K]) => setInput((s) => ({ ...s, [key]: value }));
 
   function setCabinUnits(typeId: string, count: number) {

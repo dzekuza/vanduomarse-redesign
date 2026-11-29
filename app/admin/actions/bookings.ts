@@ -247,7 +247,7 @@ export type SaunaGroupInput = z.infer<typeof saunaGroupInput>;
 export type CreatedSaunaGroup = { bookings: Booking[]; emailSent?: boolean; smsSent?: boolean; paymentUrl?: string };
 
 /**
- * Several private saunas for one customer at the same date, start and length (ADR-0144). Each sauna is priced with its
+ * Several private saunas for one customer at the same date, start and length (ADR-0151). Each sauna is priced with its
  * own rates (`quoteSaunaGroup`); all rows are created by one database call, so if any sauna is taken (another booking,
  * a closed hour, a session) none is kept. Unpaid, the rows share one staff payment and one link.
  */
@@ -392,10 +392,10 @@ export async function acceptInquiry(id: string): Promise<ActionResult> {
   if (error) {
     const byHint: Record<string, string> = {
       inquiry_accepted: "Užklausa jau priimta.",
-      inquiry_no_date: "Užklausoje nėra datos – namelių užimti negalima.",
+      inquiry_no_date: "Užklausoje nėra datos, todėl namelių užimti negalima.",
       no_stays: "Užklausoje nėra ko užimti: pasirinkite namelius arba pirtį su pradžios laiku.",
-      stay_type_missing: "Užklausos namelio tipo nebėra – užimkite rankiniu būdu.",
-      sauna_missing: "Užklausos pirties nebėra – užimkite rankiniu būdu.",
+      stay_type_missing: "Užklausos namelio tipo nebėra, užimkite rankiniu būdu.",
+      sauna_missing: "Užklausos pirties nebėra, užimkite rankiniu būdu.",
       program_missing: "Užklausos pirties programos nebėra arba ji išjungta.",
       sauna_hours: "Pirties seansas netelpa į pirties darbo valandas.",
     };

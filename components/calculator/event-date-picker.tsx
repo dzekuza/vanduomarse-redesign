@@ -61,7 +61,7 @@ export function EventDatePicker({ today, value, end, onChange, onEnd, stayDetail
       {arrival ? (
         <div className="space-y-1 text-xs text-copy">
           <p aria-live="polite">
-            Pasirinkta: <span className="font-bold text-ink">{departure ? `${longDateLabel(arrival)} – ${longDateLabel(departure)}` : longDateLabel(arrival)}</span>
+            Pasirinkta: <span className="font-bold text-ink">{departure ? `${longDateLabel(arrival)} - ${longDateLabel(departure)}` : longDateLabel(arrival)}</span>
           </p>
           <p>{selectingEnd ? `Kelių dienų renginiui pasirink pabaigos datą (iki ${MAX_STAY_NIGHTS} naktų).` : departure ? "Pakeisk pradžią arba pabaigą paspausdamas kitą dieną." : "Vienos dienos renginiui pakanka vienos datos."}</p>
           <div className="flex flex-wrap gap-x-6">

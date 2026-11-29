@@ -4,8 +4,8 @@ import { BookingHeader } from "@/components/booking/booking-header";
 import { BookingPage } from "@/components/booking/booking-page";
 import { CalculatorPage } from "@/components/calculator/calculator-page";
 import { getCabinPageData, getCalculatorCatalog } from "@/lib/data/public";
-import { MAX_STAY_NIGHTS, STAY_BOOKING_DAYS } from "@/lib/cabin";
-import { dateKey, nextDays, todayKey } from "@/lib/sauna";
+import { calculatorStay } from "@/lib/cabin";
+import { todayKey } from "@/lib/sauna";
 import { EVENTS_OG_IMAGE, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -24,11 +24,11 @@ export default async function SkaiciuoklePage() {
         <CalculatorPage
           today={todayKey()}
           catalog={catalog}
-          stay={{ availability: cabin.availability, through: dateKey(nextDays(cabin.today, STAY_BOOKING_DAYS + MAX_STAY_NIGHTS + 1).at(-1)!) }}
+          stay={calculatorStay(cabin)}
           header={
             <BookingHeader
-              crumb="Skaičiuoklė"
-              title={["Skaičiuoklė"]}
+              crumb="Šventės skaičiuoklė"
+              title={["Šventės skaičiuoklė"]}
             />
           }
         />

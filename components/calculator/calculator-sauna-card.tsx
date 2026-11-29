@@ -58,7 +58,7 @@ export function CalculatorSaunaCard({ sauna, guests, programs, upsells, pick, on
 
   return (
     <CalculatorQuantityCard
-      eyebrow={`Iki ${rates.maxParty} asm.`}
+      eyebrow={`Iki ${rates.maxParty} žm.`}
       title={sauna.name}
       description={sauna.description || undefined}
       price={`Nuo ${sessionPrice(rates.minHours, guests, rates).toLocaleString("lt-LT")} €`}

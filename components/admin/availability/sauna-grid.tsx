@@ -26,7 +26,7 @@ export function SaunaGrid({ sauna, days, onOpenBooking, onOpenEvent, onCreateBoo
   const admin = useAdmin();
   const { bookings, blocks } = saunaSlice(admin.bookings, admin.blocks, sauna.id);
   const { openHour, closeHour } = sauna.rates;
-  // Public sessions show in every sauna they use (ADR-0144).
+  // Public sessions show in every sauna they use (ADR-0151).
   const inSauna = { id: sauna.id, saunas: admin.saunas };
   const hours = Array.from({ length: closeHour - openHour }, (_, i) => openHour + i);
   const cols = days.length === 1 ? "grid-cols-[4rem_minmax(0,1fr)]" : "grid-cols-[4rem_repeat(7,minmax(0,1fr))]";

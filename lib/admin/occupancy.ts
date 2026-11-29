@@ -14,7 +14,7 @@ export function saunaSlice(bookings: Booking[], blocks: Block[], saunaId: string
 
 /**
  * One sauna's bookings and closed hours for the availability helpers below, with the hours its public sessions keep it
- * closed added as closed hours (ADR-0144). `days` limits the session hours to the days asked about.
+ * closed added as closed hours (ADR-0151). `days` limits the session hours to the days asked about.
  */
 export function saunaAvailability(
   data: { bookings: Booking[]; blocks: Block[]; events: readonly ManagedEvent[]; programs: readonly SaunaProgram[]; saunas: readonly Pick<Sauna, "id" | "name">[] },
@@ -38,7 +38,7 @@ type NamedSauna = Pick<Sauna, "id" | "name">;
 const sessionMinutesOf = (e: ManagedEvent, programs: readonly SaunaProgram[]) =>
   e.durationMinutes ?? programs.find((p) => p.id === e.programId)?.durationMinutes ?? 60;
 
-/** Whether a sauna session uses `saunaId` (its `saunaIds`, else the sauna its place names, else the main sauna; ADR-0144). */
+/** Whether a sauna session uses `saunaId` (its `saunaIds`, else the sauna its place names, else the main sauna; ADR-0151). */
 export function sessionUsesSauna(e: ManagedEvent, saunaId: string, saunas: readonly NamedSauna[]): boolean {
   return sessionSaunaIds(e, saunas).includes(saunaId);
 }
@@ -66,7 +66,7 @@ export function saunaSessionAt(
 /**
  * Hours the published sessions keep one sauna closed to private bookings, as closed-hour entries for the availability
  * helpers below: each session held in it, from start to end, plus `SESSION_BUFFER_MINUTES` after one with places (the
- * database refuses the same, ADR-0144). Only days within `days` are listed when given.
+ * database refuses the same, ADR-0151). Only days within `days` are listed when given.
  */
 export function sessionBlocks(
   events: readonly ManagedEvent[],

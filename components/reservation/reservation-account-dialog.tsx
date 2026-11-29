@@ -2,10 +2,12 @@
 
 import { useRef, type FormEvent } from "react";
 import { ArrowButton } from "@/components/booking/arrow-button";
+import { BOOKING_CHOICE_CLASS, FilterChip } from "@/components/events/filter-chip";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { Customer } from "@/lib/customer-types";
 import type { CheckedDiscount } from "@/lib/discount-codes";
 import { MIN_CHARGE_EUR, MIN_CHARGE_MESSAGE } from "@/lib/payments";
+import { formatEuro } from "@/lib/coupons";
 import { formatPoints, spendPreview, type SpendablePoints } from "@/lib/points";
 import type { PlanLine } from "@/lib/reservation";
 import { AccountStep } from "./account-step";
@@ -36,6 +38,8 @@ interface ReservationAccountDialogProps {
   onCheckingCode: (checking: boolean) => void;
   payments: boolean;
   payOnSite: boolean;
+  /** Card now or cash on site, chosen here in the checkout (ADR-0147), not by a second button on the summary. */
+  onPayOnSite: (cash: boolean) => void;
   ready: boolean;
   busy: boolean;
   redirecting: boolean;
@@ -43,7 +47,7 @@ interface ReservationAccountDialogProps {
 }
 
 /** Contact verification and final reservation stay in one popup above the selected plan. */
-export function ReservationAccountDialog({ open, onClose, onReturnToPlan, customer, onCustomer, lines, total, discount, discountAmount, onDiscount, points, usePoints, onUsePoints, checkingCode, onCheckingCode, payments, payOnSite, ready, busy, redirecting, onSubmit }: ReservationAccountDialogProps) {
+export function ReservationAccountDialog({ open, onClose, onReturnToPlan, customer, onCustomer, lines, total, discount, discountAmount, onDiscount, points, usePoints, onUsePoints, checkingCode, onCheckingCode, payments, payOnSite, onPayOnSite, ready, busy, redirecting, onSubmit }: ReservationAccountDialogProps) {
   const returnFocus = useRef<HTMLElement | null>(null);
   const contactForm = useRef<HTMLFormElement>(null);
   const afterCode = Math.round((total - discountAmount) * 100) / 100;
@@ -93,6 +97,21 @@ export function ReservationAccountDialog({ open, onClose, onReturnToPlan, custom
               ) : null}
               <PlanSummary lines={lines} total={total} discount={discount ? { code: discount.code, amount: discountAmount } : undefined} compact />
             </section>
+            {payments ? (
+              <fieldset disabled={busy} className="space-y-3">
+                <legend className="mb-3 text-micro uppercase text-copy">03 / Mokėjimas</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  <FilterChip active={!payOnSite} onClick={() => onPayOnSite(false)} className={`h-full w-full ${BOOKING_CHOICE_CLASS}`}>
+                    <span className="font-bold">Kortele dabar</span>
+                    <span className={payOnSite ? "text-copy" : "text-dust/80"}>Saugiai per Stripe</span>
+                  </FilterChip>
+                  <FilterChip active={payOnSite} onClick={() => onPayOnSite(true)} className={`h-full w-full ${BOOKING_CHOICE_CLASS}`}>
+                    <span className="font-bold">Vietoje grynais</span>
+                    <span className={payOnSite ? "text-dust/80" : "text-copy"}>Reikia patvirtinto telefono</span>
+                  </FilterChip>
+                </div>
+              </fieldset>
+            ) : null}
             <ReservationSubmitDetails payments={payments} payOnSite={payOnSite} />
             {belowMinimum ? (
               <p role="alert" className="text-xs text-rust-ink">
@@ -100,7 +119,7 @@ export function ReservationAccountDialog({ open, onClose, onReturnToPlan, custom
               </p>
             ) : null}
             <ArrowButton fullWidth type="submit" disabled={!ready || busy || checkingCode || belowMinimum}>
-              {redirecting ? "Nukreipiame į mokėjimą..." : busy ? "Siunčiama..." : payments && !payOnSite && payTotal > 0 ? `Mokėti ${payTotal} €` : "Rezervuoti"}
+              {redirecting ? "Nukreipiame į mokėjimą..." : busy ? "Siunčiama..." : payments && !payOnSite && payTotal > 0 ? `Mokėti ${formatEuro(payTotal)}` : "Rezervuoti"}
             </ArrowButton>
           </div>
         </form>

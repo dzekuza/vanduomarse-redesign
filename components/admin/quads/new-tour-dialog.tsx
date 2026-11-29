@@ -93,7 +93,7 @@ export function NewTourDialog({ onOpenChange, date, routeId }: { onOpenChange: (
           <DialogDescription>Kaip svetainėje: laikai, kuriuos visam maršrutui dengia laisvi keturračiai, ir mažiausias keturračių skaičius.</DialogDescription>
         </DialogHeader>
         <form id="new-tour-form" onSubmit={submit} className="grid grid-cols-2 gap-3">
-          <FormField id="nt-route" label="Turas" error={err.routeId?.message} className="col-span-2" hint={route ? `${route.kilometres} km · ${route.durationLabel} · ${route.minUnits}–${route.maxUnits} keturr. · ${quadTourPriceLabel(route)}` : undefined}>
+          <FormField id="nt-route" label="Turas" error={err.routeId?.message} className="col-span-2" hint={route ? `${route.kilometres} km · ${route.durationLabel} · ${route.minUnits}-${route.maxUnits} keturr. · ${quadTourPriceLabel(route)}` : undefined}>
             <Controller
               control={control}
               name="routeId"
@@ -115,7 +115,7 @@ export function NewTourDialog({ onOpenChange, date, routeId }: { onOpenChange: (
               render={({ field }) => (
                 <Select value={field.value} onValueChange={field.onChange} disabled={!starts.length}>
                   <SelectTrigger id="nt-start" className="w-full" aria-invalid={!!err.startHour}><SelectValue placeholder="Laisvas laikas" /></SelectTrigger>
-                  <SelectContent>{starts.map((s) => <SelectItem key={s.hour} value={String(s.hour)}>{hourLabel(s.hour)}–{hourLabel(s.hour + (route?.hours ?? 0))} · laisvų {s.free}</SelectItem>)}</SelectContent>
+                  <SelectContent>{starts.map((s) => <SelectItem key={s.hour} value={String(s.hour)}>{hourLabel(s.hour)}-{hourLabel(s.hour + (route?.hours ?? 0))} · laisvų {s.free}</SelectItem>)}</SelectContent>
                 </Select>
               )}
             />

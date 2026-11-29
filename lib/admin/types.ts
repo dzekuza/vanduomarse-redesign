@@ -173,7 +173,7 @@ export interface ManagedEvent {
   /** Sauna master (pirtininkas, `sauna_masters.id`) leading a public sauna session; unset = "Be pirtininko". */
   saunaMasterId?: string;
   /**
-   * Saunas a sauna session uses (`events.sauna_ids`, ADR-0144); each is closed to private bookings while it runs. Unset
+   * Saunas a sauna session uses (`events.sauna_ids`, ADR-0151); each is closed to private bookings while it runs. Unset
    * or empty on an old row: read through `sessionSaunaIds`, which falls back to the sauna its place names.
    */
   saunaIds?: string[];

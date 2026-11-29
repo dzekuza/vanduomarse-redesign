@@ -83,13 +83,13 @@ export function OrderForm({ product, buyer }: { product: CouponProduct; buyer?: 
   });
 
   return (
-    <Panel className="sm:p-8">
+    <Panel className="bg-foam sm:p-8">
     <form onSubmit={submit} noValidate className="space-y-5">
       <div>
         <Eyebrow>Užsakymas</Eyebrow>
         <p className="mt-1 text-item font-bold">{product.name}</p>
       </div>
-      <Field id="buyerName" label="Jūsų vardas" error={errors.buyerName?.message}>
+      <Field id="buyerName" label="Tavo vardas" error={errors.buyerName?.message}>
         <Input id="buyerName" autoComplete="name" aria-invalid={!!errors.buyerName} {...register("buyerName")} />
       </Field>
       <Field id="buyerEmail" label="El. paštas (čia atsiųsime kodą)" error={errors.buyerEmail?.message}>
@@ -117,7 +117,7 @@ export function OrderForm({ product, buyer }: { product: CouponProduct; buyer?: 
         note={
           <>
             {discount ? <span className="block">Kupono vertė {formatEuro(product.value)}, su nuolaida mokate {formatEuro(total)}.</span> : null}
-            Apmokėsite saugiai kortele. Kodą atsiųsime el. paštu iškart po apmokėjimo.
+            Apmokėsi saugiai kortele. Kodą atsiųsime el. paštu iškart po apmokėjimo.
           </>
         }
       />

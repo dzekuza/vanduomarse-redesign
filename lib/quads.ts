@@ -85,6 +85,27 @@ export const MAX_QUAD_RENTAL_UNITS = 20;
 /** Most customer quads a tour takes when it does not say (the 2026 rule). */
 export const DEFAULT_QUAD_TOUR_MAX_UNITS = 15;
 
+/** CIONGO brings the quads to the park, so a tour is booked at least this many days ahead: today's request is for the day after tomorrow at the earliest. */
+export const QUAD_TOUR_LEAD_DAYS = 2;
+
+/**
+ * Quad tours and CIONGO packages can be requested up to this day (owner, 2026-11-28): the calendar runs to it and the
+ * quad availability (ours and CIONGO's) is loaded that far. Once it has passed, the usual reservation window applies.
+ */
+export const QUAD_TOUR_BOOK_UNTIL = "2027-05-01";
+
+/** The last day of the quad tour calendar: `QUAD_TOUR_BOOK_UNTIL`, or `fallback` (yyyy-mm-dd) when that is further out or the date has passed. */
+export function quadTourLastDay(fallback: string): string {
+  return QUAD_TOUR_BOOK_UNTIL > fallback ? QUAD_TOUR_BOOK_UNTIL : fallback;
+}
+
+/** The first day a quad tour can be booked for, as yyyy-mm-dd, counted from today's park date. */
+export function quadTourFirstDay(today: string): string {
+  const [y, m, d] = today.split("-").map(Number);
+  const first = new Date(Date.UTC(y, m - 1, d + QUAD_TOUR_LEAD_DAYS));
+  return first.toISOString().slice(0, 10);
+}
+
 type TourRules = Pick<QuadTourRoute, "price" | "minUnits" | "maxUnits" | "groupFrom" | "groupPrice" | "guidesFrom" | "guideUnits">;
 
 /** EUR per quad for a tour of `units` customer quads: the group price from `groupFrom`, otherwise the route price. */

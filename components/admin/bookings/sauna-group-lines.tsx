@@ -8,7 +8,7 @@ interface SaunaGroupLinesProps {
   totals: readonly number[];
 }
 
-/** The rows a several-sauna reservation makes (ADR-0144): each sauna, its share of the party and its own price. */
+/** The rows a several-sauna reservation makes (ADR-0151): each sauna, its share of the party and its own price. */
 export function SaunaGroupLines({ lines, totals }: SaunaGroupLinesProps) {
   return (
     <div className="space-y-1 rounded-lg border border-border px-3 py-2 sm:col-span-2">

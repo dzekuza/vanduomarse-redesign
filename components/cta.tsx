@@ -12,7 +12,8 @@ const TONE: Record<Tone, string> = {
   dark: "bg-ink text-dust hover:bg-lake-soft",
 };
 
-const ARROW =
+/** The CTA's up-right arrow, also used by link CTAs that need their own click handler (the header "Rezervuok"). */
+export const CTA_ARROW_CLASS =
   "size-6 shrink-0 transition-transform duration-200 ease-out-strong motion-safe:group-hover/cta:-translate-y-1 motion-safe:group-hover/cta:translate-x-1";
 
 interface CtaProps {
@@ -38,7 +39,7 @@ export function Cta({ tone, small, className, children, href, ...props }: CtaPro
   const inner = (
     <>
       {children}
-      <ArrowUpRightIcon aria-hidden className={ARROW} />
+      <ArrowUpRightIcon aria-hidden className={CTA_ARROW_CLASS} />
     </>
   );
   if (href) {
@@ -67,5 +68,5 @@ export function textCtaClass(className?: string): string {
 }
 
 export function TextCtaArrow() {
-  return <ArrowUpRightIcon aria-hidden className={ARROW} />;
+  return <ArrowUpRightIcon aria-hidden className={CTA_ARROW_CLASS} />;
 }

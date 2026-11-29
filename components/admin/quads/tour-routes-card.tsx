@@ -41,7 +41,7 @@ export function TourRoutesCard() {
             <div className="min-w-0 flex-1">
               <p className={`truncate text-sm font-medium ${r.active ? "" : "text-muted-foreground line-through"}`}>{r.name}</p>
               <p className="truncate text-xs text-muted-foreground">
-                {r.kilometres} km · {r.hours} val. · {r.minUnits}–{r.maxUnits} keturr. · {quadTourPriceLabel(r)}{r.guidesFrom !== null ? ` · vedliai nuo ${r.guidesFrom} (+${r.guideUnits})` : ""}
+                {r.kilometres} km · {r.hours} val. · {r.minUnits}-{r.maxUnits} keturr. · {quadTourPriceLabel(r)}{r.guidesFrom !== null ? ` · vedliai nuo ${r.guidesFrom} (+${r.guideUnits})` : ""}
               </p>
             </div>
             <p className="shrink-0 font-display text-sm font-bold tabular-nums">{r.price} €</p>

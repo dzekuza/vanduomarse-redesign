@@ -7,13 +7,11 @@ import { FormProvider, useForm } from "react-hook-form";
 import { loadCurrentCustomer } from "@/app/actions/customer";
 import { createInquiry } from "@/app/actions/requests";
 import { ArrowButton } from "@/components/booking/arrow-button";
-import { BookingPrice } from "@/components/booking/booking-price";
 import { Cta } from "@/components/cta";
 import { ContactFields } from "@/components/quads/contact-fields";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { trackLead } from "@/lib/analytics";
-import { formatMoney, type Money } from "@/lib/event-pricing";
 import { messageContactSchema, type InquiryInput, type MessageContactValues } from "@/lib/request-schema";
 
 /** Everything an inquiry stores apart from the contact fields and the visitor's comment. */
@@ -24,7 +22,6 @@ interface QuoteRequestFormProps {
   request: () => QuoteRequest;
   /** Lines put before the visitor's comment in the stored message. */
   messageLines?: () => string[];
-  total: Money;
   /** Small caption on the confirmation dialog, e.g. "Skaičiuoklė". */
   kicker: string;
   idPrefix: string;
@@ -32,7 +29,7 @@ interface QuoteRequestFormProps {
 }
 
 /** "Siųsti užklausą": contact fields and a comment, stored with `create_inquiry` for /admin/uzklausos. Shared by the event calculator and the CIONGO packages. */
-export function QuoteRequestForm({ request, messageLines, total, kicker, idPrefix, disabled }: QuoteRequestFormProps) {
+export function QuoteRequestForm({ request, messageLines, kicker, idPrefix, disabled }: QuoteRequestFormProps) {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -40,6 +37,11 @@ export function QuoteRequestForm({ request, messageLines, total, kicker, idPrefi
     resolver: zodResolver(messageContactSchema),
     defaultValues: { customerName: "", customerPhone: "", customerEmail: "", website: "", message: "" },
   });
+
+  // "Siųsti užklausą" reveals the fields: start typing in the first one instead of losing focus.
+  useEffect(() => {
+    if (open) form.setFocus("customerName");
+  }, [open, form]);
 
   // A signed-in customer gets their confirmed e-mail, phone and saved name filled in (never over what was already typed).
   useEffect(() => {
@@ -76,13 +78,21 @@ export function QuoteRequestForm({ request, messageLines, total, kicker, idPrefi
         <p role="status" className="text-sm">
           Ačiū, užklausą gavome. Susisieksime telefonu arba el. paštu.
         </p>
+        {/* Changed the choices or want another date: send again with the contact details kept (only the comment clears). */}
+        <button type="button" onClick={() => {
+          form.setValue("message", "");
+          setSent(false);
+          setOpen(true);
+        }} className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4 hover:text-rust">
+          Siųsti kitą užklausą
+        </button>
         <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
           <DialogContent className="gap-0 rounded-none border-line bg-popover p-6 text-ink sm:max-w-md">
             <div className="space-y-3">
               <p className="text-micro uppercase text-copy">{kicker}</p>
               <DialogTitle className="font-display text-heading! font-bold uppercase">Užklausa išsiųsta</DialogTitle>
               <DialogDescription className="text-sm leading-relaxed text-copy">
-                Ačiū, užklausą gavome. Susisieksime telefonu arba el. paštu. Savo užklausas matysi ir skiltyje „Mano paskyra“, kai prisijungsi su tuo pačiu el. paštu ar telefonu.
+                Ačiū, užklausą gavome. Susisieksime telefonu arba el. paštu. Savo užklausas matysi ir skiltyje „Mano rezervacijos“, kai prisijungsi su tuo pačiu el. paštu ar telefonu.
               </DialogDescription>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -90,7 +100,7 @@ export function QuoteRequestForm({ request, messageLines, total, kicker, idPrefi
                 <Cta tone="dark" small>Gerai</Cta>
               </DialogClose>
               <Link href="/paskyra" className="inline-flex min-h-11 items-center border-b border-current text-sm font-bold hover:text-rust-ink">
-                Mano paskyra
+                Mano rezervacijos
               </Link>
             </div>
           </DialogContent>
@@ -111,7 +121,6 @@ export function QuoteRequestForm({ request, messageLines, total, kicker, idPrefi
             {form.formState.errors.root.message}
           </p>
         ) : null}
-        <BookingPrice label="Preliminari kaina, su PVM" amount={formatMoney(total)} />
         <ArrowButton fullWidth type="submit" disabled={disabled || form.formState.isSubmitting}>
           {form.formState.isSubmitting ? "Siunčiama..." : "Siųsti užklausą"}
         </ArrowButton>

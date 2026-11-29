@@ -9,7 +9,7 @@ export function PointsList({ points }: { points: MyPoints[] }) {
   if (points.length === 0) {
     return (
       <div className="space-y-3 border border-line p-5 sm:p-6">
-        <p className="text-copy">Taškų dar neturite. Taškai skiriami už apmokėtus pirkinius internetu: rezervacijas, bilietus ir planus. Jie atsiras čia, jei paskyroje naudojamas tas pats telefonas ar el. paštas.</p>
+        <p className="text-copy">Taškų dar neturi. Taškai skiriami už apmokėtus pirkinius internetu: rezervacijas, bilietus ir planus. Jie atsiras čia, jei paskyroje naudojamas tas pats telefonas ar el. paštas.</p>
         <Link href="/rezervacija" className="inline-flex min-h-11 items-center border-b border-current text-sm font-bold">
           Į rezervaciją
         </Link>
@@ -26,7 +26,7 @@ export function PointsList({ points }: { points: MyPoints[] }) {
             <p className="text-heading font-bold tabular-nums">{formatPoints(p.balance)}</p>
           </header>
           {p.logHidden ? (
-            <p className="text-sm text-copy">Šis likutis rastas pagal papildomą telefono numerį, todėl judėjimų sąrašo nerodome. Prisijunkite pagrindiniu telefonu ar el. paštu, kad jį matytumėte.</p>
+            <p className="text-sm text-copy">Šis likutis rastas pagal papildomą telefono numerį, todėl judėjimų sąrašo nerodome. Prisijunk pagrindiniu telefonu ar el. paštu, kad jį matytum.</p>
           ) : p.entries.length === 0 ? (
             <p className="text-sm text-copy">Judėjimų dar nėra.</p>
           ) : (
