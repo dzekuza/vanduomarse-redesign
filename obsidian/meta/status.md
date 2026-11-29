@@ -1,3 +1,8 @@
+**Now (2026-11-29): sauna session history, branch `feat/sauna-session-history`, uncommitted.**
+- **Current focus:** /admin/pirtis Istorija tab (`SaunaSessionHistory`) lists past sauna sessions newest first, with title search, paging and "Dubliuoti"; `EventDialog` starts a copy of a past event with an empty date.
+- **In progress:** checked with tsc, eslint, 348 tests; not browser-checked (admin login). `database.types.ts` still hand-edited for `events.unlisted` (regenerate when a Vanduo Supabase connector is available).
+- **Next:** owner tries Istorija → Dubliuoti; then commit and open a PR.
+
 **Multi-sauna sessions and bookings (2026-11-29, ADR-0151): built on `feat/multi-sauna-sessions`, DRAFT PR, not merged or deployed. Run migration `20261129120000_multi_sauna_sessions.sql` in the Supabase SQL editor first (the connector was down; nothing was applied). Checked: tsc, eslint, vitest, next build; the migration chain plus backfill, per-sauna blocking, the hour after a session, the publish guard and the all-or-nothing staff RPC on a local Postgres 18 with stubs; public /rezervacija and /renginiai in the browser at 1280 and 375 px (live data, old schema: the one live session falls back to the main sauna). NOT checked: the admin dialogs in the browser (no login), a real grouped payment link (live Stripe key). Next: owner applies the migration, ticks the right saunas on the live session placed "Suomiska sauna", creates a session in both saunas and one two-sauna booking, then merge.**
 
 **Omnisend purchase tracking (2026-11-27, ADR-0143): MERGED to main (PR #175), deploying. The Stripe webhook sends paid orders to Omnisend as `placed order` for existing contacts, so campaign revenue shows in Omnisend. `OMNISEND_API_KEY` is set in Vercel (owner). Not yet seen working live. Next: after the deploy, check that the next real purchase appears on that contact's activity and in the campaign report.**
@@ -10,11 +15,11 @@ tags: [meta, status]
 updated: 2026-11-29
 ---
 
-**Now (2026-11-29): link-only sauna sessions (ADR-0152), branch `feat/private-sauna-sessions`, uncommitted.**
+**Link-only sauna sessions (2026-11-29, ADR-0152): MERGED to main (PR #178, 635f07b).**
 - **Current focus:** a seansas can be "Tik su nuoroda (draugams)": published (blocks saunas, sells tickets) but hidden from every public list by RLS (`events.unlisted`); friends book it from `/rezervacija?veikla=pirtis&seansas=<id>` via `shared_sauna_session`. Unlimited sessions now show their registration count in the admin lists.
 - **Done:** migration `20261129150000_unlisted_sauna_sessions.sql` applied by the owner and verified with the anon key. tsc, eslint, 348 tests.
 - **In progress:** `database.types.ts` is hand-edited (regenerate when a Supabase connector for Vanduo is available). Admin dialog not browser-checked (login); no real link-only booking tested end to end yet.
-- **Next:** owner creates a link-only session and books it from the link; then commit and open a PR.
+- **Next:** owner creates a link-only session and books it from the link to confirm the flow live.
 
 **Now (2026-11-29): owner polish of the booking panels and copy, all uncommitted.**
 - **Done:**

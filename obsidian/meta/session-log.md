@@ -1,3 +1,9 @@
+## 2026-11-29: Sauna session history
+
+- **Changed:** `SaunaSessionHistory` (Istorija tab in `ProgramsCard`): past sauna sessions, search, paging, "Dubliuoti"; `EventDialog` clears the date of a copied past event.
+- **Status:** tsc, eslint, 348 tests. Not browser-checked (login). Uncommitted on `feat/sauna-session-history`.
+- **Next:** owner check, commit + PR.
+
 ## 2026-11-29: Link-only sessions live, unlimited-session counts
 
 - **Changed:** owner applied `20261129150000_unlisted_sauna_sessions.sql`; verified via anon REST (column present, 0 unlisted rows visible, RPC answers). Unlimited sessions show "Registracijų: N asm." in `CategoryEventsList` and "N asm. · neribota" in `EventsView`.
