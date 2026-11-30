@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0156 — Footer newsletter signup is a site form that writes to Omnisend
+
+- **Status:** Accepted 2026-11-30 (branch `feat/footer-newsletter`).
+- **Date:** 2026-11-30
+- **Context:** the owner wants a "Sužinok pirmas." newsletter block in the footer, in Omnisend. An Omnisend embedded form renders only where Omnisend's script runs, which on this site is after marketing consent (ADR-0154): visitors who choose "Tik būtini" would see an empty footer.
+- **Decision (owner's choice):** the block is the site's own form (`NewsletterSignup`, `components/newsletter/`, React Hook Form + Zod `newsletterSchema`) on the water-teal band above `SiteFooter`. The server action `subscribeToNewsletter` (`app/actions/newsletter.ts`) normalises the e-mail and calls `subscribeContact` (`lib/omnisend-contact.ts`), which upserts the contact through `POST /api/contacts` with the e-mail channel `subscribed`, a consent record (source "vanduomarse.lt poraštės naujienlaiškio forma", time, IP, user agent) and the tags `newsletter` and `source: website footer`. The consent checkbox is required; a hidden honeypot field drops bot submissions quietly. Shared Omnisend client config moved to `lib/omnisend.ts`.
+- **Consequences:** the form works for every visitor and needs no Omnisend script or cookie. `OMNISEND_API_KEY` now also needs Contacts **write** (checked on the local key: the API answered a validation error, not a permission error). Omnisend's welcome automation, if enabled, fires for these contacts (`sendWelcomeMessage` defaults to true). Without the key, or if Omnisend refuses, the visitor sees "Nepavyko užsiprenumeruoti…". The signup does not appear in Omnisend's form reports (it is an API contact, filterable by the tag).
+
+---
+
 ## ADR-0155 — Omnisend popups are styled in Termina from the site stylesheet
 
 - **Status:** Accepted 2026-11-30 (branch `feat/omnisend-popup-design`).
