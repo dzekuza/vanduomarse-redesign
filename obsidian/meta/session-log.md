@@ -1,3 +1,9 @@
+## 2026-11-30: Omnisend "Pirtis 10%" signup popup
+
+- **Changed:** created the popup from the design as a draft form in Omnisend via the API (form `6b0d77d4ff4f6c9041ffb193`, Vanduo Marse brand; an earlier test draft `6b0d7685ff4f6c9041ffb17a` sits in another Omnisend brand the connector first pointed at). Omnisend's renderer ignores column backgrounds, so the coral panel became an image, `public/email/pirtis-10-popup/side-panel.png`, drawn in Termina.
+- **Status:** draft, not enabled; the side image is not uploaded yet (needs a public URL); discount code `PIRTIS10` not checked in /admin.
+- **Next:** deploy the image, upload it and set it as the form's left background image; create `PIRTIS10`; add the Omnisend snippet to the site; enable.
+
 ## 2026-11-30: Calendar "+N daugiau" expands the day; Sirvoy vs admin compared
 
 - **Found (Aside, read-only in Sirvoy):** Sirvoy's 22 active bookings match admin exactly (26851 has no room, so no feed); the only cancelled one from today on, 26850, is not shown. The 31 Dec / 1 Jan website bookings MM-1107, MM-1108, MM-1113, MM-1114, MM-1115 (and MM-1109 / MM-1118) were also typed into Sirvoy as 26857–26862, so admin counts those guests twice.
