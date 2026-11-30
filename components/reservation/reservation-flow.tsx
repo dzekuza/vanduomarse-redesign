@@ -169,6 +169,11 @@ export function ReservationFlow({
   const day = dateKey(date);
   /** An activity form squeezed into a service page's card: the plan stacks below it. */
   const inline = Boolean(activity) && !wide;
+  /**
+   * On /rezervacija phones show the photo panel ("Rezervuoti") after the page title and above the booking card (owner): the
+   * left column is `contents` below `lg`, so title (1), panel (2) and card (3) are ordered in the grid; side by side from `lg`.
+   */
+  const panelOrder = activity ? undefined : "order-2 lg:order-none";
   const stayNights = picks.nakvyne?.nights ?? draftNights;
   const stayDates = nextDays(day, MAX_STAY_NIGHTS + 1);
   const stayEnd = stayDatePhase !== "idle" ? stayDates[stayNights] : null;
@@ -388,12 +393,12 @@ export function ReservationFlow({
         next();
       }} noValidate={ciongo ? undefined : true} className={activity ? undefined : "px-gutter pt-10 pb-16 md:pt-14 md:pb-24"}>
         <div className={inline ? `grid ${activity === "keturraciai" ? "gap-4" : "gap-6"}` : "grid gap-10 lg:grid-cols-3 lg:gap-12"}>
-          <div className={inline ? "min-w-0 space-y-5" : "min-w-0 space-y-8 lg:col-span-2"}>
-            {activity === "pirtis" || activity === "keturraciai" ? null : <div ref={selectionHeader} tabIndex={-1} className="scroll-mt-32 outline-none empty:hidden">{header}</div>}
+          <div className={inline ? "min-w-0 space-y-5" : "contents lg:col-span-2 lg:block lg:min-w-0 lg:space-y-8"}>
+            {activity === "pirtis" || activity === "keturraciai" ? null : <div ref={selectionHeader} tabIndex={-1} className={`scroll-mt-32 outline-none empty:hidden ${activity ? "" : "order-1 lg:order-none"}`}>{header}</div>}
             {/* On /rezervacija the booking card is the page's booking panel: the header "Rezervuok" brings it into view and outlines it
                 instead of reloading the page (ADR-0147). On a service page the panel around the flow carries the id. */}
             <div id={activity ? undefined : "rezervuoti"} tabIndex={activity ? undefined : -1}
-              className={activity ? "space-y-5" : `scroll-mt-32 space-y-5 border border-line bg-foam p-4 outline-none sm:p-6 ${BOOKING_FLASH_CLASS}`}>
+              className={activity ? "space-y-5" : `order-3 min-w-0 scroll-mt-32 space-y-5 border border-line bg-foam p-4 outline-none sm:p-6 lg:order-none ${BOOKING_FLASH_CLASS}`}>
             {activity ? null : <ReservationTypeChips
               types={chipTypes}
               active={activeChip}
@@ -496,20 +501,20 @@ export function ReservationFlow({
           </div>
           {!typeChosen ? (
             // Nothing chosen yet: a neutral panel (no activity's terms or contact) that says what to do first.
-            <BookingPanel title="Rezervuoti" photos={photos} photoLabel="Vanduo Marse nuotraukos" showOnMobile>
+            <BookingPanel title="Rezervuoti" photos={photos} photoLabel="Vanduo Marse nuotraukos" showOnMobile className={panelOrder}>
               <p className="text-xs text-copy">{emptyHint}</p>
               <ServiceBookingHelp contact={MAIN_CONTACT} />
             </BookingPanel>
           ) : wake ? (
-            <BookingPanel title="Pirkti" label="WAKE pirkimas" photos={SERVICE_GALLERY.wake} photoLabel="WAKE nuotraukos" showOnMobile>
+            <BookingPanel title="Pirkti" label="WAKE pirkimas" photos={SERVICE_GALLERY.wake} photoLabel="WAKE nuotraukos" showOnMobile className={panelOrder}>
               <WakeBookingSummary product={wakeBooking.product} contact={ACADEMY_CONTACT} />
             </BookingPanel>
           ) : ciongo ? (
-            <BookingPanel title="Rezervuoti" label="CIONGO paketo užklausa" photos={photos} photoLabel="CIONGO keturračių nuotraukos" showOnMobile>
+            <BookingPanel title="Rezervuoti" label="CIONGO paketo užklausa" photos={photos} photoLabel="CIONGO keturračių nuotraukos" showOnMobile className={panelOrder}>
               <div ref={setCiongoSummary} />
             </BookingPanel>
           ) : (
-            <PlanPanel ref={inline ? inlinePlan : undefined} activity={tab} photos={photos} inline={inline} continueAction={continueAction} emptyHint={inline ? undefined : emptyHint} {...planDetails} />
+            <PlanPanel ref={inline ? inlinePlan : undefined} activity={tab} photos={photos} inline={inline} continueAction={continueAction} emptyHint={inline ? undefined : emptyHint} className={panelOrder} {...planDetails} />
           )}
         </div>
       </Root>
