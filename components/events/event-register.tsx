@@ -11,8 +11,12 @@ import { ContactFields } from "@/components/quads/contact-fields";
 import { Textarea } from "@/components/ui/textarea";
 import { messageContactSchema, type MessageContactValues } from "@/lib/request-schema";
 
-/** Registration form for an event without a seat limit; staff see it in /admin/uzklausos. */
-export function EventRegister({ eventId, title }: { eventId: string; title: string }) {
+/**
+ * Registration form for an event without a seat limit; staff see it in /admin/uzklausos. `embedded` renders it without its
+ * own <form> (the button submits it), for use inside another form such as the reservation flow, where a nested form is
+ * invalid and its submit would reach the outer one.
+ */
+export function EventRegister({ eventId, title, embedded = false }: { eventId: string; title: string; embedded?: boolean }) {
   const [people, setPeople] = useState(1);
   const [sent, setSent] = useState(false);
   const form = useForm<MessageContactValues>({
@@ -35,9 +39,19 @@ export function EventRegister({ eventId, title }: { eventId: string; title: stri
     );
   }
 
+  const Wrapper = embedded ? "div" : "form";
   return (
     <FormProvider {...form}>
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <Wrapper {...(embedded ? {
+        role: "group",
+        "aria-label": `Registracija: ${title}`,
+        // Enter in a field submits this registration, not the surrounding form.
+        onKeyDown: (e: React.KeyboardEvent) => {
+          if (e.key !== "Enter" || !(e.target instanceof HTMLInputElement)) return;
+          e.preventDefault();
+          void submit();
+        },
+      } : { onSubmit: submit, noValidate: true })} className="space-y-4">
         <Stepper label="Žmonių" value={people} onChange={setPeople} min={1} max={20} />
         <ContactFields idPrefix={`reg-${eventId}`} />
         <Textarea placeholder="Komentaras (nebūtina)" aria-label="Komentaras" {...form.register("message")} />
@@ -46,10 +60,10 @@ export function EventRegister({ eventId, title }: { eventId: string; title: stri
             {form.formState.errors.root.message}
           </p>
         ) : null}
-        <ArrowButton fullWidth type="submit" disabled={form.formState.isSubmitting}>
+        <ArrowButton fullWidth type={embedded ? "button" : "submit"} onClick={embedded ? () => void submit() : undefined} disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? "Siunčiama..." : "Registruotis"}
         </ArrowButton>
-      </form>
+      </Wrapper>
     </FormProvider>
   );
 }

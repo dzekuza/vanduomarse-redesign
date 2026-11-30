@@ -1,3 +1,9 @@
+## 2026-11-30: Unlimited sauna sessions bookable on the booking panel
+
+- **Changed:** `getSaunaPageData` lists published sauna sessions without a capacity; they are free-registration rows (`registration`) in `sessionRows`, `SaunaServiceBooking` shows `EventRegister` (new `embedded` mode) for them, the session popup shows it in place of seats and price, calendar cells show "👤 ∞" (ADR-0158).
+- **Status:** PR open; tsc, eslint, vitest pass; live data checked on a dev server at 1280 and 375 px. A real registration not sent.
+- **Next:** merge and deploy (redeploy without build cache if the sessions don't show); owner sends one test registration and finds it in /admin/uzklausos. The open-day long description says 12:00-23:00 but the session is 600 min (12:00-22:00): owner fixes one of them.
+
 ## 2026-11-30: Phone gate test skip removed
 
 - **Changed:** removed the skip button from `PhoneNumberStep`, the `phoneSkipAvailable` / `skipPhoneVerification` actions, `phoneSkipEnabled()` and `PHONE_VERIFICATION_SKIP` from `.env.example` (ADR-0157, supersedes ADR-0023).

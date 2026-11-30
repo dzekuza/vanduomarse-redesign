@@ -200,7 +200,7 @@ export async function getSaunaPageData(
             .select("*", { count: "exact" })
             .eq("category", "pirtis")
             .eq("published", true)
-            .not("capacity", "is", null)
+            // Sessions without a capacity (unlimited places) are listed too: they take free registrations.
             .gte("date", today)
             .lte("date", addDays(today, eventDays - 1))
             .order("date")
@@ -266,6 +266,7 @@ export async function getSaunaPageData(
         description: e.description || undefined,
         programId: e.program_id,
         saunaIds: sessionSaunaIds({ saunaIds: e.sauna_ids, place: e.place }, allSaunas),
+        registration: e.capacity === null ? true : undefined,
       };
     }),
   };

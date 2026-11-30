@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { BookingPrice } from "@/components/booking/booking-price";
 import { Stepper } from "@/components/booking/stepper";
 import { Cta } from "@/components/cta";
@@ -35,9 +35,11 @@ function SessionPrice({ event, program, quantity, children, row }: SessionDetail
   return <BookingPrice amount={formatEuro(price)} note={!program && row.regularRate ? <><PriceWas>{row.regularRate}</PriceWas>{note}</> : note} />;
 }
 
-export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelectedFocus, actionLabel }: {
+export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelectedFocus, actionLabel, register }: {
   open: boolean;
   details?: SessionDetails;
+  /** The free registration form, shown in the footer instead of seats and price for a session without a seat limit. */
+  register?: ReactNode;
   onClose: () => void;
   onSelect: () => void;
   onSelectedFocus?: () => void;
@@ -83,7 +85,7 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
                   ["Data", sessionDate.format(toSaunaEvent(details.event).date)],
                   ["Laikas", details.row.time],
                   ["Vieta", details.event.venue || "Pirtis Marse"],
-                  ["Laisvos vietos", <AvailabilityCount key="seats" free={details.event.spotsLeft} capacity={details.event.capacity} binary />],
+                  ["Laisvos vietos", <AvailabilityCount key="seats" free={details.event.spotsLeft} capacity={details.event.capacity} binary unlimited={details.row.registration} />],
                 ] as const).map(([label, value]) => (
                   <div key={label} className="space-y-1 border border-line bg-card p-3">
                     <dt className="text-micro uppercase text-copy">{label}</dt>
@@ -100,15 +102,22 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
                   {details.row.details ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{details.row.details}</p> : null}
                 </section>
               ) : null}
+              {/* A session without a seat limit: the free registration form scrolls with the details (it is taller than a footer). */}
+              {details.row.registration && !details.row.blocked ? (
+                <section aria-label="Registracija" className="space-y-3 border-t border-line pt-5">
+                  <p className="text-item font-bold">{details.row.rate}</p>
+                  {register}
+                </section>
+              ) : null}
             </div>
-            <footer className="shrink-0 space-y-3 border-t border-line bg-popover p-5 sm:p-6">
+            {details.row.registration && !details.row.blocked ? null : <footer className="shrink-0 space-y-3 border-t border-line bg-popover p-5 sm:p-6">
               {details.row.blocked ? (
                 <>
                   <p className="text-item font-bold">
                     {details.row.regularRate ? <PriceWas>{details.row.regularRate}</PriceWas> : null}
                     {details.row.rate}
                   </p>
-                  <p className="text-xs text-rust-ink">{details.event.spotsLeft > 0 ? "Seanso laikas kertasi su tavo planu." : "Laisvų vietų nebeliko."}</p>
+                  <p className="text-xs text-rust-ink">{details.event.spotsLeft > 0 || details.row.registration ? "Seanso laikas kertasi su tavo planu." : "Laisvų vietų nebeliko."}</p>
                 </>
               ) : (
                 <>
@@ -120,7 +129,7 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
                   }}>{actionLabel ?? (details.selected ? "Grįžti į planą" : "Pridėti į planą")}</Cta>
                 </>
               )}
-            </footer>
+            </footer>}
           </>
         ) : null}
       </DialogContent>
