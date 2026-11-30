@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { DEFAULT_INPUT, EMPTY_CATALOG, SPACES, dayTypeOf, estimate, type CalculatorCatalog, type EstimateInput, type EventTime, type SaunaPick } from "@/lib/event-pricing";
+import { fullyBooked, takenSpaceIds, takenVenues } from "@/lib/booked-spaces";
+import { DEFAULT_INPUT, EMPTY_CATALOG, SPACES, dayTypeOf, estimate, type CalculatorCatalog, type EstimateInput, type EventTime, type SaunaPick, type SpaceId } from "@/lib/event-pricing";
 import { MAX_STAY_NIGHTS, stayTypesOf } from "@/lib/cabin";
 import { todayKey } from "@/lib/sauna";
 import { stayFitDetails, type StayAvailability } from "./stay-fit-details";
@@ -35,6 +36,16 @@ export function useEventCalculator(today = todayKey(), catalog: CalculatorCatalo
     });
   }
 
+  // Venues staff already hired on the chosen day(s) (ADR-0161): their cards are disabled and a choice is dropped.
+  const venuesTakenOn = (date: string | null, end: string | null) => takenVenues(takenSpaceIds(catalog.bookedSpaces, date, end));
+  const freeSpaces = (spaces: SpaceId[], date: string | null, end: string | null) => {
+    const taken = venuesTakenOn(date, end);
+    return spaces.filter((id) => !taken.some((venue) => venue.spaces.includes(id)));
+  };
+  const takenOnDate = venuesTakenOn(input.date, input.endDate);
+  const takenVenueIds: ReadonlySet<string> = new Set(takenOnDate.map((venue) => venue.id));
+  const dateFullyBooked = fullyBooked(takenOnDate);
+
   const result = estimate(input, catalog);
   const guests = input.adults + input.kids;
   const spaces = SPACES.filter((s) => input.spaces.includes(s.id));
@@ -55,7 +66,8 @@ export function useEventCalculator(today = todayKey(), catalog: CalculatorCatalo
     const limit = id === "stovykla" && sleepingPlaces > 0 ? sleepingPlaces : MAX_GUESTS;
     setInput((s) => {
       const adults = s.adults === DEFAULT_INPUT.adults && s.kids === DEFAULT_INPUT.kids ? suggestedGuests : s.adults;
-      return { ...s, spaces: id === "stovykla" && s.spaces.length === 0 ? ["kupolas-svente"] : s.spaces, preset: id, adults: Math.max(1, Math.min(adults, limit - s.kids)) };
+      const spaces: SpaceId[] = id === "stovykla" && s.spaces.length === 0 ? freeSpaces(["kupolas-svente"], s.date, s.endDate) : s.spaces;
+      return { ...s, spaces, preset: id, adults: Math.max(1, Math.min(adults, limit - s.kids)) };
     });
   }
 
@@ -67,13 +79,14 @@ export function useEventCalculator(today = todayKey(), catalog: CalculatorCatalo
     setInput((s) => {
       if (!s.date || !end || end <= s.date) return { ...s, endDate: null, campDays: 1 };
       const nights = daysBetween(s.date, end);
-      return { ...s, endDate: end, campDays: nights + 1, cabinNights: Math.max(1, Math.min(MAX_STAY_NIGHTS, nights)) };
+      return { ...s, spaces: freeSpaces(s.spaces, s.date, end), endDate: end, campDays: nights + 1, cabinNights: Math.max(1, Math.min(MAX_STAY_NIGHTS, nights)) };
     });
   }
 
   function chooseDate(date: string) {
     setInput((s) => ({
       ...s,
+      spaces: freeSpaces(s.spaces, date || null, null),
       endDate: null,
       campDays: 1,
       date: date || null,
@@ -89,7 +102,7 @@ export function useEventCalculator(today = todayKey(), catalog: CalculatorCatalo
   /** Calendar mark: can the cabins that are free house the whole group for the chosen nights. */
   const stayDetails = stay ? (arrival: Date, nights: number) => stayFitDetails(catalog.stayTypes, stay, arrival, nights, guests) : undefined;
 
-  return { stayDetails, input, set, setCabinUnits, setSauna, catalog, stayTypes: catalog.stayTypes, result, guests, guestLimit, sleepingPlaces, spaces, spaceLabel, extraHour, preset, applyPreset, chooseDate, chooseEnd, chooseTime, today };
+  return { stayDetails, takenVenueIds, dateFullyBooked, input, set, setCabinUnits, setSauna, catalog, stayTypes: catalog.stayTypes, result, guests, guestLimit, sleepingPlaces, spaces, spaceLabel, extraHour, preset, applyPreset, chooseDate, chooseEnd, chooseTime, today };
 }
 
 export type EventCalculatorState = ReturnType<typeof useEventCalculator>;

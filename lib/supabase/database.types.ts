@@ -3032,6 +3032,13 @@ export type Database = {
           resumed: boolean
         }[]
       }
+      booked_space_dates: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          booked_date: string
+          space_id: string
+        }[]
+      }
       cancel_phone_code: {
         Args: { p_code_hash: string; p_phone: string }
         Returns: undefined

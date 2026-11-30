@@ -78,11 +78,11 @@ export function WhenSection({ calc }: SectionProps) {
   return <section className="@container"><DateTimeFields calc={calc} /></section>;
 }
 
-function SpaceSection({ calc: { input, set, guests, extraHour } }: SectionProps) {
+function SpaceSection({ calc: { input, set, guests, extraHour, takenVenueIds, dateFullyBooked } }: SectionProps) {
   return (
     <section className="@container">
       <StepLabel step={3}>Erdvė</StepLabel>
-      <SpacePicker selected={input.spaces} day={input.day} guests={guests} camp={input.preset === "stovykla"} onChange={(spaces) => set("spaces", spaces)} />
+      <SpacePicker selected={input.spaces} day={input.day} guests={guests} camp={input.preset === "stovykla"} taken={takenVenueIds} fullyBooked={dateFullyBooked} onChange={(spaces) => set("spaces", spaces)} />
       {extraHour ? (
         <div className="mt-3">
           <Stepper

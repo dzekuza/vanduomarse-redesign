@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0161 — Public calendar and calculator read hired event spaces through an anon-safe RPC
+
+**Context.** The owner saw 11 Dec 2026 free on the /sventes calendar although staff had hired the dome and the restaurant that day. The calendar read only published events and `private_event_dates`; `space_bookings` holds customer names, phones and prices and is readable by staff only.
+
+**Decision.** `public.booked_space_dates(p_from, p_to)` (security definer, granted to anon) returns only `(booked_date, space_id)` for live hires (`status <> 'atsaukta'`) and events with a `space_id`, from today up to 400 days ahead. A space is taken on day D when the hire overlaps D 08:00 to D+1 00:00, so a party ending at 02:00 does not take the next day; a whole-park hire returns every space. The public side groups spaces into the calculator's venues (`lib/booked-spaces.ts`): a venue is taken when any of its spaces is (Kupolas is one dome, whichever variant was hired; `kupolas-corona` takes Kupolas and Corona), and the whole park is taken as soon as anything is. A day is fully booked when all four venues are. The /sventes calendar shows "Užimta" with the taken venues, or "Visa diena užimta" without the price button; the calculator disables taken venues and drops them when the date changes.
+
+**Consequences.** Calendar and calculator follow staff hires within the page's 5-minute revalidation. An inquiry for a taken venue is still possible only by editing state by hand; the server does not re-check it (staff confirm every inquiry). Days with some venues still free are not "full": 11 Dec shows "Užimta" with terasa and Corona open.
+
+---
+
 ## ADR-0160 — Every booking gate uses the account login form (phone or email)
 
 **Context.** The phone gate (`PhoneGate`) had its own number and code steps, unlike the account login (`LoginForm`: "Telefonu / El. paštu" tabs, one-time-code boxes). The owner wants every confirmation form to be that same component, with email or phone.
