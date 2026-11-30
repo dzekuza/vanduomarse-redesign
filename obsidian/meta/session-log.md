@@ -1,3 +1,10 @@
+## 2026-11-30: Calendar "+N daugiau" expands the day; Sirvoy vs admin compared
+
+- **Found (Aside, read-only in Sirvoy):** Sirvoy's 22 active bookings match admin exactly (26851 has no room, so no feed); the only cancelled one from today on, 26850, is not shown. The 31 Dec / 1 Jan website bookings MM-1107, MM-1108, MM-1113, MM-1114, MM-1115 (and MM-1109 / MM-1118) were also typed into Sirvoy as 26857–26862, so admin counts those guests twice.
+- **Changed:** `MonthGrid` "+N daugiau" expands the day in place, "Rodyti mažiau" folds it. Branch `feat/calendar-expand-day` (from main; the Sirvoy booking number is PR #182).
+- **Status:** tsc, eslint; expand and fold checked in the browser.
+- **Next:** owner picks which copy of the New Year bookings to keep; merge PR #182.
+
 ## 2026-11-29: Pending migrations applied to live, types regenerated
 
 - **Changed:** live "Vanduo" got `quad_tour_group_rules` (Midi kept at 79 € with its badge), `quad_tour_lead_days` and `no_long_dashes` via the Supabase MCP; every other unrecorded repo migration was confirmed already live, except `my_rider_account_phone_plain` (superseded, intentionally not run). `database.types.ts` regenerated, keeping the known nullable hand-edits.

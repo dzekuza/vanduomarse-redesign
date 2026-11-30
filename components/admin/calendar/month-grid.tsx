@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { DayMenu, type DayAction } from "./day-menu";
 import { EntryCard } from "./entry-card";
 import { KindDot } from "./kind-dot";
@@ -27,9 +28,21 @@ interface MonthGridProps {
  * date on a plain click, since there is nothing to select; a day with entries still
  * selects it (the phone agenda, or just to re-view it). Right-click (long-press on
  * touch) a day for the same quick actions as the sauna calendar: new booking, session
- * or event, on any day.
+ * or event, on any day. "+N daugiau" opens the day's full list in place (and selects the day);
+ * "Rodyti mažiau" folds it back to three cards.
  */
 export function MonthGrid({ month, entries, selected, today, onSelect, onOpen, onCreate }: MonthGridProps) {
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
+
+  function toggle(day: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(day)) next.delete(day);
+      else next.add(day);
+      return next;
+    });
+  }
+
   return (
     <div className="grid grid-cols-7 border-t border-l">
       {WEEKDAYS.map((w) => (
@@ -40,6 +53,8 @@ export function MonthGrid({ month, entries, selected, today, onSelect, onOpen, o
       {monthGrid(month).map(({ day, inMonth }) => {
         const list = entriesOn(entries, day);
         const kinds = [...new Set(list.map((e) => e.kind))].slice(0, 4);
+        const open = expanded.has(day);
+        const shown = open ? list : list.slice(0, MAX_CARDS);
         return (
           <DayMenu key={day} day={day} onSelect={onSelect} onCreate={onCreate}>
             <div className={cn("flex min-w-0 flex-col border-r border-b md:min-h-40", !inMonth && "bg-muted/40 text-muted-foreground", day === selected && "bg-accent")}>
@@ -61,12 +76,20 @@ export function MonthGrid({ month, entries, selected, today, onSelect, onOpen, o
                 ) : null}
               </button>
               <div className="hidden min-w-0 flex-col gap-1 p-1.5 pt-0 md:flex">
-                {list.slice(0, MAX_CARDS).map((e) => (
+                {shown.map((e) => (
                   <EntryCard key={e.key} entry={e} onOpen={onOpen} />
                 ))}
                 {list.length > MAX_CARDS ? (
-                  <button type="button" onClick={() => onSelect(day)} className="min-h-11 text-left text-xs font-medium underline underline-offset-4 hover:text-rust">
-                    +{list.length - MAX_CARDS} daugiau
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => {
+                      toggle(day);
+                      if (!open) onSelect(day);
+                    }}
+                    className="min-h-11 text-left text-xs font-medium underline underline-offset-4 hover:text-rust"
+                  >
+                    {open ? "Rodyti mažiau" : `+${list.length - MAX_CARDS} daugiau`}
                   </button>
                 ) : null}
               </div>

@@ -1,9 +1,8 @@
-**Now (2026-11-29): live database caught up with the repo; branch `chore/regenerate-db-types`.**
-- **Current focus:** every repo migration is now in effect on the live "Vanduo" project (`mwngljhcvqkvncwbmgeo`), checked object by object (many earlier ones were run in the SQL editor, so `list_migrations` does not record them).
-- **Done today via the Supabase MCP:** `event_description`; `quad_tour_group_rules` (schema + Midi group rules; the live Midi price 79 € and "TOP" badge were kept instead of the file's 80 € / no badge; Mini and Maxi were already off); `quad_tour_lead_days` (two days' notice for visitors); `no_long_dashes` (space blurb + staff clash message). Security advisor unchanged (7 info, 27 + 42 definer warnings, leaked-password off).
-- **Deliberately not run:** `20261111230000_my_rider_account_phone_plain.sql` (an old `my_riders()` that later migrations replaced; running it would overwrite the current one). `20261112170000_correct_seeded_sauna_copy.sql` is a conditional no-op now. `sauna_names`, `wake_black_friday_any_percent`, `plan_pass_part_payment`, the quad tour departure migrations, `notification_recipients`, `multi_sauna_sessions` and `unlisted_sauna_sessions` were already live.
-- **Types:** `database.types.ts` now equals the generated output except the known hand-edits (`create_inquiry.p_date` and the plan-pass `deposit_amount` / `balance_amount` RPC results nullable).
-- **Next:** owner checks the Midi price (79 € vs the agreed 80 €) and tries a full-day session with a long description.
+**Now (2026-11-30): Sirvoy vs admin reconciled; calendar "+N daugiau" expands in place (branch `feat/calendar-expand-day`).**
+- **Current focus:** Sirvoy (read via Aside) and admin agree: 22 active Sirvoy bookings shown, cancelled 26850 gone. The New Year houses look overbooked because the website bookings MM-1107, MM-1108, MM-1113, MM-1114, MM-1115 (plus MM-1109 / MM-1118 on 1 Jan) were also entered by hand in Sirvoy as 26857, 26858, 26859, 26860, 26862; stock counts both.
+- **In progress:** PR #182 (Sirvoy booking number on Kalendorius, ADR-0153; migration already live, the cron blanks `booking_no` until it deploys). This branch: Kalendorius month view "+N daugiau" expands the day.
+- **Open:** owner decides which copy of the New Year bookings to keep (cancel the other); Sirvoy 26851 (Erika, 5 Dec) has no room; set up the outbound room feeds in Sirvoy so website bookings stop being retyped.
+- **Next:** merge PR #182 and this branch.
 
 **Session "Visa diena", long description, pinned popup footer (2026-11-29): MERGED to main (PR #180).**
 
