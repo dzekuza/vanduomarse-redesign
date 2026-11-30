@@ -1,3 +1,16 @@
+## 2026-11-30: Booking gates use the account login form
+
+- **Changed:** `PhoneGate` renders `LoginForm` (phone: SMS token; email / signed-in: account, `viaAccount`); `AccountContactFields`; `useGateAccount`; three actions moved to `requester()`; migration `20261130150000_event_registration_via_account.sql` (ADR-0160).
+- **Status:** on PR #189 (same branch); tsc, eslint, vitest pass; checked at 375 and 1280 px and in an iframe. Not checked: an email sign-in end to end (it would send a real email), a booking filed through an account from the gate.
+- **Migration:** applied live via the Supabase MCP (ref checked; the live function matched the repo before the change).
+- **Next:** merge, then one phone and one email registration on the live site.
+
+## 2026-11-30: Phone code before event registration; /rezervacija panel first on phones
+
+- **Changed:** `EventRegister` carries its own `PhoneGate`; `EmbeddableForm` lets the gate steps and the form sit inside the reservation form; `StepLabel compact`; /rezervacija grid orders title, panel, card on phones (ADR-0159).
+- **Status:** PR open; tsc, eslint, vitest pass; checked at 375 and 1280 px on a dev server (code step shown with a temporary, reverted dev tweak, since `next dev` confirms without the step). No SMS or registration sent.
+- **Next:** merge and deploy; owner registers once on the live site with a real phone.
+
 ## 2026-11-30: Unlimited sauna sessions bookable on the booking panel
 
 - **Changed:** `getSaunaPageData` lists published sauna sessions without a capacity; they are free-registration rows (`registration`) in `sessionRows`, `SaunaServiceBooking` shows `EventRegister` (new `embedded` mode) for them, the session popup shows it in place of seats and price, calendar cells show "👤 ∞" (ADR-0158).

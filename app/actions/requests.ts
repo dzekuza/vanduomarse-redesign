@@ -19,7 +19,7 @@ import {
   type StayBookingInput,
 } from "@/lib/request-schema";
 import type { Json } from "@/lib/supabase/database.types";
-import { UNVERIFIED, verifiedPhone } from "@/lib/phone-verification";
+import { UNVERIFIED } from "@/lib/phone-verification";
 import { requester } from "@/lib/request-identity";
 import type { NotifyService } from "@/lib/contacts";
 import { confirmCashRequest, PHONE_REQUIRED } from "@/lib/cash-confirm";
@@ -209,19 +209,20 @@ export async function createEventTicket(input: EventTicketInput): Promise<Action
   if (!parsed.success) return fail("Patikrinkite užklausos duomenis.", "invalid");
   const v = parsed.data;
   if (v.website) return { data: { reference: "PR-0000", total: 0 } };
-  const phone = verifiedPhone(v.verificationToken, v.customerPhone);
-  if (!phone) return UNVERIFIED;
+  // An SMS-verified phone, or the signed-in account behind the booking gate (ADR-0160).
+  const who = await requester(v);
+  if (!who) return UNVERIFIED;
+  const { supabase, phone, email, notifyEmail } = who;
 
-  const supabase = createPublicClient();
   const { data, error } = await supabase.rpc("create_event_ticket", {
     p_event_id: v.eventId,
     p_people: v.people,
     p_name: v.customerName,
-    p_email: v.customerEmail || undefined,
-    p_phone: phone,
+    p_email: email,
+    p_phone: phone ?? undefined,
   });
   if (error) return dbFail(error, BY_HINT.event_full);
-  notify("kita", phone, null, data[0].reference, describeRequest(["Bilietai", `${v.people} asm.`]));
+  notify("kita", phone, notifyEmail, data[0].reference, describeRequest(["Bilietai", `${v.people} asm.`]));
   return { data: { reference: data[0].reference, total: data[0].total } };
 }
 
@@ -284,20 +285,21 @@ export async function registerForEvent(input: EventRegistrationInput): Promise<A
   if (!parsed.success) return fail("Patikrinkite užklausos duomenis.", "invalid");
   const v = parsed.data;
   if (v.website) return { data: null };
-  const phone = verifiedPhone(v.verificationToken, v.customerPhone);
-  if (!phone) return UNVERIFIED;
+  // An SMS-verified phone, or the signed-in account behind the booking gate (ADR-0160).
+  const who = await requester(v);
+  if (!who) return UNVERIFIED;
+  const { supabase, phone, email, notifyEmail } = who;
 
-  const supabase = createPublicClient();
   const { error } = await supabase.rpc("register_for_event", {
     p_event_id: v.eventId,
     p_people: v.people,
     p_name: v.customerName,
-    p_email: v.customerEmail || undefined,
-    p_phone: phone,
+    p_email: email,
+    p_phone: phone ?? undefined,
     p_message: v.message || undefined,
   });
   if (error) return dbFail(error);
-  notify("kita", phone, null, undefined, describeRequest(["Registracija", `${v.people} asm.`]));
+  notify("kita", phone, notifyEmail, undefined, describeRequest(["Registracija", `${v.people} asm.`]));
   return { data: null };
 }
 

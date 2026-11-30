@@ -3,13 +3,12 @@
 import { after } from "next/server";
 import type { ActionResult } from "@/app/admin/actions";
 import { mixedQuadRentalSchema, quadRentalSchema, quadTourRentalSchema, tourTicketSchema, type MixedQuadRentalInput, type QuadRentalInput, type QuadTourRentalInput, type TourTicketInput } from "@/lib/quad-schema";
-import { UNVERIFIED, verifiedPhone } from "@/lib/phone-verification";
+import { UNVERIFIED } from "@/lib/phone-verification";
 import { confirmCashRequest, PHONE_REQUIRED } from "@/lib/cash-confirm";
 import { requester } from "@/lib/request-identity";
 import { hourLabel } from "@/lib/quads";
 import { notifyRequestFiled, notifyRequestOutcome } from "@/lib/notify";
 import { describeRequest } from "@/lib/sms/notify";
-import { createPublicClient } from "@/lib/supabase/public";
 
 /**
  * Public quad actions. They run as the anonymous role: the database only lets
@@ -163,18 +162,19 @@ export async function createTourTicket(input: TourTicketInput): Promise<ActionRe
   if (!parsed.success) return fail("Patikrinkite užklausos duomenis.", "invalid");
   const v = parsed.data;
   if (v.website) return { data: { reference: "KZ-0000", total: 0 } };
-  const phone = verifiedPhone(v.verificationToken, v.customerPhone);
-  if (!phone) return UNVERIFIED;
+  // An SMS-verified phone, or the signed-in account behind the booking gate (ADR-0160).
+  const who = await requester(v);
+  if (!who) return UNVERIFIED;
+  const { supabase, phone, email, notifyEmail } = who;
 
-  const supabase = createPublicClient();
   const { data, error } = await supabase.rpc("create_tour_ticket", {
     p_event_id: v.eventId,
     p_people: v.people,
     p_name: v.customerName,
-    p_email: v.customerEmail || undefined,
-    p_phone: phone,
+    p_email: email,
+    p_phone: phone ?? undefined,
   });
   if (error) return dbFail(error);
-  notify(phone, null, data[0].reference, describeRequest(["Zygis", `${v.people} asm.`]));
+  notify(phone, notifyEmail, data[0].reference, describeRequest(["Zygis", `${v.people} asm.`]));
   return { data: { reference: data[0].reference, total: data[0].total } };
 }
