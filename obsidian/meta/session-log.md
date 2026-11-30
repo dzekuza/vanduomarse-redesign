@@ -1,3 +1,9 @@
+## 2026-11-30: Footer newsletter signup
+
+- **Changed:** `NewsletterSignup` (teal band above `SiteFooter`) with RHF + Zod; `subscribeToNewsletter` server action → `lib/omnisend-contact.ts` (`POST /api/contacts`, subscribed, consent record, footer tags); `lib/omnisend.ts` shared by orders and signups. Owner chose a site form over an Omnisend embedded form, which would be blank without marketing consent.
+- **Status:** PR open; tsc, eslint, vitest (355) pass; checked at 1440 and 375 px, validation messages checked. A real signup not sent.
+- **Next:** merge (redeploy without build cache if the band is missing), test one live signup, confirm the Vercel key has Contacts write.
+
 ## 2026-11-30: Omnisend popup matched to the design, in Termina
 
 - **Changed:** `app/globals.css` styles Omnisend forms in Termina (ADR-0155), hides the consent description row, squares the close button, shrinks the headline on phones. Omnisend form `6b0d77d4ff4f6c9041ffb193`: 1000 px, 31 % side image `side-panel-v4.png`, design type sizes, conditions as one line (no collapsible in Omnisend).
