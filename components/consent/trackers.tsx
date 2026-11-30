@@ -8,6 +8,7 @@ import type { ConsentChoice } from "@/lib/consent";
 declare global {
   interface Window {
     fbq?: (...args: unknown[]) => void;
+    omnisend?: unknown[][];
   }
 }
 
@@ -69,4 +70,29 @@ export function MetaPixel({ id }: { id: string }) {
 
   const init = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',${JSON.stringify(id)});fbq('track','PageView');`;
   return <Script id="meta-pixel-init" strategy="afterInteractive">{init}</Script>;
+}
+
+/**
+ * Mounted only after the visitor allowed marketing (ADR-0154). The launcher shows the brand's enabled Omnisend forms
+ * (the signup popups) and records page views; route changes send their own `$pageViewed`, like the Meta Pixel.
+ */
+export function Omnisend({ brandId }: { brandId: string }) {
+  const pathname = usePathname();
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    window.omnisend?.push(["track", "$pageViewed"]);
+  }, [pathname]);
+
+  const init = `window.omnisend=window.omnisend||[];omnisend.push(["brandID",${JSON.stringify(brandId)}]);omnisend.push(["track","$pageViewed"]);`;
+  return (
+    <>
+      <Script id="omnisend-init" strategy="afterInteractive">{init}</Script>
+      <Script src="https://omnisnippet1.com/inshop/launcher-v2.js" strategy="afterInteractive" />
+    </>
+  );
 }
