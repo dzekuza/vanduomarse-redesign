@@ -488,6 +488,8 @@ export interface ExternalBlock {
   label: string;
   startsOn: string;
   nights: number;
+  /** Sirvoy booking number ("26860"), to find the booking in Sirvoy; absent for a closure. */
+  bookingNo?: string;
 }
 
 export interface AdminData {

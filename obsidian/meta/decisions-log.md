@@ -1,13 +1,22 @@
 ---
 tags: [meta, decision]
-updated: 2026-11-29
-updated: 2026-11-28
+updated: 2026-11-30
 ---
 
 # Decisions Log (ADRs)
 
 Architecture Decision Records. Each entry captures a choice, its context, and its
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
+
+---
+
+## ADR-0153 — Sirvoy blocks keep the Sirvoy booking number
+
+- **Status:** Accepted 2026-11-30. Migration `20261130120000_external_block_booking_no.sql` applied to the live "Vanduo" project via the Supabase MCP; all 112 live blocks backfilled by one sync run.
+- **Date:** 2026-11-30
+- **Context:** the owner saw six "Booking.com" houses on 31 Dec they believed were cancelled (Sirvoy booking 26850 was cancelled). The admin showed only the room and nights, so there was no way to match a calendar row to a Sirvoy booking. Checking the raw feeds showed the sync was healthy: 26850 was already gone, and the 31 Dec rooms belong to other active Sirvoy bookings (26857, 26858, 26859, 26860, 26862). Sirvoy's room iCal has no cancelled events (no `STATUS`); a cancelled booking simply leaves the feed.
+- **Decision:** Sirvoy writes `SUMMARY:Booking <number>` on every event. `parseIcalBlocks` reads it (`bookingNo`, digits only), the sync passes `booking_no`, and the new nullable `external_blocks.booking_no` (check `^[0-9]{1,12}$`) stores it; `sync_external_blocks` re-created with the same signature and grants. The admin calendar titles a block "Sirvoy #26860 · Namelis 2 asmenims" (detail "Kambarys 4 · 1 n."), replacing the misleading "Booking.com" label (Sirvoy also holds front-desk bookings).
+- **Consequences:** until this code is deployed, the Vercel cron (old code) sends no number and clears `booking_no` every 15 minutes; it fills again on the first sync after deploy. A closure or an event with another summary has no number and shows "Sirvoy". No guest data is read or stored.
 
 ---
 

@@ -10,6 +10,8 @@ export interface IcalBlock {
   startsOn: string;
   /** Nights taken; the check-out day is free (DTEND is exclusive). */
   nights: number;
+  /** Sirvoy booking number from the event SUMMARY ("Booking 26860"); absent for a closure or another feed. */
+  bookingNo?: string;
 }
 
 export class IcalError extends Error {}
@@ -63,6 +65,9 @@ function toDay(value: string): string | null {
   return day.getUTCMonth() === Number(mo) - 1 && day.getUTCDate() === Number(d) ? `${y}-${mo}-${d}` : null;
 }
 
+/** Sirvoy names each event "Booking <number>"; the number is what staff search for in Sirvoy. */
+const BOOKING_SUMMARY = /^Booking\s+(\d{1,12})$/i;
+
 const dayNumber = (day: string) => Math.round(Date.parse(`${day}T00:00:00Z`) / 86_400_000);
 
 /**
@@ -76,7 +81,7 @@ export function parseIcalBlocks(text: string, today: string): IcalBlock[] {
 
   const blocks: IcalBlock[] = [];
   const seen = new Set<string>();
-  let event: { uid?: string; start?: string; end?: string; cancelled: boolean; days?: number } | null = null;
+  let event: { uid?: string; start?: string; end?: string; cancelled: boolean; days?: number; bookingNo?: string } | null = null;
 
   for (const line of lines) {
     const upper = line.trim().toUpperCase();
@@ -93,7 +98,7 @@ export function parseIcalBlocks(text: string, today: string): IcalBlock[] {
           let uid = event.uid || `${event.start}-${nights}`;
           for (let n = 2; seen.has(uid); n++) uid = `${event.uid || event.start}#${n}`;
           seen.add(uid);
-          blocks.push({ uid, startsOn: event.start, nights });
+          blocks.push(event.bookingNo ? { uid, startsOn: event.start, nights, bookingNo: event.bookingNo } : { uid, startsOn: event.start, nights });
         }
       }
       event = null;
@@ -118,6 +123,9 @@ export function parseIcalBlocks(text: string, today: string): IcalBlock[] {
         if (days) event.days = Number(days[1] ?? 0) * 7 + Number(days[2] ?? 0) || 1;
         break;
       }
+      case "SUMMARY":
+        event.bookingNo = BOOKING_SUMMARY.exec(prop.value)?.[1];
+        break;
       case "STATUS":
         event.cancelled = prop.value.toUpperCase() === "CANCELLED";
         break;

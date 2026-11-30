@@ -761,6 +761,7 @@ export type Database = {
       }
       external_blocks: {
         Row: {
+          booking_no: string | null
           calendar_id: string
           id: string
           nights: number
@@ -768,6 +769,7 @@ export type Database = {
           uid: string
         }
         Insert: {
+          booking_no?: string | null
           calendar_id: string
           id?: string
           nights: number
@@ -775,6 +777,7 @@ export type Database = {
           uid: string
         }
         Update: {
+          booking_no?: string | null
           calendar_id?: string
           id?: string
           nights?: number

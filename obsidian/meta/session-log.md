@@ -4,6 +4,12 @@
 - **Changed:** `MonthGrid` "+N daugiau" expands the day in place, "Rodyti mažiau" folds it. Branch `feat/calendar-expand-day` (from main; the Sirvoy booking number is PR #182).
 - **Status:** tsc, eslint; expand and fold checked in the browser.
 - **Next:** owner picks which copy of the New Year bookings to keep; merge PR #182.
+## 2026-11-30: Sirvoy cancellations checked, booking numbers in admin
+
+- **Found:** the Sirvoy sync is healthy (14 feeds read every 15 min, no errors, stored blocks = live feeds). Cancelled Sirvoy booking 26850 was already removed; the six 31 Dec houses belong to active Sirvoy bookings 26857, 26858, 26859, 26860, 26862. Nine website cabin bookings (MM-1106 to MM-1118) are "patvirtinta" and unpaid, none cancelled.
+- **Changed:** ADR-0153: `external_blocks.booking_no` from the feed SUMMARY, shown as "Sirvoy #26860" on Kalendorius. Migration applied live and backfilled. Branch `feat/sirvoy-booking-number`.
+- **Status:** tsc, eslint, 351 tests; Kalendorius 31 Dec checked at desktop and 375 px. Not committed.
+- **Next:** owner checks the 31 Dec numbers in Sirvoy and cancels any that should be; merge and deploy so the cron keeps the numbers.
 
 ## 2026-11-29: Pending migrations applied to live, types regenerated
 
