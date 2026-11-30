@@ -20,7 +20,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 `createEventTicket`, `createTourTicket` and `registerForEvent` now use `requester()` like the other booking actions. Inside an iframe (the /embed widgets) the gate offers the phone only, because the account cookie is blocked there. The database already accepts an account's own contacts for bookings, quad rentals and event tickets. Migration `20261130150000_event_registration_via_account.sql` extends that to event registrations (inquiries with source `renginys`).
 
-**Consequences.** Until that migration runs, a registration from an email or signed-in account is refused with the "confirm your phone" message; phone verification keeps working. An account without a confirmed phone books with its email only (the database accepts only the account's own contacts). Supersedes the gate part of ADR-0159; `EventRegister` still carries the gate and its `embedded` (no nested form) mode.
+**Consequences.** The migration is applied live (2026-11-30). An account without a confirmed phone books with its email only (the database accepts only the account's own contacts). Supersedes the gate part of ADR-0159; `EventRegister` still carries the gate and its `embedded` (no nested form) mode.
 
 ---
 

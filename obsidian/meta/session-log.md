@@ -2,7 +2,8 @@
 
 - **Changed:** `PhoneGate` renders `LoginForm` (phone: SMS token; email / signed-in: account, `viaAccount`); `AccountContactFields`; `useGateAccount`; three actions moved to `requester()`; migration `20261130150000_event_registration_via_account.sql` (ADR-0160).
 - **Status:** on PR #189 (same branch); tsc, eslint, vitest pass; checked at 375 and 1280 px and in an iframe. Not checked: an email sign-in end to end (it would send a real email), a booking filed through an account from the gate.
-- **Next:** owner runs the migration in the Supabase SQL editor, merge, then one phone and one email registration on the live site.
+- **Migration:** applied live via the Supabase MCP (ref checked; the live function matched the repo before the change).
+- **Next:** merge, then one phone and one email registration on the live site.
 
 ## 2026-11-30: Phone code before event registration; /rezervacija panel first on phones
 
