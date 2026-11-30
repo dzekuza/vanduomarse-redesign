@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0157 — The phone gate has no skip: every public booking needs the SMS code
+
+**Context.** ADR-0023 added `PHONE_VERIFICATION_SKIP=1`, a server flag that showed "Praleisti telefono patvirtinimą (tik testavimui)" on the phone gate and let anyone book without an SMS code. The flag stayed set in Vercel Production and Preview, so the live booking page still offered the test button (owner: "remove testing, should be live").
+
+**Decision.** Remove the skip completely: the button in `PhoneNumberStep`, the `phoneSkipAvailable` and `skipPhoneVerification` server actions, `phoneSkipEnabled()` in `lib/sms/twilio.ts`, and the flag from `.env.example`. A visitor is verified only by `requestPhoneCode` → Twilio SMS → `confirmPhoneCode`. The `next dev` shortcut (fixed code `000000` confirmed by the form, no SMS unless `SMS_IN_DEV=1`) stays: it depends on `NODE_ENV === "development"`, which no build has.
+
+**Consequences.** Setting `PHONE_VERIFICATION_SKIP` now does nothing; the owner should still delete it from Vercel so nobody assumes it works. The database function `record_skipped_phone` (migration `20261104100000`, service role only) is no longer called; it is left in place (dropping it would need a new migration and regenerated types) and can be dropped later. Supersedes ADR-0023.
+
+---
+
 ## ADR-0156 — Footer newsletter signup is a site form that writes to Omnisend
 
 - **Status:** Accepted 2026-11-30 (branch `feat/footer-newsletter`).
@@ -1227,7 +1237,7 @@ ADR-0035 adds an explicit cash-on-site choice that uses the existing unpaid requ
 
 ---
 
-## ADR-0023 — Phone skip on the live site is an env-flagged test switch
+## ADR-0023 — Phone skip on the live site is an env-flagged test switch (superseded by ADR-0157)
 
 **Context.** The "skip phone check" button was dev-only (compiled out of production, action refused outside `next dev`). The owner wants to test real bookings on the live site without a phone.
 
