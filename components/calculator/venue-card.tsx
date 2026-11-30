@@ -15,6 +15,8 @@ interface VenueCardProps {
   day: DayType | null;
   guests: number;
   selected: boolean;
+  /** Already hired on the chosen date (ADR-0161): shown, but cannot be picked. */
+  taken?: boolean;
   /** A camp: spaces with a camp rate show it per day. */
   camp?: boolean;
   onToggle: () => void;
@@ -22,17 +24,18 @@ interface VenueCardProps {
 }
 
 /** One selectable venue: thumbnail (opens the gallery), name, price from the sheet, capacity. Cards toggle, so several can be picked. */
-export function VenueCard({ label, space, day, guests, selected, camp, onToggle, className }: VenueCardProps) {
+export function VenueCard({ label, space, day, guests, selected, taken = false, camp, onToggle, className }: VenueCardProps) {
   const days: DayType[] = day ? [day] : ["weekday", "weekend"];
   const rents = days.map((d) => space.rent(d, guests)).filter((r): r is number => r !== null);
   const rent = rents.length ? Math.min(...rents) : null;
   const min = space.minSpend(day ?? "weekend", guests);
   const tooSmall = guests > space.maxGuests;
-  const active = !tooSmall && selected;
-  const detailColor = active ? "text-dust/75" : tooSmall ? "" : "text-copy";
+  const blocked = tooSmall || taken;
+  const active = !blocked && selected;
+  const detailColor = active ? "text-dust/75" : blocked ? "" : "text-copy";
   const campRate = camp && space.campRent !== undefined;
   const rentLabel = campRate ? `${space.campRent} € / d.` : rent === null ? null : rent === 0 ? "Be nuomos mokesčio" : `${day ? "" : "nuo "}${formatMoney({ min: rent, max: rent })}`;
-  const price = tooSmall ? `Iki ${space.maxGuests} žm.` : campRate ? rentLabel : rent === null ? "Netaikoma" : space.cardFrom ? `nuo ${formatMoney({ min: space.cardFrom, max: space.cardFrom })}` : rent > 0 ? rentLabel : `${day ? "" : "nuo "}${formatMoney({ min, max: min })}`;
+  const price = taken ? "Užimta" : tooSmall ? `Iki ${space.maxGuests} žm.` : campRate ? rentLabel : rent === null ? "Netaikoma" : space.cardFrom ? `nuo ${formatMoney({ min: space.cardFrom, max: space.cardFrom })}` : rent > 0 ? rentLabel : `${day ? "" : "nuo "}${formatMoney({ min, max: min })}`;
   const photo = SPACE_PHOTOS[space.id][0];
 
   return (
@@ -40,7 +43,7 @@ export function VenueCard({ label, space, day, guests, selected, camp, onToggle,
       className={cn(
         "flex border transition-colors duration-150 ease-out-strong",
         active ? "border-ink bg-ink text-dust" : "border-line text-ink",
-        !tooSmall && "hover:border-ink",
+        !blocked && "hover:border-ink",
         className,
       )}
     >
@@ -50,12 +53,12 @@ export function VenueCard({ label, space, day, guests, selected, camp, onToggle,
         minimumSpend={min}
         className="relative block size-24 shrink-0 self-start overflow-hidden bg-ink/10 transition-opacity hover:opacity-80 sm:size-28"
       >
-        <Image src={photo.src} alt="" fill sizes="7rem" className={cn("object-cover", tooSmall && "opacity-35")} />
+        <Image src={photo.src} alt="" fill sizes="7rem" className={cn("object-cover", blocked && "opacity-35")} />
       </SpaceDetailsDialog>
       <button
         type="button"
         aria-pressed={selected}
-        disabled={tooSmall}
+        disabled={blocked}
         onClick={onToggle}
         className="flex min-h-11 flex-1 text-left transition-transform duration-150 ease-out-strong motion-safe:active:scale-99 disabled:cursor-not-allowed disabled:text-ink/35"
       >

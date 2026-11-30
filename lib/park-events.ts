@@ -57,6 +57,8 @@ export interface CelebrationScheduleData {
   today: string;
   events: ParkEventData[];
   privateDates: string[];
+  /** Event spaces already hired, per day (ADR-0161). */
+  bookedSpaces: Readonly<Record<string, readonly string[]>>;
 }
 
 export const toParkEvent = (e: ParkEventData): ParkEvent => ({ ...e, date: parseDay(e.date) });
