@@ -72,6 +72,17 @@ describe("parseIcalBlocks", () => {
     expect(() => parseIcalBlocks("", TODAY)).toThrow(IcalError);
   });
 
+  it("reads the Sirvoy booking number from the summary", () => {
+    const text = calendar(
+      event("UID:stay_1@sirvoy.com", "DTSTART;VALUE=DATE:20261231", "DTEND;VALUE=DATE:20270101", "SUMMARY:Booking 26860"),
+      event("UID:closed", "DTSTART;VALUE=DATE:20261220", "DTEND;VALUE=DATE:20261221", "SUMMARY:Not available"),
+    );
+    expect(parseIcalBlocks(text, TODAY)).toEqual([
+      { uid: "closed", startsOn: "2026-12-20", nights: 1 },
+      { uid: "stay_1@sirvoy.com", startsOn: "2026-12-31", nights: 1, bookingNo: "26860" },
+    ]);
+  });
+
   it("sorts by first night", () => {
     const text = calendar(event("UID:b", "DTSTART:20261201", "DTEND:20261202"), event("UID:a", "DTSTART:20261120", "DTEND:20261121"));
     expect(parseIcalBlocks(text, TODAY).map((b) => b.uid)).toEqual(["a", "b"]);
