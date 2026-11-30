@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0155 — Omnisend popups are styled in Termina from the site stylesheet
+
+- **Status:** Accepted 2026-11-30 (branch `feat/omnisend-popup-design`).
+- **Date:** 2026-11-30
+- **Context:** the owner wants the "Pirtis 10%" Omnisend popup to match the brand design, in Termina. Omnisend's form builder only accepts fonts from its own list (no Termina, no custom font upload through the API) and has no per-device font sizes. Its forms render straight into the page (no iframe), and the site already loads Termina through `next/font` as `--font-termina`.
+- **Decision:** `app/globals.css` sets `font-family: var(--font-termina)` on every element whose class starts with `omnisend-form-`, using `html body` plus `!important` to outrank Omnisend's own `!important` class rules. The same block hides the consent block's description row (Omnisend requires it to publish; the form shows its own "Privatumo informacija" link), squares the close button with the `--line-on-ink` hairline, and on phones (< 40rem) trims the side padding and sets the headline (the text block holding a coloured span) to 1.75rem. Layout, colours and copy stay in Omnisend (form `6b0d77d4ff4f6c9041ffb193`: 1000 px wide, 31 % coral side image `public/email/pirtis-10-popup/side-panel-v4.png` drawn in Termina). Avoid `:is()` and `:not(:has())` in that block: the CSS build silently drops the whole media rule.
+- **Consequences:** every Omnisend form shown on the site uses Termina with no Omnisend change; previews inside Omnisend's editor still show Montserrat. The rules depend on Omnisend's class names (`omnisend-form-…`, `-description-container`, `-close-action`, `-section-`, `-text-`); if Omnisend renames them, the popup falls back to its own styling (still usable). Collapsible "Nuolaidos sąlygos" from the design is not possible (Omnisend text blocks reject `<details>`), so the conditions are a short line under the divider.
+
+---
+
 ## ADR-0154 — Omnisend loads after marketing consent
 
 - **Status:** Accepted 2026-11-30 (PR #184). Needs `NEXT_PUBLIC_OMNISEND_BRAND_ID` in Vercel to take effect.

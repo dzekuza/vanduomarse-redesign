@@ -1,3 +1,9 @@
+## 2026-11-30: Omnisend popup matched to the design, in Termina
+
+- **Changed:** `app/globals.css` styles Omnisend forms in Termina (ADR-0155), hides the consent description row, squares the close button, shrinks the headline on phones. Omnisend form `6b0d77d4ff4f6c9041ffb193`: 1000 px, 31 % side image `side-panel-v4.png`, design type sizes, conditions as one line (no collapsible in Omnisend).
+- **Status:** PR open; eslint clean; checked on a dev server at 1440 px and 375 px.
+- **Next:** merge and check on www.vanduomarse.lt.
+
 ## 2026-11-30: Omnisend "Pirtis 10%" signup popup
 
 - **Changed:** built the popup from the design in Omnisend via the API (form `6b0d77d4ff4f6c9041ffb193`, Vanduo Marse brand) and enabled it (the consent block needs a privacy description). The coral panel is an image drawn in Termina (`public/email/pirtis-10-popup/side-panel-v3.png`, fetched by Omnisend from GitHub raw); sections carry the aubergine so phones get a solid background. The site now loads the Omnisend launcher after marketing consent (ADR-0154, `NEXT_PUBLIC_OMNISEND_BRAND_ID`, `CONSENT_VERSION` 3).
