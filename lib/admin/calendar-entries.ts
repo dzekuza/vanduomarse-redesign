@@ -1,5 +1,15 @@
-import { bookingTypeLabel, bookingWhen, parseDay, quadRentalLabel } from "@/lib/admin/format";
-import type { AdminData, BookingStatus, Customer, TourTicket } from "@/lib/admin/types";
+import {
+  bookingTypeLabel,
+  bookingWhen,
+  parseDay,
+  quadRentalLabel,
+} from "@/lib/admin/format";
+import type {
+  AdminData,
+  BookingStatus,
+  Customer,
+  TourTicket,
+} from "@/lib/admin/types";
 import type { EventCategory } from "@/lib/park-events";
 import { spaceLabels } from "@/lib/space-booking";
 import { dateKey, formatHour } from "@/lib/sauna";
@@ -37,22 +47,49 @@ export interface CalendarEntry {
   status: BookingStatus;
   reference: string;
   /** Set for events: seats taken and the limit (null = unlimited). Their bookings are the event's tickets. */
-  event?: { sold: number; held: number; capacity: number | null; published: boolean };
+  event?: {
+    sold: number;
+    held: number;
+    capacity: number | null;
+    published: boolean;
+  };
   /** A room Sirvoy (Booking.com or the front desk) has taken: read-only, no customer or sheet. */
   external?: true;
   /** An event-space hire (erdvės): opens its own sheet. */
   space?: true;
 }
 
-type Source = Pick<AdminData, "bookings" | "stayTypes" | "quadRentals" | "quadTypes" | "events" | "externalBlocks" | "spaceBookings"> & Partial<Pick<AdminData, "spaces">>;
+type Source = Pick<
+  AdminData,
+  | "bookings"
+  | "stayTypes"
+  | "quadRentals"
+  | "quadTypes"
+  | "events"
+  | "externalBlocks"
+  | "spaceBookings"
+> &
+  Partial<Pick<AdminData, "spaces">>;
 
-const EVENT_KIND: Record<EventCategory, CalendarKind> = { pirtis: "pirtis", keturratis: "keturraciai", vakarai: "renginys", akademija: "renginys", sventes: "renginys" };
+const EVENT_KIND: Record<EventCategory, CalendarKind> = {
+  pirtis: "pirtis",
+  keturratis: "keturraciai",
+  vakarai: "renginys",
+  akademija: "renginys",
+  sventes: "renginys",
+};
 
 /** Seats taken out of the limit, e.g. "8/12" (tickets plus places staff set aside); "12 asm." when unlimited. */
-export const seatsLabel = (event: NonNullable<CalendarEntry["event"]>) => (event.capacity ? `${event.sold + event.held}/${event.capacity}` : `${event.sold} asm.`);
+export const seatsLabel = (event: NonNullable<CalendarEntry["event"]>) =>
+  event.capacity
+    ? `${event.sold + event.held}/${event.capacity}`
+    : `${event.sold} asm.`;
 
 /** An event's tickets: quad-tour and other event requests share one shape. */
-export const ticketsFor = (eventId: string, ...lists: readonly TourTicket[][]) => lists.flat().filter((t) => t.eventId === eventId);
+export const ticketsFor = (
+  eventId: string,
+  ...lists: readonly TourTicket[][]
+) => lists.flat().filter((t) => t.eventId === eventId);
 
 const hhmm = (hour: number) => formatHour(hour);
 
@@ -63,7 +100,16 @@ function lastNight(date: string, nights: number): string {
 }
 
 /** Every non-cancelled booking and rental, plus every event (its tickets are read with `ticketsFor`), as one flat, date-sorted list. */
-export function calendarEntries({ bookings, stayTypes, quadRentals, quadTypes, events, externalBlocks, spaceBookings, spaces = [] }: Source): CalendarEntry[] {
+export function calendarEntries({
+  bookings,
+  stayTypes,
+  quadRentals,
+  quadTypes,
+  events,
+  externalBlocks,
+  spaceBookings,
+  spaces = [],
+}: Source): CalendarEntry[] {
   const entries: CalendarEntry[] = [];
 
   for (const b of bookings) {
@@ -111,8 +157,15 @@ export function calendarEntries({ bookings, stayTypes, quadRentals, quadTypes, e
       endDate: s.endDate,
       time: s.startTime,
       title: `Erdvės: ${spaceLabels(s.spaces, spaces)}`,
-      detail: s.endDate === s.date ? `${s.startTime}-${s.endTime}` : `${s.startTime} - ${s.endDate.slice(5)} ${s.endTime}`,
-      customer: { name: [s.customer.name, s.customer.surname].filter(Boolean).join(" "), email: s.customer.email, phone: s.customer.phone },
+      detail:
+        s.endDate === s.date
+          ? `${s.startTime}-${s.endTime}`
+          : `${s.startTime} - ${s.endDate.slice(5)} ${s.endTime}`,
+      customer: {
+        name: [s.customer.name, s.customer.surname].filter(Boolean).join(" "),
+        email: s.customer.email,
+        phone: s.customer.phone,
+      },
       status: s.status,
       reference: "",
       space: true,
@@ -132,7 +185,12 @@ export function calendarEntries({ bookings, stayTypes, quadRentals, quadTypes, e
       customer: { name: "", email: "", phone: "" },
       status: "patvirtinta",
       reference: "",
-      event: { sold: e.sold, held: e.held, capacity: e.capacity, published: e.published },
+      event: {
+        sold: e.sold,
+        held: e.held,
+        capacity: e.capacity,
+        published: e.published,
+      },
     });
   }
 
@@ -145,20 +203,23 @@ export function calendarEntries({ bookings, stayTypes, quadRentals, quadTypes, e
       date: b.startsOn,
       endDate: lastNight(b.startsOn, b.nights),
       time: "",
-      title: `Booking.com · ${type?.label ?? "Namelis"}`,
-      detail: `Sirvoy nr. ${b.label} · ${b.nights} n.`,
+      title: `${b.bookingNo ? `Sirvoy #${b.bookingNo}` : "Sirvoy"} · ${type?.label ?? "Namelis"}`,
+      detail: `Kambarys ${b.label} · ${b.nights} n.`,
       customer: { name: "", email: "", phone: "" },
       status: "patvirtinta",
-      reference: "",
+      reference: b.bookingNo ?? "",
       external: true,
     });
   }
 
-  return entries.toSorted((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
+  return entries.toSorted((a, b) =>
+    `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`),
+  );
 }
 
 /** Entries that touch `day` (a stay counts on every night it covers). */
-export const entriesOn = (entries: readonly CalendarEntry[], day: string) => entries.filter((e) => e.date <= day && day <= e.endDate);
+export const entriesOn = (entries: readonly CalendarEntry[], day: string) =>
+  entries.filter((e) => e.date <= day && day <= e.endDate);
 
 /** Monday-first 6x7 grid of day keys covering the month that contains `anchor`. */
 export function monthGrid(anchor: Date): { day: string; inMonth: boolean }[] {
@@ -174,5 +235,7 @@ export function monthGrid(anchor: Date): { day: string; inMonth: boolean }[] {
 export function weekDays(day: string): string[] {
   const d = parseDay(day);
   const offset = (d.getDay() + 6) % 7;
-  return Array.from({ length: 7 }, (_, i) => dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - offset + i)));
+  return Array.from({ length: 7 }, (_, i) =>
+    dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - offset + i)),
+  );
 }

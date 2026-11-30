@@ -1,3 +1,10 @@
+## 2026-11-30: Sirvoy cancellations checked, booking numbers in admin
+
+- **Found:** the Sirvoy sync is healthy (14 feeds read every 15 min, no errors, stored blocks = live feeds). Cancelled Sirvoy booking 26850 was already removed; the six 31 Dec houses belong to active Sirvoy bookings 26857, 26858, 26859, 26860, 26862. Nine website cabin bookings (MM-1106 to MM-1118) are "patvirtinta" and unpaid, none cancelled.
+- **Changed:** ADR-0153: `external_blocks.booking_no` from the feed SUMMARY, shown as "Sirvoy #26860" on Kalendorius. Migration applied live and backfilled. Branch `feat/sirvoy-booking-number`.
+- **Status:** tsc, eslint, 351 tests; Kalendorius 31 Dec checked at desktop and 375 px. Not committed.
+- **Next:** owner checks the 31 Dec numbers in Sirvoy and cancels any that should be; merge and deploy so the cron keeps the numbers.
+
 ## 2026-11-29: Pending migrations applied to live, types regenerated
 
 - **Changed:** live "Vanduo" got `quad_tour_group_rules` (Midi kept at 79 € with its badge), `quad_tour_lead_days` and `no_long_dashes` via the Supabase MCP; every other unrecorded repo migration was confirmed already live, except `my_rider_account_phone_plain` (superseded, intentionally not run). `database.types.ts` regenerated, keeping the known nullable hand-edits.

@@ -1,9 +1,8 @@
-**Now (2026-11-29): live database caught up with the repo; branch `chore/regenerate-db-types`.**
-- **Current focus:** every repo migration is now in effect on the live "Vanduo" project (`mwngljhcvqkvncwbmgeo`), checked object by object (many earlier ones were run in the SQL editor, so `list_migrations` does not record them).
-- **Done today via the Supabase MCP:** `event_description`; `quad_tour_group_rules` (schema + Midi group rules; the live Midi price 79 € and "TOP" badge were kept instead of the file's 80 € / no badge; Mini and Maxi were already off); `quad_tour_lead_days` (two days' notice for visitors); `no_long_dashes` (space blurb + staff clash message). Security advisor unchanged (7 info, 27 + 42 definer warnings, leaked-password off).
-- **Deliberately not run:** `20261111230000_my_rider_account_phone_plain.sql` (an old `my_riders()` that later migrations replaced; running it would overwrite the current one). `20261112170000_correct_seeded_sauna_copy.sql` is a conditional no-op now. `sauna_names`, `wake_black_friday_any_percent`, `plan_pass_part_payment`, the quad tour departure migrations, `notification_recipients`, `multi_sauna_sessions` and `unlisted_sauna_sessions` were already live.
-- **Types:** `database.types.ts` now equals the generated output except the known hand-edits (`create_inquiry.p_date` and the plan-pass `deposit_amount` / `balance_amount` RPC results nullable).
-- **Next:** owner checks the Midi price (79 € vs the agreed 80 €) and tries a full-day session with a long description.
+**Now (2026-11-30): Sirvoy booking numbers in admin (ADR-0153), branch `feat/sirvoy-booking-number`, not committed.**
+- **Current focus:** the owner thought cancelled Sirvoy bookings still showed on Kalendorius. The sync is fine: the 31 Dec houses are active Sirvoy bookings 26857, 26858, 26859, 26860 and 26862 (26850, the cancelled one, is gone). Kalendorius now titles each Sirvoy block "Sirvoy #<booking no.>" so staff can look it up in Sirvoy.
+- **Live DB:** migration `20261130120000_external_block_booking_no.sql` applied via the Supabase MCP and backfilled (112/112 blocks have a number). Until deploy the Vercel cron (old code) blanks the numbers again.
+- **Open:** nine website cabin bookings (MM-1106 to MM-1118, 25 Nov to 1 Jan) are "patvirtinta" and unpaid; owner to confirm whether they are real or tests.
+- **Next:** owner verifies the 31 Dec bookings in Sirvoy; commit, PR, merge, deploy.
 
 **Session "Visa diena", long description, pinned popup footer (2026-11-29): MERGED to main (PR #180).**
 

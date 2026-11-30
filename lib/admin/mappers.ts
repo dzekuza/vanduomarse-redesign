@@ -535,5 +535,5 @@ export function toExternalCalendar(r: Tables<"external_calendars">): ExternalCal
 
 /** A block row joined to its calendar's room number and stay type. */
 export function toExternalBlock(r: Tables<"external_blocks">, calendar: ExternalCalendar): ExternalBlock {
-  return { id: r.id, calendarId: r.calendar_id, stayTypeId: calendar.stayTypeId, label: calendar.label, startsOn: r.starts_on, nights: r.nights };
+  return { id: r.id, calendarId: r.calendar_id, stayTypeId: calendar.stayTypeId, label: calendar.label, startsOn: r.starts_on, nights: r.nights, bookingNo: r.booking_no ?? undefined };
 }
