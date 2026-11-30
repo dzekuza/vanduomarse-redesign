@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0154 — Omnisend loads after marketing consent
+
+- **Status:** Accepted 2026-11-30 (PR #184). Needs `NEXT_PUBLIC_OMNISEND_BRAND_ID` in Vercel to take effect.
+- **Date:** 2026-11-30
+- **Context:** the owner built a sauna signup popup in Omnisend ("Pirtis 10%", form `6b0d77d4ff4f6c9041ffb193`) and enabled it. Omnisend popups only appear where Omnisend's launcher script runs, and since the redesign went live on www.vanduomarse.lt no page loads it. The launcher sets cookies (`omnisendSessionID`, `soundest*`) and records page views tied to the contact, so it is a marketing tracker under the ePrivacy rules the banner already enforces (ADR-0085).
+- **Decision:** a new `Omnisend` tracker (`components/consent/trackers.tsx`) mounts from `ConsentManager` only when the visitor allowed marketing and `NEXT_PUBLIC_OMNISEND_BRAND_ID` (24 hex characters) is set. It pushes `brandID` and `$pageViewed`, loads `https://omnisnippet1.com/inshop/launcher-v2.js`, and sends `$pageViewed` on each App Router route change, like the Meta Pixel. The marketing category names Omnisend, its cookies are cleared when marketing is not allowed, and `CONSENT_VERSION` goes from 2 to 3 so every visitor is asked again with the new list. `/admin` and `/embed` stay untracked.
+- **Consequences:** only visitors who accept marketing cookies see Omnisend popups (fewer signups than an ungated script, but lawful). Every visitor sees the cookie banner once more after the deploy. Popups and their targeting are managed in Omnisend with no code change. Alternative rejected: loading the launcher for everyone with consent asked inside the form, because the script sets its cookies before any form is shown.
+
+---
+
 ## ADR-0153 — Sirvoy blocks keep the Sirvoy booking number
 
 - **Status:** Accepted 2026-11-30. Migration `20261130120000_external_block_booking_no.sql` applied to the live "Vanduo" project via the Supabase MCP; all 112 live blocks backfilled by one sync run.
