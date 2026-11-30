@@ -1,6 +1,6 @@
 ## 2026-11-30: /sventes calendar shows hired spaces
 
-- **Changed:** RPC `booked_space_dates` (migration `20261130120000_booked_space_dates.sql`, ADR-0161); `lib/booked-spaces.ts`; /sventes calendar "Užimta" / "Visa diena užimta"; calculator venue cards disabled when hired that day.
+- **Changed:** RPC `booked_space_dates` (migration `20261130130000_booked_space_dates.sql`, ADR-0161); `lib/booked-spaces.ts`; /sventes calendar "Užimta" / "Visa diena užimta"; calculator venue cards disabled when hired that day.
 - **Root cause:** the calendar never read `space_bookings`; on 11 Dec Kupolas: šventė (Įmonės šventė) and Restoranas + terasa (Vestuvės, to 12 Dec 02:00) were hired by staff.
 - **Status:** branch `fix/sventes-booked-days`, PR open; tsc, eslint, vitest pass; checked on a dev server with live data at 1280 and 375 px. Migration applied live (ref checked) and verified as anon. 11 Dec reads "Užimta" (terasa and Corona are still free that day), not "Visa diena užimta"; 12 Dec stays free (the wedding only runs past midnight).
 - **Next:** merge and deploy (redeploy without build cache if /sventes does not change). Owner: say if a day with Kupolas + Restoranas hired should count as fully booked.
