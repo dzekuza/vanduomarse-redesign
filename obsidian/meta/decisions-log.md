@@ -10,6 +10,20 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0160 — Every booking gate uses the account login form (phone or email)
+
+**Context.** The phone gate (`PhoneGate`) had its own number and code steps, unlike the account login (`LoginForm`: "Telefonu / El. paštu" tabs, one-time-code boxes). The owner wants every confirmation form to be that same component, with email or phone.
+
+**Decision.** `PhoneGate` renders `LoginForm` (the number/code steps `PhoneNumberStep` / `PhoneCodeStep` are removed), with two ways through:
+- **Phone:** `LoginForm phoneAsToken` confirms the number with the site's own SMS code (`requestPhoneCode` / `confirmPhoneCode`) and stores the signed phone token, as before. It works for anyone at once and inside third-party iframes.
+- **Email, or an account already signed in:** an account sign-in (Supabase Auth one-time code). The gate passes the account to `ContactFields` (`useGateAccount`), which shows its confirmed contacts read-only (`AccountContactFields`, "Keisti" signs out) and files the request with `viaAccount`. `requester()` then reads the phone and email from the session.
+
+`createEventTicket`, `createTourTicket` and `registerForEvent` now use `requester()` like the other booking actions. Inside an iframe (the /embed widgets) the gate offers the phone only, because the account cookie is blocked there. The database already accepts an account's own contacts for bookings, quad rentals and event tickets. Migration `20261130150000_event_registration_via_account.sql` extends that to event registrations (inquiries with source `renginys`).
+
+**Consequences.** Until that migration runs, a registration from an email or signed-in account is refused with the "confirm your phone" message; phone verification keeps working. An account without a confirmed phone books with its email only (the database accepts only the account's own contacts). Supersedes the gate part of ADR-0159; `EventRegister` still carries the gate and its `embedded` (no nested form) mode.
+
+---
+
 ## ADR-0159 — Event registration always carries its own phone gate
 
 **Context.** PR #188 put the free registration form (`EventRegister`) on the sauna booking panel for sessions without a seat limit, but without the `PhoneGate` that /renginiai wraps around it. `register_for_event` needs a verified phone (`verifiedPhone`), so a visitor could fill the form, press "Registruotis" and only then read that the number must be confirmed, with no code field or login to do it (owner report).

@@ -15,13 +15,13 @@ import { messageContactSchema, type MessageContactValues } from "@/lib/request-s
 
 /**
  * Registration for an event without a seat limit (/renginiai, the sauna booking panel); staff see it in /admin/uzklausos.
- * Always behind the phone gate: `register_for_event` only takes a verified phone, so the number is confirmed by SMS first
- * (or already is, for the whole tab). `embedded` renders the gate and the form without <form> elements, for use inside
- * another form such as the reservation flow (ADR-0159).
+ * Always behind the gate (ADR-0159, ADR-0160): a phone confirmed by SMS code, an email or a signed-in account, with the
+ * same form as the account login. `embedded` renders the form without a <form> element, for use inside another form such
+ * as the reservation flow.
  */
 export function EventRegister({ eventId, title, embedded = false }: { eventId: string; title: string; embedded?: boolean }) {
   return (
-    <PhoneGate embedded={embedded} description="Registracijai patvirtink telefono numerį: atsiųsime 6 skaitmenų kodą SMS žinute.">
+    <PhoneGate description="Registracijai patvirtink telefono numerį arba el. paštą: atsiųsime vienkartinį kodą.">
       <EventRegisterForm eventId={eventId} title={title} embedded={embedded} />
     </PhoneGate>
   );
