@@ -642,6 +642,16 @@ html body [class*="omnisend-form-"][class$="-close-action"] {
     padding-inline: 1.5rem !important;
   }
 
+  /* Body copy and field labels 14 px, the consent text 12 px; the headline rule below stays larger (more specific). */
+  html body [class*="omnisend-form-"] p,
+  html body label[class*="omnisend-form-"][class$="-label"] {
+    font-size: 0.875rem !important;
+  }
+
+  html body [class*="omnisend-form-"][class$="-legal"] p {
+    font-size: 0.75rem !important;
+  }
+
   html body [class*="omnisend-form-"][class*="-text-"]:has(span) p {
     font-size: 1.75rem !important;
   }
