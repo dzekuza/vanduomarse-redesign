@@ -291,6 +291,8 @@ export interface SessionRow {
   /** Where a public session is held: its saunas' names ("Malkinė pirtis + Suomiška sauna"), and how many there are. */
   venue?: { label: string; saunas: number };
   startHours?: number[];
+  /** A session without a seat limit: free registration instead of a ticket (`SaunaEventData.registration`). */
+  registration?: boolean;
 }
 
 function privateStarts(program: SaunaProgram, sauna: Sauna, data: SaunaPageData, day: string, busy: readonly number[] = []): number[] {
@@ -312,6 +314,18 @@ export function sessionRows(data: SaunaPageData, day: string, busy: readonly num
     if (event.programId && !program) continue;
     const minutes = sessionMinutes(event, program);
     const overlaps = spanHours(start, minutes).some((hour) => busy.includes(hour));
+    if (event.registration) {
+      rows.push({
+        key: `s-${event.key}`, mode: "session", time: `${event.time}-${clock(start + minutes)}`,
+        title: event.title, label: program?.label ?? "Seansas", description: event.blurb, details: event.description,
+        rate: event.pricePerPerson > 0 ? `${event.pricePerPerson.toLocaleString("lt-LT")} € / asm.` : "Nemokamai",
+        seats: overlaps ? "Kertasi su jūsų planu" : "Vietos neribotos",
+        maxPeople: MAX_PEOPLE, programId: event.programId, eventId: event.key,
+        host: event.hostName, blocked: overlaps, registration: true,
+        venue: event.venue ? { label: event.venue, saunas: Math.max(1, event.saunaIds.length) } : undefined,
+      });
+      continue;
+    }
     rows.push({
       key: `s-${event.key}`, mode: "session", time: `${event.time}-${clock(start + minutes)}`,
       title: event.title, label: program?.label ?? "Seansas", description: event.blurb, details: event.description,
@@ -454,7 +468,7 @@ export function planStay(pick: StayPick, data: CabinPageData, day: string): Stay
  */
 export function dayAvailability(data: ReservationData, day: string, people: number, nights = 1): Record<ActivityId, boolean> {
   const past = pastHourOn(day, data.sauna.today, data.sauna.nowHour);
-  const sessionOpen = data.sauna.events.some((event) => event.date === day && event.spotsLeft >= people
+  const sessionOpen = data.sauna.events.some((event) => event.date === day && (event.registration || event.spotsLeft >= people)
     && startMinute(event.time) / 60 >= past + 1
     && (!event.programId || data.sauna.programs.some((p) => p.id === event.programId && p.kind === "session")));
   const privateOpen = data.sauna.programs.some((program) => {

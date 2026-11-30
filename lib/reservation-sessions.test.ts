@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SaunaPageData } from "@/lib/data/public-types";
-import { hourlyStartHours } from "@/lib/reservation";
+import { hourlyStartHours, planSauna, sessionRows } from "@/lib/reservation";
 import { DEFAULT_SAUNA_RATES, type Sauna } from "@/lib/sauna";
 import type { SaunaEventData } from "@/lib/sauna-events";
 
@@ -58,5 +58,23 @@ describe("public private-sauna starts around a multi-sauna session", () => {
     const data = page([session([])]);
     expect(hourlyStartHours(data, data.saunas[1], "2026-12-12")).toEqual([10, 11, 12, 17, 18, 19, 20]);
     expect(hourlyStartHours(data, data.saunas[0], "2026-12-12")).toHaveLength(11);
+  });
+});
+
+describe("sessions without a seat limit (free registration)", () => {
+  // As lib/data/public.ts maps a published pirtis event with capacity null and price null.
+  const openDay: SaunaEventData = {
+    ...session(["malkine", "pirtis-marse"]), key: "open", time: "12:00", minutes: 600,
+    pricePerPerson: 0, capacity: undefined, spotsLeft: 0, registration: true,
+  };
+
+  it("lists the session as open with unlimited places and no price", () => {
+    const [row] = sessionRows(page([openDay]), "2026-12-12");
+    expect(row).toMatchObject({ mode: "session", eventId: "open", registration: true, blocked: false, rate: "Nemokamai", seats: "Vietos neribotos", time: "12:00-22:00" });
+  });
+
+  it("never becomes a paid ticket in the plan", () => {
+    const pick = { programId: null, eventId: "open", children: 0, saunaId: "malkine", startHour: null, hours: 2, extras: {}, masterId: null };
+    expect(planSauna(pick, page([openDay]), { day: "2026-12-12", people: 2 })).toMatchObject({ ok: false, price: 0 });
   });
 });

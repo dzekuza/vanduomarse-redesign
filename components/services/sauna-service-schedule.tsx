@@ -110,7 +110,7 @@ function ScheduleDayLinks({ sessions }: { sessions: PublishedSession[] }) {
             <span className="sr-only">{row.time}</span>
           </span>
           <span className="line-clamp-2 font-bold wrap-anywhere">{row.title}</span>
-          <span aria-hidden><AvailabilityCount free={row.maxPeople} capacity={row.capacity} binary /></span>
+          <span aria-hidden><AvailabilityCount free={row.maxPeople} capacity={row.capacity} binary unlimited={row.registration} /></span>
           <span className="sr-only">{row.seats}</span>
         </SessionInfoLink>
       ))}

@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0158 — Sauna sessions without a seat limit take a free registration on the booking panel
+
+**Context.** The owner published two "PIRTYS MARSE! atvirų durų diena" sessions (6 and 7 Dec 2026, 12:00, 600 min, both saunas) with no seat limit and no price. The sauna booking read (`getSaunaPageData`) only took sessions with a capacity (`.not("capacity", "is", null)`), because a session ticket is sold per seat through checkout. So the panel on /pirtis and /rezervacija had no sessions and its "Tipas" step offered only "Privati pirtis"; the open days showed only on /renginiai ("Registruotis").
+
+**Decision.** Published sauna sessions without a capacity are listed on the booking panel as `registration` sessions (`SaunaEventData.registration`, `SessionRow.registration`): rate "Nemokamai" (or the set price), "Vietos neribotos", calendar cells with the person icon and "∞" (`AvailabilityCount` `unlimited`). Choosing one, or opening its `?seansas=` link, shows the existing free registration form (`EventRegister`, `register_for_event`, saved as an inquiry for staff in /admin/uzklausos) instead of putting a ticket in the plan; `spotsLeft` stays 0, so the ticket checkout (`planSauna`) can never book it. Inside the reservation form `EventRegister` renders `embedded` (no nested `<form>`, Enter submits the registration only). The older embed panel (`SaunaReservation`, /embed/pirtis) keeps ticket sessions only.
+
+**Consequences.** No database change: RLS already exposes published, listed events, and `register_for_event` already accepts only published events without a capacity. A session with a capacity behaves as before. Registrations land in /admin/uzklausos, not in the session's ticket count (`events.sold`), so the admin list's "Registracijų: N asm." for these sessions keeps counting tickets only, as on /renginiai.
+
+---
+
 ## ADR-0157 — The phone gate has no skip: every public booking needs the SMS code
 
 **Context.** ADR-0023 added `PHONE_VERIFICATION_SKIP=1`, a server flag that showed "Praleisti telefono patvirtinimą (tik testavimui)" on the phone gate and let anyone book without an SMS code. The flag stayed set in Vercel Production and Preview, so the live booking page still offered the test button (owner: "remove testing, should be live").

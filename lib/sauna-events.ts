@@ -2,8 +2,10 @@ import { parseDay } from "@/lib/admin/format";
 
 /**
  * Public sauna sessions (tickets per person, not per group). Rows live in
- * `public.events` with category `pirtis` and a capacity; recurring ones are
- * created from `sauna_event_templates` by `materialize_sauna_events()`.
+ * `public.events` with category `pirtis`; recurring ones are created from
+ * `sauna_event_templates` by `materialize_sauna_events()`. A session without a
+ * capacity (unlimited places, e.g. an open day) takes free registrations
+ * instead of tickets (`registration`).
  */
 
 /** How far ahead public sessions are listed. */
@@ -31,6 +33,11 @@ export interface SaunaEventData {
   description?: string;
   /** Set for sessions of a sauna program (priced from the program, booked through it). */
   programId: string | null;
+  /**
+   * No seat limit (`capacity` is null): booked by a free registration (`register_for_event`), never through the
+   * ticket checkout. `spotsLeft` is 0 for these, so ticket paths skip them.
+   */
+  registration?: boolean;
   /** Saunas the session uses (ADR-0151); each is closed to private bookings while it runs and the hour after. */
   saunaIds: string[];
 }
