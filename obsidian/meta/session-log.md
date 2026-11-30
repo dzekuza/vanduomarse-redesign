@@ -1,8 +1,8 @@
 ## 2026-11-30: Omnisend "Pirtis 10%" signup popup
 
-- **Changed:** created the popup from the design as a draft form in Omnisend via the API (form `6b0d77d4ff4f6c9041ffb193`, Vanduo Marse brand; an earlier test draft `6b0d7685ff4f6c9041ffb17a` sits in another Omnisend brand the connector first pointed at). Omnisend's renderer ignores column backgrounds, so the coral panel became an image, `public/email/pirtis-10-popup/side-panel.png`, drawn in Termina.
-- **Status:** draft, not enabled; the side image is not uploaded yet (needs a public URL); discount code `PIRTIS10` not checked in /admin.
-- **Next:** deploy the image, upload it and set it as the form's left background image; create `PIRTIS10`; add the Omnisend snippet to the site; enable.
+- **Changed:** built the popup from the design as a draft Omnisend form via the API in the Vanduo Marse brand (form `6b0d77d4ff4f6c9041ffb193`). Omnisend's renderer ignores column backgrounds, so the coral panel is an image drawn in Termina (`public/email/pirtis-10-popup/side-panel-v3.png`), pushed on `feat/pirtis-popup-image` so Omnisend could fetch it from GitHub raw, then set as the form's left background image. Spacing comes from section and block padding.
+- **Status:** draft, not enabled; desktop render checked for both steps; phone layout and the `PIRTIS10` code in /admin not checked.
+- **Next:** create `PIRTIS10`; check mobile in the Omnisend editor; enable.
 
 ## 2026-11-30: Calendar "+N daugiau" expands the day; Sirvoy vs admin compared
 
