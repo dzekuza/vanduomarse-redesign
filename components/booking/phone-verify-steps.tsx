@@ -11,6 +11,7 @@ import { setPhoneVerification } from "@/hooks/use-phone-verification";
 import { phoneCodeSchema, phoneNumberSchema, type PhoneCodeValues, type PhoneNumberValues } from "@/lib/phone-schema";
 import { ArrowButton } from "./arrow-button";
 import { BookingCard } from "./booking-card";
+import { EmbeddableForm, submitButtonProps } from "./embeddable-form";
 import { StepLabel } from "./step-label";
 import { FormPhoneInput } from "@/components/ui/phone-input";
 
@@ -28,7 +29,8 @@ function FieldError({ message }: { message?: string }) {
 }
 
 /** Step 1: which number to text. */
-export function PhoneNumberStep({ onSent, initialPhone = "", description = "Pirmiausia patvirtink telefono numerį: atsiųsime 6 skaitmenų kodą SMS žinute." }: { onSent: (phone: string, resendAt: number) => void; initialPhone?: string; description?: string }) {
+/** `embedded`: inside another form (see `EmbeddableForm`). */
+export function PhoneNumberStep({ onSent, initialPhone = "", description = "Pirmiausia patvirtink telefono numerį: atsiųsime 6 skaitmenų kodą SMS žinute.", embedded = false }: { onSent: (phone: string, resendAt: number) => void; initialPhone?: string; description?: string; embedded?: boolean }) {
   const form = useForm<PhoneNumberValues>({ resolver: zodResolver(phoneNumberSchema), defaultValues: { phone: initialPhone } });
   const { errors, isSubmitting } = form.formState;
   const id = useId();
@@ -46,17 +48,17 @@ export function PhoneNumberStep({ onSent, initialPhone = "", description = "Pirm
   });
 
   return (
-    <form onSubmit={submit} noValidate>
+    <EmbeddableForm embedded={embedded} onSubmit={submit} label={STEP_TITLE}>
       <BookingCard
         summary={<p className="text-sm text-ink/60">Kodas galioja 10 min.</p>}
         action={
-          <ArrowButton type="submit" disabled={isSubmitting}>
+          <ArrowButton {...submitButtonProps(embedded, submit)} disabled={isSubmitting}>
             {isSubmitting ? "Siunčiama..." : "Siųsti kodą"}
           </ArrowButton>
         }
       >
         <div className="space-y-4">
-          <StepLabel step={1}>{STEP_TITLE}</StepLabel>
+          <StepLabel step={1} compact={embedded}>{STEP_TITLE}</StepLabel>
           <p className="text-sm text-ink/80">{description}</p>
           <div className="space-y-1.5">
             <Label htmlFor={id}>Telefonas</Label>
@@ -65,7 +67,7 @@ export function PhoneNumberStep({ onSent, initialPhone = "", description = "Pirm
           </div>
         </div>
       </BookingCard>
-    </form>
+    </EmbeddableForm>
   );
 }
 
@@ -84,10 +86,12 @@ interface CodeStepProps {
   resendAt: number;
   onResent: (resendAt: number) => void;
   onChangeNumber: () => void;
+  /** Inside another form (see `EmbeddableForm`). */
+  embedded?: boolean;
 }
 
 /** Step 2: the code from the SMS; success unlocks the booking flow for the whole tab. */
-export function PhoneCodeStep({ phone, resendAt, onResent, onChangeNumber }: CodeStepProps) {
+export function PhoneCodeStep({ phone, resendAt, onResent, onChangeNumber, embedded = false }: CodeStepProps) {
   const form = useForm<PhoneCodeValues>({ resolver: zodResolver(phoneCodeSchema), defaultValues: { phone, code: "" } });
   const { errors, isSubmitting } = form.formState;
   const id = useId();
@@ -115,17 +119,17 @@ export function PhoneCodeStep({ phone, resendAt, onResent, onChangeNumber }: Cod
   }
 
   return (
-    <form onSubmit={submit} noValidate>
+    <EmbeddableForm embedded={embedded} onSubmit={submit} label={STEP_TITLE}>
       <BookingCard
         summary={<p className="text-sm text-ink/60">Išsiuntėme numeriu {phone}</p>}
         action={
-          <ArrowButton type="submit" disabled={isSubmitting}>
+          <ArrowButton {...submitButtonProps(embedded, submit)} disabled={isSubmitting}>
             {isSubmitting ? "Tikrinama..." : "Patvirtinti"}
           </ArrowButton>
         }
       >
         <div className="space-y-4">
-          <StepLabel step={2}>{STEP_TITLE}</StepLabel>
+          <StepLabel step={2} compact={embedded}>{STEP_TITLE}</StepLabel>
           <div className="space-y-1.5">
             <Label htmlFor={id}>SMS kodas</Label>
             <Input
@@ -150,6 +154,6 @@ export function PhoneCodeStep({ phone, resendAt, onResent, onChangeNumber }: Cod
           </div>
         </div>
       </BookingCard>
-    </form>
+    </EmbeddableForm>
   );
 }

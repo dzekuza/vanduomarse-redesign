@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0159 — Event registration always carries its own phone gate
+
+**Context.** PR #188 put the free registration form (`EventRegister`) on the sauna booking panel for sessions without a seat limit, but without the `PhoneGate` that /renginiai wraps around it. `register_for_event` needs a verified phone (`verifiedPhone`), so a visitor could fill the form, press "Registruotis" and only then read that the number must be confirmed, with no code field or login to do it (owner report).
+
+**Decision.** `EventRegister` renders the phone gate itself (number → SMS code → form), so every caller gets it; /renginiai's `EventRow` no longer wraps it. Inside the reservation form (`embedded`) the gate's steps and the registration render without `<form>` elements through the new `EmbeddableForm` (a `role="group"` whose button and Enter key submit only that step), and the step title is compact (`StepLabel compact`) to fit the narrow panel. A signed-in customer account does not skip the gate, the same as on /renginiai: the server action reads the gate's token, not the account session.
+
+**Consequences.** Same SMS rules as every other public booking (no test skip, ADR-0157). The verification is shared by the tab, so a visitor verified once does not see the gate again. Letting a signed-in account register without the gate would be a separate change to `registerForEvent`.
+
+---
+
 ## ADR-0158 — Sauna sessions without a seat limit take a free registration on the booking panel
 
 **Context.** The owner published two "PIRTYS MARSE! atvirų durų diena" sessions (6 and 7 Dec 2026, 12:00, 600 min, both saunas) with no seat limit and no price. The sauna booking read (`getSaunaPageData`) only took sessions with a capacity (`.not("capacity", "is", null)`), because a session ticket is sold per seat through checkout. So the panel on /pirtis and /rezervacija had no sessions and its "Tipas" step offered only "Privati pirtis"; the open days showed only on /renginiai ("Registruotis").
