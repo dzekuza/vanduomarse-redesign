@@ -1,3 +1,9 @@
+## 2026-11-30: Phone gate test skip removed
+
+- **Changed:** removed the skip button from `PhoneNumberStep`, the `phoneSkipAvailable` / `skipPhoneVerification` actions, `phoneSkipEnabled()` and `PHONE_VERIFICATION_SKIP` from `.env.example` (ADR-0157, supersedes ADR-0023).
+- **Status:** PR open; tsc, eslint, vitest (355) pass; phone step checked on a dev server at 1280 and 375 px with no skip button.
+- **Next:** owner deletes `PHONE_VERIFICATION_SKIP` in Vercel, merge, redeploy, book once on the live site with a real phone.
+
 ## 2026-11-30: Footer newsletter signup
 
 - **Changed:** `NewsletterSignup` (teal band above `SiteFooter`) with RHF + Zod; `subscribeToNewsletter` server action → `lib/omnisend-contact.ts` (`POST /api/contacts`, subscribed, consent record, footer tags); `lib/omnisend.ts` shared by orders and signups. Owner chose a site form over an Omnisend embedded form, which would be blank without marketing consent.

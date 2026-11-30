@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
-import { confirmPhoneCode, phoneSkipAvailable, requestPhoneCode, skipPhoneVerification } from "@/app/actions/phone";
+import { confirmPhoneCode, requestPhoneCode } from "@/app/actions/phone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,10 +32,6 @@ export function PhoneNumberStep({ onSent, initialPhone = "", description = "Pirm
   const form = useForm<PhoneNumberValues>({ resolver: zodResolver(phoneNumberSchema), defaultValues: { phone: initialPhone } });
   const { errors, isSubmitting } = form.formState;
   const id = useId();
-  const [canSkip, setCanSkip] = useState(false);
-  useEffect(() => {
-    void phoneSkipAvailable().then(setCanSkip);
-  }, []);
 
   const submit = form.handleSubmit(async (values) => {
     const result = await requestPhoneCode(values);
@@ -48,13 +44,6 @@ export function PhoneNumberStep({ onSent, initialPhone = "", description = "Pirm
     }
     onSent(result.data.phone, secondsFromNow(result.data.resendIn));
   });
-
-  /** Test only (dev, or PHONE_VERIFICATION_SKIP=1): take the typed number as verified, no SMS and no code. */
-  async function skip() {
-    const result = await skipPhoneVerification(form.getValues("phone"));
-    if ("error" in result) return form.setError("phone", { message: result.error.message });
-    setPhoneVerification(result.data);
-  }
 
   return (
     <form onSubmit={submit} noValidate>
@@ -74,12 +63,6 @@ export function PhoneNumberStep({ onSent, initialPhone = "", description = "Pirm
             <FormPhoneInput<PhoneNumberValues> name="phone" control={form.control} id={id} invalid={!!errors.phone} />
             <FieldError message={errors.phone?.message} />
           </div>
-          {/* Shown only while the server allows it; the action re-checks, so the button alone grants nothing. */}
-          {canSkip ? (
-            <Button type="button" variant="outline" size="lg" className="h-auto min-h-11 w-full whitespace-normal border-dashed border-ink bg-transparent py-2 text-center" onClick={skip}>
-              Praleisti telefono patvirtinimą (tik testavimui)
-            </Button>
-          ) : null}
         </div>
       </BookingCard>
     </form>
