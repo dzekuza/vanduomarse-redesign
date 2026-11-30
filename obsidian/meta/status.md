@@ -1,8 +1,7 @@
-**Now (2026-11-30): Sirvoy booking numbers in admin (ADR-0153), branch `feat/sirvoy-booking-number`, not committed.**
-- **Current focus:** the owner thought cancelled Sirvoy bookings still showed on Kalendorius. The sync is fine: the 31 Dec houses are active Sirvoy bookings 26857, 26858, 26859, 26860 and 26862 (26850, the cancelled one, is gone). Kalendorius now titles each Sirvoy block "Sirvoy #<booking no.>" so staff can look it up in Sirvoy.
-- **Live DB:** migration `20261130120000_external_block_booking_no.sql` applied via the Supabase MCP and backfilled (112/112 blocks have a number). Until deploy the Vercel cron (old code) blanks the numbers again.
-- **Open:** nine website cabin bookings (MM-1106 to MM-1118, 25 Nov to 1 Jan) are "patvirtinta" and unpaid; owner to confirm whether they are real or tests.
-- **Next:** owner verifies the 31 Dec bookings in Sirvoy; commit, PR, merge, deploy.
+**Now (2026-11-30): Sirvoy booking numbers merged (PR #182, ADR-0153); calendar "+N daugiau" expands in place (PR #183).**
+- **Current focus:** Sirvoy (read via Aside) and admin agree: 22 active Sirvoy bookings shown, cancelled 26850 gone. Kalendorius titles each Sirvoy block "Sirvoy #<booking no.>" (migration `20261130120000_external_block_booking_no.sql` live; numbers stay once the deploy runs the new cron code). The New Year houses look overbooked because the website bookings MM-1107, MM-1108, MM-1113, MM-1114, MM-1115 (plus MM-1109 / MM-1118 on 1 Jan) were also entered by hand in Sirvoy as 26857, 26858, 26859, 26860, 26862; stock counts both.
+- **Open:** owner decides which copy of the New Year bookings to keep (cancel the other); Sirvoy 26851 (Erika, 5 Dec) has no room; set up the outbound room feeds in Sirvoy so website bookings stop being retyped.
+- **Next:** after deploy, check Kalendorius shows "Sirvoy #…" titles again.
 
 **Session "Visa diena", long description, pinned popup footer (2026-11-29): MERGED to main (PR #180).**
 

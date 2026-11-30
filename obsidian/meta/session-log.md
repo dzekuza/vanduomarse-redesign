@@ -1,3 +1,9 @@
+## 2026-11-30: Calendar "+N daugiau" expands the day; Sirvoy vs admin compared
+
+- **Found (Aside, read-only in Sirvoy):** Sirvoy's 22 active bookings match admin exactly (26851 has no room, so no feed); the only cancelled one from today on, 26850, is not shown. The 31 Dec / 1 Jan website bookings MM-1107, MM-1108, MM-1113, MM-1114, MM-1115 (and MM-1109 / MM-1118) were also typed into Sirvoy as 26857–26862, so admin counts those guests twice.
+- **Changed:** `MonthGrid` "+N daugiau" expands the day in place, "Rodyti mažiau" folds it. Branch `feat/calendar-expand-day` (from main; the Sirvoy booking number is PR #182).
+- **Status:** tsc, eslint; expand and fold checked in the browser.
+- **Next:** owner picks which copy of the New Year bookings to keep; merge PR #182.
 ## 2026-11-30: Sirvoy cancellations checked, booking numbers in admin
 
 - **Found:** the Sirvoy sync is healthy (14 feeds read every 15 min, no errors, stored blocks = live feeds). Cancelled Sirvoy booking 26850 was already removed; the six 31 Dec houses belong to active Sirvoy bookings 26857, 26858, 26859, 26860, 26862. Nine website cabin bookings (MM-1106 to MM-1118) are "patvirtinta" and unpaid, none cancelled.
