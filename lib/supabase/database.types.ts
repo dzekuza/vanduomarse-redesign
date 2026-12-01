@@ -3775,6 +3775,7 @@ export type Database = {
         }
         Returns: {
           id: string
+          reference: string
         }[]
       }
       register_rider_public: {

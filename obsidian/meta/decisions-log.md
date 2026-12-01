@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0164 — A free registration is confirmed to the visitor like a booking
+
+**Context.** After ADR-0163 a free registration is a confirmed ticket, but the form still said "gavome. Susisieksime telefonu arba el. paštu" and `registerForEvent` sent the "request received" text with no reference (the RPC returned only the id), so the visitor got no usable confirmation.
+
+**Decision.** `register_for_event` returns `(id, reference)`. The action reads the event, then calls `notify(service, …, reference, summary, "request", confirmed = true)`: staff are alerted and the visitor gets the confirmation SMS / e-mail with the reference (e-mail only for an account's confirmed address). The form shows "Registracija … patvirtinta. Nr. PR-…".
+
+**Consequences.** The migration (drop and create, same limits and grants) must be applied before the app change is deployed, or the reference is missing. Not tested with a real SMS.
+
+---
+
 ## ADR-0163 — Free registrations are event tickets, not inquiries
 
 **Context.** ADR-0158 let visitors register for sauna sessions and events without a seat limit through `register_for_event`, which saved an inquiry (source `renginys`). Staff saw them in /admin/uzklausos, but the calendar, the session's "asm." count and the booking sheet only read `event_tickets`, so six open-day registrations were invisible in Kalendorius (owner report).

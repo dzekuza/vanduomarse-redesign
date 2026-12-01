@@ -280,17 +280,17 @@ export async function createProgramBooking(input: ProgramBookingInput): Promise<
   return { data: { reference: data[0].reference, total: data[0].total } };
 }
 
-export async function registerForEvent(input: EventRegistrationInput): Promise<ActionResult<null>> {
+export async function registerForEvent(input: EventRegistrationInput): Promise<ActionResult<TicketReceipt>> {
   const parsed = eventRegistrationSchema.safeParse(input);
   if (!parsed.success) return fail("Patikrinkite užklausos duomenis.", "invalid");
   const v = parsed.data;
-  if (v.website) return { data: null };
+  if (v.website) return { data: { reference: "PR-0000", total: 0 } };
   // An SMS-verified phone, or the signed-in account behind the booking gate (ADR-0160).
   const who = await requester(v);
   if (!who) return UNVERIFIED;
   const { supabase, phone, email, notifyEmail } = who;
 
-  const { error } = await supabase.rpc("register_for_event", {
+  const { data, error } = await supabase.rpc("register_for_event", {
     p_event_id: v.eventId,
     p_people: v.people,
     p_name: v.customerName,
@@ -299,8 +299,11 @@ export async function registerForEvent(input: EventRegistrationInput): Promise<A
     p_message: v.message || undefined,
   });
   if (error) return dbFail(error);
-  notify("kita", phone, notifyEmail, undefined, describeRequest(["Registracija", `${v.people} asm.`]));
-  return { data: null };
+  // A free registration is a confirmed ticket: staff hear of it and the customer gets the confirmation (ADR-0164).
+  const { data: event } = await supabase.from("events").select("title, date, start_time, category").eq("id", v.eventId).maybeSingle();
+  const summary = describeRequest([event?.title ?? "Registracija", event?.date, event?.start_time?.slice(0, 5), `${v.people} asm.`]);
+  notify(event?.category === "pirtis" ? "pirtis" : "kita", phone, notifyEmail, data[0].reference, summary, "request", true);
+  return { data: { reference: data[0].reference, total: 0 } };
 }
 
 export async function createInquiry(input: InquiryInput): Promise<ActionResult<null>> {
