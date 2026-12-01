@@ -1,3 +1,10 @@
+## 2026-12-02: Reviews on the public service pages
+
+- **Asked (from the sauna-admin session, owner request):** show collected reviews on the page of their service, with staff moderation.
+- **Changed:** ADR-0166, migration `20261202120000_public_reviews.sql` (`show_on_site`, `set_review_visibility`, `public_reviews`, `public_review_summary`), `OwnReviews` section in `ServicePage`, JSON-LD, admin toggle.
+- **Status:** migration applied live. Browser-checked `/pirtis` at 375 / 768 / 1024 px with seeded reviews (hidden one and contacts did not leak, no horizontal overflow, per-page filtering on `/nakvyne`); test rows removed. Not checked: the admin toggle (no staff login).
+- **Next:** merge, deploy; owner approves the first reviews in /admin/atsiliepimai.
+
 ## 2026-12-02: Review requests after a visit
 
 - **Asked:** a scheduled review request the morning after a booking or session, a tokenised review page, reviews in Supabase and in /admin.

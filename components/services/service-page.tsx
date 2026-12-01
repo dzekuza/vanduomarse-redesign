@@ -8,6 +8,8 @@ import { LandingAccordion } from "@/components/landing/landing-accordion";
 import { ServiceGallery } from "@/components/landing/service-gallery";
 import { CONTACTS, MAIN_CONTACT, MAPS_URL, telHref } from "@/lib/contacts";
 import { getHiddenServiceSlugs, getServicePageContent } from "@/lib/data/page-content";
+import { getPublicReviews } from "@/lib/data/public-reviews";
+import { PAGE_REVIEW_SERVICE } from "@/lib/review-public";
 import { guestsLabel, type StayType } from "@/lib/cabin";
 import type { QuadPageData, SaunaPageData } from "@/lib/data/public-types";
 import type { ParkEventData } from "@/lib/park-events";
@@ -17,6 +19,7 @@ import { ServiceBookingHelp } from "./service-booking-help";
 import { type ServicePageCopy, type ServiceSlug } from "./service-content";
 import { ServicePhotoMosaic } from "./service-photo-mosaic";
 import { ServicePricing } from "./service-pricing";
+import { OwnReviews } from "./own-reviews";
 import { ServiceReviews } from "./service-reviews";
 import { SectionTabs } from "./section-tabs";
 import { CalendarSchedule, InquirySchedule } from "./service-schedule";
@@ -62,6 +65,8 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
   wake?: ParkEventData[];
 }) {
   const { copy, photos: customPhotos }: { copy: ServicePageCopy; photos: ServicePhoto[] | undefined } = await getServicePageContent(slug);
+  const reviewService = PAGE_REVIEW_SERVICE[slug];
+  const ownReviews = reviewService ? await getPublicReviews(reviewService) : null;
   // Pages switched off in /admin/puslapiai get no links from here.
   const hiddenPages = copy.service === "party" ? await getHiddenServiceSlugs() : [];
   const facts = [
@@ -152,7 +157,10 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
             <Section id="kainos"><ServicePricing slug={slug} sauna={sauna} quads={quads} stayTypes={stayTypes} /></Section>
             <Section id="galerija"><ServicePhotoMosaic photos={gallery} label={`${copy.label}: galerija`} /></Section>
             {schedule === false ? null : <Section id="tvarkarastis">{schedule ?? (booking ? <CalendarSchedule wake={wake} note={copy.availabilityNote} ctaLabel={slug === "vandenlentes" ? "Pirkti plaukimą" : undefined} /> : <InquirySchedule wake={wake} note={copy.availabilityNote} />)}</Section>}
-            <Section id="atsiliepimai"><ServiceReviews service={copy.service} /></Section>
+            <Section id="atsiliepimai">
+              {ownReviews ? <OwnReviews data={ownReviews} /> : null}
+              <ServiceReviews service={copy.service} />
+            </Section>
             <Section id="duk">
               <LandingAccordion rows={copy.questions.map((question, index) => ({ ...question, id: `${slug}-${index}` }))} variant="faq" mode="multiple" />
             </Section>

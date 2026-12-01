@@ -1821,6 +1821,7 @@ export type Database = {
           sent_at: string | null
           sent_via: string[]
           service: string
+          show_on_site: boolean
           source: string
           source_id: string
           submitted_at: string | null
@@ -1843,6 +1844,7 @@ export type Database = {
           sent_at?: string | null
           sent_via?: string[]
           service: string
+          show_on_site?: boolean
           source: string
           source_id: string
           submitted_at?: string | null
@@ -1865,6 +1867,7 @@ export type Database = {
           sent_at?: string | null
           sent_via?: string[]
           service?: string
+          show_on_site?: boolean
           source?: string
           source_id?: string
           submitted_at?: string | null
@@ -3027,6 +3030,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      public_review_summary: {
+        Args: { p_service: string }
+        Returns: { average: number; total: number }[]
+      }
+      public_reviews: {
+        Args: { p_limit?: number; p_service: string }
+        Returns: { comment: string; name: string; rating: number; visit_date: string }[]
+      }
+      set_review_visibility: {
+        Args: { p_id: string; p_show: boolean }
+        Returns: undefined
+      }
       claim_review_requests: {
         Args: { p_limit?: number }
         Returns: {

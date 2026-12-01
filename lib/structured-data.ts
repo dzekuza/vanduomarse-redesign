@@ -1,3 +1,4 @@
+import { reviewsJsonLd, type PublicReviews } from "@/lib/review-public";
 import type { ParkEventData } from "@/lib/park-events";
 import { PARK_ADDRESS } from "@/components/landing/content";
 import { INSTAGRAM_URL, MAIN_CONTACT, MAPS_URL, PARK_LOCATION } from "@/lib/contacts";
@@ -40,7 +41,7 @@ export function localBusinessSchema(): Record<string, unknown> {
 }
 
 /** One service page (sauna, quads, cabins, ...) offered by the park. */
-export function serviceSchema({ name, description, path, image }: { name: string; description: string; path: string; image?: string }): Record<string, unknown> {
+export function serviceSchema({ name, description, path, image, reviews }: { name: string; description: string; path: string; image?: string; reviews?: PublicReviews | null }): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -50,6 +51,7 @@ export function serviceSchema({ name, description, path, image }: { name: string
     provider: { "@id": BUSINESS_ID },
     areaServed: "Kauno rajonas",
     ...(image ? { image: image.startsWith("http") ? image : `${SITE_URL}${image}` } : {}),
+    ...reviewsJsonLd(reviews ?? null),
   };
 }
 

@@ -11,5 +11,8 @@ export type ReviewValues = z.infer<typeof reviewSchema>;
 /** Tokens are two UUIDs without dashes. */
 export const reviewTokenSchema = z.string().regex(/^[0-9a-f]{64}$/);
 
+/** Lowest rating that may be shown on the public service pages (staff still approve each review, ADR-0166). */
+export const PUBLIC_REVIEW_MIN_RATING = 4;
+
 /** From this rating on the thank-you page offers the Google review (when `GOOGLE_REVIEW_URL` is set). */
 export const GOOGLE_PROMPT_MIN_RATING = 4;
