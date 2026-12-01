@@ -1,3 +1,9 @@
+## 2026-11-30: New Year duplicates cleaned; Sirvoy rejects our feed URLs
+
+- **Changed (data, no code):** Sirvoy 26857, 26858, 26859, 26860, 26862 cancelled through Aside, guest email switched off; all dropped from admin after Sirvoy's feeds refreshed (~5 min). MM-1118 extended to 31 Dec–2 Jan, total 140 € (100 € paid online, 40 € due; note on the booking). Website bookings MM-1107, MM-1108, MM-1113, MM-1118 (and MM-1106) are paid online; MM-1109, MM-1110, MM-1114, MM-1115 unpaid.
+- **Blocked:** Sirvoy refused all 14 room import URLs ("Given URL is not supported. Try valid iCal provider link."), nothing saved.
+- **Next:** ask Sirvoy support to allow a custom iCal import URL; meanwhile staff must enter website cabin bookings in Sirvoy by hand.
+
 ## 2026-11-30: /sventes calendar shows hired spaces
 
 - **Changed:** RPC `booked_space_dates` (migration `20261130130000_booked_space_dates.sql`, ADR-0161); `lib/booked-spaces.ts`; /sventes calendar "Užimta" / "Visa diena užimta"; calculator venue cards disabled when hired that day.
