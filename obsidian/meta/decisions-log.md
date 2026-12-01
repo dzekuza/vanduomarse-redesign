@@ -16,7 +16,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 **Decision.** `register_for_event` inserts a confirmed `event_tickets` row (total 0, status `patvirtinta`, source `svetaine`), the same shape as a paid ticket. `events.sold` is kept by the existing trigger; the capacity trigger ignores events with a null capacity. Pending `renginys` inquiries for upcoming unlimited events are copied into tickets and set to `susisiekta`.
 
-**Consequences.** Supersedes the last paragraph of ADR-0158. Registrations no longer reach Užklausos; the optional message is dropped. The phone / account gate is unchanged (the `event_tickets` trigger). Migration `20261201150000_free_registration_as_ticket.sql`, applied live by the owner in the SQL editor. Follow-up `20261201160000_free_registration_limits.sql` (NOT applied yet) restores the abuse caps the inquiry path had: 100 free registrations per hour, 5 per contact per 24 hours, name 2–120 characters.
+**Consequences.** Supersedes the last paragraph of ADR-0158. Registrations no longer reach Užklausos; the optional message is dropped. The phone / account gate is unchanged (the `event_tickets` trigger). Migration `20261201150000_free_registration_as_ticket.sql`, applied live by the owner in the SQL editor. Follow-up `20261201160000_free_registration_limits.sql` (applied live by the owner) restores the abuse caps the inquiry path had: 100 free registrations per hour, 5 per contact per 24 hours, name 2–120 characters.
 
 ---
 
