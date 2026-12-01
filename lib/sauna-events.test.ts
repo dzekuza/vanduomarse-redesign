@@ -78,4 +78,17 @@ describe("sessionBlockedHours", () => {
     expect(sessionBlockedHours(late, "2026-12-13", 60)).toEqual([0, 1]);
     expect(sessionBlockedHours(late, "2026-12-11", 60)).toEqual([]);
   });
+
+  it("keeps the lead hour before the session free (ADR-0162)", () => {
+    // The 6 Dec open day: 12:00-22:00, no places, so no hour after, but 11:00 is taken.
+    const openDay = { date: "2026-12-06", time: "12:00", minutes: 600 };
+    expect(sessionBlockedHours(openDay, "2026-12-06", 0, 60)).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]);
+    expect(sessionBlockedHours(session, "2026-12-12", 60, 60)).toEqual([13, 14, 15, 16]);
+  });
+
+  it("carries the lead of a session just after midnight into the day before", () => {
+    const early = { date: "2026-12-13", time: "00:30", minutes: 60 };
+    expect(sessionBlockedHours(early, "2026-12-12", 0, 60)).toEqual([23]);
+    expect(sessionBlockedHours(early, "2026-12-13", 0, 60)).toEqual([0, 1]);
+  });
 });

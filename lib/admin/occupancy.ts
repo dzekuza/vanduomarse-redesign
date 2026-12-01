@@ -3,7 +3,7 @@ import type { Block, Booking, ExternalBlock, ManagedEvent } from "./types";
 import type { SaunaProgram } from "@/lib/sauna-programs";
 import type { StayType } from "@/lib/cabin";
 import { FULL_DAY_HOURS, dateKey, sessionLengths, type Sauna, type SaunaRates } from "@/lib/sauna";
-import { SESSION_BUFFER_MINUTES, sessionBlockedHours, sessionSaunaIds } from "@/lib/sauna-events";
+import { SESSION_BUFFER_MINUTES, SESSION_LEAD_MINUTES, sessionBlockedHours, sessionSaunaIds } from "@/lib/sauna-events";
 
 const active = (b: Booking) => b.status !== "atsaukta";
 
@@ -65,8 +65,8 @@ export function saunaSessionAt(
 
 /**
  * Hours the published sessions keep one sauna closed to private bookings, as closed-hour entries for the availability
- * helpers below: each session held in it, from start to end, plus `SESSION_BUFFER_MINUTES` after one with places (the
- * database refuses the same, ADR-0151). Only days within `days` are listed when given.
+ * helpers below: each session held in it, from `SESSION_LEAD_MINUTES` before its start to its end, plus
+ * `SESSION_BUFFER_MINUTES` after one with places (the database refuses the same, ADR-0151, ADR-0162). Only days within `days` are listed when given.
  */
 export function sessionBlocks(
   events: readonly ManagedEvent[],
@@ -79,10 +79,14 @@ export function sessionBlocks(
     if (!e.published || e.category !== "pirtis" || !sessionUsesSauna(e, saunaId, saunas)) return [];
     const session = { date: e.date, time: e.time, minutes: sessionMinutesOf(e, programs) };
     const buffer = e.capacity === null ? 0 : SESSION_BUFFER_MINUTES;
-    const end = Number(e.time.slice(0, 2)) * 60 + Number(e.time.slice(3, 5)) + session.minutes + buffer;
-    return daysFrom(parseDay(e.date), Math.floor((end - 1) / 1440) + 1)
+    const begin = Number(e.time.slice(0, 2)) * 60 + Number(e.time.slice(3, 5));
+    const end = begin + session.minutes + buffer;
+    // The lead of a session just after midnight reaches into the day before.
+    const first = begin < SESSION_LEAD_MINUTES ? -1 : 0;
+    const date = parseDay(e.date);
+    return daysFrom(new Date(date.getFullYear(), date.getMonth(), date.getDate() + first), Math.floor((end - 1) / 1440) + 1 - first)
       .filter((day) => !days || days.includes(day))
-      .flatMap((day) => sessionBlockedHours(session, day, buffer).map((hour) => ({ id: `session-${e.id}-${day}-${hour}`, saunaId, date: day, hour, reason: e.title })));
+      .flatMap((day) => sessionBlockedHours(session, day, buffer, SESSION_LEAD_MINUTES).map((hour) => ({ id: `session-${e.id}-${day}-${hour}`, saunaId, date: day, hour, reason: e.title })));
   });
 }
 

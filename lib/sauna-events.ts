@@ -83,6 +83,9 @@ export const LEGACY_SESSION_SAUNA_ID = "pirtis-marse";
 /** A session with places also blocks private bookings of its saunas this long after it ends (cleaning; live migration session_blocks_private_sauna, ADR-0151). */
 export const SESSION_BUFFER_MINUTES = 60;
 
+/** Every session, with or without places, keeps its saunas free of private bookings this long before it starts (preparation, ADR-0162). */
+export const SESSION_LEAD_MINUTES = 60;
+
 /** Longest `events.place` the database takes. */
 export const PLACE_MAX_LENGTH = 80;
 
@@ -128,11 +131,13 @@ export function saunaSessionLabel(names: readonly string[], attendantSuffix = ""
 
 /**
  * Whole hours of `day` (yyyy-mm-dd) a session keeps its saunas closed to private bookings: from its start to its end,
- * plus `bufferMinutes` (the hour after a session with places). Handles a session that runs past midnight.
+ * plus `bufferMinutes` after (the hour after a session with places) and `leadMinutes` before (the hour before every
+ * session, ADR-0162). Handles a session that runs past midnight, or whose lead starts the day before.
  */
-export function sessionBlockedHours(session: { date: string; time: string; minutes: number }, day: string, bufferMinutes = 0): number[] {
-  const start = Number(session.time.slice(0, 2)) * 60 + Number(session.time.slice(3, 5));
-  const end = start + session.minutes + bufferMinutes;
+export function sessionBlockedHours(session: { date: string; time: string; minutes: number }, day: string, bufferMinutes = 0, leadMinutes = 0): number[] {
+  const begin = Number(session.time.slice(0, 2)) * 60 + Number(session.time.slice(3, 5));
+  const start = begin - leadMinutes;
+  const end = begin + session.minutes + bufferMinutes;
   const offset = Math.round((Date.parse(day) - Date.parse(session.date)) / 86_400_000) * 1440;
   const from = Math.max(start, offset);
   const to = Math.min(end, offset + 1440);
