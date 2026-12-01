@@ -12,6 +12,7 @@ function createStyles({ colors, spacing, type }: AppTheme) {
     microLabel: { ...type.micro, color: colors.rust, textTransform: "uppercase" },
     entryTime: { ...type.item, color: colors.foreground },
     entryCustomer: { ...type.xs, color: colors.mutedForeground },
+    errorText: { ...type.xs, color: colors.destructive },
     entryRef: { ...type.micro, color: colors.mutedForeground },
     actionRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.xs },
     contactRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs, minHeight: spacing.touch },

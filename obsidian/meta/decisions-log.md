@@ -1,12 +1,22 @@
 ---
 tags: [meta, decision]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Decisions Log (ADRs)
 
 Architecture Decision Records. Each entry captures a choice, its context, and its
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
+
+---
+
+## ADR-0167 — Tap to Pay on iPhone for staff-entered requests
+
+**Context.** Staff take bookings by phone or on site and today either send a payment link or tick "Sumokėta" (cash / card) by hand. The owner wants customers to pay by tapping a card or phone on a staff iPhone in the app (Stripe Terminal, Tap to Pay on iPhone; supported in Lithuania, EUR).
+
+**Decision.** Only staff-entered (`telefonu` / `vietoje`), unpaid, not cancelled requests can be charged, the same rule as the payment link. The server (`lib/tap-to-pay.ts`, via `POST /api/admin/mobile-action`, actions `terminalSetup` and `startTapPayment`) does two things: hands out a Terminal connection token plus the Location (`STRIPE_TERMINAL_LOCATION_ID`), and creates a card-present PaymentIntent for the request's existing staff payment (`start_staff_payment`, amount from the database, metadata `payment_id` + `source: tap_to_pay`). The app (`mobile/src/components/tap-to-pay-flow.tsx`) connects with `easyConnect`, collects and confirms. The Stripe webhook marks it paid on `payment_intent.succeeded` for tagged intents only (`onTapPaid` in `lib/stripe-events.ts`) through the same `complete_payment` + notification tail as a Checkout payment (`settlePayment`); `payments.stripe_session_id` holds `tap_<intent id>` because no Checkout Session exists. No migration. Meta / Omnisend are not told (the sale has no Checkout Session); in-person sales are not online conversions.
+
+**Consequences.** The native module is not in Expo Go: the button renders only in a dev or store build on iOS (`tapToPaySupported`) and the SDK is required lazily. Real taps need the Apple entitlement `com.apple.developer.proximity-reader.payment.acceptance` (development first, then distribution) and a Terminal Location; neither exists yet, so `app.json` carries only the config plugin (location and Bluetooth strings) and the entitlement is added when Apple approves. Test with Stripe test keys and `EXPO_PUBLIC_TAP_TO_PAY_SIMULATED=1` (simulated reader). `payment_intent.succeeded` must be added to the Stripe webhook events. An open payment link of the same request is not expired: a customer paying it as well is caught by the existing duplicate-payment check (`needs_review`). Not done: Android, free-amount sales, events outside staff-entered requests, a retry that cancels an abandoned PaymentIntent.
 
 ---
 

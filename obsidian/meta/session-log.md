@@ -1,3 +1,10 @@
+## 2026-12-02: Tap to Pay on iPhone (staff app)
+
+- **Asked:** let customers pay by tapping a card or phone on the staff iPhone (Stripe Terminal Tap to Pay); scope chosen: unpaid staff-entered requests. Owner has neither the Apple entitlement nor a Terminal Location yet.
+- **Changed:** `lib/tap-to-pay.ts`, `payment_intent.succeeded` in `lib/stripe-events.ts` (shared `settlePayment`), `terminalSetup` / `startTapPayment` in `mobile-action`, app button + Terminal flow, Terminal SDK 6.0.0 and config plugin, `.env.example`, ADR-0167. +10 tests (397 pass), lint and `tsc` clean, `expo export --platform ios` bundles.
+- **Not done:** dev build and simulated-reader run, real tap, ticket modal, Android.
+- **Next:** owner requests the Apple entitlement and creates the Terminal Location; then add the entitlement to `app.json`, build with EAS, test in Stripe test mode.
+
 ## 2026-12-02: Review requests only after the visit ends, 10:00 local
 
 - **Asked:** make sure every request goes out the day after the booking or session is complete, at 10:00 local time.

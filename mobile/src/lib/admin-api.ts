@@ -731,3 +731,18 @@ export async function getSignedStorageUrl(
 }
 
 export { RIDE_PLAN_CATEGORIES, QuadRental };
+
+/** Tap to Pay on iPhone (ADR-0167): a Stripe Terminal connection token plus the Terminal Location of the park. */
+export async function terminalSetupMobile(): Promise<ActionResult<{ secret: string; locationId: string }>> {
+  const remote = await callServerAction<{ secret: string; locationId: string }>({ action: "terminalSetup" });
+  return remote ?? fail("Nepavyko pasiekti serverio. Patikrinkite ryšį.", "network");
+}
+
+/** Card-present PaymentIntent for the request's staff payment; the Stripe webhook marks the request paid. */
+export async function startTapPaymentMobile(
+  kind: "booking" | "rental" | "ticket",
+  id: string,
+): Promise<ActionResult<{ paymentId: string; amount: number; clientSecret: string }>> {
+  const remote = await callServerAction<{ paymentId: string; amount: number; clientSecret: string }>({ action: "startTapPayment", kind, id });
+  return remote ?? fail("Nepavyko pasiekti serverio. Patikrinkite ryšį.", "network");
+}

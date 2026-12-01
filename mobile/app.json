@@ -27,6 +27,14 @@
         {
           "color": "#ed5257"
         }
+      ],
+      [
+        "@stripe/stripe-terminal-react-native",
+        {
+          "locationWhenInUsePermission": "Vieta reikalinga, kad būtų galima priimti mokėjimus kortele.",
+          "bluetoothPeripheralPermission": "Bluetooth reikalingas prisijungti prie kortelių skaitytuvų.",
+          "bluetoothAlwaysUsagePermission": "Programa naudoja Bluetooth prisijungti prie kortelių skaitytuvų."
+        }
       ]
     ],
     "experiments": {
