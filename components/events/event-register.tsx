@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { messageContactSchema, type MessageContactValues } from "@/lib/request-schema";
 
 /**
- * Registration for an event without a seat limit (/renginiai, the sauna booking panel); staff see it in /admin/uzklausos.
+ * Registration for an event without a seat limit (/renginiai, the sauna booking panel); it is a confirmed free ticket (ADR-0164), so it shows in the calendar and the visitor gets the confirmation.
  * Always behind the gate (ADR-0159, ADR-0160): a phone confirmed by SMS code, an email or a signed-in account, with the
  * same form as the account login. `embedded` renders the form without a <form> element, for use inside another form such
  * as the reservation flow.
@@ -29,7 +29,7 @@ export function EventRegister({ eventId, title, embedded = false }: { eventId: s
 
 function EventRegisterForm({ eventId, title, embedded }: { eventId: string; title: string; embedded: boolean }) {
   const [people, setPeople] = useState(1);
-  const [sent, setSent] = useState(false);
+  const [reference, setReference] = useState<string | null>(null);
   const form = useForm<MessageContactValues>({
     resolver: zodResolver(messageContactSchema),
     defaultValues: { customerName: "", customerPhone: "", customerEmail: "", website: "", message: "" },
@@ -39,13 +39,13 @@ function EventRegisterForm({ eventId, title, embedded }: { eventId: string; titl
     const result = await registerForEvent({ eventId, people, ...values });
     if ("error" in result) return form.setError("root", { message: result.error.message });
     trackLead("event_registration", { itemName: title });
-    setSent(true);
+    setReference(result.data.reference);
   });
 
-  if (sent) {
+  if (reference) {
     return (
       <p role="status" className="text-sm">
-        Ačiū, registraciją „{title}“ gavome. Susisieksime telefonu arba el. paštu.
+        Registracija „{title}“ patvirtinta. Nr. {reference}. Patvirtinimą atsiuntėme SMS žinute arba el. paštu; registraciją matysi ir skiltyje „Mano rezervacijos“.
       </p>
     );
   }
