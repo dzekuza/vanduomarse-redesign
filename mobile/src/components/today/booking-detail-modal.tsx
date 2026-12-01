@@ -3,6 +3,8 @@ import { Text, View } from "react-native";
 import { bookingTypeLabel, bookingWhen, formatDay, formatEur } from "@/lib/admin/format";
 import { BOOKING_SOURCE } from "@/lib/admin/labels";
 import type { Booking } from "@/lib/admin/types";
+import { TapToPayButton } from "@/mobile/src/components/tap-to-pay-button";
+import { canChargeByCard } from "@/mobile/src/lib/tap-to-pay";
 import { Button, Card, PaymentStatusBadge, SheetModal, StatusBadge } from "@/mobile/src/components/primitives";
 import { CustomerCard } from "@/mobile/src/components/today/customer-card";
 import { useTodayStyles } from "@/mobile/src/components/today/use-today-styles";
@@ -53,6 +55,7 @@ export function BookingDetailModal({
 
       {canEdit ? (
         <View style={styles.modalActions}>
+          {canChargeByCard(booking) ? <TapToPayButton kind="booking" id={booking.id} /> : null}
           {booking.status === "laukia" ? (
             <Button label="Patvirtinti rezervaciją" variant="coral" onPress={() => onStatus(booking.id, "patvirtinta")} />
           ) : null}

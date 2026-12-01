@@ -13,7 +13,7 @@ app/                    ← routes; pages compose components directly
 ├── globals.css         ← all tokens (site + shadcn), utilities, theme
 ├── pirtis/ miegas/ keturraciai/ renginiai/ kuponai/
 ├── actions/            ← public server actions (requests, quads, coupons, phone, booking-data)
-├── api/admin/mobile-action/ ← Bearer-token authenticated staff API route for mobile actions needing server-only secrets (Stripe refund, Resend coupon email, SMS/push alerts)
+├── api/admin/mobile-action/ ← Bearer-token authenticated staff API route for mobile actions needing server-only secrets (Stripe refund, Resend coupon email, SMS/push alerts, Tap to Pay setup and PaymentIntent)
 ├── embed/              ← bare booking widgets for the WordPress plugin (ADR-0014)
 └── admin/              ← dashboard: layout (shell, store) + one page per screen
 mobile/                 ← Expo / React Native iOS staff admin app (pnpm workspace, ADR-0084)

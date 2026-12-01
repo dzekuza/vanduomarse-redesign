@@ -2,6 +2,7 @@ packages:
   - "."
   - "mobile"
 allowBuilds:
+  '@stripe/stripe-terminal-react-native': false
   protobufjs: false
   sharp: false
   unrs-resolver: false

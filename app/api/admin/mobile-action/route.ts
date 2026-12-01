@@ -9,6 +9,7 @@ import { sendCouponEmails } from "@/lib/email/send-coupon";
 import { notifyRequestOutcome } from "@/lib/notify";
 import { refundRequest } from "@/lib/refund";
 import { describeRequest, saunaSummary } from "@/lib/sms/notify";
+import { createTerminalSetup, startTapPayment } from "@/lib/tap-to-pay";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
 import { supabaseEnv } from "@/lib/supabase/env";
@@ -26,7 +27,11 @@ import { supabaseEnv } from "@/lib/supabase/env";
  *   - cancelRequest (with optional Stripe refund)
  *   - activateCoupon (issues code + sends coupon email)
  *   - resendCouponEmail
+ *   - terminalSetup, startTapPayment (Tap to Pay on iPhone, ADR-0167)
  */
+
+/** Same pages as cancelling that kind of request. */
+const TAP_NEED = { booking: "rezervacijos", rental: "keturraciai", ticket: ["keturraciai", "renginiai"] } as const;
 
 const bookingStatus = z.enum(["laukia", "patvirtinta", "ivykdyta", "atsaukta"]);
 
@@ -42,6 +47,8 @@ const requestSchema = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("activateCoupon"), id: z.uuid() }),
   z.object({ action: z.literal("resendCouponEmail"), id: z.uuid() }),
+  z.object({ action: z.literal("terminalSetup") }),
+  z.object({ action: z.literal("startTapPayment"), kind: z.enum(["booking", "rental", "ticket"]), id: z.uuid() }),
 ]);
 
 export type MobileActionPayload = z.infer<typeof requestSchema>;
@@ -297,6 +304,22 @@ export async function POST(request: NextRequest) {
         reference: c.reference,
       });
       return NextResponse.json({ data: { emailSent } });
+    }
+
+    case "terminalSetup": {
+      const ctx = await bearerStaffClient(request, ["rezervacijos", "keturraciai", "renginiai"]);
+      if (!ctx.ok) return NextResponse.json(ctx.error, { status: ctx.status });
+      const setup = await createTerminalSetup();
+      if (!setup.ok) return NextResponse.json(fail(setup.message, setup.code), { status: 400 });
+      return NextResponse.json({ data: { secret: setup.secret, locationId: setup.locationId } });
+    }
+
+    case "startTapPayment": {
+      const ctx = await bearerStaffClient(request, TAP_NEED[body.kind]);
+      if (!ctx.ok) return NextResponse.json(ctx.error, { status: ctx.status });
+      const payment = await startTapPayment(ctx.supabase, body.kind, body.id);
+      if (!payment.ok) return NextResponse.json(fail(payment.message, payment.code), { status: 400 });
+      return done({ paymentId: payment.paymentId, amount: payment.amount, clientSecret: payment.clientSecret });
     }
   }
 }
