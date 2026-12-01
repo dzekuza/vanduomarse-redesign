@@ -8,8 +8,8 @@ export const reviewSchema = z.object({
 });
 export type ReviewValues = z.infer<typeof reviewSchema>;
 
-/** Tokens are two UUIDs without dashes. */
-export const reviewTokenSchema = z.string().regex(/^[0-9a-f]{64}$/);
+/** The long token (two UUIDs without dashes) or the 9-character short code of the SMS link. */
+export const reviewKeySchema = z.string().regex(/^(?:[0-9a-f]{64}|[a-hj-km-np-z2-9]{9})$/);
 
 /** Lowest rating that may be shown on the public service pages (staff still approve each review, ADR-0166). */
 export const PUBLIC_REVIEW_MIN_RATING = 4;

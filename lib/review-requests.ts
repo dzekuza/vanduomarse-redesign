@@ -2,7 +2,7 @@ import "server-only";
 import { brandedEmailHtml } from "@/lib/email/layout";
 import { sendEmail } from "@/lib/email/resend";
 import { MAIN_CONTACT } from "@/lib/contacts";
-import { isReviewService, reviewEmailParagraphs, reviewSmsText, reviewUrl } from "@/lib/review-text";
+import { isReviewService, reviewEmailParagraphs, reviewSmsText, reviewUrl, shortReviewUrl } from "@/lib/review-text";
 import { vilniusHour } from "@/lib/sauna";
 import { sendSms } from "@/lib/sms/twilio";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -31,12 +31,13 @@ export async function sendReviewRequests(): Promise<{ claimed: number; sent: num
   for (const row of data) {
     if (!isReviewService(row.service)) continue;
     const url = reviewUrl(row.token);
+    const visit = { service: row.service, title: row.visit_title, date: row.starts_on, time: row.visit_time };
     const firstName = row.customer_name.trim().split(/\s+/)[0] ?? "";
-    const paragraphs = reviewEmailParagraphs(firstName, row.service, row.reference);
+    const paragraphs = reviewEmailParagraphs(firstName, visit, row.reference);
     const subject = "Kaip jums sekėsi Vanduo Marse?";
     const button = { label: "Palikti atsiliepimą", href: url };
     const [sms, email] = await Promise.all([
-      row.phone ? sendSms(row.phone, reviewSmsText(url)) : Promise.resolve(false),
+      row.phone ? sendSms(row.phone, reviewSmsText(visit, shortReviewUrl(row.code))) : Promise.resolve(false),
       row.email
         ? sendEmail({
             to: row.email,

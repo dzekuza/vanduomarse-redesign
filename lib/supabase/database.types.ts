@@ -1807,6 +1807,7 @@ export type Database = {
       reviews: {
         Row: {
           attempts: number
+          code: string
           comment: string | null
           created_at: string
           customer_name: string
@@ -1822,14 +1823,18 @@ export type Database = {
           sent_via: string[]
           service: string
           show_on_site: boolean
+          starts_on: string | null
           source: string
           source_id: string
           submitted_at: string | null
           token: string
           visit_date: string
+          visit_time: string | null
+          visit_title: string | null
         }
         Insert: {
           attempts?: number
+          code?: string
           comment?: string | null
           created_at?: string
           customer_name: string
@@ -1853,6 +1858,7 @@ export type Database = {
         }
         Update: {
           attempts?: number
+          code?: string
           comment?: string | null
           created_at?: string
           customer_name?: string
@@ -3045,13 +3051,17 @@ export type Database = {
       claim_review_requests: {
         Args: { p_limit?: number }
         Returns: {
+          code: string
           customer_name: string
           email: string
           id: string
           phone: string
           reference: string
           service: string
+          starts_on: string
           token: string
+          visit_time: string
+          visit_title: string
         }[]
       }
       mark_review_sent: {
@@ -3070,7 +3080,10 @@ export type Database = {
           rating: number
           reference: string
           service: string
+          starts_on: string
           visit_date: string
+          visit_time: string
+          visit_title: string
         }[]
       }
       submit_review: {

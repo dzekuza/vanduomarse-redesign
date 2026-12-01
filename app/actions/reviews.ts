@@ -1,7 +1,7 @@
 "use server";
 
 import type { ActionResult } from "@/app/admin/actions";
-import { reviewSchema, reviewTokenSchema, type ReviewValues } from "@/lib/review-schema";
+import { reviewSchema, reviewKeySchema, type ReviewValues } from "@/lib/review-schema";
 import { createPublicClient } from "@/lib/supabase/public";
 
 /**
@@ -12,7 +12,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 const fail = (message: string, code?: string): { error: { message: string; code?: string } } => ({ error: { message, code } });
 
 export async function submitReview(token: string, input: ReviewValues): Promise<ActionResult<null>> {
-  const parsedToken = reviewTokenSchema.safeParse(token);
+  const parsedToken = reviewKeySchema.safeParse(token);
   const parsed = reviewSchema.safeParse(input);
   if (!parsedToken.success || !parsed.success) return fail("Patikrinkite įvertinimą.", "invalid");
 
@@ -31,7 +31,7 @@ export async function submitReview(token: string, input: ReviewValues): Promise<
 }
 
 export async function optOutOfReviews(token: string): Promise<ActionResult<null>> {
-  const parsedToken = reviewTokenSchema.safeParse(token);
+  const parsedToken = reviewKeySchema.safeParse(token);
   if (!parsedToken.success) return fail("Ši nuoroda nebegalioja.", "unknown");
   const { data, error } = await createPublicClient().rpc("opt_out_review", { p_token: parsedToken.data });
   if (error || !data) {
