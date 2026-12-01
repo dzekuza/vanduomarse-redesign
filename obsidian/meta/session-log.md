@@ -1,3 +1,10 @@
+## 2026-12-01: Free registrations become tickets
+
+- **Asked:** why sauna open-day registrations show in Užklausos but not in the calendar. Cause: `register_for_event` saved an inquiry; the calendar reads only tickets and bookings (ADR-0158 consequence).
+- **Changed (owner: free and unlimited = paid and limited):** ADR-0163, migration `20261201150000_free_registration_as_ticket.sql` (function now inserts a confirmed ticket; backfills pending registrations).
+- **Status:** migration applied live by the owner (SQL editor; the session's MCP and CLI could not reach the project, so not read back). Not committed.
+- **Next:** check Kalendorius on 6 and 7 Dec, then commit.
+
 ## 2026-12-01: Hour before every sauna session closed to private bookings
 
 - **Asked:** why the malkinė is full on 5 and 6 Dec and the panoraminė only on 5 Dec. 5 Dec: malkinė staff closure "Uždaryta" 10–22, panoraminė booking PM-1085 all day. 6 Dec: the open day (12:00–22:00, both saunas) left 10:00–12:00, which fits the panoraminė's 2 h minimum but not the malkinė's 3 h.

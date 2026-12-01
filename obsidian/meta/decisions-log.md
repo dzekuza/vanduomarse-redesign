@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0163 — Free registrations are event tickets, not inquiries
+
+**Context.** ADR-0158 let visitors register for sauna sessions and events without a seat limit through `register_for_event`, which saved an inquiry (source `renginys`). Staff saw them in /admin/uzklausos, but the calendar, the session's "asm." count and the booking sheet only read `event_tickets`, so six open-day registrations were invisible in Kalendorius (owner report).
+
+**Decision.** `register_for_event` inserts a confirmed `event_tickets` row (total 0, status `patvirtinta`, source `svetaine`), the same shape as a paid ticket. `events.sold` is kept by the existing trigger; the capacity trigger ignores events with a null capacity. Pending `renginys` inquiries for upcoming unlimited events are copied into tickets and set to `susisiekta`.
+
+**Consequences.** Supersedes the last paragraph of ADR-0158. Registrations no longer reach Užklausos; the optional message is dropped. The phone / account gate is unchanged (the `event_tickets` trigger). Migration `20261201150000_free_registration_as_ticket.sql`, applied live by the owner in the SQL editor. Follow-up `20261201160000_free_registration_limits.sql` (applied live by the owner) restores the abuse caps the inquiry path had: 100 free registrations per hour, 5 per contact per 24 hours, name 2–120 characters.
+
+---
+
 ## ADR-0162 — The hour before every sauna session is closed to private bookings
 
 **Context.** The owner asked why the panoramic sauna was free on 6 Dec 2026 while the wood-fired one was full. The open-day session (12:00–22:00, both saunas, no seat limit) closed both saunas from 12:00 only. With 10:00 opening, the panoramic sauna's 2-hour minimum still fitted 10:00–12:00, ending exactly when the session began, with no time to prepare. Bookings already keep a turnaround hour on both sides of each other, and a session with places keeps the hour after it. Nothing kept an hour before a session.
