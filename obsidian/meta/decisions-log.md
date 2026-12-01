@@ -16,7 +16,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 **Decision.** `register_for_event` returns `(id, reference)`. The action reads the event, then calls `notify(service, …, reference, summary, "request", confirmed = true)`: staff are alerted and the visitor gets the confirmation SMS / e-mail with the reference (e-mail only for an account's confirmed address). The form shows "Registracija … patvirtinta. Nr. PR-…".
 
-**Consequences.** The migration (drop and create, same limits and grants) must be applied before the app change is deployed, or the reference is missing. Not tested with a real SMS.
+**Consequences.** The migration (drop and create, same limits and grants) was applied live before the app change was deployed, or the reference would be missing. Not tested with a real SMS.
 
 ---
 
