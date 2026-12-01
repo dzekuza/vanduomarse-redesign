@@ -1,5 +1,6 @@
 import type { PageContentOverride } from "@/lib/page-content";
 import type { DiscountCode } from "@/lib/discount-codes";
+import type { ReviewService } from "@/lib/review-text";
 import type { NotificationTopic } from "@/lib/notification-topics";
 import type { CouponKind, CouponProduct, CouponService, CouponStatus } from "@/lib/coupons";
 import type { EventCategory } from "@/lib/park-events";
@@ -515,6 +516,8 @@ export interface AdminData {
   couponProducts: CouponProduct[];
   /** Empty without the `nuolaidos` permission (or before its migration). */
   discountCodes: DiscountCode[];
+  /** Review requests and answers, newest first; empty without the `klientai` permission (or before the reviews migration). */
+  reviews: Review[];
   /** Cabin sizes and camper pitches, hidden ones included (owner-managed at /admin/namukai). */
   stayTypes: StayType[];
   /** Sirvoy room feeds, for staff with Rezervacijos / Užimtumas / Apžvalga; empty before the external calendars migration. */
@@ -560,4 +563,19 @@ export interface AdminData {
   riderWaivers: RiderWaiver[];
   /** Readable with the Apyrankės page permission only (empty otherwise). */
   planPasses: PlanPass[];
+}
+
+/** One review request and, once the customer answered, the rating and comment (ADR-0165). */
+export interface Review {
+  id: string;
+  reference: string;
+  service: ReviewService;
+  visitDate: string;
+  customerName: string;
+  /** Channels the request went out on; empty = nobody could be reached (yet). */
+  sentVia: string[];
+  sentAt: string | null;
+  rating: number | null;
+  comment: string | null;
+  submittedAt: string | null;
 }

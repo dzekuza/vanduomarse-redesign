@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0165 — Review request the morning after a visit
+
+**Context.** The owner wanted customers asked for a review after they visit. Customers are identified by an SMS-verified phone or a signed-in account's confirmed e-mail (ADR-0027/0028); the typed e-mail of an anonymous booking is never trusted.
+
+**Decision.** Hourly Vercel Cron `/api/cron/review-requests` (`CRON_SECRET`, acts only 10:00–20:00 Vilnius, so the first run of the day sends and later runs retry). It calls the service-role RPC `claim_review_requests`, which picks visits that ended yesterday (or the day before, if a run was missed) and inserts one `reviews` row each; `unique (source, source_id)` makes it once per booking. Qualifying: bookings (sauna, cabin, camper; ends on the check-out day), event tickets (incl. `PR-` sessions and free registrations, `KZ-` tours) and quad rentals, with status `patvirtinta` or `ivykdyta` only (never `laukia` unpaid, never `atsaukta`). Pay-on-site confirmed bookings count. Contact: the row's phone (SMS, as for confirmations) and the account's confirmed e-mail (`account_notify_email`), both channels when both exist. A contact is asked at most once per 30 days across bookings and never after opting out (`review_opt_outs`, set by "Nebenoriu gauti tokių žinučių" on the review page; keyed by phone digits and e-mail). A failed send is retried up to 3 times, 45 minutes apart. The link `/atsiliepimas/<token>` (token = two UUIDs, 64 hex; no login; noindex) shows a star rating (1–5) and an optional comment (≤ 1000), saved once through the anon RPC `submit_review`. Reviews live in our own `reviews` table (RLS: staff with `klientai` read; all writes through security definer functions) and show in `/admin/atsiliepimai`. Optional `GOOGLE_REVIEW_URL`: a 4–5 star answer is then offered the Google review button; unset, nothing is shown.
+
+**Consequences.** Migration `20261202100000_review_requests.sql` applied live (read-only dry run of `claim_review_requests` inside a rolled-back block found 6 sauna visits for yesterday). Sends nothing until the app is deployed with `CRON_SECRET`, Twilio and Resend set. The first run after deploy may ask for visits of the last two days. Staff-entered bookings with only a phone get the SMS (same rule as confirmations); extending to other channels is a change in the claim function. A review is not public on the site yet; showing them is a later decision.
+
+---
+
 ## ADR-0164 — A free registration is confirmed to the visitor like a booking
 
 **Context.** After ADR-0163 a free registration is a confirmed ticket, but the form still said "gavome. Susisieksime telefonu arba el. paštu" and `registerForEvent` sent the "request received" text with no reference (the RPC returned only the id), so the visitor got no usable confirmation.

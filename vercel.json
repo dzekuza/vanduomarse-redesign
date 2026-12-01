@@ -1,4 +1,7 @@
 {
   "regions": ["fra1"],
-  "crons": [{ "path": "/api/cron/sirvoy-sync", "schedule": "*/15 * * * *" }]
+  "crons": [
+    { "path": "/api/cron/sirvoy-sync", "schedule": "*/15 * * * *" },
+    { "path": "/api/cron/review-requests", "schedule": "0 * * * *" }
+  ]
 }

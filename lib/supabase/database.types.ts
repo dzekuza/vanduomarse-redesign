@@ -1789,6 +1789,90 @@ export type Database = {
           },
         ]
       }
+      review_opt_outs: {
+        Row: {
+          contact_key: string
+          created_at: string
+        }
+        Insert: {
+          contact_key: string
+          created_at?: string
+        }
+        Update: {
+          contact_key?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          attempts: number
+          comment: string | null
+          created_at: string
+          customer_name: string
+          email: string | null
+          email_key: string | null
+          id: string
+          last_attempt_at: string | null
+          phone: string | null
+          phone_key: string | null
+          rating: number | null
+          reference: string
+          sent_at: string | null
+          sent_via: string[]
+          service: string
+          source: string
+          source_id: string
+          submitted_at: string | null
+          token: string
+          visit_date: string
+        }
+        Insert: {
+          attempts?: number
+          comment?: string | null
+          created_at?: string
+          customer_name: string
+          email?: string | null
+          email_key?: string | null
+          id?: string
+          last_attempt_at?: string | null
+          phone?: string | null
+          phone_key?: string | null
+          rating?: number | null
+          reference: string
+          sent_at?: string | null
+          sent_via?: string[]
+          service: string
+          source: string
+          source_id: string
+          submitted_at?: string | null
+          token?: string
+          visit_date: string
+        }
+        Update: {
+          attempts?: number
+          comment?: string | null
+          created_at?: string
+          customer_name?: string
+          email?: string | null
+          email_key?: string | null
+          id?: string
+          last_attempt_at?: string | null
+          phone?: string | null
+          phone_key?: string | null
+          rating?: number | null
+          reference?: string
+          sent_at?: string | null
+          sent_via?: string[]
+          service?: string
+          source?: string
+          source_id?: string
+          submitted_at?: string | null
+          token?: string
+          visit_date?: string
+        }
+        Relationships: []
+      }
       ride_plans: {
         Row: {
           active: boolean
@@ -2943,6 +3027,41 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_review_requests: {
+        Args: { p_limit?: number }
+        Returns: {
+          customer_name: string
+          email: string
+          id: string
+          phone: string
+          reference: string
+          service: string
+          token: string
+        }[]
+      }
+      mark_review_sent: {
+        Args: { p_id: string; p_via: string[] }
+        Returns: undefined
+      }
+      opt_out_review: {
+        Args: { p_token: string }
+        Returns: boolean
+      }
+      review_by_token: {
+        Args: { p_token: string }
+        Returns: {
+          first_name: string
+          rated: boolean
+          rating: number
+          reference: string
+          service: string
+          visit_date: string
+        }[]
+      }
+      submit_review: {
+        Args: { p_comment?: string; p_rating: number; p_token: string }
+        Returns: string
+      }
       abandon_coupon_order: {
         Args: { p_coupon_id: string }
         Returns: undefined
