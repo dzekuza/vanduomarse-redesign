@@ -1,3 +1,9 @@
+## 2026-12-01: Hour before every sauna session closed to private bookings
+
+- **Asked:** why the malkinė is full on 5 and 6 Dec and the panoraminė only on 5 Dec. 5 Dec: malkinė staff closure "Uždaryta" 10–22, panoraminė booking PM-1085 all day. 6 Dec: the open day (12:00–22:00, both saunas) left 10:00–12:00, which fits the panoraminė's 2 h minimum but not the malkinė's 3 h.
+- **Changed (owner: add the gap):** ADR-0162, migration `20261201120000_session_lead_hour.sql` applied live; `SESSION_LEAD_MINUTES` in `lib/sauna-events.ts`, used by `saunaTaken` and `sessionBlocks`. 6 Dec now "Pilna" in both saunas.
+- **Status:** branch `fix/sauna-gap-before-session`; tests, tsc, lint pass; checked live and on a dev server.
+
 ## 2026-11-30: New Year duplicates cleaned; Sirvoy rejects our feed URLs
 
 - **Changed (data, no code):** Sirvoy 26857, 26858, 26859, 26860, 26862 cancelled through Aside, guest email switched off; all dropped from admin after Sirvoy's feeds refreshed (~5 min). MM-1118 extended to 31 Dec–2 Jan, total 140 € (100 € paid online, 40 € due; note on the booking). Website bookings MM-1107, MM-1108, MM-1113, MM-1118 (and MM-1106) are paid online; MM-1109, MM-1110, MM-1114, MM-1115 unpaid.

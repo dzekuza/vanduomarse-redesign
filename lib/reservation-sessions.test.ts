@@ -46,17 +46,17 @@ const page = (events: SaunaEventData[]): SaunaPageData => ({
 });
 
 describe("public private-sauna starts around a multi-sauna session", () => {
-  it("closes every sauna the session uses while it runs and the hour after", () => {
+  it("closes every sauna the session uses the hour before, while it runs and the hour after", () => {
     const data = page([session(["malkine", "pirtis-marse"])]);
     for (const id of ["malkine", "pirtis-marse"]) {
-      expect(hourlyStartHours(data, data.saunas.find((s) => s.id === id)!, "2026-12-12")).toEqual([10, 11, 12, 17, 18, 19, 20]);
+      expect(hourlyStartHours(data, data.saunas.find((s) => s.id === id)!, "2026-12-12")).toEqual([10, 11, 17, 18, 19, 20]);
     }
     expect(hourlyStartHours(data, data.saunas[2], "2026-12-12")).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
   });
 
   it("closes the main sauna for an old session without ids", () => {
     const data = page([session([])]);
-    expect(hourlyStartHours(data, data.saunas[1], "2026-12-12")).toEqual([10, 11, 12, 17, 18, 19, 20]);
+    expect(hourlyStartHours(data, data.saunas[1], "2026-12-12")).toEqual([10, 11, 17, 18, 19, 20]);
     expect(hourlyStartHours(data, data.saunas[0], "2026-12-12")).toHaveLength(11);
   });
 });

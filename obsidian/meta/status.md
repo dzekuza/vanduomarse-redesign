@@ -1,3 +1,7 @@
+**Hour before sauna sessions (2026-12-01, ADR-0162): branch `fix/sauna-gap-before-session`, migration `20261201120000_session_lead_hour.sql` APPLIED live.** Private bookings can no longer end inside the hour before any session. On 6 Dec (open day 12:00) both saunas are now "Pilna" for private hire. Checked: vitest (367), tsc, eslint, live `sauna_taken`, /rezervacija on a dev server. Not checked: the admin dialogs in the browser (no login). Merged to main. Next: deploy (the database rule is already live; the deploy makes the public calendar show the hour as taken even if the RPC lags).
+
+**Why 5 Dec is "Pilna" in both saunas (2026-12-01, answered, no change):** malkinė has a staff closure "Uždaryta" 10:00–22:00; panoraminė has booking PM-1085 (women's camp, whole day).
+
 **/sventes calendar shows hired spaces (2026-11-30, ADR-0161): MERGED to main (PR #190).** Staff space hires now mark days "Užimta" (or "Visa diena užimta" when every venue is hired) and the calculator blocks hired venues. RPC `booked_space_dates` applied live. Next: merge and deploy; owner decides whether Kupolas + Restoranas hired should count as the whole day.
 
 **Booking gates = account login form (2026-11-30, ADR-0159/0160): MERGED to main (PR #189).** Every "confirm your contact" step is the login form (Telefonu / El. paštu, OTP boxes). Event registration asks for the code first. /rezervacija shows the photo panel above the booking card on phones. Migration `20261130150000_event_registration_via_account.sql` is applied live. Next: one phone and one email registration live.
@@ -13,6 +17,7 @@
 **Omnisend "Pirtis 10%" signup popup (2026-11-30, ADR-0154, PR #184): ENABLED in Omnisend (form `6b0d77d4ff4f6c9041ffb193`); the site code that loads Omnisend after marketing consent is MERGED to main (PR #184).** It only loads once `NEXT_PUBLIC_OMNISEND_BRAND_ID=67febf30b7f0a3dba06381d9` is set in Vercel (owner) and the site is redeployed; every visitor then sees the cookie banner again (`CONSENT_VERSION` 3). Checked on a local dev server with the id: no Omnisend before consent; after "Priimti visus" the popup shows after 10 s at 1280 px (coral panel) and 375 px (panel hidden, aubergine background). Not checked: a real signup end to end. **Open:** create discount code `PIRTIS10` (sauna, 10 %) or change it in the form; an earlier test draft `6b0d7685ff4f6c9041ffb17a` sits in another Omnisend brand.
 
 **Now (2026-11-30): New Year duplicates cleaned; website → Sirvoy feeds rejected by Sirvoy.**
+
 - **Done:** PR #182 (Sirvoy booking number, ADR-0153) and PR #183 (calendar "+N daugiau" expands) merged and live; Sirvoy → admin sync verified (14 rooms, no errors, 21 bookings = Sirvoy's active list). Sirvoy duplicates 26857–26860 and 26862 cancelled (no guest messages); MM-1118 extended to 2 nights, 140 €, 40 € due.
 - **Blocked:** Sirvoy's iCal channel ("Ical (Airbnb)") refuses our 14 room feed URLs: "Given URL is not supported. Try valid iCal provider link." Website cabin bookings therefore still do not reach Sirvoy / Booking.com automatically.
 - **Open:** Sirvoy 26851 (Erika, 5 Dec) has no room. Sirvoy asks to accept new Terms by 2026-12-18 (owner).
@@ -30,17 +35,20 @@
 **WAKE Black Friday e-mail (2026-11-27): Omnisend draft 4 is image-based (survives Gmail dark mode), images in `public/email/wake-black-friday-2026/`, merged to main. Tests sent; countdown on dark background in Gmail dark mode unconfirmed. Next: owner reviews the test and schedules the campaign.**
 
 ---
+
 tags: [meta, status]
 updated: 2026-11-29
 ---
 
 **Link-only sauna sessions (2026-11-29, ADR-0152): MERGED to main (PR #178, 635f07b).**
+
 - **Current focus:** a seansas can be "Tik su nuoroda (draugams)": published (blocks saunas, sells tickets) but hidden from every public list by RLS (`events.unlisted`); friends book it from `/rezervacija?veikla=pirtis&seansas=<id>` via `shared_sauna_session`. Unlimited sessions now show their registration count in the admin lists.
 - **Done:** migration `20261129150000_unlisted_sauna_sessions.sql` applied by the owner and verified with the anon key. tsc, eslint, 348 tests.
 - **In progress:** `database.types.ts` is hand-edited (regenerate when a Supabase connector for Vanduo is available). Admin dialog not browser-checked (login); no real link-only booking tested end to end yet.
 - **Next:** owner creates a link-only session and books it from the link to confirm the flow live.
 
 **Now (2026-11-29): owner polish of the booking panels and copy, all uncommitted.**
+
 - **Done:**
   - No long dashes anywhere (ADR-0149).
   - Wake SEO copy ("rato sistema", 8 FAQ).
@@ -54,6 +62,7 @@ updated: 2026-11-29
 - **Next:** commit when asked.
 
 **Now (2026-11-28): booking UX Phases 1–4 done, uncommitted.** Phase 4 covered:
+
 - one celebration calculator name and button;
 - the /sventes calendar hands its day to the calculator;
 - celebration ↔ CIONGO cross-links;
@@ -62,6 +71,7 @@ updated: 2026-11-29
 Open owner decisions are in audit section F. The cabin bed note is now a plain note, not a framed box, without its repeated last sentence. The header "Rezervuok" leads to `/rezervacija` on every page again (owner). On /rezervacija it brings the booking card into view without reloading. Booking steps no longer fold: the owner dropped "Keisti" everywhere (ADR-0148, supersedes ADR-0146). Every option stays in view with the chosen one highlighted, and later steps still wait for the earlier choice. The sauna "Trukmė" tiles fill the panel's width (uncommitted). No booking tile cuts a word in half any more (2026-11-29): the sauna "Pirtis", wake "Tipas" and cabin "Tipas" stack where the panel is too narrow (checked at 375 / 768 / 1024 / 1280 px, uncommitted).
 
 Phase 3: Phase 3 covered:
+
 - dates "lapkričio 29 d.";
 - "žm." counts;
 - "tu" everywhere;
@@ -70,6 +80,7 @@ Phase 3: Phase 3 covered:
 - formatted amounts.
 
 Earlier phases: (ADR-0147, audit in `obsidian/frontend/ux-audit-2026-11-28.md`). Phase 2 brought the same controls everywhere:
+
 - the "Žmonių" stepper;
 - the month calendar with "Laisva / Pilna" for cabins too;
 - cabins type-first on /rezervacija;
@@ -77,12 +88,14 @@ Earlier phases: (ADR-0147, audit in `obsidian/frontend/ux-audit-2026-11-28.md`).
 - "Ką rezervuoji?" then "Tipas".
 
 Phase 1 was:
+
 - **/rezervacija:** books one thing per visit, with nothing chosen at the start.
 - **Summary:** one summary and one "Rezervuoti" button everywhere; card or cash is chosen in the checkout; no phone dock.
 - **/nakvyne:** a count stepper.
 - **Navigation:** the header "Rezervuok" scrolls to the page's own panel; the celebration pages have their own calculator; quad tour events register in place.
 
 Open:
+
 - **Phases 2–4.**
 - **Owner decisions in audit section F:** the WAKE pass sold at two prices during Black Friday, the old `/keturraciai` page and embeds still selling, coupons not accepted at checkout, hidden pages still linked.
 

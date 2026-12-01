@@ -1,12 +1,22 @@
 ---
 tags: [meta, decision]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # Decisions Log (ADRs)
 
 Architecture Decision Records. Each entry captures a choice, its context, and its
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
+
+---
+
+## ADR-0162 — The hour before every sauna session is closed to private bookings
+
+**Context.** The owner asked why the panoramic sauna was free on 6 Dec 2026 while the wood-fired one was full. The open-day session (12:00–22:00, both saunas, no seat limit) closed both saunas from 12:00 only. With 10:00 opening, the panoramic sauna's 2-hour minimum still fitted 10:00–12:00, ending exactly when the session began, with no time to prepare. Bookings already keep a turnaround hour on both sides of each other, and a session with places keeps the hour after it. Nothing kept an hour before a session.
+
+**Decision.** Every published sauna session, with or without places, keeps its saunas closed to private bookings for 60 minutes before it starts (`SESSION_LEAD_MINUTES`). The hour after is unchanged: only sessions with places get it. `private.sauna_session_slots.blocks` now starts an hour earlier, so `sauna_taken` shows that hour taken and `enforce_session_clear` refuses a booking in it. `private.guard_sauna_session` refuses to publish a session that would start within an hour of a booking's end. The app mirrors it: `sessionBlockedHours(…, leadMinutes)`, `saunaTaken` on the booking page and `sessionBlocks` for the staff chooser, form and Kalendorius. A lead that starts before midnight lands on the previous day.
+
+**Consequences.** On 6 Dec both saunas are now taken from 11:00, so neither has a private slot that day ("Pilna"). Every session costs one more private hour in its saunas. No existing booking was inside a new lead hour when the migration ran (checked live). A session already published next to a booking is not re-checked; the guard applies when sessions are published or edited.
 
 ---
 

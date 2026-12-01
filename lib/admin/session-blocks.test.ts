@@ -60,13 +60,13 @@ describe("a session in several saunas", () => {
     expect(saunaSessionAt(events, [], "2026-12-12", 15, { id: "kubilas", saunas })).toBeUndefined();
   });
 
-  it("closes every one of its saunas while it runs and the hour after (a session with places)", () => {
+  it("closes every one of its saunas the hour before, while it runs and the hour after (a session with places)", () => {
     for (const id of ["malkine", "pirtis-marse"]) {
-      expect(sessionBlocks([session()], [], saunas, id).map((b) => b.hour)).toEqual([14, 15, 16]);
+      expect(sessionBlocks([session()], [], saunas, id).map((b) => b.hour)).toEqual([13, 14, 15, 16]);
     }
     expect(sessionBlocks([session()], [], saunas, "kubilas")).toEqual([]);
-    // Without a place limit there is no cleaning hour; a draft blocks nothing.
-    expect(sessionBlocks([session({ capacity: null })], [], saunas, "malkine").map((b) => b.hour)).toEqual([14, 15]);
+    // Without a place limit there is no cleaning hour, but the hour before still counts (ADR-0162); a draft blocks nothing.
+    expect(sessionBlocks([session({ capacity: null })], [], saunas, "malkine").map((b) => b.hour)).toEqual([13, 14, 15]);
     expect(sessionBlocks([session({ published: false })], [], saunas, "malkine")).toEqual([]);
   });
 
@@ -75,8 +75,8 @@ describe("a session in several saunas", () => {
       const a = saunaAvailability(data([session()]), id, ["2026-12-12"]);
       return freeStartHours(a.bookings, a.blocks, saunas.find((s) => s.id === id)!.rates, "2026-12-12");
     };
-    // 2 h minimum: 12:00 still ends at 14:00; the next start after the session and its hour is 17:00.
-    expect(free("malkine")).toEqual([10, 11, 12, 17, 18, 19, 20]);
+    // 2 h minimum: 12:00 would end in the hour before the session (13:00), so 11:00 is the last; the next start after the session and its hour is 17:00.
+    expect(free("malkine")).toEqual([10, 11, 17, 18, 19, 20]);
     expect(free("pirtis-marse")).toEqual(free("malkine"));
     expect(free("kubilas")).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
   });
@@ -84,7 +84,7 @@ describe("a session in several saunas", () => {
   it("limits the staff chooser's free starts in both saunas", () => {
     const source: BookingOptionsSource = { ...data([session()]), stayTypes: [], externalBlocks: [] };
     const out = bookingOptionsOn("2026-12-12", source);
-    expect(out.saunas.map((o) => [o.sauna.id, o.freeStarts])).toEqual([["malkine", 7], ["pirtis-marse", 7], ["kubilas", 11]]);
+    expect(out.saunas.map((o) => [o.sauna.id, o.freeStarts])).toEqual([["malkine", 6], ["pirtis-marse", 6], ["kubilas", 11]]);
   });
 });
 
@@ -98,8 +98,8 @@ describe("several saunas booked together", () => {
     const s = per("malkine");
     const k = per("kubilas");
     const starts = commonOptions([freeStartHours(s.bookings, s.blocks, malkine.rates, "2026-12-12"), freeStartHours(k.bookings, k.blocks, kubilas.rates, "2026-12-12")]);
-    expect(starts).toEqual([10, 11, 12, 17, 18, 19, 20]);
+    expect(starts).toEqual([10, 11, 17, 18, 19, 20]);
     const lengths = commonOptions([pickableLengths(s.bookings, s.blocks, malkine.rates, "2026-12-12", 11), pickableLengths(k.bookings, k.blocks, kubilas.rates, "2026-12-12", 11)]);
-    expect(lengths).toEqual([2, 3]);
+    expect(lengths).toEqual([2]);
   });
 });
