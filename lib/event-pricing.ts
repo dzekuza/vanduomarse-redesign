@@ -295,9 +295,11 @@ export interface CalculatorCatalog {
   upsells: readonly Upsell[];
   /** Active event types, in display order. */
   presets: readonly EventPreset[];
+  /** Event spaces already hired, per day (yyyy-mm-dd → `spaces.id`s; ADR-0161, `lib/booked-spaces.ts`). */
+  bookedSpaces: Readonly<Record<string, readonly string[]>>;
 }
 
-export const EMPTY_CATALOG: CalculatorCatalog = { stayTypes: [], saunas: [], programs: [], upsells: [], presets: [] };
+export const EMPTY_CATALOG: CalculatorCatalog = { stayTypes: [], saunas: [], programs: [], upsells: [], presets: [], bookedSpaces: {} };
 
 export interface EstimateInput {
   preset: string | null;

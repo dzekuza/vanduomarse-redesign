@@ -4,6 +4,50 @@
 - **Blocked:** Sirvoy refused all 14 room import URLs ("Given URL is not supported. Try valid iCal provider link."), nothing saved.
 - **Next:** ask Sirvoy support to allow a custom iCal import URL; meanwhile staff must enter website cabin bookings in Sirvoy by hand.
 
+## 2026-11-30: /sventes calendar shows hired spaces
+
+- **Changed:** RPC `booked_space_dates` (migration `20261130130000_booked_space_dates.sql`, ADR-0161); `lib/booked-spaces.ts`; /sventes calendar "Užimta" / "Visa diena užimta"; calculator venue cards disabled when hired that day.
+- **Root cause:** the calendar never read `space_bookings`; on 11 Dec Kupolas: šventė (Įmonės šventė) and Restoranas + terasa (Vestuvės, to 12 Dec 02:00) were hired by staff.
+- **Status:** branch `fix/sventes-booked-days`, PR open; tsc, eslint, vitest pass; checked on a dev server with live data at 1280 and 375 px. Migration applied live (ref checked) and verified as anon. 11 Dec reads "Užimta" (terasa and Corona are still free that day), not "Visa diena užimta"; 12 Dec stays free (the wedding only runs past midnight).
+- **Next:** merge and deploy (redeploy without build cache if /sventes does not change). Owner: say if a day with Kupolas + Restoranas hired should count as fully booked.
+
+## 2026-11-30: Booking gates use the account login form
+
+- **Changed:** `PhoneGate` renders `LoginForm` (phone: SMS token; email / signed-in: account, `viaAccount`); `AccountContactFields`; `useGateAccount`; three actions moved to `requester()`; migration `20261130150000_event_registration_via_account.sql` (ADR-0160).
+- **Status:** on PR #189 (same branch); tsc, eslint, vitest pass; checked at 375 and 1280 px and in an iframe. Not checked: an email sign-in end to end (it would send a real email), a booking filed through an account from the gate.
+- **Migration:** applied live via the Supabase MCP (ref checked; the live function matched the repo before the change).
+- **Next:** merge, then one phone and one email registration on the live site.
+
+## 2026-11-30: Phone code before event registration; /rezervacija panel first on phones
+
+- **Changed:** `EventRegister` carries its own `PhoneGate`; `EmbeddableForm` lets the gate steps and the form sit inside the reservation form; `StepLabel compact`; /rezervacija grid orders title, panel, card on phones (ADR-0159).
+- **Status:** PR open; tsc, eslint, vitest pass; checked at 375 and 1280 px on a dev server (code step shown with a temporary, reverted dev tweak, since `next dev` confirms without the step). No SMS or registration sent.
+- **Next:** merge and deploy; owner registers once on the live site with a real phone.
+
+## 2026-11-30: Unlimited sauna sessions bookable on the booking panel
+
+- **Changed:** `getSaunaPageData` lists published sauna sessions without a capacity; they are free-registration rows (`registration`) in `sessionRows`, `SaunaServiceBooking` shows `EventRegister` (new `embedded` mode) for them, the session popup shows it in place of seats and price, calendar cells show "👤 ∞" (ADR-0158).
+- **Status:** PR open; tsc, eslint, vitest pass; live data checked on a dev server at 1280 and 375 px. A real registration not sent.
+- **Next:** merge and deploy (redeploy without build cache if the sessions don't show); owner sends one test registration and finds it in /admin/uzklausos. The open-day long description says 12:00-23:00 but the session is 600 min (12:00-22:00): owner fixes one of them.
+
+## 2026-11-30: Phone gate test skip removed
+
+- **Changed:** removed the skip button from `PhoneNumberStep`, the `phoneSkipAvailable` / `skipPhoneVerification` actions, `phoneSkipEnabled()` and `PHONE_VERIFICATION_SKIP` from `.env.example` (ADR-0157, supersedes ADR-0023).
+- **Status:** PR open; tsc, eslint, vitest (355) pass; phone step checked on a dev server at 1280 and 375 px with no skip button.
+- **Next:** owner deletes `PHONE_VERIFICATION_SKIP` in Vercel, merge, redeploy, book once on the live site with a real phone.
+
+## 2026-11-30: Footer newsletter signup
+
+- **Changed:** `NewsletterSignup` (teal band above `SiteFooter`) with RHF + Zod; `subscribeToNewsletter` server action → `lib/omnisend-contact.ts` (`POST /api/contacts`, subscribed, consent record, footer tags); `lib/omnisend.ts` shared by orders and signups. Owner chose a site form over an Omnisend embedded form, which would be blank without marketing consent.
+- **Status:** PR open; tsc, eslint, vitest (355) pass; checked at 1440 and 375 px, validation messages checked. A real signup not sent.
+- **Next:** merge (redeploy without build cache if the band is missing), test one live signup, confirm the Vercel key has Contacts write.
+
+## 2026-11-30: Omnisend popup matched to the design, in Termina
+
+- **Changed:** `app/globals.css` styles Omnisend forms in Termina (ADR-0155), hides the consent description row, squares the close button, shrinks the headline on phones. Omnisend form `6b0d77d4ff4f6c9041ffb193`: 1000 px, 31 % side image `side-panel-v4.png`, design type sizes, conditions as one line (no collapsible in Omnisend).
+- **Status:** PR open; eslint clean; checked on a dev server at 1440 px and 375 px.
+- **Next:** merge and check on www.vanduomarse.lt.
+
 ## 2026-11-30: Omnisend "Pirtis 10%" signup popup
 
 - **Changed:** built the popup from the design in Omnisend via the API (form `6b0d77d4ff4f6c9041ffb193`, Vanduo Marse brand) and enabled it (the consent block needs a privacy description). The coral panel is an image drawn in Termina (`public/email/pirtis-10-popup/side-panel-v3.png`, fetched by Omnisend from GitHub raw); sections carry the aubergine so phones get a solid background. The site now loads the Omnisend launcher after marketing consent (ADR-0154, `NEXT_PUBLIC_OMNISEND_BRAND_ID`, `CONSENT_VERSION` 3).

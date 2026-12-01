@@ -2,10 +2,12 @@
 
 import { useEffect, useState, useId } from "react";
 import { confirmLoginCode, sendLoginCode, type CodeSent } from "@/app/actions/customer";
+import { confirmPhoneCode, requestPhoneCode } from "@/app/actions/phone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PhoneInput } from "@/components/ui/phone-input";
+import { setPhoneVerification } from "@/hooks/use-phone-verification";
 import { phoneDigits } from "@/lib/phone-countries";
 import type { Customer } from "@/lib/customer-types";
 import type { LoginTarget } from "@/lib/customer-schema";
@@ -39,14 +41,28 @@ function FieldError({ message }: { message?: string }) {
   ) : null;
 }
 
+interface LoginFormProps {
+  /** Called after an account sign-in (email, or phone unless `phoneAsToken`). */
+  onCustomer: (customer: Customer) => void;
+  showAccountNote?: boolean;
+  /** Which ways to sign in are offered; one channel hides the switch. */
+  channels?: readonly Channel[];
+  /**
+   * The phone channel confirms the number with the site's own SMS code and stores the signed phone token
+   * (`setPhoneVerification`) instead of signing in, as the booking gate needs (it also works inside
+   * third-party iframes, where the account cookie is blocked). ADR-0160.
+   */
+  phoneAsToken?: boolean;
+}
+
 /**
  * Sign in or create an account with a one-time code sent to a phone or an email (an unknown phone or
- * email gets a new account). Used by the checkout step and the account page, so Enter in its fields
- * must not submit a surrounding form.
+ * email gets a new account). Used by the checkout step, the account page and every booking gate
+ * (`PhoneGate`), so Enter in its fields must not submit a surrounding form.
  */
-export function LoginForm({ onCustomer, showAccountNote = true }: { onCustomer: (customer: Customer) => void; showAccountNote?: boolean }) {
+export function LoginForm({ onCustomer, showAccountNote = true, channels = ["phone", "email"], phoneAsToken = false }: LoginFormProps) {
   const id = useId();
-  const [channel, setChannel] = useState<Channel>("phone");
+  const [channel, setChannel] = useState<Channel>(channels[0] ?? "phone");
   const [value, setValue] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState<{ to: CodeSent; resendAt: number } | null>(null);
@@ -58,6 +74,19 @@ export function LoginForm({ onCustomer, showAccountNote = true }: { onCustomer: 
     setBusy(true);
     setError(null);
     try {
+      if (phoneAsToken && channel === "phone") {
+        const result = await requestPhoneCode({ phone: value });
+        if ("error" in result) return setError(result.error.message);
+        // Local dev without Twilio: confirm the code right away, no SMS step.
+        if (result.data.devCode) {
+          const confirmed = await confirmPhoneCode({ phone: result.data.phone, code: result.data.devCode });
+          if ("error" in confirmed) return setError(confirmed.error.message);
+          return setPhoneVerification(confirmed.data);
+        }
+        setSent({ to: { channel: "phone", value: result.data.phone, resendIn: result.data.resendIn }, resendAt: secondsFromNow(result.data.resendIn) });
+        setCode("");
+        return;
+      }
       const result = await sendLoginCode({ channel, value });
       if ("error" in result) return setError(result.error.message);
       setSent({ to: result.data, resendAt: secondsFromNow(result.data.resendIn) });
@@ -74,6 +103,12 @@ export function LoginForm({ onCustomer, showAccountNote = true }: { onCustomer: 
     setBusy(true);
     setError(null);
     try {
+      if (phoneAsToken && sent.to.channel === "phone") {
+        const verified = await confirmPhoneCode({ phone: sent.to.value, code });
+        if ("error" in verified) return setError(verified.error.message);
+        setSent(null);
+        return setPhoneVerification(verified.data);
+      }
       const result = await confirmLoginCode({ channel: sent.to.channel, value: sent.to.value, code });
       if ("error" in result) return setError(result.error.message);
       setSent(null);
@@ -111,8 +146,8 @@ export function LoginForm({ onCustomer, showAccountNote = true }: { onCustomer: 
 
   return (
     <div key="start" className="space-y-4">
-      <div role="group" aria-label="Prisijungimo būdas" className="grid grid-cols-2 border border-line">
-        {CHANNELS.map((c) => (
+      {channels.length > 1 ? <div role="group" aria-label="Prisijungimo būdas" className="grid grid-cols-2 border border-line">
+        {CHANNELS.filter((c) => channels.includes(c.id)).map((c) => (
           <button
             key={c.id}
             type="button"
@@ -123,7 +158,7 @@ export function LoginForm({ onCustomer, showAccountNote = true }: { onCustomer: 
             {c.label}
           </button>
         ))}
-      </div>
+      </div> : null}
       <div className="space-y-1.5">
         <Label htmlFor={`${id}-contact`}>{channel === "phone" ? "Telefono numeris" : "El. paštas"}</Label>
         {channel === "phone" ? (

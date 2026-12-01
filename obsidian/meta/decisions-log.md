@@ -10,6 +10,80 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0161 — Public calendar and calculator read hired event spaces through an anon-safe RPC
+
+**Context.** The owner saw 11 Dec 2026 free on the /sventes calendar although staff had hired the dome and the restaurant that day. The calendar read only published events and `private_event_dates`; `space_bookings` holds customer names, phones and prices and is readable by staff only.
+
+**Decision.** `public.booked_space_dates(p_from, p_to)` (security definer, granted to anon) returns only `(booked_date, space_id)` for live hires (`status <> 'atsaukta'`) and events with a `space_id`, from today up to 400 days ahead. A space is taken on day D when the hire overlaps D 08:00 to D+1 00:00, so a party ending at 02:00 does not take the next day; a whole-park hire returns every space. The public side groups spaces into the calculator's venues (`lib/booked-spaces.ts`): a venue is taken when any of its spaces is (Kupolas is one dome, whichever variant was hired; `kupolas-corona` takes Kupolas and Corona), and the whole park is taken as soon as anything is. A day is fully booked when all four venues are. The /sventes calendar shows "Užimta" with the taken venues, or "Visa diena užimta" without the price button; the calculator disables taken venues and drops them when the date changes.
+
+**Consequences.** Calendar and calculator follow staff hires within the page's 5-minute revalidation. An inquiry for a taken venue is still possible only by editing state by hand; the server does not re-check it (staff confirm every inquiry). Days with some venues still free are not "full": 11 Dec shows "Užimta" with terasa and Corona open.
+
+---
+
+## ADR-0160 — Every booking gate uses the account login form (phone or email)
+
+**Context.** The phone gate (`PhoneGate`) had its own number and code steps, unlike the account login (`LoginForm`: "Telefonu / El. paštu" tabs, one-time-code boxes). The owner wants every confirmation form to be that same component, with email or phone.
+
+**Decision.** `PhoneGate` renders `LoginForm` (the number/code steps `PhoneNumberStep` / `PhoneCodeStep` are removed), with two ways through:
+- **Phone:** `LoginForm phoneAsToken` confirms the number with the site's own SMS code (`requestPhoneCode` / `confirmPhoneCode`) and stores the signed phone token, as before. It works for anyone at once and inside third-party iframes.
+- **Email, or an account already signed in:** an account sign-in (Supabase Auth one-time code). The gate passes the account to `ContactFields` (`useGateAccount`), which shows its confirmed contacts read-only (`AccountContactFields`, "Keisti" signs out) and files the request with `viaAccount`. `requester()` then reads the phone and email from the session.
+
+`createEventTicket`, `createTourTicket` and `registerForEvent` now use `requester()` like the other booking actions. Inside an iframe (the /embed widgets) the gate offers the phone only, because the account cookie is blocked there. The database already accepts an account's own contacts for bookings, quad rentals and event tickets. Migration `20261130150000_event_registration_via_account.sql` extends that to event registrations (inquiries with source `renginys`).
+
+**Consequences.** The migration is applied live (2026-11-30). An account without a confirmed phone books with its email only (the database accepts only the account's own contacts). Supersedes the gate part of ADR-0159; `EventRegister` still carries the gate and its `embedded` (no nested form) mode.
+
+---
+
+## ADR-0159 — Event registration always carries its own phone gate
+
+**Context.** PR #188 put the free registration form (`EventRegister`) on the sauna booking panel for sessions without a seat limit, but without the `PhoneGate` that /renginiai wraps around it. `register_for_event` needs a verified phone (`verifiedPhone`), so a visitor could fill the form, press "Registruotis" and only then read that the number must be confirmed, with no code field or login to do it (owner report).
+
+**Decision.** `EventRegister` renders the phone gate itself (number → SMS code → form), so every caller gets it; /renginiai's `EventRow` no longer wraps it. Inside the reservation form (`embedded`) the gate's steps and the registration render without `<form>` elements through the new `EmbeddableForm` (a `role="group"` whose button and Enter key submit only that step), and the step title is compact (`StepLabel compact`) to fit the narrow panel. A signed-in customer account does not skip the gate, the same as on /renginiai: the server action reads the gate's token, not the account session.
+
+**Consequences.** Same SMS rules as every other public booking (no test skip, ADR-0157). The verification is shared by the tab, so a visitor verified once does not see the gate again. Letting a signed-in account register without the gate would be a separate change to `registerForEvent`.
+
+---
+
+## ADR-0158 — Sauna sessions without a seat limit take a free registration on the booking panel
+
+**Context.** The owner published two "PIRTYS MARSE! atvirų durų diena" sessions (6 and 7 Dec 2026, 12:00, 600 min, both saunas) with no seat limit and no price. The sauna booking read (`getSaunaPageData`) only took sessions with a capacity (`.not("capacity", "is", null)`), because a session ticket is sold per seat through checkout. So the panel on /pirtis and /rezervacija had no sessions and its "Tipas" step offered only "Privati pirtis"; the open days showed only on /renginiai ("Registruotis").
+
+**Decision.** Published sauna sessions without a capacity are listed on the booking panel as `registration` sessions (`SaunaEventData.registration`, `SessionRow.registration`): rate "Nemokamai" (or the set price), "Vietos neribotos", calendar cells with the person icon and "∞" (`AvailabilityCount` `unlimited`). Choosing one, or opening its `?seansas=` link, shows the existing free registration form (`EventRegister`, `register_for_event`, saved as an inquiry for staff in /admin/uzklausos) instead of putting a ticket in the plan; `spotsLeft` stays 0, so the ticket checkout (`planSauna`) can never book it. Inside the reservation form `EventRegister` renders `embedded` (no nested `<form>`, Enter submits the registration only). The older embed panel (`SaunaReservation`, /embed/pirtis) keeps ticket sessions only.
+
+**Consequences.** No database change: RLS already exposes published, listed events, and `register_for_event` already accepts only published events without a capacity. A session with a capacity behaves as before. Registrations land in /admin/uzklausos, not in the session's ticket count (`events.sold`), so the admin list's "Registracijų: N asm." for these sessions keeps counting tickets only, as on /renginiai.
+
+---
+
+## ADR-0157 — The phone gate has no skip: every public booking needs the SMS code
+
+**Context.** ADR-0023 added `PHONE_VERIFICATION_SKIP=1`, a server flag that showed "Praleisti telefono patvirtinimą (tik testavimui)" on the phone gate and let anyone book without an SMS code. The flag stayed set in Vercel Production and Preview, so the live booking page still offered the test button (owner: "remove testing, should be live").
+
+**Decision.** Remove the skip completely: the button in `PhoneNumberStep`, the `phoneSkipAvailable` and `skipPhoneVerification` server actions, `phoneSkipEnabled()` in `lib/sms/twilio.ts`, and the flag from `.env.example`. A visitor is verified only by `requestPhoneCode` → Twilio SMS → `confirmPhoneCode`. The `next dev` shortcut (fixed code `000000` confirmed by the form, no SMS unless `SMS_IN_DEV=1`) stays: it depends on `NODE_ENV === "development"`, which no build has.
+
+**Consequences.** Setting `PHONE_VERIFICATION_SKIP` now does nothing; the owner should still delete it from Vercel so nobody assumes it works. The database function `record_skipped_phone` (migration `20261104100000`, service role only) is no longer called; it is left in place (dropping it would need a new migration and regenerated types) and can be dropped later. Supersedes ADR-0023.
+
+---
+
+## ADR-0156 — Footer newsletter signup is a site form that writes to Omnisend
+
+- **Status:** Accepted 2026-11-30 (branch `feat/footer-newsletter`).
+- **Date:** 2026-11-30
+- **Context:** the owner wants a "Sužinok pirmas." newsletter block in the footer, in Omnisend. An Omnisend embedded form renders only where Omnisend's script runs, which on this site is after marketing consent (ADR-0154): visitors who choose "Tik būtini" would see an empty footer.
+- **Decision (owner's choice):** the block is the site's own form (`NewsletterSignup`, `components/newsletter/`, React Hook Form + Zod `newsletterSchema`) on the water-teal band above `SiteFooter`. The server action `subscribeToNewsletter` (`app/actions/newsletter.ts`) normalises the e-mail and calls `subscribeContact` (`lib/omnisend-contact.ts`), which upserts the contact through `POST /api/contacts` with the e-mail channel `subscribed`, a consent record (source "vanduomarse.lt poraštės naujienlaiškio forma", time, IP, user agent) and the tags `newsletter` and `source: website footer`. The consent checkbox is required; a hidden honeypot field drops bot submissions quietly. Shared Omnisend client config moved to `lib/omnisend.ts`.
+- **Consequences:** the form works for every visitor and needs no Omnisend script or cookie. `OMNISEND_API_KEY` now also needs Contacts **write** (checked on the local key: the API answered a validation error, not a permission error). Omnisend's welcome automation, if enabled, fires for these contacts (`sendWelcomeMessage` defaults to true). Without the key, or if Omnisend refuses, the visitor sees "Nepavyko užsiprenumeruoti…". The signup does not appear in Omnisend's form reports (it is an API contact, filterable by the tag).
+
+---
+
+## ADR-0155 — Omnisend popups are styled in Termina from the site stylesheet
+
+- **Status:** Accepted 2026-11-30 (branch `feat/omnisend-popup-design`).
+- **Date:** 2026-11-30
+- **Context:** the owner wants the "Pirtis 10%" Omnisend popup to match the brand design, in Termina. Omnisend's form builder only accepts fonts from its own list (no Termina, no custom font upload through the API) and has no per-device font sizes. Its forms render straight into the page (no iframe), and the site already loads Termina through `next/font` as `--font-termina`.
+- **Decision:** `app/globals.css` sets `font-family: var(--font-termina)` on every element whose class starts with `omnisend-form-`, using `html body` plus `!important` to outrank Omnisend's own `!important` class rules. The same block hides the consent block's description row (Omnisend requires it to publish; the form shows its own "Privatumo informacija" link), squares the close button with the `--line-on-ink` hairline, and on phones (< 40rem) trims the side padding, sets body copy and field labels to 0.875rem, the consent text to 0.75rem and the headline (the text block holding a coloured span) to 1.75rem. Layout, colours and copy stay in Omnisend (form `6b0d77d4ff4f6c9041ffb193`: 1000 px wide, 31 % coral side image `public/email/pirtis-10-popup/side-panel-v4.png` drawn in Termina). Avoid `:is()` and `:not(:has())` in that block: the CSS build silently drops the whole media rule.
+- **Consequences:** every Omnisend form shown on the site uses Termina with no Omnisend change; previews inside Omnisend's editor still show Montserrat. The rules depend on Omnisend's class names (`omnisend-form-…`, `-description-container`, `-close-action`, `-section-`, `-text-`); if Omnisend renames them, the popup falls back to its own styling (still usable). Collapsible "Nuolaidos sąlygos" from the design is not possible (Omnisend text blocks reject `<details>`), so the conditions are a short line under the divider.
+
+---
+
 ## ADR-0154 — Omnisend loads after marketing consent
 
 - **Status:** Accepted 2026-11-30 (PR #184). Needs `NEXT_PUBLIC_OMNISEND_BRAND_ID` in Vercel to take effect.
@@ -1207,7 +1281,7 @@ ADR-0035 adds an explicit cash-on-site choice that uses the existing unpaid requ
 
 ---
 
-## ADR-0023 — Phone skip on the live site is an env-flagged test switch
+## ADR-0023 — Phone skip on the live site is an env-flagged test switch (superseded by ADR-0157)
 
 **Context.** The "skip phone check" button was dev-only (compiled out of production, action refused outside `next dev`). The owner wants to test real bookings on the live site without a phone.
 

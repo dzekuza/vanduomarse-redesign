@@ -36,7 +36,7 @@ updated: 2026-11-16
 | `NEXT_PUBLIC_OMNISEND_BRAND_ID` | client | for Omnisend popups | Omnisend brand id (24 hex), `67febf30b7f0a3dba06381d9` for Vanduo Marse. Public. Loads the Omnisend launcher only after marketing consent, which shows the enabled Omnisend signup forms and tracks page views (ADR-0154) |
 | `SHOW_HIDDEN_PAGES` | server, local dev only | no | `1` opens service pages switched off in /admin/puslapiai under `next dev` (ADR-0137 pages otherwise 404). Ignored in production |
 | `META_CAPI_ACCESS_TOKEN` | server, **secret** | for the Meta Conversions API | Events Manager access token for Pixel `NEXT_PUBLIC_META_PIXEL_ID`; read only by `lib/meta-capi.ts`. Never `NEXT_PUBLIC_`. Without it nothing is sent server-side (ADR-0107) |
-| `OMNISEND_API_KEY` | server, **secret** | for sales in Omnisend reports | Omnisend → Store settings → API keys (needs Contacts read and Events write). Read only by `lib/omnisend-order.ts`; without it no orders are sent to Omnisend (ADR-0150) |
+| `OMNISEND_API_KEY` | server, **secret** | for sales in Omnisend reports | Omnisend → Store settings → API keys (needs Contacts read **and write**, and Events write). Read by `lib/omnisend.ts` for `lib/omnisend-order.ts` (orders, ADR-0150) and `lib/omnisend-contact.ts` (footer newsletter signups, ADR-0156); without it neither runs |
 | `META_CAPI_TEST_EVENT_CODE` | server | no, **leave unset in production** | Events Manager → Test events code, for local development: events from `localhost` go to Test events only, and `localhost` sends nothing without it. Ignored for events from the live site |
 | `SITE_URL` | server | no | Public origin for the Stripe return URLs (e.g. `https://vanduomarse.lt`); defaults to the request's own origin. Also the `/paskyra` and `/admin` links in emails, which are left out (customer) or relative (staff) without it |
 
@@ -59,4 +59,4 @@ error when either variable is missing. Every client (`lib/supabase/server.ts`,
 
 `SMS_IN_DEV` (optional, `1`): by default `next dev` sends no SMS and the phone gate auto-confirms the typed number; set it to send real SMS locally. Ignored in production builds.
 
-`PHONE_VERIFICATION_SKIP` (optional, `1`, **test only**): shows the "Praleisti telefono patvirtinimą" button on the phone gate in production and lets the server accept a number without an SMS code (records the verification through `record_skipped_phone`). Off by default; remove it to close the gate. Needs migration `20261104100000`. ADR-0023.
+`PHONE_VERIFICATION_SKIP`: **removed** (ADR-0157). The code no longer reads it; delete it from Vercel if it is still set. Every public booking needs the SMS code.

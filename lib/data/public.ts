@@ -200,7 +200,7 @@ export async function getSaunaPageData(
             .select("*", { count: "exact" })
             .eq("category", "pirtis")
             .eq("published", true)
-            .not("capacity", "is", null)
+            // Sessions without a capacity (unlimited places) are listed too: they take free registrations.
             .gte("date", today)
             .lte("date", addDays(today, eventDays - 1))
             .order("date")
@@ -266,6 +266,7 @@ export async function getSaunaPageData(
         description: e.description || undefined,
         programId: e.program_id,
         saunaIds: sessionSaunaIds({ saunaIds: e.sauna_ids, place: e.place }, allSaunas),
+        registration: e.capacity === null ? true : undefined,
       };
     }),
   };
@@ -344,16 +345,36 @@ async function getEventPresets(): Promise<EventPreset[]> {
   ).map(toEventPreset);
 }
 
-/** Everything the event calculator reads from the database: cabin sizes, saunas, their private programs, extras and event types. */
+/** How far ahead the public side reads hired event spaces (the database caps it at 400 days). */
+const BOOKED_SPACE_DAYS = 400;
+
+/**
+ * Event spaces taken by staff hires and space events, per day (ADR-0161). Only day and space id leave the database.
+ * Until the migration is applied nothing shows as taken.
+ */
+async function loadBookedSpaces(): Promise<Record<string, string[]>> {
+  const today = todayKey();
+  const result = await createPublicClient().rpc("booked_space_dates", { p_from: today, p_to: addDays(today, BOOKED_SPACE_DAYS) });
+  const booked: Record<string, string[]> = {};
+  if (result.error?.code === "PGRST202") return booked;
+  for (const { booked_date, space_id } of must(result, "Booked spaces")) (booked[booked_date] ??= []).push(space_id);
+  return booked;
+}
+
+/** Memoised per request: the calculator and the /sventes calendar share it. */
+export const getBookedSpaces = cache(loadBookedSpaces);
+
+/** Everything the event calculator reads from the database: cabin sizes, saunas, their private programs, extras, event types and taken spaces. */
 async function loadCalculatorCatalog(): Promise<CalculatorCatalog> {
-  const [stayTypes, saunas, programs, upsells, presets] = await Promise.all([
+  const [stayTypes, saunas, programs, upsells, presets, bookedSpaces] = await Promise.all([
     getStayTypes(),
     getActiveSaunas(),
     getPrivatePrograms(),
     getActiveUpsells(),
     getEventPresets(),
+    getBookedSpaces(),
   ]);
-  return { stayTypes, saunas, programs, upsells, presets };
+  return { stayTypes, saunas, programs, upsells, presets, bookedSpaces };
 }
 
 /** Memoised per request, so pages and readers that share it query Supabase once. */
@@ -450,23 +471,24 @@ async function loadParkEvents(
 /** Memoised per request, so pages and readers that share it query Supabase once. */
 export const getParkEvents = cache(loadParkEvents);
 
-/** Public event details plus the dates explicitly marked private by staff. */
+/** Public event details, the dates explicitly marked private by staff and the event spaces already hired. */
 export async function getCelebrationSchedule(): Promise<CelebrationScheduleData> {
   const today = todayKey();
   const supabase = createPublicClient();
-  const [events, dates] = await Promise.all([
+  const [events, dates, bookedSpaces] = await Promise.all([
     getParkEvents(CELEBRATION_WINDOW_DAYS, today),
     supabase.rpc("private_event_dates", {
       p_from: today,
       p_to: addDays(today, CELEBRATION_WINDOW_DAYS - 1),
     }),
+    getBookedSpaces(),
   ]);
   // Until the calendar migration is applied the published event schedule can still render.
   const privateDates =
     dates.error?.code === "PGRST202"
       ? []
       : must(dates, "Private event dates").map(({ event_date }) => event_date);
-  return { today, events, privateDates };
+  return { today, events, privateDates, bookedSpaces };
 }
 
 /** Active coupon products for /kuponai (RLS limits anon to active rows). */

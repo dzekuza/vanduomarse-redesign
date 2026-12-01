@@ -59,7 +59,7 @@ export function SaunaServiceSessions({ rows, selectedKey, upcoming, quantity, fa
                   </span>
                 </span>
               </FilterChip>
-              {active && quantity && row.eventId ? (
+              {active && quantity && row.eventId && !row.registration ? (
                 <div className="space-y-4 border-t border-line-on-ink px-3 pt-3 pb-3 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-dust [&_input:focus-visible]:border-dust [&_input:focus-visible]:ring-dust">
                   {/* Free places read like the calendar: the person icon, the count and the thin bar. */}
                   <div className="space-y-1.5">

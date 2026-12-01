@@ -81,6 +81,7 @@ export function QuadRental({ data }: { data: QuadPageData }) {
       customerEmail: c.customerEmail,
       website: c.website,
       verificationToken: c.verificationToken,
+      viaAccount: c.viaAccount,
     });
     if ("error" in result) return form.setError("root", { message: result.error.message });
     trackLead("quad_rental", { itemName: type.name });

@@ -614,3 +614,45 @@ html {
     --text-campaign-hero: min(9.5vw, 19svh);
   }
 }
+
+/*
+ * Omnisend signup popups (ADR-0155). Omnisend renders its forms straight into the page but only offers its own
+ * font list, so the brand face is applied here. `html body` outranks Omnisend's own `!important` class rules.
+ * The selectors match every Omnisend form, so new popups get Termina without a code change.
+ */
+html body [class*="omnisend-form-"],
+html body [class*="omnisend-form-"] *:not(svg, path) {
+  font-family: var(--font-termina), system-ui, sans-serif !important;
+}
+
+/* The consent block's description and its icon link (Omnisend requires them to publish) repeat the policy link shown under it. */
+html body [class*="omnisend-form-"][class$="-description-container"] {
+  display: none !important;
+}
+
+/* Square close button with a hairline frame, as in the brand design. */
+html body [class*="omnisend-form-"][class$="-close-action"] {
+  border: 1px solid var(--line-on-ink) !important;
+  border-radius: 0 !important;
+}
+
+/* Phones: Termina is wide, so the popup headline (the text block with a coloured span) and side padding shrink. */
+@media (width < 40rem) {
+  html body [class*="omnisend-form-"][class*="-section-"] {
+    padding-inline: 1.5rem !important;
+  }
+
+  /* Body copy and field labels 14 px, the consent text 12 px; the headline rule below stays larger (more specific). */
+  html body [class*="omnisend-form-"] p,
+  html body label[class*="omnisend-form-"][class$="-label"] {
+    font-size: 0.875rem !important;
+  }
+
+  html body [class*="omnisend-form-"][class$="-legal"] p {
+    font-size: 0.75rem !important;
+  }
+
+  html body [class*="omnisend-form-"][class*="-text-"]:has(span) p {
+    font-size: 1.75rem !important;
+  }
+}
