@@ -1,0 +1,15 @@
+import { z } from "zod";
+
+export const REVIEW_COMMENT_MAX = 1000;
+
+export const reviewSchema = z.object({
+  rating: z.number({ message: "Pasirinkite įvertinimą" }).int().min(1, "Pasirinkite įvertinimą").max(5, "Pasirinkite įvertinimą"),
+  comment: z.string().trim().max(REVIEW_COMMENT_MAX, `Daugiausia ${REVIEW_COMMENT_MAX} simbolių`),
+});
+export type ReviewValues = z.infer<typeof reviewSchema>;
+
+/** Tokens are two UUIDs without dashes. */
+export const reviewTokenSchema = z.string().regex(/^[0-9a-f]{64}$/);
+
+/** From this rating on the thank-you page offers the Google review (when `GOOGLE_REVIEW_URL` is set). */
+export const GOOGLE_PROMPT_MIN_RATING = 4;

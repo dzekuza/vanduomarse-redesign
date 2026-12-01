@@ -1,3 +1,10 @@
+## 2026-12-02: Review requests after a visit
+
+- **Asked:** a scheduled review request the morning after a booking or session, a tokenised review page, reviews in Supabase and in /admin.
+- **Changed:** ADR-0165, migration `20261202100000_review_requests.sql` (tables `reviews`, `review_opt_outs`; RPCs `claim_review_requests`, `mark_review_sent`, `review_by_token`, `submit_review`, `opt_out_review`), cron route + `vercel.json`, review page and form, `/admin/atsiliepimai`.
+- **Status:** migration applied live (MCP reaches `mwngljhcvqkvncwbmgeo`). Browser-checked the review page (validation, save, already-answered, unknown token 404) against the live DB with a test row, removed afterwards. Not checked: the admin screen (no staff login here) and a real SMS / e-mail send.
+- **Next:** merge and deploy; set `CRON_SECRET` (already used by the Sirvoy cron) and optionally `GOOGLE_REVIEW_URL` in Vercel; look at /admin/atsiliepimai after the first morning.
+
 ## 2026-12-01: Free registrations become tickets
 
 - **Asked:** why sauna open-day registrations show in Užklausos but not in the calendar. Cause: `register_for_event` saved an inquiry; the calendar reads only tickets and bookings (ADR-0158 consequence).

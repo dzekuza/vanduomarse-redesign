@@ -14,6 +14,7 @@ import {
   LifebuoyIcon,
   MotorcycleIcon,
   PercentIcon,
+  StarIcon,
   PersonSimpleSnowboardIcon,
   TagIcon,
   TentIcon,
@@ -73,6 +74,7 @@ export const isDomain = (entry: AdminNavEntry): entry is AdminNavDomain => "chil
 export const ADMIN_NAV: AdminNavEntry[] = [
   { href: "/admin", label: "Apžvalga", icon: ChartPieSliceIcon, group: "apzvalga", permission: "apzvalga", badge: "pendingAll", primary: true },
   { href: "/admin/klientai", label: "Klientai", icon: AddressBookIcon, group: "apzvalga", permission: "klientai", primary: true },
+  { href: "/admin/atsiliepimai", label: "Atsiliepimai", icon: StarIcon, group: "apzvalga", permission: "klientai" },
   { href: "/admin/uzklausos", label: "Užklausos", icon: EnvelopeSimpleIcon, group: "apzvalga", permission: "uzklausos", badge: "newInquiries" },
   { href: "/admin/kalendorius", label: "Kalendorius", icon: CalendarBlankIcon, group: "apzvalga", permission: "rezervacijos", badge: "pendingBookings", primary: true },
   { href: "/admin/pirtis", label: "Pirtis", icon: FireIcon, group: "pardavimai", permission: "pirtis" },

@@ -1,6 +1,7 @@
 import { isPermissionId } from "@/lib/admin/permissions";
 import type { StaySeason, StayType } from "@/lib/cabin";
 import type { CouponProduct } from "@/lib/coupons";
+import { isReviewService } from "@/lib/review-text";
 import { isDiscountService, type DiscountCode } from "@/lib/discount-codes";
 import { PASS_STATUS, type PassStatus } from "@/lib/plan-pass";
 import { DEFAULT_QUAD_TOUR_MAX_UNITS, type QuadSettings, type QuadTourAccessory, type QuadTourRoute, type QuadType } from "@/lib/quads";
@@ -12,7 +13,7 @@ import type { Upsell } from "@/lib/sauna-upsells";
 import { isNotificationTopic } from "@/lib/notification-topics";
 import type { EventPreset } from "@/lib/event-pricing";
 import type { ManagedSpace } from "@/lib/space-booking";
-import type { Block, Booking, ManagedEventPreset, SpaceBooking, ExternalBlock, ExternalCalendar, Coupon, Inquiry, ManagedEvent, PaymentInfo, PaymentStatus, PlanPass, PriceItem, Purchase, NotificationRecipient, StaffNotification, QuadRental, Rider, RiderCard, RiderComment, RiderDocument, RiderSession, RiderWaiver, RidePlan, RidePlanCategory, StaffMember, StaffPaymentMethod, StaffRole, TourTicket } from "./types";
+import type { Block, Booking, ManagedEventPreset, SpaceBooking, ExternalBlock, ExternalCalendar, Coupon, Inquiry, ManagedEvent, PaymentInfo, PaymentStatus, PlanPass, PriceItem, Purchase, NotificationRecipient, StaffNotification, QuadRental, Rider, RiderCard, RiderComment, RiderDocument, RiderSession, RiderWaiver, RidePlan, RidePlanCategory, StaffMember, StaffPaymentMethod, Review, StaffRole, TourTicket } from "./types";
 
 /**
  * Database rows (snake_case, nulls) -> app models (camelCase, optionals).
@@ -289,6 +290,21 @@ export function toSaunaProgram(r: Tables<"sauna_programs">): SaunaProgram {
 
 export function toCouponProduct(r: Tables<"coupon_products">): CouponProduct {
   return { id: r.id, kind: r.kind, service: r.service, name: r.name, description: r.description, value: r.value, active: r.active };
+}
+
+export function toReview(r: Tables<"reviews">): Review {
+  return {
+    id: r.id,
+    reference: r.reference,
+    service: isReviewService(r.service) ? r.service : "renginys",
+    visitDate: r.visit_date,
+    customerName: r.customer_name,
+    sentVia: r.sent_via,
+    sentAt: r.sent_at,
+    rating: r.rating,
+    comment: r.comment,
+    submittedAt: r.submitted_at,
+  };
 }
 
 /** `usage` null = the usage query failed (shown as unknown, never as zero). */

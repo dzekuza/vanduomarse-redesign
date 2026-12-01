@@ -2,7 +2,7 @@ import "server-only";
 import { pageContentSchema, type PageContentOverride } from "@/lib/page-content";
 import { hasPermission, isPermissionId, type StaffAccess } from "@/lib/admin/permissions";
 import type { ServerSupabase } from "@/lib/supabase/server";
-import { toBlock, toBooking, toManagedEventPreset, toSpaceBooking, toSpace, toCoupon, toExternalBlock, toExternalCalendar, toCouponProduct, toDiscountCode, toInquiry, toManagedEvent, toNotificationRecipient, toPaymentInfo, toPriceItem, toQuadTourAccessory, toSaunaMaster, toQuadTourRoute, toPlanPass, toPurchase, toQuadRental, toQuadSettings, toQuadType, toStayType, toRider, toRiderCard, toRiderComment, toRiderDocument, toRiderSession, toRiderWaiver, toRidePlan, toSauna, toSaunaProgram, toStaffMember, toStaffNotification, toStaffRole, toTourTicket, toUpsell } from "./mappers";
+import { toBlock, toBooking, toManagedEventPreset, toSpaceBooking, toSpace, toCoupon, toExternalBlock, toExternalCalendar, toCouponProduct, toDiscountCode, toInquiry, toManagedEvent, toNotificationRecipient, toPaymentInfo, toPriceItem, toQuadTourAccessory, toSaunaMaster, toQuadTourRoute, toPlanPass, toPurchase, toQuadRental, toQuadSettings, toQuadType, toReview, toStayType, toRider, toRiderCard, toRiderComment, toRiderDocument, toRiderSession, toRiderWaiver, toRidePlan, toSauna, toSaunaProgram, toStaffMember, toStaffNotification, toStaffRole, toTourTicket, toUpsell } from "./mappers";
 import { supabaseEnv } from "@/lib/supabase/env";
 import type { AdminData, SiteSettings } from "./types";
 
@@ -117,6 +117,17 @@ async function readRiderAccountIds(supabase: ServerSupabase, me: StaffAccess): P
     return [];
   }
   return data.map((r) => r.rider_id);
+}
+
+/** Review requests and answers (newest 500), for staff with the `klientai` page; empty before the reviews migration. */
+async function readReviews(supabase: ServerSupabase, me: StaffAccess) {
+  if (!hasPermission(me, "klientai")) return [];
+  const { data, error } = await supabase.from("reviews").select("*").order("created_at", { ascending: false }).limit(500);
+  if (error) {
+    console.error("Admin data: reviews", error.message);
+    return [];
+  }
+  return data.map(toReview);
 }
 
 /**
@@ -290,6 +301,7 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
     coupons: coupons.data!.map(toCoupon),
     couponProducts: couponProducts.data!.map(toCouponProduct),
     discountCodes,
+    reviews: await readReviews(supabase, me),
     stayTypes: stayTypes.data!.map(toStayType),
     ...(await readExternalCalendars(supabase)),
     quadTypes: quadTypes.data!.map(toQuadType),
