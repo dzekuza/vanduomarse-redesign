@@ -10,6 +10,12 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0165 addendum (2026-12-02) — the visit must have ended
+
+A request is claimed only when the visit's end date is before today (Vilnius) and at most two days back; the cron's first in-window run (10:00 Vilnius) therefore sends it the next morning. The end is the checkout day for a stay, start + hours for a sauna booking or quad rental, and for an event ticket the date of start + duration (was the start date). Migration `20261202160000_review_request_event_end.sql`.
+
+---
+
 ## ADR-0166 — Approved reviews on the public service pages
 
 **Context.** The owner wants collected reviews (ADR-0165) shown on the page of their service: sauna on `/pirtis`, stays on `/nakvyne`, quads on `/keturraciu-nuoma`, events on the celebration pages.
