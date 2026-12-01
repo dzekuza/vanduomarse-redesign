@@ -304,6 +304,7 @@ export function toReview(r: Tables<"reviews">): Review {
     rating: r.rating,
     comment: r.comment,
     submittedAt: r.submitted_at,
+    showOnSite: r.show_on_site,
   };
 }
 

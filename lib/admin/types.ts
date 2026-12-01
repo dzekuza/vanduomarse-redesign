@@ -578,4 +578,6 @@ export interface Review {
   rating: number | null;
   comment: string | null;
   submittedAt: string | null;
+  /** Shown on the public service page (only a 4-5 star review with a comment can be). */
+  showOnSite: boolean;
 }

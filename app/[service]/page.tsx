@@ -14,6 +14,8 @@ import { WakeServiceBooking } from "@/components/services/wake-service-booking";
 import { ACADEMY_CONTACT } from "@/lib/contacts";
 import { getServicePageContent, isServicePageHidden } from "@/lib/data/page-content";
 import { getCabinPageData, getCalculatorCatalog, getCelebrationSchedule, getParkEvents, getQuadPageData, getSaunaPageData, getWakeOffers } from "@/lib/data/public";
+import { getPublicReviews } from "@/lib/data/public-reviews";
+import { PAGE_REVIEW_SERVICE } from "@/lib/review-public";
 import { getHiddenServiceSlugs } from "@/lib/data/page-content";
 import { CelebrationDateProvider } from "@/components/calculator/celebration-date";
 import { calculatorStay } from "@/lib/cabin";
@@ -71,10 +73,12 @@ export default async function ActivityPage({ params }: Props) {
   const { service } = await params;
   if (!isServiceSlug(service) || (await isServicePageHidden(service))) notFound();
   const { copy }: { copy: ServicePageCopy } = await getServicePageContent(service);
+  const reviewService = PAGE_REVIEW_SERVICE[service];
+  const ownReviews = reviewService ? await getPublicReviews(reviewService) : null;
   const schema = (
     <>
       {VIEW_KIND[service] ? <TrackViewItem kind={VIEW_KIND[service]} itemName={copy.title} /> : null}
-      <JsonLd data={serviceSchema({ name: copy.title, description: copy.summary, path: `/${service}`, image: (SERVICE_OG_IMAGES[copy.service] ?? { url: SERVICES[copy.service].photo }).url })} />
+      <JsonLd data={serviceSchema({ name: copy.title, description: copy.summary, path: `/${service}`, image: (SERVICE_OG_IMAGES[copy.service] ?? { url: SERVICES[copy.service].photo }).url, reviews: ownReviews })} />
       <JsonLd data={breadcrumbSchema({ name: copy.title, path: `/${service}` })} />
       {copy.questions.length > 0 && <JsonLd data={faqSchema(copy.questions.map(({ title, body }) => ({ q: title, a: body })))} />}
     </>

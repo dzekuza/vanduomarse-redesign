@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer } from "react
 import { toast } from "sonner";
 import * as actions from "@/app/admin/actions";
 import * as discountActions from "@/app/admin/discount-actions";
+import * as reviewActions from "@/app/admin/review-actions";
 import * as notificationActions from "@/app/admin/notification-actions";
 import * as pageContentActions from "@/app/admin/page-content-actions";
 import * as siteSettingsActions from "@/app/admin/site-settings-actions";
@@ -63,6 +64,7 @@ type Action =
   | { type: "couponProduct/delete"; id: string }
   | { type: "discountCode/active"; id: string; active: boolean }
   | { type: "discountCode/delete"; id: string }
+  | { type: "review/show"; id: string; show: boolean }
   | { type: "siteSettings/comingSoon"; enabled: boolean }
   | { type: "pageContent/set"; slug: string; content: PageContentOverride }
   | { type: "pageContent/hidden"; slug: string; hidden: boolean }
@@ -214,6 +216,8 @@ function reducer(state: AdminData, action: Action): AdminData {
       return { ...state, couponProducts: state.couponProducts.filter((p) => p.id !== action.id) };
     case "discountCode/active":
       return { ...state, discountCodes: state.discountCodes.map((d) => (d.id === action.id ? { ...d, active: action.active } : d)) };
+    case "review/show":
+      return { ...state, reviews: state.reviews.map((r) => (r.id === action.id ? { ...r, showOnSite: action.show } : r)) };
     case "discountCode/delete":
       return { ...state, discountCodes: state.discountCodes.filter((d) => d.id !== action.id) };
     case "siteSettings/comingSoon":
@@ -512,6 +516,12 @@ function useAdminReducer(initial: AdminData) {
       setDiscountCodeActive: async (id: string, active: boolean) => {
         const result = await report(discountActions.setDiscountCodeActive(id, active));
         if ("data" in result) dispatch({ type: "discountCode/active", id, active });
+        return result;
+      },
+      /** Not optimistic: the review goes public only once the database accepted it. */
+      setReviewVisibility: async (id: string, show: boolean) => {
+        const result = await report(reviewActions.setReviewVisibility(id, show));
+        if ("data" in result) dispatch({ type: "review/show", id, show });
         return result;
       },
       /** Not optimistic: refused while live requests hold the code. */

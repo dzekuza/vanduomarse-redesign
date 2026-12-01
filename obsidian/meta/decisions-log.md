@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0166 — Approved reviews on the public service pages
+
+**Context.** The owner wants collected reviews (ADR-0165) shown on the page of their service: sauna on `/pirtis`, stays on `/nakvyne`, quads on `/keturraciu-nuoma`, events on the celebration pages.
+
+**Decision.** `reviews.service` already says which page a review belongs to, so no mapping column was added; `PAGE_REVIEW_SERVICE` (`lib/review-public.ts`) maps slugs (`pirtis`, `nakvyne`, `keturraciu-nuoma`, and `sventes` / `vestuves` / `gimtadieniai` / `imoniu-renginiai` → `renginys`). Display is opt-in: new column `show_on_site` (default false), switched on by staff with "Rodyti svetainėje" in `/admin/atsiliepimai` through `set_review_visibility` (page permission `klientai`), and a check constraint allows it only for a 4–5 star review with a comment. The public reads two anon-callable functions, `public_reviews` and `public_review_summary`, which return only rating, comment, first name + last initial (`private.review_display_name`), visit date and counts; never contacts, references, tokens or ids. The section sits inside the existing "Atsiliepimai" block above the curated Google / Booking summaries and is absent without approved reviews. The Service JSON-LD gets `aggregateRating` and `review` only from those same approved, visible reviews. Pages are ISR (5 min), so an approval shows within 5 minutes.
+
+**Consequences.** Migration `20261202120000_public_reviews.sql` applied live. Nothing shows until staff approve a review. Changing the rule is a change in one place each: threshold `PUBLIC_REVIEW_MIN_RATING` + the SQL check, approval-first vs auto-show (flip the default and the functions' filter), name format (`review_display_name`). `/renginiai` (the events feed), `/vandenlentes` and `/restoranas` have no review source and show none. Follow-up `20261202130000_review_display_name_whitespace.sql (security review): the display name splits once on any whitespace, so a tab or line break in a name cannot expose it in full.
+
+---
+
 ## ADR-0165 — Review request the morning after a visit
 
 **Context.** The owner wanted customers asked for a review after they visit. Customers are identified by an SMS-verified phone or a signed-in account's confirmed e-mail (ADR-0027/0028); the typed e-mail of an anonymous booking is never trusted.
