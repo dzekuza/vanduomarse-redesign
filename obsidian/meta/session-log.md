@@ -1,3 +1,10 @@
+## 2026-12-02: Review SMS with visit details and a short link
+
+- **Asked (from the sauna-admin session, owner after the test SMS):** the SMS must say what and when, and the link must be much shorter.
+- **Changed:** migration `20261202140000_review_short_link_and_visit.sql` (code, starts_on, visit_time, visit_title; claim + public functions take either key), `/a/<code>` route sharing `ReviewPage`, new SMS text (`lib/review-text.ts`), e-mail names the visit, tests.
+- **Status:** migration applied live; dry-run of the claim showed titles and times. Browser: `/a/<code>` and the long link render the review page, upper-case code works, unknown codes 404. No SMS / e-mail sent from this session. TEST-0001 left untouched (not submitted).
+- **Next:** merge, deploy; check the next real SMS reads well and the link is tappable (it has `https://`).
+
 ## 2026-12-02: Reviews on the public service pages
 
 - **Asked (from the sauna-admin session, owner request):** show collected reviews on the page of their service, with staff moderation.

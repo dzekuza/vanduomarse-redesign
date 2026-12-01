@@ -1,3 +1,5 @@
+**Review SMS (2026-12-02, ADR-0165 addendum): PR open, migration `20261202140000` applied live.** SMS now names the visit and uses `https://vanduomarse.lt/a/<code>`. Next: merge and deploy; the owner checks the next SMS. Not sent: no test SMS from this session.
+
 **Public reviews (2026-12-02, ADR-0166): PR open, migration `20261202120000` applied live.** Staff approve 4-5 star reviews with a comment in /admin/atsiliepimai; their service page (/pirtis, /nakvyne, /keturraciu-nuoma, celebration pages) shows them with average + count and JSON-LD. Review requests (ADR-0165, PR #196) are merged. Next: merge, deploy, set `CRON_SECRET` / optional `GOOGLE_REVIEW_URL`, approve the first reviews. Not checked: admin toggle in the browser.
 
 **Free registration confirmation (2026-12-01, ADR-0164): PR #195, migration `20261201170000` applied live.** The visitor now gets the confirmation SMS / e-mail and "patvirtinta, Nr. PR-…" after registering. Next: one real registration on the live site to see the SMS / e-mail.
