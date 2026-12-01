@@ -133,3 +133,9 @@ number, stay type from the map above) so the owner only pastes URLs.
 ## Cancellations and booking numbers (2026-11-30, ADR-0153)
 
 Sirvoy's room feed lists only active bookings (no `STATUS` property); a booking cancelled in Sirvoy leaves the feed and the next sync deletes its block. Each event is titled `Booking <number>`, stored as `external_blocks.booking_no` and shown on Kalendorius as "Sirvoy #<number>", so a row can be looked up in Sirvoy (Bookings → search the number). If a "cancelled" booking still shows, look up that number: it is still active in Sirvoy.
+
+## Outbound blocked: Sirvoy rejects our feed URLs (2026-11-30)
+
+Tried adding all 14 room addresses in Sirvoy (Settings → Channels → the connected "Ical (Airbnb)" channel, one import field per room 1–14). Sirvoy rejected every one: "Given URL is not supported. Try valid iCal provider link." Nothing was saved. The feeds themselves are fine (200, `text/calendar`, valid VCALENDAR). Sirvoy's import seems to accept only providers it recognises. Open question for Sirvoy support: can a custom iCal URL (www.vanduomarse.lt) be imported or allow-listed. Until then website cabin bookings do not reach Sirvoy / Booking.com automatically.
+
+Duplicate cleanup the same day: Sirvoy copies 26857, 26858, 26859, 26860, 26862 cancelled (no guest email/SMS); the website bookings were kept (most were paid online). MM-1118 extended to 31 Dec–2 Jan (140 €, 100 € paid, 40 € due) to match the guest's real stay.

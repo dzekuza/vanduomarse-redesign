@@ -1,3 +1,9 @@
+## 2026-11-30: New Year duplicates cleaned; Sirvoy rejects our feed URLs
+
+- **Changed (data, no code):** Sirvoy 26857, 26858, 26859, 26860, 26862 cancelled through Aside, guest email switched off; all dropped from admin after Sirvoy's feeds refreshed (~5 min). MM-1118 extended to 31 Dec–2 Jan, total 140 € (100 € paid online, 40 € due; note on the booking). Website bookings MM-1107, MM-1108, MM-1113, MM-1118 (and MM-1106) are paid online; MM-1109, MM-1110, MM-1114, MM-1115 unpaid.
+- **Blocked:** Sirvoy refused all 14 room import URLs ("Given URL is not supported. Try valid iCal provider link."), nothing saved.
+- **Next:** ask Sirvoy support to allow a custom iCal import URL; meanwhile staff must enter website cabin bookings in Sirvoy by hand.
+
 ## 2026-11-30: Omnisend "Pirtis 10%" signup popup
 
 - **Changed:** built the popup from the design in Omnisend via the API (form `6b0d77d4ff4f6c9041ffb193`, Vanduo Marse brand) and enabled it (the consent block needs a privacy description). The coral panel is an image drawn in Termina (`public/email/pirtis-10-popup/side-panel-v3.png`, fetched by Omnisend from GitHub raw); sections carry the aubergine so phones get a solid background. The site now loads the Omnisend launcher after marketing consent (ADR-0154, `NEXT_PUBLIC_OMNISEND_BRAND_ID`, `CONSENT_VERSION` 3).
