@@ -1,3 +1,10 @@
+## 2026-12-02: Review requests only after the visit ends, 10:00 local
+
+- **Asked:** make sure every request goes out the day after the booking or session is complete, at 10:00 local time.
+- **Checked:** cron `0 * * * *` + send window 10-20 Vilnius = first run of the morning at 10:00 local (Vilnius is UTC+2 / +3, both on the hour); first-run replay on live data found nothing to send on 2 Dec.
+- **Found and fixed:** event tickets used the start date as the end; now start + duration (migration `20261202160000`, applied live).
+- **Status:** PR open, not merged.
+
 ## 2026-12-02: Review SMS with visit details and a short link
 
 - **Asked (from the sauna-admin session, owner after the test SMS):** the SMS must say what and when, and the link must be much shorter.
