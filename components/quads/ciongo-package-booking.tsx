@@ -228,7 +228,7 @@ export function CiongoPackageBooking({ data: own, summaryTarget }: {
             </div>
             <p className="text-xs text-copy">
               Žmonių: visa grupė. Keturratyje važiuoja 1 arba {CIONGO_RIDERS_PER_QUAD} žmonės, kaina skaičiuojama už keturratį. Nuo {peopleRange.min} iki {peopleRange.max} žmonių.
-              {pkg.maxGuests ? ` Vienu metu keturračiais važiuoja iki ${(route?.maxUnits ?? quads) * CIONGO_RIDERS_PER_QUAD} žmonių (po du keturratyje); didesnei grupei suplanuosime iki ${CIONGO_MAX_RUNS} reisų, kiekvienas reisas skaičiuojamas atskirai, laiką suderinsime kartu.` : ""}
+              {pkg.maxGuests ? ` Vienu metu keturračiais važiuoja iki ${(route?.maxUnits ?? quads) * CIONGO_RIDERS_PER_QUAD} žmonių (po du ant keturračio); didesnei grupei suplanuosime iki ${CIONGO_MAX_RUNS} reisų, kiekvienas reisas skaičiuojamas atskirai, laiką suderinsime kartu.` : ""}
               {route?.groupFrom ? ` Nuo ${route.groupFrom} keturračių taikoma grupės kaina.` : ""}
             </p>
           </div>

@@ -10,6 +10,11 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0168 — /rezervacija opens on "Pirties seansas", with the day strip and the month calendar
+
+- **Decision (owner, 2026-12-02):** when there are sauna sessions to join, /rezervacija opens with "Pirties seansas" already chosen and its form open (before: nothing chosen, ADR-0147). Without sessions, or with a link that names another type, behaviour is unchanged. The sauna date step shows the "Juosta / Kalendorius" switch again (opening on the month calendar) instead of calendar only.
+- **Why:** the visitor sees the free sessions at once; the strip stays for those who prefer it.
+
 ## ADR-0167 — Tap to Pay on iPhone for staff-entered requests
 
 **Context.** Staff take bookings by phone or on site and today either send a payment link or tick "Sumokėta" (cash / card) by hand. The owner wants customers to pay by tapping a card or phone on a staff iPhone in the app (Stripe Terminal, Tap to Pay on iPhone; supported in Lithuania, EUR).

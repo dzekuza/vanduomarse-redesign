@@ -9,7 +9,7 @@ import { LandingAllIn } from "@/components/landing/landing-all-in";
 import { FAQ_ITEMS } from "@/components/landing/content";
 import { LandingFaq } from "@/components/landing/landing-faq";
 
-import { BlackFridayHero } from "@/components/landing/black-friday-hero";
+import { LandingHero } from "@/components/landing/landing-hero";
 import { LandingMoments } from "@/components/landing/landing-moments";
 import { LandingNight } from "@/components/landing/landing-night";
 import { LandingPlace } from "@/components/landing/landing-place";
@@ -24,7 +24,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/",
 });
 
-/** The home page is cached; the Black Friday plans it shows refresh every 5 minutes. */
+/** The home page is cached and refreshes every 5 minutes. */
 export const revalidate = 300;
 
 export default function Home() {
@@ -37,8 +37,8 @@ export default function Home() {
       </a>
       <MainHeader placement="overlay" />
       <main>
-        <div className="lg:flex lg:min-h-svh lg:flex-col">
-          <BlackFridayHero />
+        <div className="lg:flex lg:h-svh lg:flex-col">
+          <LandingHero />
           <LandingTicker />
         </div>
         <LandingActivities />

@@ -120,8 +120,9 @@ export function ReservationFlow({
   /** The sauna's two ways to book are separate chips on /rezervacija; session when there are any, otherwise private hire. */
   const [saunaMode, setSaunaMode] = useState<SaunaMode>(() => initialSaunaMode === "private" ? "private" : sessionId || saunaHasSessions(data.sauna) ? "session" : "private");
   const chipTypes: ReservationType[] = availableTabs.flatMap<ReservationType>((id) => id === "pirtis" ? [...(saunaHasSessions(data.sauna) ? ["session" as const] : []), "private"] : [id]);
-  // One booking per visit (ADR-0147): without a link that names it, /rezervacija opens with nothing chosen.
-  const [typeChosen, setTypeChosen] = useState(() => Boolean(activity || initialTab || sessionId));
+  // One booking per visit (ADR-0147). /rezervacija opens on "Pirties seansas" with its form open when there are sessions to join
+  // (ADR-0168); without sessions, and without a link that names a type, nothing is chosen yet.
+  const [typeChosen, setTypeChosen] = useState(() => Boolean(activity || initialTab || sessionId || (tabs[0] === "pirtis" && saunaHasSessions(data.sauna))));
   const activeChip: ReservationType | null = typeChosen ? (activeTab === "pirtis" ? saunaMode : activeTab) : null;
   const [date, setDate] = useState(() => days.find((candidate) => dateKey(candidate) === initialDay) ?? days[0]);
   const [dayChosen, setDayChosen] = useState(() => days.some((candidate) => dateKey(candidate) === initialDay));
