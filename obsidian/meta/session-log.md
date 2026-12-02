@@ -1,3 +1,9 @@
+## 2026-12-02: Panoraminė pirtis copy
+
+- **Changed:** lead and two highlights in `sauna-rooms-content.ts` from the owner's text.
+- **Status:** checked locally; branch `copy/panoramine-pirtis`, uncommitted.
+- **Open:** the text says 10 min. from Kaunas centre; the rest of the site says 20 min.
+
 ## 2026-12-02: Logo closes the menu
 
 - **Changed:** `SiteHeader` logo `onClick` closes the open menu.
