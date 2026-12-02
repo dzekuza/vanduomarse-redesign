@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canPayInParts, formatPassCode, normalizePassCode, passOwedAmount, passPaidAmount, planPassSchema, splitPassPrice } from "@/lib/plan-pass";
-import { WAKE_SEASON_PASS_ID } from "@/lib/wake-black-friday";
+import { WAKE_SEASON_PASS_ID } from "@/lib/wake-season-pass";
 
 const valid = { planId: "52e95927-7591-4feb-99b4-1b92c878ca6c", buyerName: "Jonas Jonaitis", buyerEmail: "jonas@example.com", gift: false, recipientName: "", paymentPlan: "visa" };
 

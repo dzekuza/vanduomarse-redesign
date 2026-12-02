@@ -10,7 +10,6 @@ import { openPlanCheckout } from "@/lib/plan-checkout";
 import { paymentsEnabled } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
-import { campaignDiscountError } from "@/lib/wake-campaign";
 
 /**
  * Public self-registration for /registracija: creates a `riders` row and its
@@ -31,11 +30,6 @@ const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const MAX_SIGNATURE_BYTES = 2 * 1024 * 1024;
 
 const PLAN_FAILED = "Registracija įrašyta, bet nepavyko pradėti mokėjimo. Skambinkite mums ir užbaigsime užsakymą.";
-
-async function validateCampaignDiscount(planId: string, discountCode?: string) {
-  const message = await campaignDiscountError(planId, discountCode);
-  return message ? fail(message, "discount") : null;
-}
 
 /**
  * Registration never takes payment: a plan is bought first, without registering (`buyPlanPass`, ADR-0109), and a signed-in
@@ -140,7 +134,5 @@ export async function buyPlanAsMember(planId: string, discountCode?: string): Pr
   const member = (await loadMyRiders()).find((r) => r.registration && r.registered);
   if (!member) return fail("Registracija nerasta. Užpildykite registracijos formą.", "not_registered");
   const code = typeof discountCode === "string" ? discountCode.trim().slice(0, 40) : undefined;
-  const campaignError = await validateCampaignDiscount(planId, code);
-  if (campaignError) return campaignError;
   return startPlanCheckout(member.id, planId, code);
 }

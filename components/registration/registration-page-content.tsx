@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { checkDiscountCode } from "@/app/actions/discount-codes";
 import { BookingHeader } from "@/components/booking/booking-header";
 import { BookingPage } from "@/components/booking/booking-page";
@@ -8,8 +7,6 @@ import { loadMyRiders } from "@/lib/account-data";
 import { getCustomer } from "@/lib/customer";
 import type { RegistrationInput } from "@/lib/registration-schema";
 import { getOnlinePlans } from "@/lib/data/public";
-
-import { isWakeBlackFridayDiscount, WAKE_BLACK_FRIDAY_DISCOUNT, WAKE_SEASON_PASS_ID } from "@/lib/wake-black-friday";
 
 /** The bracelet plan the visitor came to buy (`?abonementas=`), only if it is on sale online. */
 async function loadPlan(id: string | undefined): Promise<RegistrationPlan | undefined> {
@@ -51,19 +48,13 @@ export interface RegistrationParams {
   nuolaida?: string | string[];
 }
 
-export async function RegistrationPageContent({ params, blackFriday = false }: {
-  params: RegistrationParams;
-  blackFriday?: boolean;
-}) {
+export async function RegistrationPageContent({ params }: { params: RegistrationParams }) {
   const { abonementas, kitas, nuolaida } = params;
-  const [plan, account] = await Promise.all([loadPlan(blackFriday ? WAKE_SEASON_PASS_ID : abonementas), loadAccountContext()]);
-  if (blackFriday && !plan) notFound();
-  const code = blackFriday ? WAKE_BLACK_FRIDAY_DISCOUNT.code : typeof nuolaida === "string" ? nuolaida : undefined;
+  const [plan, account] = await Promise.all([loadPlan(abonementas), loadAccountContext()]);
+  const code = typeof nuolaida === "string" ? nuolaida : undefined;
   const promo = plan && code ? await checkDiscountCode(code) : null;
   const checked = promo && "data" in promo && promo.data.services.includes("planai") ? promo.data : null;
-  if (blackFriday && process.env.NODE_ENV === "production" && !isWakeBlackFridayDiscount(checked)) notFound();
-  // Local design previews also work before the checkout database is migrated.
-  const discount = blackFriday ? (checked ?? WAKE_BLACK_FRIDAY_DISCOUNT) : checked;
+  const discount = checked;
   const checkoutKey = `${plan?.id ?? "registration"}:${discount?.code ?? ""}`;
   const initial = account?.initial;
   // A finished registration buying a plan goes straight to payment, unless they are registering someone else (?kitas=1).
@@ -74,8 +65,8 @@ export async function RegistrationPageContent({ params, blackFriday = false }: {
   const header = (
     <BookingHeader
       crumb="Registracija"
-      // The season pass reads the same as on the Black Friday page: "WAKE sezono / abonementas" (owner).
-      title={blackFriday || plan?.name.toLowerCase() === "wake sezono abonementas" ? ["WAKE sezono", "abonementas"] : titleLine ? ["Užsakyk", titleLine] : ["Tapk Vanduo", "Marse nariu"]}
+      // The season pass title reads "WAKE sezono / abonementas" (owner).
+      title={plan?.name.toLowerCase() === "wake sezono abonementas" ? ["WAKE sezono", "abonementas"] : titleLine ? ["Užsakyk", titleLine] : ["Tapk Vanduo", "Marse nariu"]}
       intro={plan && member !== null
         ? "Tavo registracija jau išsaugota, belieka apmokėti."
         : plan
@@ -95,7 +86,6 @@ export async function RegistrationPageContent({ params, blackFriday = false }: {
             member={member}
             initial={kitas ? undefined : initial}
             initialDiscount={discount}
-            blackFriday={blackFriday}
             invalidDiscount={!!promo && !discount}
           />
         ) : (

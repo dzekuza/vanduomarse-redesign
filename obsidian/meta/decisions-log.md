@@ -10,6 +10,12 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0169 — Black Friday page and campaign code paths removed
+
+- **Decision (owner, 2026-12-02):** the Black Friday offer ended, so `/registracija/wake/black-friday`, the header "Black Friday" link, `BlackFridayHero`, the artwork, the campaign-only discount check (`lib/wake-campaign.ts`) and the `blackFriday` option of the registration page are deleted. The old URL redirects (308) to `/registracija?abonementas=<WAKE season pass>`. `WAKE_SEASON_PASS_ID` lives in `lib/wake-season-pass.ts`.
+- **Price:** the season pass is 750 EUR in `ride_plans` (live row, no change needed); with no campaign code it shows 750 EUR everywhere, 375 EUR as the first of two parts.
+- **Left as history:** the `WAKEBLACKFRIDAY2026` row in `discount_codes` (expired 2026-12-01) and the old migrations; any other code still works through the normal "Nuolaidos kodas" field.
+
 ## ADR-0168 — /rezervacija opens on "Pirties seansas", with the day strip and the month calendar
 
 - **Decision (owner, 2026-12-02):** when there are sauna sessions to join, /rezervacija opens with "Pirties seansas" already chosen and its form open (before: nothing chosen, ADR-0147). Without sessions, or with a link that names another type, behaviour is unchanged. The sauna date step shows the "Juosta / Kalendorius" switch again (opening on the month calendar) instead of calendar only.

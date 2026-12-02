@@ -10,7 +10,7 @@ interface TrackPurchaseProps {
   transactionId: string;
   itemName?: string;
   value: number;
-  /** Discount code used, so campaign sales (e.g. Black Friday) can be told apart in GA and Meta. */
+  /** Discount code used, so campaign sales can be told apart in GA and Meta. */
   coupon?: string;
 }
 

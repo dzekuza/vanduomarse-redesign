@@ -1,3 +1,9 @@
+## 2026-12-02: Black Friday removed
+
+- **Changed:** deleted the campaign page, nav link, hero, artwork and campaign check; redirect to the season pass; price confirmed 750 EUR.
+- **Status:** local checks pass; on branch `chore/remove-black-friday`, not committed.
+- **Next:** commit + PR when asked.
+
 ## 2026-12-02: Park video in the hero
 
 - **Changed:** `LandingHero` plays `public/landing/video/hero-loop.{webm,mp4}` over the photo.
