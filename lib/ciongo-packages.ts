@@ -194,7 +194,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     overnight: "optional",
     saunaStart: 16,
     program: [
-      { time: "14:00-16:00", title: "Keturračiai", note: "Visa grupė, po vieną ar po du keturratyje" },
+      { time: "14:00-16:00", title: "Keturračiai", note: "Visa grupė, po vieną ar po du ant keturračio" },
       { time: "16:00-19:00", title: "Pirtis", note: SAUNA_STEP },
       { time: "Nuo 19:00", title: "Vakarienė terasoje", note: "Maisto minimumas derinamas" },
       { time: "Po vakarėlio", title: "Nakvynė · pasirinktinai", note: "Nameliuose visiems dalyviams" },
@@ -241,7 +241,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     id: "komandos-vakaras",
     tag: "Įmonės renginys · iki 250 žm.",
     title: "Komandos vakaras. Iki ryto.",
-    summary: "Įmonės šventė iki ryto: šildomas kupolas iki 250 svečių, CIONGO keturračiai, pirtis, šventinė vakarienė ir DJ be garso apribojimų. Vienu metu keturračiais važiuoja iki 30 žmonių (po du keturratyje); didesnei komandai suplanuosime du ar tris reisus grupėmis. Tinka kalėdiniam vakarėliui, metų šventei ar įmonės jubiliejui prie Kauno.",
+    summary: "Įmonės šventė iki ryto: šildomas kupolas iki 250 svečių, CIONGO keturračiai, pirtis, šventinė vakarienė ir DJ be garso apribojimų. Vienu metu keturračiais važiuoja iki 30 žmonių (po du ant keturračio); didesnei komandai suplanuosime du ar tris reisus grupėmis. Tinka kalėdiniam vakarėliui, metų šventei ar įmonės jubiliejui prie Kauno.",
     tileSummary: "Kupolas, keturračiai, pirtis, vakarienė ir DJ.",
     basePeople: 20,
     nights: 1,

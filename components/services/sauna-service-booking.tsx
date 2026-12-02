@@ -190,9 +190,9 @@ export function SaunaServiceBooking({
         <SaunaServiceHourly sauna={sauna} masters={data.masters} day={date ? dateKey(date) : null} hours={wantedHours} onHours={setHours}
           masterId={masterId} onMaster={setMaster} disabled={busy} />
       ) : null}
-      {/* Only the month calendar, once the type (and for private hire the sauna) is chosen. */}
+      {/* The month calendar (or the day strip, switchable), once the type (and for private hire the sauna) is chosen. */}
       {canPickDate ? (
-        <BookingDatePicker wide={false} calendarOnly disabled={busy} days={days} selected={date} dayDetails={dayDetails} onSelect={chooseDate}
+        <BookingDatePicker wide={false} initialView="calendar" disabled={busy} days={days} selected={date} dayDetails={dayDetails} onSelect={chooseDate}
           footer={mode === "session" ? <SessionSeatsKey /> : undefined} />
       ) : null}
       {mode === "session" && date ? (

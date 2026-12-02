@@ -1,3 +1,27 @@
+## 2026-12-02: Park video in the hero
+
+- **Changed:** `LandingHero` plays `public/landing/video/hero-loop.{webm,mp4}` over the photo.
+- **Status:** checked on desktop; phone width and real-device autoplay not checked. Uncommitted.
+- **Next:** owner decides if 1920x1080 or the 12 s loop suits better.
+
+## 2026-12-02: Home hero back to the standard one
+
+- **Changed:** `app/page.tsx` renders `LandingHero` instead of `BlackFridayHero`.
+- **Status:** browser-checked locally; uncommitted.
+- **Next:** decide whether to drop the header "Black Friday" link.
+
+## 2026-12-02: /rezervacija opens on the sauna session
+
+- **Changed:** `typeChosen` starts true when the sauna has sessions; sauna date step shows strip + calendar switch (ADR-0168).
+- **Status:** browser-checked; uncommitted with the quad wording edits.
+- **Next:** commit + PR when asked.
+
+## 2026-11-30: Pulled main, quad wording
+
+- **Changed:** fast-forwarded the branch to main (PRs #178-#190). Quad copy: "miško trasa" instead of "bekelė" (code, photo alts, new migration `20261130140000_quad_routes_forest_track.sql`); "po du ant keturračio".
+- **Status:** browser-checked /keturraciu-nuoma locally; route texts change only after the migration runs. Uncommitted.
+- **Next:** owner runs the migration; commit + PR when asked.
+
 ## 2026-12-02: Tap to Pay on iPhone (staff app)
 
 - **Asked:** let customers pay by tapping a card or phone on the staff iPhone (Stripe Terminal Tap to Pay); scope chosen: unpaid staff-entered requests. Owner has neither the Apple entitlement nor a Terminal Location yet.
@@ -114,6 +138,12 @@
 - **Changed:** ADR-0153: `external_blocks.booking_no` from the feed SUMMARY, shown as "Sirvoy #26860" on Kalendorius. Migration applied live and backfilled. Branch `feat/sirvoy-booking-number`.
 - **Status:** tsc, eslint, 351 tests; Kalendorius 31 Dec checked at desktop and 375 px. Not committed.
 - **Next:** owner checks the 31 Dec numbers in Sirvoy and cancels any that should be; merge and deploy so the cron keeps the numbers.
+
+## 2026-11-29: Shipped PR #177
+
+- **Changed:** committed (`337636be0`) and merged main into the branch. Docs conflicts were joined, and main's Omnisend decision is renumbered ADR-0150. PR #177 merged to main (`7a47ffd59`).
+- **Status:** tsc, eslint, 314 tests. Production serves the new pages (title, CTA, no long dashes). Migrations `20261127140000`, `20261128120000`, `20261128130000` and `20261129120000` are not applied.
+- **Next:** the owner runs them in the SQL editor.
 
 ## 2026-11-29: Pending migrations applied to live, types regenerated
 

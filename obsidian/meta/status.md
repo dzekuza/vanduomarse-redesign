@@ -59,6 +59,9 @@ updated: 2026-11-29
 - **In progress:** `database.types.ts` is hand-edited (regenerate when a Supabase connector for Vanduo is available). Admin dialog not browser-checked (login); no real link-only booking tested end to end yet.
 - **Next:** owner creates a link-only session and books it from the link to confirm the flow live.
 
+**2026-11-30 (uncommitted):** quad copy says "miško trasa" (no "bekelė") and "po du ant keturračio"; migration `20261130140000_quad_routes_forest_track.sql` waits for the owner.
+
+**Now (2026-11-29): LIVE. PR #177 merged to main (`7a47ffd59`); production checked on www.vanduomarse.lt (new wake title, "Rezervacija" CTA, no long dashes).**
 **Now (2026-11-29): owner polish of the booking panels and copy, all uncommitted.**
 
 - **Done:**
@@ -71,7 +74,7 @@ updated: 2026-11-29
   - Header CTA "Rezervacija".
   - /renginiai cards open an event details popup.
 - **Pending for the owner:** run `20261129120000_no_long_dashes.sql` (plus the earlier `20261127140000`, `20261128120000`, `20261128130000`) in the SQL editor.
-- **Next:** commit when asked.
+- **Next:** the owner runs the four pending migrations; then a real booking / Stripe check on production.
 
 **Now (2026-11-28): booking UX Phases 1–4 done, uncommitted.** Phase 4 covered:
 

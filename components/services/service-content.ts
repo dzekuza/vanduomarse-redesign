@@ -52,7 +52,7 @@ export const SERVICE_PAGES = {
     title: "CIONGO keturračių nuoma ir turai prie Kauno",
     bookingIntro: "Pasirink tipą, pirtį, žmonių skaičių ir datą. Užklausą patvirtins komanda.",
     metaDescription: "CIONGO keturračių turai su gidu prie Kauno ir paketai su pirtimi: gimtadienis, bernvakaris, mergvakaris, įmonių renginiai, draugų savaitgalis.",
-    summary: "CIONGO keturračių turai su gidu prie Kauno: miško ir bekelės trasa, o po jos pirtis, vakarienė ar nakvynė prie vandens. Gimtadieniams, bernvakariams, mergvakariams ir įmonių renginiams; grupėms nuo 10 keturračių taikoma nuolaida.",
+    summary: "CIONGO keturračių turai su gidu prie Kauno: miško trasa, o po jos pirtis, vakarienė ar nakvynė prie vandens. Gimtadieniams, bernvakariams, mergvakariams ir įmonių renginiams; grupėms nuo 10 keturračių taikoma nuolaida.",
     description: "CIONGO keturračių turas prasideda Vanduo Marse parke Žemaitkiemyje, maždaug 20 minučių nuo Kauno centro, ir veda specialiai parengta trasa miške už parko teritorijos. Išvyka su gidu tinka ir pirmą kartą sėdantiems ant keturračio: prieš startą vyksta instruktažas, maršrutą rodo gidas, o didesnę grupę lydi du vedliai. Vienu keturračiu gali važiuoti vairuotojas su keleiviu, todėl kaina skaičiuojama už keturratį. Po turo nereikia niekur važiuoti: pirtis prie vandens, vakarienė terasoje ar nakvynė nameliuose laukia čia pat. Rinkis paketą gimtadieniui, bernvakariui, mergvakariui, įmonės renginiui ar draugų savaitgaliui arba susidėk individualų.",
     facts: [
       { label: "Apranga", value: "Patogūs, purvo nebijantys drabužiai ir uždara avalynė pagal orą. Pošalmį ir kostiumą nuo purvo galima išsinuomoti vietoje (žr. Kainos)." },
