@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { MIN_CHARGE_EUR } from "@/lib/payments";
-import { WAKE_SEASON_PASS_ID } from "@/lib/wake-black-friday";
+import { WAKE_SEASON_PASS_ID } from "@/lib/wake-season-pass";
 
 /** Same alphabet and length as coupon codes (`private.generate_coupon_code`). */
 export const PASS_CODE_LENGTH = 12;

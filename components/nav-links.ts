@@ -1,5 +1,4 @@
 import { RESERVATION_TYPES, RESERVATION_TYPE_LABEL, serviceHref } from "@/lib/reservation-links";
-import { WAKE_BLACK_FRIDAY_PATH } from "@/lib/wake-black-friday";
 
 export interface NavLink {
   href: string;
@@ -25,8 +24,6 @@ export const NAV_LINKS: readonly NavLink[] = [
   { href: "/renginiai", label: "Renginiai" },
   { href: "/skaiciuokle", label: "Šventės skaičiuoklė" },
   { href: "/kuponai", label: "Dovanų kuponai" },
-  // Campaign link, kept rightmost: remove it when the Black Friday offer ends.
-  { href: WAKE_BLACK_FRIDAY_PATH, label: "Black Friday" },
 ];
 
 /** Customer account: an icon button beside the "Rezervuok" CTA instead of a text link. */

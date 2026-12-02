@@ -12,10 +12,8 @@ import { formatEuro } from "@/lib/coupons";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { discountFor, type CheckedDiscount } from "@/lib/discount-codes";
 import type { RegistrationInput } from "@/lib/registration-schema";
-import { WAKE_BLACK_FRIDAY_DISCOUNT } from "@/lib/wake-black-friday";
 import { MemberPlanCheckout } from "./member-plan-checkout";
 import { PassBuyForm } from "./pass-buy-form";
-import { WakeBlackFridayArtwork } from "./wake-black-friday-artwork";
 
 export interface RegistrationPlan {
   id: string;
@@ -29,14 +27,11 @@ interface PlanRegistrationProps {
   member: string | null;
   initial?: Partial<RegistrationInput>;
   initialDiscount: CheckedDiscount | null;
-  blackFriday: boolean;
   invalidDiscount: boolean;
 }
 
-export function PlanRegistration({ plan, header, member, initial, initialDiscount, blackFriday, invalidDiscount }: PlanRegistrationProps) {
+export function PlanRegistration({ plan, header, member, initial, initialDiscount, invalidDiscount }: PlanRegistrationProps) {
   const [discount, setDiscount] = useState(initialDiscount);
-  // On the campaign page the Black Friday row from the database (its live percentage) is the default discount.
-  const campaign = blackFriday && initialDiscount?.code === WAKE_BLACK_FRIDAY_DISCOUNT.code ? initialDiscount : WAKE_BLACK_FRIDAY_DISCOUNT;
   const [busy, setBusy] = useState(false);
   const discountAmount = discount ? discountFor(discount, "planai", plan.price) : 0;
   const total = Math.max(plan.price - discountAmount, 0);
@@ -83,7 +78,6 @@ export function PlanRegistration({ plan, header, member, initial, initialDiscoun
       <BookingPanel
         title="Užsakyti" label="Abonemento informacija" photos={SERVICE_GALLERY.wake} photoLabel="WAKE nuotraukos" showOnMobile
         className="lg:col-start-3 lg:row-span-2 lg:row-start-1"
-        artwork={blackFriday ? <WakeBlackFridayArtwork price={formatEuro(plan.price)} percent={campaign.value} /> : undefined}
       >
         <div className="border-t border-line pt-4">
           <BookingPrice
@@ -97,15 +91,7 @@ export function PlanRegistration({ plan, header, member, initial, initialDiscoun
           />
         </div>
         {invalidDiscount && !discount ? <p role="status" className="text-sm text-rust-ink">Nuorodoje nurodyto nuolaidos kodo pritaikyti nepavyko.</p> : null}
-        {/* On the campaign page the Black Friday code is the default: another code replaces it (an order holds one code), and removing that code brings the campaign discount back. */}
-        <CouponDiscountField
-          service="planai"
-          discount={blackFriday && discount?.code === WAKE_BLACK_FRIDAY_DISCOUNT.code ? null : discount}
-          amount={discountAmount}
-          disabled={busy}
-          onChange={(next) => setDiscount(next ?? (blackFriday ? campaign : null))}
-          hint={blackFriday ? "Taikomas vienas kodas: jis pakeičia Black Friday nuolaidą." : undefined}
-        />
+        <CouponDiscountField service="planai" discount={discount} amount={discountAmount} disabled={busy} onChange={setDiscount} />
         <ServiceBookingHelp contact={{ phone: RESERVATION_PHONE, email: MAIN_CONTACT.email }} />
       </BookingPanel>
     </div>

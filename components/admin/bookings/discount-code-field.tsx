@@ -85,7 +85,7 @@ export function DiscountCodeField({ id, value, onChange, service, subtotal, erro
       hint={pending ? "Tikrinama…" : checked ? `Taikoma: ${discountValueLabel(checked)} · -${formatEur(amount)}` : "Neprivaloma."}
       className="sm:col-span-2"
     >
-      <Input id={id} value={value} onChange={(e) => handleChange(e.target.value)} onBlur={(e) => check(e.target.value)} placeholder="Pvz., WAKEBLACKFRIDAY2026" />
+      <Input id={id} value={value} onChange={(e) => handleChange(e.target.value)} onBlur={(e) => check(e.target.value)} placeholder="Pvz., VASARA2027" />
     </FormField>
   );
 }

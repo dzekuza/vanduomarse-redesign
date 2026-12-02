@@ -49,6 +49,12 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/page-photos/**" },
     ],
   },
+  async redirects() {
+    return [
+      // The Black Friday page is gone (the offer ended): old ad and shared links land on the season pass.
+      { source: "/registracija/wake/black-friday", destination: "/registracija?abonementas=52e95927-7591-4feb-99b4-1b92c878ca6c", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/((?!embed).*)", headers: SECURITY_HEADERS },
