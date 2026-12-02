@@ -1,3 +1,8 @@
+## 2026-12-02: Logo closes the menu
+
+- **Changed:** `SiteHeader` logo `onClick` closes the open menu.
+- **Status:** checked on `/` locally; branch `fix/logo-closes-menu`, not committed.
+
 ## 2026-12-02: Black Friday removed
 
 - **Changed:** deleted the campaign page, nav link, hero, artwork and campaign check; redirect to the season pass; price confirmed 750 EUR.

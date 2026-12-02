@@ -54,7 +54,8 @@ export function SiteHeader({ nav, cta, menu, placement, logoHref }: SiteHeaderPr
         menuOpen && "text-ink",
       )}
     >
-      <Link prefetch={false} href={logoHref} aria-label="Vanduo Marse, pradžia" className="w-29 shrink-0 md:w-35">
+      {/* On the page the logo points to, the link does not navigate: close the open menu itself. */}
+      <Link prefetch={false} href={logoHref} aria-label="Vanduo Marse, pradžia" onClick={() => setMenuOpen(false)} className="w-29 shrink-0 md:w-35">
         <Image src="/brand/logo-light.svg" alt="Vanduo Marse" width={121} height={46} loading="eager" fetchPriority="high" className="h-auto w-full" />
       </Link>
       <nav aria-label="Pagrindinis meniu" className="hidden items-center gap-8 text-xs xl:flex">
