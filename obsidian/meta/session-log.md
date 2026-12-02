@@ -1,3 +1,11 @@
+## 2026-12-02: Embeds use the shared booking form
+
+- **Asked:** make pirtis, namukai (nakvyne) and rezervacija use the same calendar and booking form; then "migrate embeds".
+- **Found:** the public pages already share `DatePicker` and `ReservationFlow`; only `/embed/*` and the home drawer ran the older forms (the drawer had no caller).
+- **Changed:** `EmbedReservation` + three embed pages on `ReservationFlow` (`payments={false}`); deleted 36 legacy files, `LandingProvider` removed from `app/page.tsx`; vault catalog, routing, changelog, ADR-0168. Work moved to branch `refactor/embeds-shared-booking` (uncommitted).
+- **Not done:** real WordPress iframe, 375 px, a submitted request, third-party-cookie sign-in; the plugin's `skirtukas` option for quad tours is now ignored.
+- **Next:** check those, then commit and open a PR.
+
 ## 2026-12-02: Tap to Pay on iPhone (staff app)
 
 - **Asked:** let customers pay by tapping a card or phone on the staff iPhone (Stripe Terminal Tap to Pay); scope chosen: unpaid staff-entered requests. Owner has neither the Apple entitlement nor a Terminal Location yet.

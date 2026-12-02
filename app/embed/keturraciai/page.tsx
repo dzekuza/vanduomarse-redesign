@@ -1,24 +1,19 @@
 import type { Metadata } from "next";
+import { EmbedReservation } from "@/components/embed/embed-reservation";
 import { EmbedTheme } from "@/components/embed/embed-theme";
-import { PhoneGate } from "@/components/booking/phone-gate";
-import { QuadReservation } from "@/components/quads/quad-reservation";
-import { QuadRules } from "@/components/quads/quad-rules";
-import { getQuadPageData } from "@/lib/data/public";
 
 export const metadata: Metadata = {
   title: "CIONGO keturračių nuoma",
 };
 
-/** Same `?skirtukas=zygiai` switch as /keturraciai. */
-export default async function EmbedQuadsPage({ searchParams }: PageProps<"/embed/keturraciai">) {
-  const [params, data] = await Promise.all([searchParams, getQuadPageData()]);
+export default async function EmbedQuadsPage({
+  searchParams,
+}: PageProps<"/embed/keturraciai">) {
+  const params = await searchParams;
   return (
     <>
       <EmbedTheme params={params} />
-      <PhoneGate>
-        <QuadReservation initialMode={params.skirtukas === "zygiai" ? "tour" : "rental"} data={data} />
-      </PhoneGate>
-      <QuadRules rules={data.settings.rules} />
+      <EmbedReservation activity="keturraciai" />
     </>
   );
 }

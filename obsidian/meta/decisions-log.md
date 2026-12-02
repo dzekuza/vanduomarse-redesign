@@ -10,6 +10,17 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0168 — The embeds run the shared ReservationFlow, without online payment
+
+- **Status:** Accepted
+- **Date:** 2026-12-02
+
+**Context.** `/pirtis`, `/nakvyne` and `/rezervacija` already share one calendar and booking flow (`ReservationFlow`), but `/embed/pirtis`, `/embed/miegas` and `/embed/keturraciai` (ADR-0014) and the home-page drawer still ran the older `components/booking/*` and `quads/*` forms with their own day picker, time grid and phone gate. Two UIs to keep in step.
+
+**Decision.** The three embeds render `EmbedReservation` (`components/embed/embed-reservation.tsx`): the same `ReservationFlow` as the service pages with `activity`, `header={null}` and `payments={false}`. Stripe Checkout refuses to load inside a frame, so the widget files requests that staff confirm, as the old embeds did. Sign-in happens in `ReservationAccountDialog` (the flow's own) instead of a `PhoneGate` in front. The home-page drawers (`ServiceDrawer`, `CalculatorDrawer`, `LandingProvider`) were unreachable (nothing called `useLanding`) and went with the legacy forms. `/embed/renginiai` and `/embed/kuponai` are unchanged.
+
+**Consequences.** One booking implementation for the site and the widgets. The old `?skirtukas=zygiai` (quad tours tab) no longer applies: the quad embed is the tour form. The quad rental rules block (`QuadRules`) is gone with the old forms; the service pages never showed it. Session cookies inside a third-party frame may be blocked by the browser, so a returning customer may have to sign in again. Not verified inside a real WordPress iframe.
+
 ## ADR-0167 — Tap to Pay on iPhone for staff-entered requests
 
 **Context.** Staff take bookings by phone or on site and today either send a payment link or tick "Sumokėta" (cash / card) by hand. The owner wants customers to pay by tapping a card or phone on a staff iPhone in the app (Stripe Terminal, Tap to Pay on iPhone; supported in Lithuania, EUR).

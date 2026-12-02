@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
+import { EmbedReservation } from "@/components/embed/embed-reservation";
 import { EmbedTheme } from "@/components/embed/embed-theme";
-import { PhoneGate } from "@/components/booking/phone-gate";
-import { SaunaReservation } from "@/components/booking/sauna-reservation";
-import { SAUNA_DAYS, getSaunaPageData } from "@/lib/data/public";
 
 export const metadata: Metadata = {
   title: "Pirtis Marse - rezervacija",
 };
 
-/** Same `?skirtukas=renginiai` and `?pirtis=<id>` switches as /pirtis. */
-export default async function EmbedPirtisPage({ searchParams }: PageProps<"/embed/pirtis">) {
-  const [params, data] = await Promise.all([searchParams, getSaunaPageData()]);
+/** Same `?skirtukas=renginiai` and `?pirtis=<id>` switches as before; the form is the one on /pirtis. */
+export default async function EmbedPirtisPage({
+  searchParams,
+}: PageProps<"/embed/pirtis">) {
+  const params = await searchParams;
   return (
     <>
       <EmbedTheme params={params} />
-      <PhoneGate>
-        <SaunaReservation
-          initialMode={params.skirtukas === "renginiai" ? "event" : "private"}
-          initialSaunaId={typeof params.pirtis === "string" ? params.pirtis : undefined}
-          data={data}
-          days={SAUNA_DAYS}
-        />
-      </PhoneGate>
+      <EmbedReservation
+        activity="pirtis"
+        initialSaunaMode={
+          params.skirtukas === "renginiai" ? "session" : undefined
+        }
+        initialSaunaVenue={
+          typeof params.pirtis === "string" ? params.pirtis : undefined
+        }
+      />
     </>
   );
 }

@@ -12,7 +12,7 @@ app/                    ← routes; pages compose components directly
 ├── layout.tsx          ← fonts, theme-marse on <body>, site metadata
 ├── globals.css         ← all tokens (site + shadcn), utilities, theme
 ├── pirtis/ miegas/ keturraciai/ renginiai/ kuponai/
-├── actions/            ← public server actions (requests, quads, coupons, phone, booking-data)
+├── actions/            ← public server actions (requests, quads, coupons, phone)
 ├── api/admin/mobile-action/ ← Bearer-token authenticated staff API route for mobile actions needing server-only secrets (Stripe refund, Resend coupon email, SMS/push alerts, Tap to Pay setup and PaymentIntent)
 ├── embed/              ← bare booking widgets for the WordPress plugin (ADR-0014)
 └── admin/              ← dashboard: layout (shell, store) + one page per screen
@@ -24,7 +24,7 @@ components/
 ├── landing/            ← the home page: sections, activity/calculator drawers, copy in content.ts
 ├── nav-links.ts        ← public nav items
 ├── ui/                 ← shadcn/ui primitives (locally modified, see [[components/ui]])
-├── booking/            ← embed booking flows (sauna, cabins, quads), receipts, calendar export
+├── booking/            ← shared booking pieces (header, panel, phone gate, login/receipt bits)
 ├── events/             ← /renginiai feed
 ├── calculator/         ← /skaiciuokle (CalculatorPage) and /sventes (CelebrationCalculator), shared logic
 └── admin/              ← store, shell, and a folder per admin screen

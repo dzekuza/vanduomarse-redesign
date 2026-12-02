@@ -13,7 +13,6 @@ import { BlackFridayHero } from "@/components/landing/black-friday-hero";
 import { LandingMoments } from "@/components/landing/landing-moments";
 import { LandingNight } from "@/components/landing/landing-night";
 import { LandingPlace } from "@/components/landing/landing-place";
-import { LandingProvider } from "@/components/landing/landing-provider";
 import { LandingTicker } from "@/components/landing/landing-ticker";
 
 export const metadata: Metadata = pageMetadata({
@@ -29,7 +28,7 @@ export const revalidate = 300;
 
 export default function Home() {
   return (
-    <LandingProvider>
+    <>
       <JsonLd data={localBusinessSchema()} />
       <JsonLd data={faqSchema(FAQ_ITEMS)} />
       <a href="#pramogos-ir-poilsis" className="sr-only focus:not-sr-only focus:fixed focus:top-2.5 focus:left-5 focus:z-50 focus:bg-dust focus:p-3">
@@ -49,6 +48,6 @@ export default function Home() {
         <LandingPlace />
       </main>
       <SiteFooter />
-    </LandingProvider>
+    </>
   );
 }
