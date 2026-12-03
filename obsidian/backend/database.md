@@ -184,7 +184,8 @@ Map `23P01` to a form error with `setError` (the trigger `hint` says which:
 | `private.is_staff()` | authenticated | Used by every staff policy. Lives in the non-exposed `private` schema, so it isn't an RPC |
 | `materialize_sauna_events(from, days)` | `renginiai` | Creates events from active templates; idempotent |
 | `create_coupon_order(product, name, email, recipient, message)` | anon, authenticated | `security definer`. Creates an order awaiting payment; amount from the product row; refuses at 100 pending orders per hour |
-| `check_coupon(code)` | anon, authenticated | `security definer`. Balance, scope and expiry for an active code; nothing for unknown, unpaid, spent, cancelled or expired ones |
+| `check_coupon_limited(code, ip_hash)` | service role | `security definer`. `check_coupon` behind a per-visitor limit: misses go to `private.coupon_check_misses`, 10 in 10 minutes raise `too_many_checks` (ADR-0171) |
+| `check_coupon(code)` | anon, authenticated until `20261203130000` is applied, then service role | `security definer`. Balance, scope and expiry for an active code; nothing for unknown, unpaid, spent, cancelled or expired ones |
 | `quad_taken(from, to)` | anon, authenticated | `security definer`. Quads taken per type and hour (counts only); range capped at 60 days |
 | `create_quad_rental(type, date, start, hours, units, riders, name, email, phone, note)` | anon, authenticated | `security definer`. Files a `laukia` request; price, opening hours, max hours and rider limit come from the fleet/settings rows; refuses at 100 pending per hour |
 | `create_mixed_quad_rental(allocations, date, start, hours, riders, name, email, phone, note)` | anon, authenticated | `security definer`. Reserves up to 20 quads across distinct active types in one slot. The database checks total seats and live hourly stock, prices each type and inserts all rows in one transaction |

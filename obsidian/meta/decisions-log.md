@@ -10,6 +10,12 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0171 — Gift coupon checks are limited per visitor
+
+- **Decision (owner, 2026-12-03):** `checkCoupon` calls `check_coupon_limited` (service role, hashed IP). Ten misses in 10 minutes refuse every further check from that visitor until the oldest ages out; correct codes are not counted. Misses are kept in `private.coupon_check_misses` and pruned after a day.
+- **Two migrations:** `20261203120000_coupon_check_limit.sql` only adds (applied live 2026-12-03). `20261203130000_coupon_check_closed_to_anon.sql` takes `check_coupon` away from anon and authenticated; apply it only after the code is deployed.
+- **Still open:** the booking RPCs (`create_sauna_booking`, `create_stay_booking`, …) are callable with the public key and answer `coupon_invalid` before the phone check refuses the insert, so they can still test codes without a limit. Codes carry 60 bits, so guessing is not practical; closing it means moving those calls behind the server or reordering the checks.
+
 ## ADR-0170 — Cloudflare Turnstile on the login-code forms
 
 - **Decision (owner, 2026-12-03):** `LoginForm` (`/paskyra`, checkout, every booking gate) asks Cloudflare Turnstile before a code is sent. `sendLoginCode` and `requestPhoneCode` verify the one-time token on the server (`lib/turnstile.ts`). The site stays on Vercel with its DNS unchanged; no Cloudflare proxy.
