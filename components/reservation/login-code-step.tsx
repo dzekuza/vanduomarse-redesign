@@ -13,6 +13,8 @@ interface LoginCodeStepProps {
   busy: boolean;
   error: string | null;
   wait: number;
+  /** True while the bot check has no fresh token yet. */
+  resendBlocked?: boolean;
   onCode: (code: string) => void;
   onConfirm: () => void;
   onResend: () => void;
@@ -20,7 +22,7 @@ interface LoginCodeStepProps {
 }
 
 /** The code view shares one accessible field for typing, pasting and SMS autofill. */
-export function LoginCodeStep({ target, code, busy, error, wait, onCode, onConfirm, onResend, onChangeContact }: LoginCodeStepProps) {
+export function LoginCodeStep({ target, code, busy, error, wait, resendBlocked = false, onCode, onConfirm, onResend, onChangeContact }: LoginCodeStepProps) {
   const id = useId();
   const length = LOGIN_CODE_LENGTH[target.channel];
   const disabled = busy || code.length < length;
@@ -60,7 +62,7 @@ export function LoginCodeStep({ target, code, busy, error, wait, onCode, onConfi
           {target.channel === "phone" ? "Naudoti kitą telefono numerį" : "Naudoti kitą el. paštą"}
         </Button>
         <div className="text-center">
-          <Button type="button" variant="link" className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-center text-xs text-copy" disabled={busy || wait > 0} onClick={onResend}>
+          <Button type="button" variant="link" className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-center text-xs text-copy" disabled={busy || wait > 0 || resendBlocked} onClick={onResend}>
             {wait > 0 ? `Siųsti kodą dar kartą po ${wait} s` : "Siųsti kodą dar kartą"}
           </Button>
         </div>

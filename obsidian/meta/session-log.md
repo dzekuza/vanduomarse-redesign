@@ -1,3 +1,11 @@
+## 2026-12-03: Turnstile on login-code forms
+
+- **Asked:** which bot protection; then add Turnstile.
+- **Changed:** `lib/turnstile.ts` (+ test), `TurnstileWidget`, `LoginForm` / `LoginCodeStep`, `sendLoginCode`, `requestPhoneCode`, privacy copy, `.env.example`, ADR-0170.
+- **Status:** branch `feat/turnstile-login` off `origin/main`, PR open. Lint, `tsc`, tests, build pass; browser-checked with test keys. No real widget key, no code sent.
+- **Later:** widget created in Cloudflare through Aside; site key added to Vercel Production.
+- **Next:** owner rotates and adds the secret key; merge. `refactor/embeds-shared-booking` is unchanged (commit `1cc658c`, not pushed).
+
 ## 2026-12-02: Panoraminė pirtis copy
 
 - **Changed:** lead and two highlights in `sauna-rooms-content.ts` from the owner's text.
