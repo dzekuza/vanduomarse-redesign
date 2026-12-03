@@ -1,7 +1,7 @@
 **Current focus (2026-12-03): pet fee on cabin bookings (ADR-0172).**
 
-- **In progress:** branch `feat/cabin-pet-fee` off `origin/main`, committed, not pushed. Migration `20261203140000_stay_pet_fee.sql` applied live (the deployed app keeps working; the checkbox appears after deploy).
-- **Next:** push, PR, merge, deploy.
+- **In progress:** branch `feat/cabin-pet-fee` off `origin/main`, PR open. Migration `20261203140000_stay_pet_fee.sql` applied live (the deployed app keeps working; the checkbox appears after deploy).
+- **Next:** merge, deploy.
 - **Blockers:** none. Not checked in the browser: the cabin form behind the phone gate, the admin fee field, 768 / 1024 px.
 - **Also open:** the coupon check limit on `feat/coupon-check-limit` (PR #206); after its merge and deploy, apply `20261203130000`.
 
