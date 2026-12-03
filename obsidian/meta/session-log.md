@@ -2,7 +2,7 @@
 
 - **Changed:** PR #207 squash-merged (f34c215); Vercel production deploy succeeded.
 - **Status:** live on /nakvyne (100 € → 120 € with a pet). No real booking or payment made.
-- **Next:** one real cabin booking with a pet; check the admin fee field.
+- **Next:** one real cabin booking with a pet; check the admin fee field and the phone-gated cabin form (/embed/miegas, home drawer).
 
 ## 2026-12-03: Pet fee PR review fixes
 
