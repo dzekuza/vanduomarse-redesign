@@ -7,6 +7,7 @@ import { hashCode, hashIp, MissingVerificationSecretError, newCode, signToken } 
 import { phoneCodeSchema, phoneNumberSchema } from "@/lib/phone-schema";
 import { sendSms, smsConfigured, smsDestinationAllowed, smsSkippedInDev, toE164 } from "@/lib/sms/twilio";
 import { createAdminClient, MissingServiceKeyError } from "@/lib/supabase/admin";
+import { CAPTCHA_FAILED, captchaPassed } from "@/lib/turnstile";
 
 /**
  * The phone gate before every public booking: send a one-time SMS code, then
@@ -50,10 +51,11 @@ export interface CodeSent {
   devCode?: string;
 }
 
-export async function requestPhoneCode(input: z.infer<typeof phoneNumberSchema>): Promise<ActionResult<CodeSent>> {
+export async function requestPhoneCode(input: z.infer<typeof phoneNumberSchema>, captchaToken?: string): Promise<ActionResult<CodeSent>> {
   const parsed = phoneNumberSchema.safeParse(input);
   const phone = parsed.success ? toE164(parsed.data.phone) : null;
   if (!phone) return fail("Neteisingas telefono numeris.", "invalid");
+  if (!(await captchaPassed(captchaToken, await clientIp()))) return fail(CAPTCHA_FAILED, "captcha");
   if (!smsDestinationAllowed(phone)) return fail("SMS siunčiame tik Lietuvos, Latvijos, Estijos ir Lenkijos numeriams.", "country");
   // `next dev` sends no SMS: the code goes to the dev server log and back to the form, which confirms
   // it by itself (SMS_IN_DEV=1 turns real SMS back on). NODE_ENV is "production" in every build.

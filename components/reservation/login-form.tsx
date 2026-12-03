@@ -12,6 +12,7 @@ import { phoneDigits } from "@/lib/phone-countries";
 import type { Customer } from "@/lib/customer-types";
 import type { LoginTarget } from "@/lib/customer-schema";
 import { LoginCodeStep } from "./login-code-step";
+import { TURNSTILE_SITE_KEY, TurnstileWidget } from "./turnstile-widget";
 
 type Channel = LoginTarget["channel"];
 
@@ -69,13 +70,19 @@ export function LoginForm({ onCustomer, showAccountNote = true, channels = ["pho
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const wait = useSecondsUntil(sent?.resendAt ?? 0);
+  // A Turnstile token works once: every send uses it up and `captchaRound` mounts a fresh widget.
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaRound, setCaptchaRound] = useState(0);
+  const awaitingCaptcha = !!TURNSTILE_SITE_KEY && !captcha;
 
   async function send() {
+    if (awaitingCaptcha) return;
+    const token = captcha ?? undefined;
     setBusy(true);
     setError(null);
     try {
       if (phoneAsToken && channel === "phone") {
-        const result = await requestPhoneCode({ phone: value });
+        const result = await requestPhoneCode({ phone: value }, token);
         if ("error" in result) return setError(result.error.message);
         // Local dev without Twilio: confirm the code right away, no SMS step.
         if (result.data.devCode) {
@@ -87,13 +94,15 @@ export function LoginForm({ onCustomer, showAccountNote = true, channels = ["pho
         setCode("");
         return;
       }
-      const result = await sendLoginCode({ channel, value });
+      const result = await sendLoginCode({ channel, value }, token);
       if ("error" in result) return setError(result.error.message);
       setSent({ to: result.data, resendAt: secondsFromNow(result.data.resendIn) });
       setCode("");
     } catch {
       setError("Nepavyko išsiųsti kodo. Patikrink ryšį ir bandyk dar kartą.");
     } finally {
+      setCaptcha(null);
+      setCaptchaRound((round) => round + 1);
       setBusy(false);
     }
   }
@@ -127,20 +136,25 @@ export function LoginForm({ onCustomer, showAccountNote = true, channels = ["pho
     if (!busy) action();
   };
 
+  const widget = TURNSTILE_SITE_KEY ? <TurnstileWidget key={captchaRound} siteKey={TURNSTILE_SITE_KEY} onToken={setCaptcha} /> : null;
+
   if (sent) {
     return (
-      <LoginCodeStep
-        key="code"
-        target={sent.to}
-        code={code}
-        busy={busy}
-        error={error}
-        wait={wait}
-        onCode={setCode}
-        onConfirm={() => void confirm()}
-        onResend={() => void send()}
-        onChangeContact={() => { setSent(null); setError(null); }}
-      />
+      <div key="code" className="space-y-4">
+        <LoginCodeStep
+          target={sent.to}
+          code={code}
+          busy={busy}
+          error={error}
+          wait={wait}
+          resendBlocked={awaitingCaptcha}
+          onCode={setCode}
+          onConfirm={() => void confirm()}
+          onResend={() => void send()}
+          onChangeContact={() => { setSent(null); setError(null); }}
+        />
+        {widget}
+      </div>
     );
   }
 
@@ -179,7 +193,8 @@ export function LoginForm({ onCustomer, showAccountNote = true, channels = ["pho
         )}
         <FieldError message={error ?? undefined} />
       </div>
-      <Button type="button" variant="default" size="lg" className="w-full sm:w-auto" disabled={busy || (channel === "phone" ? phoneDigits(value) < 8 : value.trim().length < 5)} onClick={() => void send()}>
+      {widget}
+      <Button type="button" variant="default" size="lg" className="w-full sm:w-auto" disabled={busy || awaitingCaptcha || (channel === "phone" ? phoneDigits(value) < 8 : value.trim().length < 5)} onClick={() => void send()}>
         {busy ? "Siunčiama..." : "Siųsti kodą"}
       </Button>
       {showAccountNote ? <p className="text-sm text-copy">Jei paskyros dar nėra, ją sukursime. Slaptažodžio nereikia.</p> : null}

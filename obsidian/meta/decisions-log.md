@@ -10,6 +10,12 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0170 — Cloudflare Turnstile on the login-code forms
+
+- **Decision (owner, 2026-12-03):** `LoginForm` (`/paskyra`, checkout, every booking gate) asks Cloudflare Turnstile before a code is sent. `sendLoginCode` and `requestPhoneCode` verify the one-time token on the server (`lib/turnstile.ts`). The site stays on Vercel with its DNS unchanged; no Cloudflare proxy.
+- **Switch:** on only when both `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set. When on, a missing or refused token, or an unreachable Cloudflare, sends nothing.
+- **Not Supabase's CAPTCHA setting:** it would require a token from every auth call, including the staff app (`mobile/`), which has no widget. So a script calling Supabase Auth directly with the public key is not stopped yet. To close that: add captcha to the staff app and staff login, pass `captchaToken` to Supabase instead of verifying it in `sendLoginCode` (a token works once), then enable the setting.
+
 ## ADR-0169 — Black Friday page and campaign code paths removed
 
 - **Decision (owner, 2026-12-02):** the Black Friday offer ended, so `/registracija/wake/black-friday`, the header "Black Friday" link, `BlackFridayHero`, the artwork, the campaign-only discount check (`lib/wake-campaign.ts`) and the `blackFriday` option of the registration page are deleted. The old URL redirects (308) to `/registracija?abonementas=<WAKE season pass>`. `WAKE_SEASON_PASS_ID` lives in `lib/wake-season-pass.ts`.

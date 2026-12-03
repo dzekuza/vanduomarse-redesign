@@ -20,6 +20,8 @@ updated: 2026-11-16
 |------|-------|----------|---------|
 | `NEXT_PUBLIC_SUPABASE_URL` | client + server | **yes** | Supabase project URL (project "Vanduo") |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client + server | **yes** | Public anon key; RLS decides what it can see |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | client | no | Cloudflare Turnstile widget key for the login-code forms (ADR-0170). Inlined at build time: redeploy after setting |
+| `TURNSTILE_SECRET_KEY` | server | no | Verifies Turnstile tokens (`lib/turnstile.ts`). The check is on only when both keys are set |
 | `RESEND_API_KEY` | server | no | All email, through `sendEmail` in `lib/email/resend.ts` (Resend HTTP API, no SDK): coupon emails (`lib/email/send-coupon.ts`) and booking notifications (`lib/email/notify.ts`, dispatched with SMS by `lib/notify.ts`). Without it "Pažymėti apmokėtu" still issues the code (admin told the email was not sent) and bookings are texted only |
 | `NOTIFY_FROM_EMAIL` | server | no | Sender for booking emails, e.g. `Vanduo Marse <rezervacijos@vanduomarse.lt>`, on a Resend-verified domain; falls back to `COUPON_FROM_EMAIL`. Replies go to `MAIN_CONTACT.email` |
 | `STAFF_NOTIFY_EMAIL` | server | no | Fallback staff inbox(es), comma-separated, for services without a fixed inbox (event tickets and registrations, calculator inquiries). Sauna and quads go to `renginiai@vanduomarse.lt`, stays to `miegas@vanduomarse.lt` (`STAFF_INBOX` in `lib/contacts.ts`), whatever this is set to. Empty = no email for the other services |
