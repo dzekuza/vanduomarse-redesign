@@ -10,12 +10,11 @@ import { clientIp } from "@/lib/client-ip";
 import { hashIp } from "@/lib/phone-verification";
 import { paymentsEnabled } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createPublicClient } from "@/lib/supabase/public";
 
 /**
- * Public coupon actions. They run as the anonymous role: the database only lets
- * anon create an order and check a code (security definer functions), so
- * nothing here can read other customers' coupons.
+ * Public coupon actions. Their database calls are narrow security definer functions
+ * run with the service role (so the per-IP keys cannot be forged); nothing here
+ * can read other customers' coupons.
  */
 
 const FAILED = "Nepavyko pateikti užsakymo. Bandykite dar kartą.";
@@ -85,14 +84,26 @@ export async function createCouponOrder(input: CouponOrderInput): Promise<Action
   return { data: { reference: row.reference, amount: row.amount, productName: row.product_name, checkoutUrl } };
 }
 
-/** Looks a code up for a booking flow; says nothing about unknown, unpaid, spent or expired codes. */
+/**
+ * Looks a code up for a booking flow; says nothing about unknown, unpaid, spent or expired codes. A visitor who
+ * keeps missing is refused for a while: the database counts misses per hashed IP (ADR-0171), so, as for coupon
+ * orders, the hash is computed here and the call needs the service role.
+ */
 export async function checkCoupon(code: string, flow: RedeemableService): Promise<ActionResult<CheckedCoupon>> {
   const normalized = normalizeCode(code);
   if (normalized.length !== COUPON_CODE_LENGTH) return fail("Kodą sudaro 12 simbolių.", "format");
 
-  const supabase = createPublicClient();
-  const { data, error } = await supabase.rpc("check_coupon", { p_code: normalized });
-  if (error) return fail("Nepavyko patikrinti kupono. Bandykite dar kartą.", "db");
+  const checkFailed = "Nepavyko patikrinti kupono. Bandykite dar kartą.";
+  let lookup;
+  try {
+    lookup = await createAdminClient().rpc("check_coupon_limited", { p_code: normalized, p_ip_hash: hashIp(await clientIp()) });
+  } catch (e) {
+    console.error("Coupon check: not configured", e);
+    return fail(checkFailed, "setup");
+  }
+  const { data, error } = lookup;
+  if (error?.hint === "too_many_checks") return fail("Per daug neteisingų kodų. Pabandykite po 10 minučių arba skambinkite.", "rate_limit");
+  if (error) return fail(checkFailed, "db");
 
   const row = data[0];
   if (!row) return fail("Toks galiojantis kuponas nerastas.", "not_found");

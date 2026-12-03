@@ -1,6 +1,6 @@
 ---
 tags: [backend, wip]
-updated: 2026-11-16
+updated: 2026-12-03
 ---
 
 # Database
@@ -184,7 +184,8 @@ Map `23P01` to a form error with `setError` (the trigger `hint` says which:
 | `private.is_staff()` | authenticated | Used by every staff policy. Lives in the non-exposed `private` schema, so it isn't an RPC |
 | `materialize_sauna_events(from, days)` | `renginiai` | Creates events from active templates; idempotent |
 | `create_coupon_order(product, name, email, recipient, message)` | anon, authenticated | `security definer`. Creates an order awaiting payment; amount from the product row; refuses at 100 pending orders per hour |
-| `check_coupon(code)` | anon, authenticated | `security definer`. Balance, scope and expiry for an active code; nothing for unknown, unpaid, spent, cancelled or expired ones |
+| `check_coupon_limited(code, ip_hash)` | service role | `security definer`. `check_coupon` behind a per-visitor limit: misses go to `private.coupon_check_misses`, 10 in 10 minutes raise `too_many_checks` (ADR-0171) |
+| `check_coupon(code)` | anon, authenticated until `20261203130000` is applied, then service role | `security definer`. Balance, scope and expiry for an active code; nothing for unknown, unpaid, spent, cancelled or expired ones |
 | `quad_taken(from, to)` | anon, authenticated | `security definer`. Quads taken per type and hour (counts only); range capped at 60 days |
 | `create_quad_rental(type, date, start, hours, units, riders, name, email, phone, note)` | anon, authenticated | `security definer`. Files a `laukia` request; price, opening hours, max hours and rider limit come from the fleet/settings rows; refuses at 100 pending per hour |
 | `create_mixed_quad_rental(allocations, date, start, hours, riders, name, email, phone, note)` | anon, authenticated | `security definer`. Reserves up to 20 quads across distinct active types in one slot. The database checks total seats and live hourly stock, prices each type and inserts all rows in one transaction |
@@ -218,6 +219,9 @@ There is no new payment-method column, migration or cash-specific notification. 
 
 | File | Date | What it does |
 |------|------|--------------|
+| `20261203140000_coupon_check_misses_created_idx.sql` | APPLIED 2026-12-03 (Supabase MCP) | ADR-0171. Index on `private.coupon_check_misses (created_at)` for the purge. |
+| `20261203130000_coupon_check_closed_to_anon.sql` | AFTER the app deploy of ADR-0171 | `check_coupon` becomes service-role only. |
+| `20261203120000_coupon_check_limit.sql` | APPLIED 2026-12-03 (Supabase MCP, project ref checked) | ADR-0171. `private.coupon_check_misses` and `check_coupon_limited` (service role). |
 | `20261116183439_registration_locks_best_match.sql` | 2026-11-16 | ADR-0108, PR review follow-up, applied to the live project. `register_rider_public` takes all its advisory locks in one sorted order (no deadlock when two calls swap phone and phone2), also locks the e-mail's `rider:` key (lines up with `find_or_create_rider` for e-mail-only orders), and holds a shared lock over the park-wide hourly cap. Each contact is matched on its own and a fully registered match wins, so a registered customer behind phone2 still gets `already_registered` with no id. Column comments renamed to "ADR-0107" (the ADR is now ADR-0108). **Types hand-edit:** `register_rider_public` returns `rider_id: string \| null` (the generator says `string`); reapply after regenerating. Verified as `anon` in a rolled-back transaction. |
 | `20261116182834_registration_needs_review.sql` | 2026-11-16 | ADR-0108, second review follow-up, applied to the live project. `on delete restrict` let an anonymous caller block staff from deleting any customer by registering with that customer's phone, so the quarantine moved to a new `riders.needs_review` flag (backfilled from `duplicate_of`); `find_rider` and `my_riders()` filter on it, and `duplicate_of` is back to `on delete set null`. The per-contact throttle counts the second phone too. Verified as `anon` in a rolled-back transaction: deleting the original works and the duplicate stays quarantined. |
 | `20261116182546_registration_duplicate_phone2.sql` | 2026-11-16 | ADR-0108 follow-up from review, applied to the live project. `register_rider_public` also checks `phone2` against existing customers (with its own advisory lock), so a known number entered only as the second phone still makes a `duplicate_of` row. `riders.duplicate_of` was made `on delete restrict` (replaced by `needs_review` in `20261116182834`). Verified as `anon` in a rolled-back transaction. |

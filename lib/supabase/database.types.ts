@@ -3203,6 +3203,15 @@ export type Database = {
           service: Database["public"]["Enums"]["coupon_service"]
         }[]
       }
+      check_coupon_limited: {
+        Args: { p_code: string; p_ip_hash: string }
+        Returns: {
+          balance: number
+          expires_at: string
+          product_name: string
+          service: Database["public"]["Enums"]["coupon_service"]
+        }[]
+      }
       check_discount_code: {
         Args: { p_code: string }
         Returns: {
