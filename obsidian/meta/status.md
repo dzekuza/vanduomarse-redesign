@@ -1,3 +1,10 @@
+**Current focus (2026-12-03): pet fee on cabin bookings (ADR-0172).**
+
+- **In progress:** branch `feat/cabin-pet-fee` off `origin/main`, committed, not pushed. Migration `20261203140000_stay_pet_fee.sql` applied live (the deployed app keeps working; the checkbox appears after deploy).
+- **Next:** push, PR, merge, deploy.
+- **Blockers:** none. Not checked in the browser: the cabin form behind the phone gate, the admin fee field, 768 / 1024 px.
+- **Also open:** the coupon check limit on `feat/coupon-check-limit` (PR #206); after its merge and deploy, apply `20261203130000`.
+
 **Turnstile on login-code forms (2026-12-03, ADR-0170): branch `feat/turnstile-login`, PR open.** Off until `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set. Lint, `tsc`, tests, build pass; checked with Cloudflare test keys. Widget "Vanduo Marse" created (Managed; vanduomarse.lt, www); `NEXT_PUBLIC_TURNSTILE_SITE_KEY` set in Vercel Production. Next: owner rotates the secret (it was printed in an automation log) and adds `TURNSTILE_SECRET_KEY` to Production, then merge, one real login. Preview deployments get neither key. Open: direct Supabase Auth calls are not covered (needs captcha in the staff app first). `refactor/embeds-shared-booking` (embeds, commit `1cc658c`, not pushed) still waits for its WordPress check and PR.
 
 **Tap to Pay on iPhone (2026-12-02, ADR-0167): branch `feat/tap-to-pay`, nothing committed or pushed.** Server (`lib/tap-to-pay.ts`, webhook `payment_intent.succeeded`, two `mobile-action` actions) and the app button for staff-entered bookings and rentals are built; tests, lint, `tsc` and an iOS bundle pass. Blocked on the owner: Apple entitlement `com.apple.developer.proximity-reader.payment.acceptance`, a Stripe Terminal Location (`STRIPE_TERMINAL_LOCATION_ID`), `payment_intent.succeeded` added to the webhook events. Not tested: no dev build / simulated reader run, no real tap; ticket modal not wired.

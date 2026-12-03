@@ -82,6 +82,7 @@ export type Database = {
           paid_at: string | null
           payment_id: string | null
           payment_method: string | null
+          pet_fee: number
           program_id: string | null
           reference: string
           rider_id: string | null
@@ -114,6 +115,7 @@ export type Database = {
           paid_at?: string | null
           payment_id?: string | null
           payment_method?: string | null
+          pet_fee?: number
           program_id?: string | null
           reference: string
           rider_id?: string | null
@@ -146,6 +148,7 @@ export type Database = {
           paid_at?: string | null
           payment_id?: string | null
           payment_method?: string | null
+          pet_fee?: number
           program_id?: string | null
           reference?: string
           rider_id?: string | null
@@ -2992,6 +2995,7 @@ export type Database = {
           label: string
           max_guests: number
           note: string
+          pet_fee: number
           price_per_night: number
           price_per_night_2: number
           price_per_night_3: number
@@ -3007,6 +3011,7 @@ export type Database = {
           label: string
           max_guests: number
           note?: string
+          pet_fee?: number
           price_per_night: number
           price_per_night_2: number
           price_per_night_3: number
@@ -3022,6 +3027,7 @@ export type Database = {
           label?: string
           max_guests?: number
           note?: string
+          pet_fee?: number
           price_per_night?: number
           price_per_night_2?: number
           price_per_night_3?: number
@@ -3581,6 +3587,7 @@ export type Database = {
           p_name: string
           p_nights: number
           p_note?: string
+          p_pet?: boolean
           p_phone?: string
           p_stay_type_id: string
         }
@@ -3602,6 +3609,7 @@ export type Database = {
           p_name: string
           p_nights: number
           p_note?: string
+          p_pet?: boolean
           p_phone?: string
           p_stay_type_id: string
           p_units: number

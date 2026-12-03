@@ -13,11 +13,12 @@ interface CabinConfirmationProps {
   /** Name of the booked stay type. */
   label: string;
   total: number;
+  pet: boolean;
   coupon?: { code: string; discount: number };
   onReset: () => void;
 }
 
-export function CabinConfirmation({ reference, checkIn, nights, guests, label, total, coupon, onReset }: CabinConfirmationProps) {
+export function CabinConfirmation({ reference, checkIn, nights, guests, label, total, pet, coupon, onReset }: CabinConfirmationProps) {
   const checkOut = new Date(checkIn);
   checkOut.setDate(checkOut.getDate() + nights);
 
@@ -31,6 +32,7 @@ export function CabinConfirmation({ reference, checkIn, nights, guests, label, t
         { label: "Išvykimas", value: longDateLabel(checkOut) },
         { label: "Tipas", value: label },
         { label: "Svečiai", value: `${guests} žm.` },
+        ...(pet ? [{ label: "Augintinis", value: "Taip" }] : []),
       ]}
       total={total}
       coupon={coupon}

@@ -40,6 +40,7 @@ export function StayTypeDialog({ kind, stayType, onOpenChange }: StayTypeDialogP
       price: stayType ? String(stayType.pricePerNight) : "",
       price2: stayType ? String(stayType.pricePerNight2) : "",
       price3: stayType ? String(stayType.pricePerNight3) : "",
+      petFee: String(stayType?.petFee ?? 0),
       seasons: stayType?.seasons.map(seasonToValues) ?? [],
       bookableUntil: stayType?.bookableUntil ?? "",
       active: stayType?.active ?? true,
@@ -59,6 +60,7 @@ export function StayTypeDialog({ kind, stayType, onOpenChange }: StayTypeDialogP
       pricePerNight: toNumber(v.price),
       pricePerNight2: toNumber(v.price2),
       pricePerNight3: toNumber(v.price3),
+      petFee: toNumber(v.petFee),
       seasons: v.seasons.map(valuesToSeason),
       units: v.units === "" ? null : Number(v.units),
       bookableUntil: v.bookableUntil || null,
@@ -116,6 +118,12 @@ export function StayTypeDialog({ kind, stayType, onOpenChange }: StayTypeDialogP
             </p>
           </fieldset>
           <StaySeasonsFields control={control} register={register} setValue={setValue} getValues={getValues} errors={err} />
+          <div className="space-y-1.5">
+            <Label htmlFor="st-pet">Augintinio mokestis €</Label>
+            <Input id="st-pet" inputMode="decimal" aria-describedby="st-pet-hint" aria-invalid={!!err.petFee} {...register("petFee")} />
+            {err.petFee ? <p className="text-xs text-destructive">{err.petFee.message}</p> : null}
+            <p id="st-pet-hint" className="text-xs text-muted-foreground">Pridedamas vieną kartą už rezervaciją. 0 - svetainėje augintinio pasirinkti negalima.</p>
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor="st-until">Rezervuoti galima iki</Label>
             <Controller

@@ -1,3 +1,10 @@
+## 2026-12-03: Pet fee on cabin bookings
+
+- **Asked:** a pet checkbox on the cabin booking form, adding 20 €.
+- **Changed:** `PetOption`, cabin form, stay panel, `lib/cabin.ts` / `lib/reservation.ts`, admin stay type dialog, migration `20261203140000` (applied live), ADR-0172.
+- **Status:** branch `feat/cabin-pet-fee` off `origin/main`, committed, not pushed. `tsc`, lint, 398 tests pass; /nakvyne checked at 375 px. Not seen in the browser: the phone-gated cabin form (/embed/miegas, home drawer) and the admin dialog.
+- **Next:** push, PR, merge, deploy.
+
 ## 2026-12-03: Turnstile on login-code forms
 
 - **Asked:** which bot protection; then add Turnstile.

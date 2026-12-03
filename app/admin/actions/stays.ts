@@ -28,6 +28,7 @@ const stayTypeInput = z.object({
   pricePerNight2: z.number().min(0).max(10000),
   pricePerNight3: z.number().min(0).max(10000),
   seasons: z.array(seasonInput).max(24),
+  petFee: z.number().min(0).max(10000),
   /** null = not limited (camper pitches). */
   units: z.number().int().min(1).max(500).nullable(),
   /** Exclusive "bookable until" date for the website; null = no limit. */
@@ -63,6 +64,7 @@ export async function saveStayType(type: StayType): Promise<ActionResult> {
       price_per_night_2: t.pricePerNight2,
       price_per_night_3: t.pricePerNight3,
       units: t.units,
+      pet_fee: t.petFee,
       active: t.active,
       sort_order: t.sortOrder,
       bookable_until: t.bookableUntil,

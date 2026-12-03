@@ -10,6 +10,14 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0172 — Pet fee on stay bookings
+
+- **Decision (owner, 2026-12-03):** a visitor coming with a pet ticks "Atvyksiu su augintiniu" and 20 € is added to the order.
+- **How:** `stay_types.pet_fee` (0 = not offered; set to 20 on cabin types, 0 on camper pitches), `bookings.pet_fee` records the charge, both stay RPCs take `p_pet`. The database prices it; `stayPetFee()` in `lib/cabin.ts` mirrors it. The booking note gets "Su augintiniu +20 €" so staff see it.
+- **Rules:** flat per booking (not per night, cabin or pet). Added before discount codes and coupons, so they apply to it too. Staff phone bookings and calculator inquiries do not add it.
+
+---
+
 ## ADR-0170 — Cloudflare Turnstile on the login-code forms
 
 - **Decision (owner, 2026-12-03):** `LoginForm` (`/paskyra`, checkout, every booking gate) asks Cloudflare Turnstile before a code is sent. `sendLoginCode` and `requestPhoneCode` verify the one-time token on the server (`lib/turnstile.ts`). The site stays on Vercel with its DNS unchanged; no Cloudflare proxy.
