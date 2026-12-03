@@ -1,6 +1,6 @@
 ---
 tags: [backend, stable]
-updated: 2026-11-07
+updated: 2026-12-03
 ---
 
 # API Architecture
@@ -44,8 +44,8 @@ type ApiResponse<T> = { data: T } | { error: { message: string; code?: string } 
 
 | `submitReview` / `optOutOfReviews` | `app/actions/reviews.ts` | Public, no login: the unguessable 64-hex token from the SMS / e-mail is the credential. Anon RPCs `submit_review` (once, `ok` / `already` / `unknown`) and `opt_out_review`; the page reads `review_by_token` (ADR-0165) | `reviewSchema` (`lib/review-schema.ts`: rating 1–5, comment ≤ 1000), `reviewTokenSchema` |
 | `setReviewVisibility` | `app/admin/review-actions.ts` | Staff (`klientai`): "Rodyti svetainėje" on a review through RPC `set_review_visibility`; refused unless the review is 4-5 stars with a comment (ADR-0166). Public pages read `getPublicReviews` (`lib/data/public-reviews.ts`) | uuid, boolean |
-| `createCouponOrder` | `app/actions/coupons.ts` | Public checkout: stores an order awaiting payment via the anon-callable RPC `create_coupon_order` (amount comes from the product row); honeypot field; no phone verification (ADR-0073), phone optional; optional `recipientEmail`; emails the buyer and staff after the insert (`notifyCouponOrdered`, ADR-0074) | `couponOrderSchema` (`lib/coupon-schema.ts`, shared with the form) |
-| `checkCoupon` | `app/actions/coupons.ts` | Public booking flows: RPC `check_coupon` returns balance/scope only; wrong service gets its own message | code normalised to 12 chars |
+| `createCouponOrder` | `app/actions/coupons.ts` | Public checkout: stores an order awaiting payment via the service-role RPC `create_coupon_order` (amount comes from the product row); honeypot field; no phone verification (ADR-0073), phone optional; optional `recipientEmail`; emails the buyer and staff after the insert (`notifyCouponOrdered`, ADR-0074) | `couponOrderSchema` (`lib/coupon-schema.ts`, shared with the form) |
+| `checkCoupon` | `app/actions/coupons.ts` | Public booking flows: service-role RPC `check_coupon_limited` (hashed IP; 10 misses in 10 minutes then refused, ADR-0171) returns balance/scope only; wrong service gets its own message | code normalised to 12 chars |
 | `saveCouponProduct` / `deleteCouponProduct` | `app/admin/actions/` (by domain) | Coupon catalogue; also revalidates `/kuponai`; delete refuses sold products (`23503`) | Zod (euro coupon ⇔ service `visi`) |
 | `activateCoupon` | `app/admin/actions/` (by domain) | Staff confirm payment: RPC `activate_coupon` issues the code + 12-month expiry, then `sendCouponEmail`; returns `{ code, expiresAt, emailSent }` | Zod |
 | `resendCouponEmail` / `redeemCoupon` / `cancelCoupon` | `app/admin/actions/` (by domain) | Re-send code; insert a `coupon_redemptions` row (trigger spends the balance, hints `coupon_balance` / `coupon_inactive` / `coupon_expired`); cancel an order or coupon | Zod |
@@ -90,7 +90,7 @@ Every action in `app/admin/actions/` (by domain): `staffClient(need)` (`lib/admi
 (`{ data } | { error: { message, code } }`); Postgres errors map to Lithuanian
 messages (`23P01` conflict by trigger hint, `23503` in use, `23514` invalid).
 
-Public coupon actions run as **anon** and never use the service role: the database exposes only two `security definer` RPCs to anon (`create_coupon_order`, `check_coupon`) and no table access (ADR-0010). Codes carry 60 bits and `create_coupon_order` refuses a 101st pending order within an hour, but there is no per-IP rate limit on `check_coupon`.
+Public coupon actions use narrow `security definer` RPCs and have no table access (ADR-0010). `create_coupon_order` and `check_coupon_limited` run with the service role so a caller cannot choose the per-IP key (ADR-0171). Codes carry 60 bits and `create_coupon_order` refuses a 101st pending order within an hour. The booking RPCs still accept `p_coupon` from anon without a per-IP limit.
 
 Planned (public): create booking / ticket / inquiry once the forms collect
 contact details. Those need a server action with rate limiting that writes with

@@ -1,11 +1,18 @@
+---
+tags: [meta, status]
+updated: 2026-12-03
+---
+
 **Current focus (2026-12-03): pet fee on cabin bookings (ADR-0172).**
 
-- **In progress:** branch `feat/cabin-pet-fee` off `origin/main`, PR open. Migration `20261203140000_stay_pet_fee.sql` applied live (the deployed app keeps working; the checkbox appears after deploy).
+- **In progress:** branch `feat/cabin-pet-fee` off `origin/main`, PR open. Migrations `20261203150000` (renamed from `140000`, taken by a coupon file) and `20261203160000` applied live (the deployed app keeps working; the checkbox appears after deploy).
 - **Next:** merge, deploy.
 - **Blockers:** none. Not checked in the browser: the cabin form behind the phone gate, the admin fee field, 768 / 1024 px.
-- **Also open:** the coupon check limit on `feat/coupon-check-limit` (PR #206); after its merge and deploy, apply `20261203130000`.
+- **Also open:** the coupon check limit (PR #206) is merged; the live migration history lists `coupon_check_closed_to_anon`.
 
-**Turnstile on login-code forms (2026-12-03, ADR-0170): branch `feat/turnstile-login`, PR open.** Off until `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set. Lint, `tsc`, tests, build pass; checked with Cloudflare test keys. Widget "Vanduo Marse" created (Managed; vanduomarse.lt, www); `NEXT_PUBLIC_TURNSTILE_SITE_KEY` set in Vercel Production. Next: owner rotates the secret (it was printed in an automation log) and adds `TURNSTILE_SECRET_KEY` to Production, then merge, one real login. Preview deployments get neither key. Open: direct Supabase Auth calls are not covered (needs captcha in the staff app first). `refactor/embeds-shared-booking` (embeds, commit `1cc658c`, not pushed) still waits for its WordPress check and PR.
+**Coupon check limit (2026-12-03, ADR-0171): MERGED (PR #206, d681eed).** `20261203120000` applied live (adds only). Next: deploy, THEN apply `20261203130000_coupon_check_closed_to_anon.sql` (until then `check_coupon` is still open to anon). Booking RPCs can still test codes with the public key.
+
+**Turnstile on login-code forms (2026-12-03, ADR-0170): MERGED (PR #205, 97edec8) and deployed to production.** Keys are in Vercel; the widget renders on www.vanduomarse.lt/paskyra. The owner confirmed a real login works on the live site. Open: one 503 coming-soon page seen right after the deploy (cause unconfirmed; check `SITE_GATE` in Vercel, it decides when the database read fails); direct Supabase Auth calls are not covered. `refactor/embeds-shared-booking` (embeds, commit `1cc658c`, not pushed) still waits for its WordPress check and PR.
 
 **Tap to Pay on iPhone (2026-12-02, ADR-0167): branch `feat/tap-to-pay`, nothing committed or pushed.** Server (`lib/tap-to-pay.ts`, webhook `payment_intent.succeeded`, two `mobile-action` actions) and the app button for staff-entered bookings and rentals are built; tests, lint, `tsc` and an iOS bundle pass. Blocked on the owner: Apple entitlement `com.apple.developer.proximity-reader.payment.acceptance`, a Stripe Terminal Location (`STRIPE_TERMINAL_LOCATION_ID`), `payment_intent.succeeded` added to the webhook events. Not tested: no dev build / simulated reader run, no real tap; ticket modal not wired.
 
@@ -55,10 +62,6 @@
 
 **WAKE Black Friday e-mail (2026-11-27): Omnisend draft 4 is image-based (survives Gmail dark mode), images in `public/email/wake-black-friday-2026/`, merged to main. Tests sent; countdown on dark background in Gmail dark mode unconfirmed. Next: owner reviews the test and schedules the campaign.**
 
----
-
-tags: [meta, status]
-updated: 2026-11-29
 ---
 
 **Link-only sauna sessions (2026-11-29, ADR-0152): MERGED to main (PR #178, 635f07b).**

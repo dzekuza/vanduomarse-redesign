@@ -50,6 +50,7 @@ export async function saveStayType(type: StayType): Promise<ActionResult> {
   const t = parsed.data;
   // Cabins are always counted; only camper pitches may be unlimited.
   if (t.kind === "namelis" && t.units === null) return fail("Namelių skaičius privalomas.", "invalid");
+  if (t.kind !== "namelis" && t.petFee > 0) return fail("Augintinio mokestis galimas tik nameliams.", "invalid");
   const problem = seasonsProblem(t.seasons);
   if (problem) return fail(problem, "invalid");
   // One database call: the type and its seasons are saved together or not at all.
