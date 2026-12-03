@@ -1,3 +1,9 @@
+## 2026-12-03: Pet fee merged and deployed
+
+- **Changed:** PR #207 squash-merged (f34c215); Vercel production deploy succeeded.
+- **Status:** live on /nakvyne (100 € → 120 € with a pet). No real booking or payment made.
+- **Next:** one real cabin booking with a pet; check the admin fee field.
+
 ## 2026-12-03: Pet fee PR review fixes
 
 - **Changed:** merged `main` into `feat/cabin-pet-fee`; pet migration renamed to `20261203150000`; new `20261203160000` (applied live): fee only on cabins, pet note first. Admin field cabins only with a linked error; `lib/reservation.test.ts`; vault rows.
