@@ -1,8 +1,8 @@
 ## 2026-12-03: Pet fee PR review fixes
 
 - **Changed:** merged `main` into `feat/cabin-pet-fee`; pet migration renamed to `20261203150000`; new `20261203160000` (applied live): fee only on cabins, pet note first. Admin field cabins only with a linked error; `lib/reservation.test.ts`; vault rows.
-- **Status:** PR #207 updated.
-- **Next:** merge, deploy.
+- **Status:** PR #207 pushed (a73d04a), six review threads resolved; 400 tests, lint, `tsc` pass. Admin fee field not checked in the browser.
+- **Next:** CI, merge, deploy.
 
 ## 2026-12-03: Pet fee on cabin bookings
 
