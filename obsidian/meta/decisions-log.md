@@ -1,6 +1,6 @@
 ---
 tags: [meta, decision]
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # Decisions Log (ADRs)
@@ -12,7 +12,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ## ADR-0171 — Gift coupon checks are limited per visitor
 
-- **Decision (owner, 2026-12-03):** `checkCoupon` calls `check_coupon_limited` (service role, hashed IP). Ten misses in 10 minutes refuse every further check from that visitor until the oldest ages out; correct codes are not counted. Misses are kept in `private.coupon_check_misses` and pruned after a day.
+- **Decision (owner, 2026-12-03):** `checkCoupon` calls `check_coupon_limited` (service role, hashed IP). Ten misses in 10 minutes refuse every further check from that visitor until the oldest ages out; correct codes are not counted. Misses are kept in `private.coupon_check_misses` and rows older than a day are pruned lazily, when a later miss comes in (no scheduled job).
 - **Two migrations:** `20261203120000_coupon_check_limit.sql` only adds (applied live 2026-12-03). `20261203130000_coupon_check_closed_to_anon.sql` takes `check_coupon` away from anon and authenticated; apply it only after the code is deployed.
 - **Still open:** the booking RPCs (`create_sauna_booking`, `create_stay_booking`, …) are callable with the public key and answer `coupon_invalid` before the phone check refuses the insert, so they can still test codes without a limit. Codes carry 60 bits, so guessing is not practical; closing it means moving those calls behind the server or reordering the checks.
 
