@@ -3,7 +3,14 @@ tags: [meta, status]
 updated: 2026-12-03
 ---
 
-**Coupon check limit (2026-12-03, ADR-0171): branch `feat/coupon-check-limit`, PR open.** `20261203120000` applied live (adds only). Next: commit, PR, merge, deploy, THEN apply `20261203130000_coupon_check_closed_to_anon.sql` (until then `check_coupon` is still open to anon). Booking RPCs can still test codes with the public key.
+**Current focus (2026-12-03): pet fee on cabin bookings (ADR-0172).**
+
+- **In progress:** PR #207 (`feat/cabin-pet-fee`), `main` merged in and the six review findings fixed (a73d04a), threads resolved. 400 tests, lint, `tsc` pass. Migrations `20261203150000` (renamed from `140000`, taken by a coupon file) and `20261203160000` applied live (the deployed app keeps working; the checkbox appears after deploy).
+- **Next:** CI on the new push, then merge and deploy.
+- **Blockers:** none. Not checked in the browser: the cabin form behind the phone gate, the admin fee field, 768 / 1024 px.
+- **Also open:** the coupon check limit (PR #206) is merged; the live migration history lists `coupon_check_closed_to_anon`.
+
+**Coupon check limit (2026-12-03, ADR-0171): MERGED (PR #206, d681eed).** `20261203120000` applied live (adds only). Next: deploy, THEN apply `20261203130000_coupon_check_closed_to_anon.sql` (until then `check_coupon` is still open to anon). Booking RPCs can still test codes with the public key.
 
 **Turnstile on login-code forms (2026-12-03, ADR-0170): MERGED (PR #205, 97edec8) and deployed to production.** Keys are in Vercel; the widget renders on www.vanduomarse.lt/paskyra. The owner confirmed a real login works on the live site. Open: one 503 coming-soon page seen right after the deploy (cause unconfirmed; check `SITE_GATE` in Vercel, it decides when the database read fails); direct Supabase Auth calls are not covered. `refactor/embeds-shared-booking` (embeds, commit `1cc658c`, not pushed) still waits for its WordPress check and PR.
 

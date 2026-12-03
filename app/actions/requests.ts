@@ -61,6 +61,7 @@ const BY_HINT: Record<string, string> = {
   stay_guests: "Per daug svečių pasirinktam nakvynės tipui.",
   stay_units: "Netinkamas namelių arba kemperių vietų skaičius.",
   stay_nights: "Netinkamas naktų skaičius.",
+  stay_pet: "Su augintiniu šio nakvynės tipo rezervuoti negalima. Atnaujinkite puslapį.",
   stay_past: "Pasirinkta data jau praėjo arba yra per toli.",
   stay_full: "Šioms naktims nepakanka laisvų vietų. Pakeiskite pasirinkimą arba datą.",
   stay_closed: "Šias naktis rezervuoti internetu dar negalima. Pasirinkite ankstesnes datas arba skambinkite.",
@@ -193,6 +194,7 @@ export async function createStayBooking(input: StayBookingInput): Promise<Action
     p_phone: phone ?? undefined,
     p_coupon: v.coupon || undefined,
     p_discount_code: v.discountCode || undefined,
+    p_pet: v.pet || undefined,
   };
   const { data, error } = units === 1 && v.guests !== undefined
     ? await supabase.rpc("create_stay_booking", { ...args, p_guests: v.guests })
@@ -200,7 +202,7 @@ export async function createStayBooking(input: StayBookingInput): Promise<Action
   if (error) return dbFail(error, BY_HINT.stay_full);
   const quantity = units > 1 ? `${v.stayTypeId === "kemperis" ? "Kemperiu vietos" : "Nameliai"}: ${units}` : undefined;
   const confirmed = await cashConfirmed(v, supabase, data[0].reference);
-  if (!v.awaitingPayment) notify("nakvyne", phone, notifyEmail, data[0].reference, describeRequest(["Nakvyne", v.date, `${v.nights} n.`, quantity]), "request", confirmed);
+  if (!v.awaitingPayment) notify("nakvyne", phone, notifyEmail, data[0].reference, describeRequest(["Nakvyne", v.date, `${v.nights} n.`, quantity, v.pet ? "su augintiniu" : undefined]), "request", confirmed);
   return { data: { reference: data[0].reference, total: data[0].total, discount: data[0].discount } };
 }
 

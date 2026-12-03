@@ -1,3 +1,16 @@
+## 2026-12-03: Pet fee PR review fixes
+
+- **Changed:** merged `main` into `feat/cabin-pet-fee`; pet migration renamed to `20261203150000`; new `20261203160000` (applied live): fee only on cabins, pet note first. Admin field cabins only with a linked error; `lib/reservation.test.ts`; vault rows.
+- **Status:** PR #207 pushed (a73d04a), six review threads resolved; 400 tests, lint, `tsc` pass. Admin fee field not checked in the browser.
+- **Next:** CI, merge, deploy.
+
+## 2026-12-03: Pet fee on cabin bookings
+
+- **Asked:** a pet checkbox on the cabin booking form, adding 20 €.
+- **Changed:** `PetOption`, cabin form, stay panel, `lib/cabin.ts` / `lib/reservation.ts`, admin stay type dialog, migration `20261203140000` (applied live), ADR-0172.
+- **Status:** branch `feat/cabin-pet-fee` off `origin/main`, PR open. `tsc`, lint, 398 tests pass; /nakvyne checked at 375 px. Not seen in the browser: the phone-gated cabin form (/embed/miegas, home drawer) and the admin dialog.
+- **Next:** merge, deploy.
+
 ## 2026-12-03: Coupon check limit
 
 - **Asked:** close the coupon-check gap.

@@ -4,7 +4,7 @@
  * rules as its own booking page (`lib/sauna.ts`, `lib/quads.ts`, `lib/cabin.ts`);
  * the database re-prices and re-checks every request on submit.
  */
-import { MAX_STAY_NIGHTS, MAX_STAY_UNITS, findStayType, freeStayUnits, stayPrice, stayTypesOf, type StayType } from "@/lib/cabin";
+import { MAX_STAY_NIGHTS, MAX_STAY_UNITS, findStayType, freeStayUnits, stayPetFee, stayPrice, stayTypesOf, type StayType } from "@/lib/cabin";
 import type { CabinPageData, QuadPageData, SaunaPageData } from "@/lib/data/public-types";
 import { quadTourStarts } from "@/components/quads/quad-tour-plan";
 import { MAX_QUAD_RENTAL_UNITS, fleetRentalPrice, hourLabel, longestForFleet, type QuadRentalItem } from "@/lib/quads";
@@ -86,6 +86,8 @@ export interface StayPick {
   typeId: string;
   nights: number;
   units: number;
+  /** Coming with a pet (only types with a pet fee). */
+  pet?: boolean;
 }
 export interface Picks {
   pirtis?: SaunaPick;
@@ -461,7 +463,9 @@ export function planStay(pick: StayPick, data: CabinPageData, day: string): Stay
   const free = (t: StayType) => freeStayUnits(data.availability, checkIn, nights, t);
   const validNights = Number.isInteger(nights) && nights >= 1 && nights <= MAX_STAY_NIGHTS;
   const ok = !!type && validNights && Number.isInteger(units) && units >= 1 && units <= Math.min(MAX_STAY_UNITS, free(type));
-  return { ...pick, kind: "nakvyne", type, free, ok, price: ok && type ? stayPrice(type, nights, units, day) : 0 };
+  // A type without a pet fee drops the pet, so switching types never files a request the database would refuse.
+  const pet = !!pick.pet && !!type && type.petFee > 0;
+  return { ...pick, pet, kind: "nakvyne", type, free, ok, price: ok && type ? stayPrice(type, nights, units, day) + stayPetFee(type, pet) : 0 };
 }
 
 /**
@@ -535,7 +539,7 @@ export function describePlans(plans: Plans, when: When): PlanLine[] {
   }
   if (nakvyne) {
     const departure = longDateLabel(nextDays(when.day, nakvyne.nights + 1)[nakvyne.nights]);
-    lines.push({ id: "nakvyne", title: "Nakvynė", detail: `${nakvyne.units} × ${nakvyne.type?.label ?? "Nakvynė"}, ${nakvyne.nights} n.`, schedule: `Atvykimas ${dayLabel}, išvykimas ${departure}`, price: nakvyne.price });
+    lines.push({ id: "nakvyne", title: "Nakvynė", detail: `${nakvyne.units} × ${nakvyne.type?.label ?? "Nakvynė"}, ${nakvyne.nights} n.${nakvyne.pet ? ", su augintiniu" : ""}`, schedule: `Atvykimas ${dayLabel}, išvykimas ${departure}`, price: nakvyne.price });
   }
   return lines;
 }

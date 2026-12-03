@@ -35,6 +35,8 @@ export interface StayType {
   pricePerNight3: number;
   /** Date ranges with their own prices; nights outside every range use the three prices above. Sorted by start. */
   seasons: StaySeason[];
+  /** Flat fee per booking for bringing a pet; 0 = not offered online. */
+  petFee: number;
   /** How many exist; null = not limited (camper pitches). */
   units: number | null;
   /**
@@ -140,6 +142,9 @@ export function stayPrice(type: StayPriced, nights: number, units = 1, checkIn?:
   const total = nextDays(first, nights).reduce((sum, night) => sum + stayNightRate(seasonOn(type, dateKey(night)) ?? type, nights), 0);
   return total * units;
 }
+
+/** What bringing a pet adds to a booking of this type: the flat fee once, whatever the nights or units. */
+export const stayPetFee = (type: Pick<StayType, "petFee">, pet: boolean | undefined): number => (pet ? type.petFee : 0);
 
 /** Every nightly price a type can charge: the base tiers and each season's. */
 const allRates = (type: StayPriced): number[] => [

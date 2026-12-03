@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { freeStayUnits, lowestStayPrice, seasonOn, seasonsProblem, stayBookable, stayBookingDays, stayNightRate, stayPrice, stayRateLabel, stayTiersLabel, type StayType } from "@/lib/cabin";
 
-const tiered: StayType = { id: "namelis-2", kind: "namelis", label: "Namelis", note: "", maxGuests: 2, pricePerNight: 100, pricePerNight2: 80, pricePerNight3: 60, seasons: [], units: 2, bookableUntil: null, active: true, sortOrder: 0 };
+const tiered: StayType = { id: "namelis-2", kind: "namelis", label: "Namelis", note: "", maxGuests: 2, pricePerNight: 100, pricePerNight2: 80, pricePerNight3: 60, seasons: [], petFee: 0, units: 2, bookableUntil: null, active: true, sortOrder: 0 };
 
 describe("stay night tiers", () => {
   it("applies the rate of the whole stay's length to every night", () => {
