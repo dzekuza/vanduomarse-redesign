@@ -25,7 +25,8 @@ export function MastersCard() {
       const result = await deleteSaunaMaster(id);
       if ("error" in result) return;
       toast.success("Pirtininkas ištrintas");
-      setDeleting(null);
+      // Another record's dialog may have been opened meanwhile.
+      setDeleting((current) => (current?.id === id ? null : current));
     } catch {
       toast.error("Nepavyko ištrinti. Bandykite dar kartą.");
     } finally {

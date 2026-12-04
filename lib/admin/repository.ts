@@ -232,7 +232,7 @@ async function readEventPresets(supabase: ServerSupabase) {
 
 /** All dashboard data, read as the signed-in staff user. Throws if any query fails. */
 export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): Promise<AdminData> {
-  const [bookings, blocks, inquiries, events, prices, saunas, upsells, programs, coupons, couponProducts, stayTypes, quadTypes, quadSettings, quadRentals, tourTickets, eventTickets, roles, staff, payments, discountCodes, ridePlans, riders, riderCards, riderSessions, purchases, riderComments, riderDocuments, riderWaivers, quadTourRoutes, quadTourAccessories, saunaMasters, planPassesWaiting, planPassesDone] = await Promise.all([
+  const [bookings, blocks, inquiries, events, prices, saunas, upsells, programs, coupons, couponProducts, stayTypes, quadTypes, quadSettings, quadRentals, tourTickets, eventTickets, roles, staff, payments, discountCodes, ridePlans, riders, riderCards, riderSessions, purchases, riderComments, riderDocuments, riderWaivers, quadTourRoutes, quadTourAccessories, saunaMasters, planPassesWaiting, planPassesDone, saunaMasterLinks] = await Promise.all([
     supabase.from("bookings").select("*, booking_extras(name, unit, quantity)").order("date").order("start_hour"),
     supabase.from("sauna_blocks").select("*").order("date").order("hour"),
     supabase.from("inquiries").select("*, inquiry_notes(text, created_at)").order("created_at", { ascending: false }),
@@ -283,6 +283,7 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
     // the 1000-row API limit cannot hide a code.
     supabase.from("plan_passes").select("*").in("status", ["apmoketa", "dalinai_apmoketa"]).order("created_at", { ascending: false }).limit(1000),
     supabase.from("plan_passes").select("*").in("status", ["priskirtas", "atsauktas"]).order("created_at", { ascending: false }).limit(300),
+    readSaunaMasterLinks(supabase, me),
   ]);
 
   for (const res of [bookings, blocks, inquiries, events, prices, saunas, upsells, programs, coupons, couponProducts, stayTypes, quadTypes, quadSettings, quadRentals, tourTickets, eventTickets, roles, staff, ridePlans, riders, riderCards, purchases, riderComments, riderDocuments, riderWaivers, quadTourRoutes, quadTourAccessories, planPassesWaiting, planPassesDone]) {
@@ -309,7 +310,7 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
     upsells: upsells.data!.map(toUpsell),
     // Optional context like payments: a database without the masters migration just has none.
     saunaMasters: (saunaMasters.data ?? []).map((r) => withPhotoUrl(toSaunaMaster(r), supabaseEnv().url)),
-    saunaMasterLinks: await readSaunaMasterLinks(supabase, me),
+    saunaMasterLinks,
     programs: programs.data!.map(toSaunaProgram),
     coupons: coupons.data!.map(toCoupon),
     couponProducts: couponProducts.data!.map(toCouponProduct),
