@@ -1,3 +1,16 @@
+## 2026-12-04: Review fixes on the pay-by-cash PR (#209)
+
+- **Changed:** the Stripe note shows only when a card payment follows; `cashTotal` renamed `onlineTotal`; two vault lines corrected.
+- **Status:** pushed to `feat/remove-pay-on-site`.
+- **Next:** merge #209, then #210; deploy; apply `20261203170000`.
+
+## 2026-12-03: Pay by cash removed from the public site
+
+- **Asked:** remove the pay-by-cash option on the storefront.
+- **Changed:** checkout dialog, receipt, account step, request and quad actions, schema; deleted `lib/cash-confirm.ts`; new migration `20261203170000` (not applied); ADR-0173.
+- **Status:** PR from `feat/remove-pay-on-site`. 400 tests, lint, `tsc` pass; dialog checked in the browser, no signed-in submit.
+- **Next:** merge, deploy, then apply the migration.
+
 ## 2026-12-03: Pet fee merged and deployed
 
 - **Changed:** PR #207 squash-merged (f34c215); Vercel production deploy succeeded.

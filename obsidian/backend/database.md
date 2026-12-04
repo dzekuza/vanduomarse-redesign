@@ -209,16 +209,15 @@ Both availability functions cap the range at 370 days. Supabase grants
 EXECUTE on new `public` functions to `anon`/`authenticated` directly, so any new
 function that isn't meant to be an RPC needs an explicit `revoke … from anon, authenticated`.
 
-## Pay-on-site selection in /rezervacija
+## No pay-on-site for visitors
 
-ADR-0035 adds a client-side payOnSite choice, not a schema change. After the existing verified-account and name checks, cash submission uses the normal submitReservation/fileRequest path. Requests are stored as ordinary unpaid requests; this path does not set awaitingPayment or create a Stripe payment or session. Server-side capacity, pricing and ownership checks still apply.
-
-There is no new payment-method column, migration or cash-specific notification. The cash choice is retained only in the current reservation UI state and its receipt copy. It is not a universal persisted marker across bookings, quad rentals and event tickets (event tickets have no note field). Existing unpaid-request records and normal notifications must not be interpreted as a reliable cash-method flag. Supplier tour previews remain local and call none of these request/payment paths, regardless of the chosen action.
+ADR-0173 removed the cash choice from the public checkout (replaces ADR-0035 and ADR-0092). The public request schemas have no `payOnSite` field, so a posted one is dropped and the request stays `laukia`. `confirm_cash_request` is no longer called; `20261203170000_confirm_cash_request_closed.sql` revokes execute from `public`, `anon` and `authenticated` (**not applied yet: apply after the deploy**). Staff-recorded cash (`payment_method` `grynais`) is unchanged.
 
 ## Migrations
 
 | File | Date | What it does |
 |------|------|--------------|
+| `20261203170000_confirm_cash_request_closed.sql` | NOT APPLIED (apply after the ADR-0173 deploy) | Revokes `confirm_cash_request` from `public`, `anon`, `authenticated`. |
 | `20261203140000_coupon_check_misses_created_idx.sql` | APPLIED 2026-12-03 (Supabase MCP) | ADR-0171. Index on `private.coupon_check_misses (created_at)` for the purge. |
 | `20261203130000_coupon_check_closed_to_anon.sql` | AFTER the app deploy of ADR-0171 | `check_coupon` becomes service-role only. |
 | `20261203120000_coupon_check_limit.sql` | APPLIED 2026-12-03 (Supabase MCP, project ref checked) | ADR-0171. `private.coupon_check_misses` and `check_coupon_limited` (service role). |

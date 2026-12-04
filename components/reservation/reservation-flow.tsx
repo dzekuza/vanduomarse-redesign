@@ -101,7 +101,6 @@ export function ReservationFlow({
   /** Where the CIONGO package's price and request render (the right panel on the CIONGO tab). */
   const [ciongoSummary, setCiongoSummary] = useState<HTMLDivElement | null>(null);
   const [step, setStep] = useState(0);
-  const [payOnSite, setPayOnSite] = useState(false);
   const selectionHeader = useRef<HTMLDivElement>(null);
   const inlinePlan = useRef<HTMLElement>(null);
   const offer = offered(data);
@@ -190,14 +189,13 @@ export function ReservationFlow({
   const discountAmount = discount
     ? Math.round(lines.reduce((sum, line) => sum + (isDiscountService(line.id) ? discountFor(discount, line.id, line.price) : 0), 0) * 100) / 100
     : 0;
-  // Points only pay an online payment, and never take the cash charge under the Stripe minimum.
-  const spend = payments && !payOnSite && usePoints ? spendPreview(points, total - discountAmount) : { points: 0, euros: 0 };
-  const cashTotal = Math.max(Math.round((total - discountAmount - spend.euros) * 100) / 100, 0);
+  // Points only pay an online payment, and never take the card charge under the Stripe minimum.
+  const spend = payments && usePoints ? spendPreview(points, total - discountAmount) : { points: 0, euros: 0 };
+  const onlineTotal = Math.max(Math.round((total - discountAmount - spend.euros) * 100) / 100, 0);
   const selectionReady = tourPick === null
     ? bookable(plans)
     : Boolean(quadTour?.ok && (chosen(plans).length === 0 || bookable(plans)));
-  // Pay on site confirms the booking at once, so it needs an account with an SMS-confirmed phone.
-  const ready = selectionReady && customer !== null && (!payOnSite || customer.phone !== null);
+  const ready = selectionReady && customer !== null;
   // Back from Stripe with the browser's Back button: the unpaid payment is cancelled and the form is usable again.
   useReleaseOnBrowserBack((released) => {
     setRedirecting(false);
@@ -293,7 +291,7 @@ export function ReservationFlow({
 
   const planDetails = { lines, total };
 
-  /** "Rezervuoti": the checkout dialog, where the visitor also picks card or cash. */
+  /** "Rezervuoti": opens the checkout dialog. */
   function next() {
     if (!selectionReady || busy) return;
     setStep(LAST);
@@ -308,13 +306,12 @@ export function ReservationFlow({
     // The server files every request for the signed-in account (its confirmed phone and email, read
     // from the session); the contact below only has to pass the same schemas as the other forms.
     // A code that covers everything leaves nothing to pay online: file the requests unpaid instead.
-    if (payOnSite || !payments || total - discountAmount <= 0) {
+    if (!payments || total - discountAmount <= 0) {
       const contact = {
         customerName,
         customerPhone: customer.phone ?? "",
         customerEmail: customer.email ?? "",
         viaAccount: true,
-        payOnSite,
       };
       const result = await submitReservation(plans, when, contact, outcome?.sent ?? {}, discount, tourPick);
       // The code stopped holding (used up, expired) part-way: drop it so "Bandyti dar kartą" files the rest without it.
@@ -340,7 +337,7 @@ export function ReservationFlow({
       }
       return;
     }
-    trackCheckout(tracking.kind, { itemName: tracking.itemName, value: cashTotal });
+    trackCheckout(tracking.kind, { itemName: tracking.itemName, value: onlineTotal });
     setRedirecting(true);
     window.location.assign(result.data.url);
   });
@@ -360,12 +357,10 @@ export function ReservationFlow({
           compact={Boolean(activity)}
           lines={lines}
           outcome={outcome}
-          payOnSite={payOnSite}
           busy={form.formState.isSubmitting}
           onRetry={submit}
           onReset={() => {
             setOutcome(null);
-            setPayOnSite(false);
             setPicks({});
             setPeople(1);
             setDraftNights(1);
@@ -539,8 +534,6 @@ export function ReservationFlow({
         checkingCode={checkingCode}
         onCheckingCode={onCheckingCode}
         payments={payments}
-        payOnSite={payOnSite}
-        onPayOnSite={setPayOnSite}
         ready={ready}
         busy={busy}
         redirecting={redirecting}
