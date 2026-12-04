@@ -10,6 +10,14 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0173 — No cash or pay-on-site choice for visitors (replaces ADR-0035 and ADR-0092)
+
+- **Decision (owner, 2026-12-03):** remove the pay-by-cash option from the public site.
+- **How:** the checkout dialog has no "Mokėjimas" choice, the cash receipt and the add-a-phone prompt are gone, `payOnSite` is removed from the public schemas and actions, `lib/cash-confirm.ts` is deleted. A migration revokes `confirm_cash_request`, so a signed-in customer cannot self-confirm through the API.
+- **Consequences:** with Stripe on, a visitor pays by card at submit. Requests are still filed unpaid when Stripe is off, when a discount code covers the whole total (staff confirm; before, cash could confirm it at once), and by the forms that never took payment. Totals under 0,50 € can no longer be booked online with cash. Staff cash handling in `/admin` and the app is unchanged; bookings already confirmed as cash stay as they are.
+- **Order:** deploy first, then apply `20261203170000`. Applied earlier, the live site would still offer cash and say "Patvirtinta" while the booking stays pending.
+
+---
 ## ADR-0172 — Pet fee on stay bookings
 
 - **Decision (owner, 2026-12-03):** a visitor coming with a pet ticks "Atvyksiu su augintiniu" and 20 € is added to the order.
@@ -808,6 +816,8 @@ A request is claimed only when the visit's end date is before today (Vilnius) an
 
 ## ADR-0092 — Pay-on-site bookings are confirmed by an SMS-verified phone, not by staff
 
+> Superseded by ADR-0173 (2026-12-03): visitors can no longer pay on site.
+
 - **Context:** cash bookings were filed `laukia` and staff had to confirm each by hand, though the customer is already a signed-in account.
 - **Decision:** `payOnSite` bookings require an account with a confirmed phone (email-only accounts add one with `AddPhone` in the checkout dialog). Right after filing, `confirm_cash_request(reference)` (security definer, `authenticated` only) sets the caller's own pending, unpaid website request to `patvirtinta`; it refuses without a confirmed phone.
 - **Consequences:** cash bookings take the slot at once; abuse is bounded by the verified phone. Anonymous and embed forms are unchanged (still staff-confirmed). Staff can still cancel.
@@ -1299,6 +1309,8 @@ Recipients in `notification_recipients` have an optional phone and an optional e
 - **Security review (2026-11-05):** (1) `check_discount_code` is anon-callable, so short codes can be guessed. Accepted: codes are promotions meant to be shared and the check returns only kind, value and services (no balance, no personal data); staff should use long, non-obvious codes for private or high-value offers. No per-IP throttle yet. (2) Pending requests count as uses, so someone could hold uses without paying. Bounded: filing needs a verified phone or account, pending requests are capped per contact, unanswered ones are cancelled after 48 h (`expire_pending_requests` sets `atsaukta`) and unpaid checkouts are released, all of which give the use back. Count only confirmed or paid requests if abuse shows up. (3) Known gap: `complete_payment` reactivates a request whose payment expired but was then paid late, without re-checking its code, so such a late payment can push a code one use past `max_uses`. Rare (needs an expired session completing) and the customer has paid; fixing it means re-locking the code in `complete_payment` (a later migration).
 
 ## ADR-0035 — Pay on site uses the existing unpaid reservation path
+
+> Superseded by ADR-0173 (2026-12-03): visitors can no longer pay on site.
 
 - **Status:** Accepted for the requested reservation flow.
 - **Context:** The owner requested two actions in every plan surface: primary Rezervuoti and outlined Atsiskaitysiu vietoj grynais, both followed directly by phone/email registration.

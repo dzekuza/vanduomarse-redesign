@@ -9,14 +9,13 @@ interface ReservationDoneProps {
   compact?: boolean;
   lines: PlanLine[];
   outcome: Outcome;
-  payOnSite: boolean;
   busy: boolean;
   onRetry: () => void;
   onReset: () => void;
 }
 
 /** After submit: a reference per request, or what was sent and what still needs another try. */
-export function ReservationDone({ compact, lines, outcome, payOnSite, busy, onRetry, onReset }: ReservationDoneProps) {
+export function ReservationDone({ compact, lines, outcome, busy, onRetry, onReset }: ReservationDoneProps) {
   const { sent, error } = outcome;
   const pending = lines.some((l) => !sent[l.id]);
   const pad = compact ? "px-4" : "px-6";
@@ -25,7 +24,7 @@ export function ReservationDone({ compact, lines, outcome, payOnSite, busy, onRe
   return (
     <div className="border border-line bg-foam/15 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-97 motion-safe:duration-300 motion-safe:ease-out-strong">
       <div className={`border-b border-dashed border-ink ${pad} py-4`}>
-        <p className="font-display text-figure font-bold uppercase">{pending ? "Dar ne viskas išsiųsta" : payOnSite ? "Patvirtinta. Iki pasimatymo!" : "Gavom. Susisieksim."}</p>
+        <p className="font-display text-figure font-bold uppercase">{pending ? "Dar ne viskas išsiųsta" : "Gavom. Susisieksim."}</p>
       </div>
       <ul className={`divide-y divide-line ${pad}`}>
         {lines.map((l) => (
@@ -46,9 +45,7 @@ export function ReservationDone({ compact, lines, outcome, payOnSite, busy, onRe
       <p className={`border-t border-dashed border-ink ${pad} py-4 text-sm text-copy`}>
         {pending
           ? `Kas jau išsiųsta, pas mus: pakartojus antrą kartą nesiunčiama. Reikia pagalbos? Skambink ${help.phone}.`
-          : payOnSite
-            ? "Rezervacija patvirtinta, vietos užtikrintos. Atsiskaitysi vietoje grynais."
-            : "Rezervacijos užklausą gavome. Patvirtinsime telefonu arba el. paštu; kol kas vieta dar negarantuota ir mokėti nereikia."}
+          : "Rezervacijos užklausą gavome. Patvirtinsime telefonu arba el. paštu; kol kas vieta dar negarantuota ir mokėti nereikia."}
       </p>
       <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-ink ${pad} py-3`}>
         {pending ? (

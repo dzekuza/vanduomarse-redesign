@@ -7,13 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PhoneInput } from "@/components/ui/phone-input";
-import type { Customer } from "@/lib/customer-types";
 import { phoneDigits } from "@/lib/phone-countries";
 
 /** Adds a phone to the account: number first, then the SMS code; the number counts once the code is confirmed. */
-export function AddPhone({ onAdded, startOpen = false }: { onAdded?: (customer: Customer) => void; startOpen?: boolean }) {
+export function AddPhone() {
   const router = useRouter();
-  const [open, setOpen] = useState(startOpen);
+  const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState("");
@@ -36,8 +35,7 @@ export function AddPhone({ onAdded, startOpen = false }: { onAdded?: (customer: 
     const result = await confirmPhoneChange({ phone: sentTo, code }).catch(() => null);
     setBusy(false);
     if (!result || "error" in result) return setError(result?.error.message ?? "Nepavyko patvirtinti. Bandyk dar kartą.");
-    if (onAdded) onAdded(result.data);
-    else router.refresh();
+    router.refresh();
   }
 
   if (!open) {

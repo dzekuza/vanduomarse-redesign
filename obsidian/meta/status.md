@@ -3,7 +3,13 @@ tags: [meta, status]
 updated: 2026-12-03
 ---
 
-**Current focus (2026-12-03): pet fee on cabin bookings (ADR-0172).**
+**Current focus (2026-12-03): pay by cash removed from the public site (ADR-0173).**
+
+- **Done:** committed on `feat/remove-pay-on-site`, PR open, not merged or deployed. 400 tests, lint, `tsc` pass; checkout dialog checked on /rezervacija (375 px) and /pirtis (1024 px).
+- **Next:** merge; deploy; THEN apply `20261203170000_confirm_cash_request_closed.sql`.
+- **Blockers:** none. Not checked: a signed-in checkout, the result screen, a real booking or payment.
+
+**Pet fee on cabin bookings (ADR-0172).**
 
 - **Done:** PR #207 MERGED (f34c215) and deployed to production. Migrations `20261203150000` and `20261203160000` applied live. Checked on www.vanduomarse.lt/nakvyne: ticking the pet option raised a cabin from 100 € to 120 €.
 - **Next:** one real cabin booking with a pet.
