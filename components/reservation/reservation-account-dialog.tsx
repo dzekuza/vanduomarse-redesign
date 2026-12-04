@@ -93,7 +93,7 @@ export function ReservationAccountDialog({ open, onClose, onReturnToPlan, custom
               ) : null}
               <PlanSummary lines={lines} total={total} discount={discount ? { code: discount.code, amount: discountAmount } : undefined} compact />
             </section>
-            <ReservationSubmitDetails payments={payments} />
+            <ReservationSubmitDetails payments={payments && payTotal > 0} />
             {belowMinimum ? (
               <p role="alert" className="text-xs text-rust-ink">
                 {MIN_CHARGE_MESSAGE}

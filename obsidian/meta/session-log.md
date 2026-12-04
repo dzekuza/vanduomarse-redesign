@@ -1,3 +1,9 @@
+## 2026-12-04: Review fixes on the pay-by-cash PR (#209)
+
+- **Changed:** the Stripe note shows only when a card payment follows; `cashTotal` renamed `onlineTotal`; two vault lines corrected.
+- **Status:** pushed to `feat/remove-pay-on-site`.
+- **Next:** merge #209, then #210; deploy; apply `20261203170000`.
+
 ## 2026-12-03: Pay by cash removed from the public site
 
 - **Asked:** remove the pay-by-cash option on the storefront.

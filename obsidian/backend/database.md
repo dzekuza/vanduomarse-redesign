@@ -211,7 +211,7 @@ function that isn't meant to be an RPC needs an explicit `revoke … from anon, 
 
 ## No pay-on-site for visitors
 
-ADR-0173 removed the cash choice from the public checkout (replaces ADR-0035 and ADR-0092). The public request schemas have no `payOnSite` field, so a posted one is dropped and the request stays `laukia`. `confirm_cash_request` is no longer called; `20261203170000_confirm_cash_request_closed.sql` revokes it from everyone but the service role (**not applied yet: apply after the deploy**). Staff-recorded cash (`payment_method` `grynais`) is unchanged.
+ADR-0173 removed the cash choice from the public checkout (replaces ADR-0035 and ADR-0092). The public request schemas have no `payOnSite` field, so a posted one is dropped and the request stays `laukia`. `confirm_cash_request` is no longer called; `20261203170000_confirm_cash_request_closed.sql` revokes execute from `public`, `anon` and `authenticated` (**not applied yet: apply after the deploy**). Staff-recorded cash (`payment_method` `grynais`) is unchanged.
 
 ## Migrations
 
