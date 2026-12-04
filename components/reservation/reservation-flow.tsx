@@ -189,9 +189,9 @@ export function ReservationFlow({
   const discountAmount = discount
     ? Math.round(lines.reduce((sum, line) => sum + (isDiscountService(line.id) ? discountFor(discount, line.id, line.price) : 0), 0) * 100) / 100
     : 0;
-  // Points only pay an online payment, and never take the cash charge under the Stripe minimum.
+  // Points only pay an online payment, and never take the card charge under the Stripe minimum.
   const spend = payments && usePoints ? spendPreview(points, total - discountAmount) : { points: 0, euros: 0 };
-  const cashTotal = Math.max(Math.round((total - discountAmount - spend.euros) * 100) / 100, 0);
+  const onlineTotal = Math.max(Math.round((total - discountAmount - spend.euros) * 100) / 100, 0);
   const selectionReady = tourPick === null
     ? bookable(plans)
     : Boolean(quadTour?.ok && (chosen(plans).length === 0 || bookable(plans)));
@@ -337,7 +337,7 @@ export function ReservationFlow({
       }
       return;
     }
-    trackCheckout(tracking.kind, { itemName: tracking.itemName, value: cashTotal });
+    trackCheckout(tracking.kind, { itemName: tracking.itemName, value: onlineTotal });
     setRedirecting(true);
     window.location.assign(result.data.url);
   });
