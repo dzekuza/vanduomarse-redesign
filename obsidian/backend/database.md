@@ -212,13 +212,13 @@ function that isn't meant to be an RPC needs an explicit `revoke … from anon, 
 
 ## No pay-on-site for visitors
 
-ADR-0173 removed the cash choice from the public checkout (replaces ADR-0035 and ADR-0092). The public request schemas have no `payOnSite` field, so a posted one is dropped and the request stays `laukia`. `confirm_cash_request` is no longer called; `20261203170000_confirm_cash_request_closed.sql` revokes execute from `public`, `anon` and `authenticated` (**not applied yet: apply after the deploy**). Staff-recorded cash (`payment_method` `grynais`) is unchanged.
+ADR-0173 removed the cash choice from the public checkout (replaces ADR-0035 and ADR-0092). The public request schemas have no `payOnSite` field, so a posted one is dropped and the request stays `laukia`. `confirm_cash_request` is no longer called; `20261203170000_confirm_cash_request_closed.sql` revokes execute from `public`, `anon` and `authenticated` (applied 2026-12-04). Staff-recorded cash (`payment_method` `grynais`) is unchanged.
 
 ## Migrations
 
 | File | Date | What it does |
 |------|------|--------------|
-| `20261203170000_confirm_cash_request_closed.sql` | NOT APPLIED (apply after the ADR-0173 deploy) | Revokes `confirm_cash_request` from `public`, `anon`, `authenticated`. |
+| `20261203170000_confirm_cash_request_closed.sql` | APPLIED 2026-12-04 (Supabase MCP, ref checked, after the deploy) | Revokes `confirm_cash_request` from `public`, `anon`, `authenticated`. |
 | `20261203140000_coupon_check_misses_created_idx.sql` | APPLIED 2026-12-03 (Supabase MCP) | ADR-0171. Index on `private.coupon_check_misses (created_at)` for the purge. |
 | `20261203130000_coupon_check_closed_to_anon.sql` | AFTER the app deploy of ADR-0171 | `check_coupon` becomes service-role only. |
 | `20261203120000_coupon_check_limit.sql` | APPLIED 2026-12-03 (Supabase MCP, project ref checked) | ADR-0171. `private.coupon_check_misses` and `check_coupon_limited` (service role). |
