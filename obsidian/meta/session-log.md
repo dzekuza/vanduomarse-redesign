@@ -1,3 +1,9 @@
+## 2026-12-04: Pirtininkai and card-only payment shipped
+
+- **Changed:** merged #209 and #210; applied `20261203170000` after the production deploy.
+- **Status:** live. Main pages answer 200; /pirtis checkout checked on production without submitting.
+- **Next:** pirtininkai accounts and profiles; one real card booking.
+
 ## 2026-12-04: Review fixes on the pay-by-cash PR (#209)
 
 - **Changed:** the Stripe note shows only when a card payment follows; `cashTotal` renamed `onlineTotal`; two vault lines corrected.
