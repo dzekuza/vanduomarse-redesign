@@ -1,6 +1,6 @@
 ---
 tags: [meta, decision]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 # Decisions Log (ADRs)
@@ -10,6 +10,14 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0174 — Pirtininkai come from staff accounts with a profile
+
+- **Context (owner, 2026-12-04):** pirtininkai were typed in by hand at `/admin/pirtis`; the owner wants to give admin users a photo and description, create a "Pirtininkas" role and have the sauna pages offer those users.
+- **Decision:** `staff` gets `bio` and `photo_path` (public bucket `staff-photos`, random file names). A role is marked `staff_roles.is_sauna_master` ("Pirtininkų rolė"); the name of the role does not matter. `sauna_masters` stays the public, bookable record, so `events.sauna_master_id`, `p_master_id`, `masterId` and "Pirtininkas: <name>" booking lines are unchanged. The staff-only table `sauna_master_staff` links a record to an account (not a column on `sauna_masters`, which anon reads). While linked, triggers copy name, description and photo from the profile and keep the record switched off unless the account is active and in a pirtininkai role. The owner saves the profile through `save_staff_profile` (security invoker, owner only): price, shortest session, visibility, and once, the hand-typed record the person takes over, or a new one. `/admin/pirtis` can still edit a linked record's price, hours and visibility; it can no longer add records.
+- **Moving the old records:** nothing is migrated automatically: the four hand-typed records have no login e-mail. They stay offered, marked "Be paskyros", until the owner creates each person's account and takes the record over in the profile. Their ids, sessions and bookings are kept.
+- **Consequences:** a pirtininkas who is switched off, loses the role or is removed disappears from booking but stays on record (a linked record cannot be deleted; removing the account unlinks it). Switching back on does not re-list: the owner turns "Rodyti rezervacijoje" on again. Public pages get only name, description, photo, price and shortest session; e-mails, roles and account ids stay behind staff RLS. Linking cannot be undone in the UI. Only owners edit profiles; staff cannot edit their own. No per-pirtininkas calendar (as in ADR-0067).
+
+---
 ## ADR-0173 — No cash or pay-on-site choice for visitors (replaces ADR-0035 and ADR-0092)
 
 - **Decision (owner, 2026-12-03):** remove the pay-by-cash option from the public site.

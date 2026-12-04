@@ -1,9 +1,15 @@
 ---
 tags: [meta, status]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
-**Current focus (2026-12-03): pay by cash removed from the public site (ADR-0173).**
+**Current focus (2026-12-04): pirtininkai come from staff accounts (ADR-0174).**
+
+- **Done:** committed on `feat/staff-sauna-masters`, PR open, stacked on the pay-by-cash PR; not merged or deployed. Migration `20261204100000` applied live (adds only). 402 tests, lint, `tsc`, build pass.
+- **Next:** merge the pay-by-cash PR, then this one; deploy. Then: create the "Pirtininkas" role with "Pirtininkų rolė" on, add each person's account, fill the profile and take over their hand-typed record.
+- **Blockers:** the four current pirtininkai have no accounts (e-mails needed); until taken over they stay offered as before. Not checked: a signed-in save, photo upload, a booking with a linked pirtininkas.
+
+**Pay by cash removed from the public site (ADR-0173).**
 
 - **Done:** committed on `feat/remove-pay-on-site`, PR open, not merged or deployed. 400 tests, lint, `tsc` pass; checkout dialog checked on /rezervacija (375 px) and /pirtis (1024 px).
 - **Next:** merge; deploy; THEN apply `20261203170000_confirm_cash_request_closed.sql`.

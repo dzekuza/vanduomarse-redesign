@@ -1,9 +1,12 @@
 "use server";
 
 import { randomInt } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { dbError, done, fail, staffClient, type ActionResult } from "@/lib/admin/action-helpers";
 import { PERMISSION_IDS } from "@/lib/admin/permissions";
+import { staffProfileSchema, type StaffProfileInput } from "@/lib/staff-profile";
+import { STAFF_PHOTO_BUCKET } from "@/lib/staff-photo";
 import { createAdminClient, MissingServiceKeyError } from "@/lib/supabase/admin";
 
 /**
@@ -30,6 +33,21 @@ function adminClient() {
 }
 
 const userId = z.uuid();
+
+type Supabase = Extract<Awaited<ReturnType<typeof staffClient>>, { ok: true }>["supabase"];
+
+/** Public pages that list pirtininkai, who come from staff profiles. */
+function revalidateSaunaPages() {
+  revalidatePath("/pirtis");
+  revalidatePath("/rezervacija");
+  revalidatePath("/embed/pirtis");
+}
+
+/** Removes a replaced photo, unless a pirtininkas record kept for history still shows it. */
+async function dropUnusedPhoto(supabase: Supabase, path: string) {
+  const { data, error } = await supabase.from("sauna_masters").select("id").eq("photo_path", path).limit(1);
+  if (!error && data.length === 0) await supabase.storage.from(STAFF_PHOTO_BUCKET).remove([path]);
+}
 
 export interface NewLogin {
   userId: string;
@@ -121,6 +139,7 @@ export async function setStaffRole(id: string, roleId: string): Promise<ActionRe
   if (!ctx.ok) return ctx.error;
   if (!z.object({ id: userId, roleId: z.uuid() }).safeParse({ id, roleId }).success) return fail("Netinkamos reikšmės.", "invalid");
   const { error } = await ctx.supabase.from("staff").update({ role_id: roleId }).eq("user_id", id);
+  revalidateSaunaPages();
   return error ? dbError(error) : done(null);
 }
 
@@ -130,6 +149,7 @@ export async function setStaffActive(id: string, active: boolean): Promise<Actio
   if (!z.object({ id: userId, active: z.boolean() }).safeParse({ id, active }).success) return fail("Netinkamos reikšmės.", "invalid");
   if (id === ctx.userId && !active) return fail("Savęs išjungti negalima.", "invalid");
   const { error } = await ctx.supabase.from("staff").update({ active }).eq("user_id", id);
+  revalidateSaunaPages();
   return error ? dbError(error) : done(null);
 }
 
@@ -141,9 +161,12 @@ export async function removeStaff(id: string): Promise<ActionResult> {
   const client = adminClient();
   if (!client.ok) return client.error;
 
+  const { data: profile } = await ctx.supabase.from("staff").select("photo_path").eq("user_id", id).maybeSingle();
   // The staff row goes first: the database refuses to drop the last owner.
   const { error } = await ctx.supabase.from("staff").delete().eq("user_id", id);
   if (error) return dbError(error);
+  if (profile?.photo_path) await dropUnusedPhoto(ctx.supabase, profile.photo_path);
+  revalidateSaunaPages();
   await client.admin.auth.admin.deleteUser(id);
   return done(null);
 }
@@ -152,6 +175,7 @@ const roleInput = z.object({
   id: z.uuid(),
   name: z.string().trim().min(2).max(40),
   description: z.string().trim().max(120),
+  isSaunaMaster: z.boolean(),
   permissions: z.array(z.enum(PERMISSION_IDS)).max(PERMISSION_IDS.length).transform((p) => [...new Set(p)]),
 });
 
@@ -161,7 +185,8 @@ export async function saveRole(input: z.input<typeof roleInput>): Promise<Action
   const parsed = roleInput.safeParse(input);
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
   const r = parsed.data;
-  const { error } = await ctx.supabase.from("staff_roles").upsert({ id: r.id, name: r.name, description: r.description, permissions: r.permissions });
+  const { error } = await ctx.supabase.from("staff_roles").upsert({ id: r.id, name: r.name, description: r.description, permissions: r.permissions, is_sauna_master: r.isSaunaMaster });
+  revalidateSaunaPages();
   return error ? dbError(error) : done(null);
 }
 
@@ -172,4 +197,70 @@ export async function deleteRole(id: string): Promise<ActionResult> {
   const { error } = await ctx.supabase.from("staff_roles").delete().eq("id", id);
   if (error?.code === "23503") return fail("Rolė priskirta darbuotojams: pirmiausia pakeiskite jų rolę.", "in_use");
   return error ? dbError(error) : done(null);
+}
+
+/** Name and description; for a pirtininkai role also the price, shortest session and visibility (and, once, the record to take over). */
+export async function saveStaffProfile(input: StaffProfileInput): Promise<ActionResult> {
+  const ctx = await staffClient("owner");
+  if (!ctx.ok) return ctx.error;
+  const parsed = staffProfileSchema.safeParse(input);
+  if (!parsed.success) return fail("Patikrinkite profilio laukus.", "invalid");
+  const v = parsed.data;
+  const { error } = await ctx.supabase.rpc("save_staff_profile", {
+    p_user: v.userId,
+    p_name: v.name,
+    p_bio: v.bio,
+    p_price: v.master?.price,
+    p_min_hours: v.master?.minHours,
+    p_listed: v.master?.listed,
+    p_master_id: v.master?.linkMasterId,
+  });
+  if (error?.hint === "master_taken" || error?.code === "23505") return fail("Šis pirtininko įrašas jau priskirtas kitam darbuotojui.", "duplicate");
+  if (error?.hint === "not_sauna_master") return fail("Darbuotojo rolė nėra pažymėta kaip pirtininkų.", "invalid");
+  if (error) return dbError(error);
+  revalidateSaunaPages();
+  return done(null);
+}
+
+const PHOTO_TYPES: Record<string, string> = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/avif": "avif" };
+
+/** Replaces the profile photo (form field `file`). */
+export async function uploadStaffPhoto(id: string, form: FormData): Promise<ActionResult> {
+  const ctx = await staffClient("owner");
+  if (!ctx.ok) return ctx.error;
+  const file = form.get("file");
+  if (!userId.safeParse(id).success || !(file instanceof File)) return fail("Netinkamos reikšmės.", "invalid");
+  const ext = PHOTO_TYPES[file.type];
+  if (!ext) return fail("Tinka JPG, PNG, WebP arba AVIF nuotraukos.", "invalid");
+  // Under the 4 MB server action body limit (next.config.ts), so this message can be reached.
+  if (file.size > 3 * 1024 * 1024) return fail("Nuotrauka per didelė (daugiausia 3 MB).", "invalid");
+  const { supabase } = ctx;
+
+  const { data: member } = await supabase.from("staff").select("photo_path").eq("user_id", id).maybeSingle();
+  if (!member) return fail("Tokio darbuotojo nėra.", "invalid");
+  // A random name: the URL is public and must not carry the account id.
+  const path = `${crypto.randomUUID()}.${ext}`;
+  const { error: uploadError } = await supabase.storage.from(STAFF_PHOTO_BUCKET).upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+  if (uploadError) return fail("Nepavyko įkelti nuotraukos. Bandykite dar kartą.", "storage");
+  const { error } = await supabase.from("staff").update({ photo_path: path }).eq("user_id", id);
+  if (error) {
+    await supabase.storage.from(STAFF_PHOTO_BUCKET).remove([path]);
+    return dbError(error);
+  }
+  if (member.photo_path) await dropUnusedPhoto(supabase, member.photo_path);
+  revalidateSaunaPages();
+  return done(null);
+}
+
+export async function removeStaffPhoto(id: string): Promise<ActionResult> {
+  const ctx = await staffClient("owner");
+  if (!ctx.ok) return ctx.error;
+  if (!userId.safeParse(id).success) return fail("Netinkamos reikšmės.", "invalid");
+  const { data: member } = await ctx.supabase.from("staff").select("photo_path").eq("user_id", id).maybeSingle();
+  if (!member?.photo_path) return fail("Nuotraukos nėra.", "invalid");
+  const { error } = await ctx.supabase.from("staff").update({ photo_path: null }).eq("user_id", id);
+  if (error) return dbError(error);
+  await dropUnusedPhoto(ctx.supabase, member.photo_path);
+  revalidateSaunaPages();
+  return done(null);
 }

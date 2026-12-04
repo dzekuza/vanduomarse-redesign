@@ -5,6 +5,8 @@ import { ChoiceStep } from "@/components/booking/choice-step";
 import { CompactStepper } from "@/components/booking/stepper";
 import { FilterChip } from "@/components/events/filter-chip";
 import { hoursLabel, pricesFor, type Sauna } from "@/lib/sauna";
+import { PersonPhoto } from "@/components/person-photo";
+import { SaunaHost } from "@/components/sauna-host";
 import type { SaunaMaster } from "@/lib/sauna-masters";
 
 const TILE = "min-h-14 min-w-0 flex-col justify-center gap-1 px-1 py-2 text-center leading-tight";
@@ -96,15 +98,23 @@ export function SaunaServiceHourly({ sauna, masters, day, hours, onHours, master
             ...masters.map((m) => ({
               key: m.id,
               node: (
-                <FilterChip active={masterId === m.id} onClick={() => onMaster(m.id)} className="min-h-14 w-full min-w-0 flex-col items-start justify-center gap-1 px-3 py-2 text-left">
-                  <span className="font-bold">{masters.length === 1 ? "Su pirtininku" : m.name}</span>
-                  <span className={masterId === m.id ? "text-dust/80" : "text-copy"}>+{euro(m.price)}</span>
+                <FilterChip active={masterId === m.id} onClick={() => onMaster(m.id)} className="min-h-14 w-full min-w-0 justify-start gap-2 px-3 py-2 text-left">
+                  {m.photoUrl ? <PersonPhoto url={m.photoUrl} /> : null}
+                  <span className="flex min-w-0 flex-col gap-1">
+                    <span className="font-bold">{masters.length === 1 && !m.photoUrl ? "Su pirtininku" : m.name}</span>
+                    <span className={masterId === m.id ? "text-dust/80" : "text-copy"}>+{euro(m.price)}</span>
+                  </span>
                 </FilterChip>
               ),
             })),
           ]}
         >
-          {master ? <p className="mt-2 text-xs text-copy">Su pirtininku pirtis rezervuojama bent {master.minHours} val.</p> : null}
+          {master ? (
+            <div className="mt-3 space-y-2">
+              {master.description || master.photoUrl ? <SaunaHost name={master.name} photoUrl={master.photoUrl} bio={master.description} /> : null}
+              <p className="text-xs text-copy">Su pirtininku pirtis rezervuojama bent {master.minHours} val.</p>
+            </div>
+          ) : null}
         </ChoiceStep>
       ) : null}
 

@@ -267,7 +267,7 @@ export function toUpsell(r: Tables<"sauna_upsells">): Upsell {
 }
 
 export function toSaunaMaster(r: Tables<"sauna_masters">): SaunaMaster {
-  return { id: r.id, name: r.name, description: r.description, price: r.price, minHours: r.min_hours, active: r.active, sortOrder: r.sort_order };
+  return { id: r.id, name: r.name, description: r.description, photoPath: r.photo_path ?? undefined, price: r.price, minHours: r.min_hours, active: r.active, sortOrder: r.sort_order };
 }
 
 export function toSaunaProgram(r: Tables<"sauna_programs">): SaunaProgram {
@@ -529,11 +529,11 @@ export function toTourTicket(r: TicketRow): TourTicket {
 }
 
 export function toStaffRole(r: Tables<"staff_roles">): StaffRole {
-  return { id: r.id, name: r.name, description: r.description, isOwner: r.is_owner, permissions: r.permissions.filter(isPermissionId) };
+  return { id: r.id, name: r.name, description: r.description, isOwner: r.is_owner, isSaunaMaster: r.is_sauna_master, permissions: r.permissions.filter(isPermissionId) };
 }
 
 export function toStaffMember(r: Tables<"staff">): StaffMember {
-  return { userId: r.user_id, name: r.display_name, email: r.email, roleId: r.role_id, active: r.active, createdAt: r.created_at };
+  return { userId: r.user_id, name: r.display_name, bio: r.bio, photoPath: r.photo_path ?? undefined, email: r.email, roleId: r.role_id, active: r.active, createdAt: r.created_at };
 }
 
 export function toNotificationRecipient(r: Tables<"notification_recipients">): NotificationRecipient {

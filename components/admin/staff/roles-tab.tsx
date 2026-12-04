@@ -36,6 +36,7 @@ export function RolesTab() {
               <CardTitle className="flex items-center gap-2 text-item">
                 {r.name}
                 {r.isOwner ? <Badge variant="outline">Pilna prieiga</Badge> : null}
+                {r.isSaunaMaster ? <Badge variant="outline">Pirtininkai</Badge> : null}
               </CardTitle>
               <CardDescription>{r.description || (r.isOwner ? "" : "Be aprašymo")}</CardDescription>
               {r.isOwner ? null : (

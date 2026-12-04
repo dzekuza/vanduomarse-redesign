@@ -2322,6 +2322,39 @@ export type Database = {
         }
         Relationships: []
       }
+      sauna_master_staff: {
+        Row: {
+          created_at: string
+          master_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          master_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          master_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sauna_master_staff_master_id_fkey"
+            columns: ["master_id"]
+            isOneToOne: true
+            referencedRelation: "sauna_masters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sauna_master_staff_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "staff"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       sauna_masters: {
         Row: {
           active: boolean
@@ -2330,6 +2363,7 @@ export type Database = {
           id: string
           min_hours: number
           name: string
+          photo_path: string | null
           price: number
           sort_order: number
           updated_at: string
@@ -2341,6 +2375,7 @@ export type Database = {
           id: string
           min_hours?: number
           name: string
+          photo_path?: string | null
           price: number
           sort_order?: number
           updated_at?: string
@@ -2352,6 +2387,7 @@ export type Database = {
           id?: string
           min_hours?: number
           name?: string
+          photo_path?: string | null
           price?: number
           sort_order?: number
           updated_at?: string
@@ -2744,25 +2780,31 @@ export type Database = {
       staff: {
         Row: {
           active: boolean
+          bio: string
           created_at: string
           display_name: string
           email: string
+          photo_path: string | null
           role_id: string
           user_id: string
         }
         Insert: {
           active?: boolean
+          bio?: string
           created_at?: string
           display_name: string
           email?: string
+          photo_path?: string | null
           role_id: string
           user_id: string
         }
         Update: {
           active?: boolean
+          bio?: string
           created_at?: string
           display_name?: string
           email?: string
+          photo_path?: string | null
           role_id?: string
           user_id?: string
         }
@@ -2879,6 +2921,7 @@ export type Database = {
           description: string
           id: string
           is_owner: boolean
+          is_sauna_master: boolean
           name: string
           permissions: string[]
           updated_at: string
@@ -2888,6 +2931,7 @@ export type Database = {
           description?: string
           id?: string
           is_owner?: boolean
+          is_sauna_master?: boolean
           name: string
           permissions?: string[]
           updated_at?: string
@@ -2897,6 +2941,7 @@ export type Database = {
           description?: string
           id?: string
           is_owner?: boolean
+          is_sauna_master?: boolean
           name?: string
           permissions?: string[]
           updated_at?: string
@@ -3049,6 +3094,18 @@ export type Database = {
       public_reviews: {
         Args: { p_limit?: number; p_service: string }
         Returns: { comment: string; name: string; rating: number; visit_date: string }[]
+      }
+      save_staff_profile: {
+        Args: {
+          p_bio: string
+          p_listed?: boolean
+          p_master_id?: string
+          p_min_hours?: number
+          p_name: string
+          p_price?: number
+          p_user: string
+        }
+        Returns: string
       }
       set_review_visibility: {
         Args: { p_id: string; p_show: boolean }

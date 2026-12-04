@@ -25,6 +25,7 @@ import type { QuadSettings, QuadTourAccessory, QuadTourRoute, QuadType } from "@
 import type { SaunaValues } from "./sauna/sauna-schema";
 import type { SaunaProgram } from "@/lib/sauna-programs";
 import type { SaunaMaster } from "@/lib/sauna-masters";
+import type { StaffProfileInput } from "@/lib/staff-profile";
 import type { Upsell } from "@/lib/sauna-upsells";
 
 /**
@@ -490,9 +491,11 @@ function useAdminReducer(initial: AdminData) {
         dispatch({ type: "master/upsert", master });
         return report(actions.saveSaunaMaster(master));
       },
-      deleteSaunaMaster: (id: string) => {
-        dispatch({ type: "master/delete", id });
-        return report(actions.deleteSaunaMaster(id));
+      // Not optimistic: a record linked meanwhile cannot be deleted.
+      deleteSaunaMaster: async (id: string) => {
+        const result = await report(actions.deleteSaunaMaster(id));
+        if (!("error" in result)) dispatch({ type: "master/delete", id });
+        return result;
       },
       saveProgram: (program: SaunaProgram) => {
         dispatch({ type: "program/upsert", program });
@@ -705,7 +708,7 @@ function useAdminReducer(initial: AdminData) {
         if ("data" in result) {
           dispatch({
             type: "staff/add",
-            member: { userId: result.data.userId, name: input.displayName, email: input.email.toLowerCase(), roleId: input.roleId, active: true, createdAt: new Date().toISOString() },
+            member: { userId: result.data.userId, name: input.displayName, bio: "", email: input.email.toLowerCase(), roleId: input.roleId, active: true, createdAt: new Date().toISOString() },
           });
         }
         return result;
@@ -723,9 +726,13 @@ function useAdminReducer(initial: AdminData) {
         dispatch({ type: "staff/remove", userId });
         return report(staffActions.removeStaff(userId));
       },
+      /** Not optimistic: the database decides what the pirtininkas record looks like; the layout re-renders with it. */
+      saveStaffProfile: (input: StaffProfileInput) => report(staffActions.saveStaffProfile(input)),
+      uploadStaffPhoto: (userId: string, form: FormData) => report(staffActions.uploadStaffPhoto(userId, form)),
+      removeStaffPhoto: (userId: string) => report(staffActions.removeStaffPhoto(userId)),
       saveRole: (role: StaffRole) => {
         dispatch({ type: "role/upsert", role });
-        return report(staffActions.saveRole({ id: role.id, name: role.name, description: role.description, permissions: role.permissions as PermissionId[] }));
+        return report(staffActions.saveRole({ id: role.id, name: role.name, description: role.description, isSaunaMaster: role.isSaunaMaster, permissions: role.permissions as PermissionId[] }));
       },
       deleteRole: (id: string) => {
         dispatch({ type: "role/delete", id });

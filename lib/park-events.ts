@@ -32,6 +32,8 @@ export interface ParkEvent {
   endTime?: string;
   /** The sauna master leading a sauna event, when one is set. */
   host?: string;
+  hostPhotoUrl?: string;
+  hostBio?: string;
 }
 
 export const EVENTS_WINDOW_DAYS = 30;

@@ -291,6 +291,8 @@ export interface SessionRow {
   programId: string | null;
   eventId: string | null;
   host?: string;
+  hostPhotoUrl?: string;
+  hostBio?: string;
   /** Where a public session is held: its saunas' names ("Malkinė pirtis + Suomiška sauna"), and how many there are. */
   venue?: { label: string; saunas: number };
   startHours?: number[];
@@ -324,7 +326,7 @@ export function sessionRows(data: SaunaPageData, day: string, busy: readonly num
         rate: event.pricePerPerson > 0 ? `${event.pricePerPerson.toLocaleString("lt-LT")} € / asm.` : "Nemokamai",
         seats: overlaps ? "Kertasi su jūsų planu" : "Vietos neribotos",
         maxPeople: MAX_PEOPLE, programId: event.programId, eventId: event.key,
-        host: event.hostName, blocked: overlaps, registration: true,
+        host: event.hostName, hostPhotoUrl: event.hostPhotoUrl, hostBio: event.hostBio, blocked: overlaps, registration: true,
         venue: event.venue ? { label: event.venue, saunas: Math.max(1, event.saunaIds.length) } : undefined,
       });
       continue;
@@ -336,7 +338,7 @@ export function sessionRows(data: SaunaPageData, day: string, busy: readonly num
       regularRate: !program && event.regularPrice !== undefined ? `${event.regularPrice.toLocaleString("lt-LT")} €` : undefined,
       seats: overlaps ? "Kertasi su jūsų planu" : `Liko vietų: ${event.spotsLeft}${event.capacity ? `/${event.capacity}` : ""}`,
       maxPeople: event.spotsLeft, capacity: event.capacity, programId: event.programId, eventId: event.key,
-      host: event.hostName, blocked: overlaps || event.spotsLeft < 1,
+      host: event.hostName, hostPhotoUrl: event.hostPhotoUrl, hostBio: event.hostBio, blocked: overlaps || event.spotsLeft < 1,
       venue: event.venue ? { label: event.venue, saunas: Math.max(1, event.saunaIds.length) } : undefined,
     });
   }

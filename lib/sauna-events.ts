@@ -19,6 +19,9 @@ export interface SaunaEventData {
   venue?: string;
   /** Named attendant, when the event has one in its location label. */
   hostName?: string;
+  /** The pirtininkas' photo and description, when the session has one chosen. */
+  hostPhotoUrl?: string;
+  hostBio?: string;
   /** yyyy-mm-dd */
   date: string;
   time: string;
