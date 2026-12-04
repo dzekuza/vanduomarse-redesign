@@ -24,8 +24,8 @@ export function SaunaMasterFields({ linked, unlinked, disabled }: SaunaMasterFie
   function pick(id: string) {
     const record = unlinked.find((m) => m.id === id);
     if (!record) return;
-    setValue("price", String(record.price));
-    setValue("minHours", String(record.minHours));
+    setValue("price", String(record.price), { shouldValidate: true });
+    setValue("minHours", String(record.minHours), { shouldValidate: true });
     setValue("listed", record.active);
     if (!getValues("bio")) setValue("bio", record.description);
   }

@@ -1,6 +1,6 @@
 ---
 tags: [backend, stable]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 # API Architecture
@@ -67,6 +67,7 @@ type ApiResponse<T> = { data: T } | { error: { message: string; code?: string } 
 
 | `createStaff` / `resetStaffPassword` / `removeStaff` | `app/admin/staff-actions.ts` | Owner-only. Creates the login (service-role key, server only) with a generated temporary password shown once; reset; remove (staff row first, so the last-owner guard runs) | Zod |
 | `setStaffRole` / `setStaffActive` / `saveRole` / `deleteRole` | `app/admin/staff-actions.ts` | Owner-only. Role changes take effect on the next request; deleting a role in use is refused; yourself can't be switched off or removed | Zod, `PERMISSION_IDS` |
+| `saveStaffProfile` / `uploadStaffPhoto` / `removeStaffPhoto` | `app/admin/staff-actions.ts` | Owner-only. Profile and pirtininkas settings through `save_staff_profile`; photo (JPG, PNG, WebP, AVIF, up to 3 MB) in the public `staff-photos` bucket under a random name (ADR-0174) | `staffProfileSchema` (`lib/staff-profile.ts`) |
 | `changeOwnPassword` | `app/admin/actions/` (by domain) | Any active staff member, via their own session | Zod (8-72 chars) |
 
 | `saveRidePlan` / `deleteRidePlan` | `app/admin/actions/` (by domain) | `/admin/apyrankes` plan catalogue, grouped by `category`; delete refused while a rider is still on it (`23503`) | Zod |

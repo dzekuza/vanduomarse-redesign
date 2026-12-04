@@ -491,9 +491,11 @@ function useAdminReducer(initial: AdminData) {
         dispatch({ type: "master/upsert", master });
         return report(actions.saveSaunaMaster(master));
       },
-      deleteSaunaMaster: (id: string) => {
-        dispatch({ type: "master/delete", id });
-        return report(actions.deleteSaunaMaster(id));
+      // Not optimistic: a record linked meanwhile cannot be deleted.
+      deleteSaunaMaster: async (id: string) => {
+        const result = await report(actions.deleteSaunaMaster(id));
+        if (!("error" in result)) dispatch({ type: "master/delete", id });
+        return result;
       },
       saveProgram: (program: SaunaProgram) => {
         dispatch({ type: "program/upsert", program });

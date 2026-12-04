@@ -1,3 +1,9 @@
+## 2026-12-04: Review fixes on the pirtininkai PR (#210)
+
+- **Changed:** photo upload and record deletion handle failures, master links read gated and logged, price cap and 3 MB photo guard, admin copy, `lib/staff-profile.test.ts`, vault notes.
+- **Status:** pushed to `feat/staff-sauna-masters`; admin screens still not checked signed in.
+- **Next:** #209 still has four open review points; merge #209, then #210.
+
 ## 2026-12-04: Pirtininkai from staff accounts
 
 - **Asked:** profiles (photo, description) for admin users, a Pirtininkas role, sauna pirtininkai taken from those users.

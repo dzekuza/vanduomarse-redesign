@@ -2,6 +2,7 @@
 
 import { TrashIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
+import { toast } from "sonner";
 import { useAdmin } from "../admin-store";
 import { StaffAvatar } from "../staff-avatar";
 import type { StaffMember } from "@/lib/admin/types";
@@ -14,21 +15,29 @@ export function StaffPhotoField({ member }: { member: StaffMember }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
+  /** The action reports its own errors; this catches a request that never got an answer. */
+  async function run(task: () => Promise<unknown>) {
+    setBusy(true);
+    try {
+      await task();
+    } catch {
+      toast.error("Nepavyko išsaugoti nuotraukos. Bandykite dar kartą.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function upload(file: File | undefined) {
     if (!file) return;
-    setBusy(true);
-    const form = new FormData();
-    form.append("file", await resizeImage(file, 800));
-    await uploadStaffPhoto(member.userId, form);
-    setBusy(false);
+    await run(async () => {
+      const form = new FormData();
+      form.append("file", await resizeImage(file, 800));
+      await uploadStaffPhoto(member.userId, form);
+    });
     if (input.current) input.current.value = "";
   }
 
-  async function remove() {
-    setBusy(true);
-    await removeStaffPhoto(member.userId);
-    setBusy(false);
-  }
+  const remove = () => run(() => removeStaffPhoto(member.userId));
 
   return (
     <div className="flex flex-wrap items-center gap-3">

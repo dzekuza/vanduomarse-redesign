@@ -17,12 +17,27 @@ export function MastersCard() {
   const { me, saunaMasters, saunaMasterLinks, deleteSaunaMaster } = useAdmin();
   const [editing, setEditing] = useState<SaunaMaster | null>(null);
   const [deleting, setDeleting] = useState<SaunaMaster | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function remove(id: string) {
+    setBusy(true);
+    try {
+      const result = await deleteSaunaMaster(id);
+      if ("error" in result) return;
+      toast.success("Pirtininkas ištrintas");
+      setDeleting(null);
+    } catch {
+      toast.error("Nepavyko ištrinti. Bandykite dar kartą.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <AdminSection
       framed
       title="Pirtininkai"
-      description="Pirtininkai yra darbuotojai, kurių rolė pažymėta kaip pirtininkų. Vardas, nuotrauka ir aprašymas keičiami jų profilyje."
+      description="Pirtininkai yra darbuotojai, kurių rolė pažymėta kaip pirtininkų. Susietų pirtininkų vardas, nuotrauka ir aprašymas keičiami jų profilyje, įrašai „Be paskyros“ redaguojami čia."
       action={
         me.isOwner ? (
           <Button asChild variant="outline" className="min-h-11">
@@ -55,11 +70,9 @@ export function MastersCard() {
             </Button>
             <Button
               variant="destructive"
+              disabled={busy}
               onClick={() => {
-                if (!deleting) return;
-                deleteSaunaMaster(deleting.id);
-                toast.success("Pirtininkas ištrintas");
-                setDeleting(null);
+                if (deleting) void remove(deleting.id);
               }}
             >
               Ištrinti

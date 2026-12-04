@@ -1,6 +1,6 @@
 ---
 tags: [frontend, catalog, stable]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 # Common Components Catalog
@@ -153,7 +153,7 @@ feature components in `components/<feature>/`. Admin screens build on
 | `PageContentView` / `PageVisibilityCard` / `PageEditor` / `PhotosCard` / `FactsCard` / `QuestionsCard` / `RowControls` | `components/admin/page-content/` | `/admin/puslapiai` (owner-only): `PageVisibilityCard` is the "Rodomas svetainėje" switch per page (`setPageHidden`, not optimistic; hidden tabs show a "Paslėpta" badge, ADR-0137); chip per service page ("Pakeista" badge when it has overrides), then one RHF + Zod form (`pageEditorSchema`) with Tekstai, info boxes, FAQ (`useFieldArray`, `RowControls` = up/down/remove) and `PhotosCard` (upload via `useAdmin().uploadPagePhoto`, alt text, order). Saves only the diff against the code default (`overrideFromEdit`) through `useAdmin().savePageContent` (not optimistic); "Grąžinti numatytuosius" saves `{}` (deletes the row). Public side: `getServicePageContent(slug)` in `lib/data/page-content.ts`. ADR-0083 | built, not browser-checked |
 | `SiteSettingsView` | `components/admin/site-settings/` | `/admin/svetaine` (owner-only): one card with a switch for the public "coming soon" gate (`useAdmin().setComingSoon`, not optimistic, disabled while saving); shows an "unavailable" note when `siteSettings` is null (migration not applied). ADR-0068 | built, not browser-checked |
 | `StaffView` / `StaffList` / `AddStaffDialog` / `CredentialsPanel` | `components/admin/staff/` | `/admin/darbuotojai` (owner-only): staff cards with role select, active switch, reset password, remove; the add dialog creates the login and shows the temporary password once with copy buttons | stable |
-| `StaffProfileDialog` / `StaffPhotoField` / `SaunaMasterFields` | `components/admin/staff/` | The "Profilis" button of a staff card: photo (saves at once), name, description; for a pirtininkai role also price, shortest session, visibility and the hand-typed record to take over (ADR-0174) | stable |
+| `StaffProfileDialog` / `StaffPhotoField` / `SaunaMasterFields` | `components/admin/staff/` | The "Profilis" button of a staff card: photo (saves at once), name, description; for a pirtininkai role also price, shortest session, visibility and the hand-typed record to take over (ADR-0174) | built, not browser-checked |
 | `PersonPhoto` / `SaunaHost` | `components/person-photo.tsx`, `components/sauna-host.tsx` | Square staff photo; a session's pirtininkas with photo and description (event popups, private-hire picker) | stable |
 | `RolesTab` / `RoleDialog` | `components/admin/staff/` | Roles with their page chips and member counts; dialog = name, description and one switch per admin page with a plain-language hint. The Owner role is fixed; deleting a role in use is refused | stable |
 | `BookingsView` / `BookingSheet` / `BookingActions` | `components/admin/bookings/` | "Sąrašas" tab (filters, table, status transitions, details, „Eksportuoti" CSV) and "Kalendorius" tab (`BookingCalendarTab`, ADR-0044, absorbed from the old `/admin/uzimtumas` page); `?view=kalendorius` opens Kalendorius directly | stable |

@@ -16,7 +16,8 @@ export const profileSchema = (isMaster: boolean) =>
     .superRefine((v, ctx) => {
       if (!isMaster) return;
       if (!v.linkMasterId) ctx.addIssue({ code: "custom", path: ["linkMasterId"], message: "Pasirinkite įrašą." });
-      if (!/^\d+([.,]\d{1,2})?$/.test(v.price)) ctx.addIssue({ code: "custom", path: ["price"], message: "Įveskite kainą, pvz. 250." });
+      if (Number(v.price.replace(",", ".")) > 100000) ctx.addIssue({ code: "custom", path: ["price"], message: "Daugiausia 100000 €." });
+      else if (!/^\d+([.,]\d{1,2})?$/.test(v.price)) ctx.addIssue({ code: "custom", path: ["price"], message: "Įveskite kainą, pvz. 250." });
       const hours = Number(v.minHours);
       if (!/^\d+$/.test(v.minHours) || hours < 1 || hours > 12) ctx.addIssue({ code: "custom", path: ["minHours"], message: "Nuo 1 iki 12 val." });
     });

@@ -232,7 +232,8 @@ export async function uploadStaffPhoto(id: string, form: FormData): Promise<Acti
   if (!userId.safeParse(id).success || !(file instanceof File)) return fail("Netinkamos reikšmės.", "invalid");
   const ext = PHOTO_TYPES[file.type];
   if (!ext) return fail("Tinka JPG, PNG, WebP arba AVIF nuotraukos.", "invalid");
-  if (file.size > 5 * 1024 * 1024) return fail("Nuotrauka per didelė (daugiausia 5 MB).", "invalid");
+  // Under the 4 MB server action body limit (next.config.ts), so this message can be reached.
+  if (file.size > 3 * 1024 * 1024) return fail("Nuotrauka per didelė (daugiausia 3 MB).", "invalid");
   const { supabase } = ctx;
 
   const { data: member } = await supabase.from("staff").select("photo_path").eq("user_id", id).maybeSingle();

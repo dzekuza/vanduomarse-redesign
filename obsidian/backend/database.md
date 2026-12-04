@@ -1,6 +1,6 @@
 ---
 tags: [backend, wip]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 # Database
@@ -79,7 +79,7 @@ repo). After connecting, the database is the source of truth for prices.
 
 | Table | Mirrors | Notes | RLS |
 |-------|---------|-------|-----|
-| `staff` | — | `user_id` → `auth.users`, `display_name`, `email`, `role_id`, `active`. A row = an admin login; its role says which pages (ADR-0012) | own row, or all for an owner; owners write |
+| `staff` | — | `user_id` → `auth.users`, `display_name`, `email`, `role_id`, `active`, `bio`, `photo_path` (profile, ADR-0174). A row = an admin login; its role says which pages (ADR-0012) | own row, or all for an owner; owners write |
 | `staff_roles` | `StaffRole` | `name` (unique, case-insensitive), `is_owner` (exactly one: "Savininkas", all pages + staff), `is_sauna_master` (ADR-0174), `permissions text[]` of page keys, check-constrained to the known keys | active staff read; owners write |
 | `saunas` | `Sauna` | Slug id; name, description, `features text[]`, `photos text[]` (paths in the public `sauna-photos` bucket, array order = display order), `weekday_prices` / `weekend_prices` (jsonb length → price, ADR-0066), `included_guests`, `extra_guest_fee`, `turnaround_hours`, `max_party`, `open_hour` / `close_hour`, `min_hours` / `max_hours` (shortest / longest length, kept by the app; the old group-rate and package columns are unused), `active`, `sort_order` (ADR-0017) | anon reads `active`; `pirtis` writes |
 | `sauna_programs` | `SaunaProgram` (not built yet) | Slug id; name, label, description, `kind` (session/private), `pricing` (person/family/group), price, child price, duration, capacity, `sauna_id` (private only), `active`, `sort_order`; seeded with six programs. `events.program_id`, `bookings.program_id`, `event_tickets.children`; RPCs `create_program_ticket`, `create_program_booking` (ADR-0022). Applied 2026-11-03 | anon reads `active`; `pirtis` writes |

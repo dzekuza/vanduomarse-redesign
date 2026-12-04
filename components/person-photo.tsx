@@ -12,7 +12,7 @@ interface PersonPhotoProps {
 export function PersonPhoto({ url, alt = "", className }: PersonPhotoProps) {
   return (
     <span className={cn("relative inline-block size-10 shrink-0 overflow-hidden bg-muted", className)}>
-      <Image src={url} alt={alt} fill sizes="96px" className="object-cover" />
+      <Image src={url} alt={alt} fill sizes="56px" className="object-cover" />
     </span>
   );
 }
