@@ -16,6 +16,7 @@ import { Switch } from "@/components/ui/switch";
 const schema = z.object({
   name: z.string().trim().min(2, "Įveskite pavadinimą.").max(40, "Daugiausia 40 simbolių."),
   description: z.string().trim().max(120, "Daugiausia 120 simbolių."),
+  isSaunaMaster: z.boolean(),
   permissions: z.array(z.enum(PERMISSION_IDS)),
 });
 type Values = z.infer<typeof schema>;
@@ -30,12 +31,12 @@ export function RoleDialog({ role, onOpenChange }: RoleDialogProps) {
   const { saveRole } = useAdmin();
   const { register, control, handleSubmit, formState } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { name: role?.name ?? "", description: role?.description ?? "", permissions: role?.permissions ?? [] },
+    defaultValues: { name: role?.name ?? "", description: role?.description ?? "", isSaunaMaster: role?.isSaunaMaster ?? false, permissions: role?.permissions ?? [] },
   });
   const err = formState.errors;
 
   const submit = handleSubmit((v) => {
-    saveRole({ id: role?.id ?? crypto.randomUUID(), name: v.name, description: v.description, isOwner: false, permissions: v.permissions });
+    saveRole({ id: role?.id ?? crypto.randomUUID(), name: v.name, description: v.description, isOwner: false, isSaunaMaster: v.isSaunaMaster, permissions: v.permissions });
     toast.success(role ? "Rolė atnaujinta" : "Rolė sukurta");
     onOpenChange(false);
   });
@@ -58,6 +59,19 @@ export function RoleDialog({ role, onOpenChange }: RoleDialogProps) {
             <Input id="role-desc" aria-invalid={!!err.description} className="min-h-11" {...register("description")} />
             {err.description ? <p className="text-xs text-destructive">{err.description.message}</p> : null}
           </div>
+          <Controller
+            control={control}
+            name="isSaunaMaster"
+            render={({ field }) => (
+              <label className="flex min-h-11 cursor-pointer items-start gap-3 border-y py-3">
+                <Switch className="mt-0.5" checked={field.value} onCheckedChange={field.onChange} aria-label="Pirtininkų rolė" />
+                <span>
+                  <span className="block text-sm font-medium">Pirtininkų rolė</span>
+                  <span className="block text-xs text-muted-foreground">Šios rolės darbuotojus galima rodyti kaip pirtininkus pirties rezervacijose ir seansuose. Kainą nustatykite darbuotojo profilyje.</span>
+                </span>
+              </label>
+            )}
+          />
           <Controller
             control={control}
             name="permissions"

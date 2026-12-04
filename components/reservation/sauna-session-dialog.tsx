@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { BookingPrice } from "@/components/booking/booking-price";
 import { Stepper } from "@/components/booking/stepper";
 import { Cta } from "@/components/cta";
+import { SaunaHost } from "@/components/sauna-host";
 import { AvailabilityCount } from "@/components/services/availability-count";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { SessionRow } from "@/lib/reservation";
@@ -97,7 +98,7 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
                 <section className="space-y-2 border border-line p-4">
                   <h3 className="text-micro font-bold uppercase">Apie seansą</h3>
                   {details.row.venue ? <p className="text-xs font-bold">{details.row.venue.saunas > 1 ? "Pirtys" : "Pirtis"} · {details.row.venue.label}</p> : null}
-                  {details.row.host ? <p className="text-xs font-bold">Pirtininkas · {details.row.host}</p> : null}
+                  {details.row.host ? <SaunaHost name={details.row.host} photoUrl={details.row.hostPhotoUrl} bio={details.row.hostBio} /> : null}
                   {details.row.description ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{details.row.description}</p> : null}
                   {details.row.details ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{details.row.details}</p> : null}
                 </section>

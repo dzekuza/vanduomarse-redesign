@@ -257,7 +257,7 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
                     </Select>
                   )}
                 />,
-                masterChoices.length ? undefined : "Pirtininkų dar nėra: pridėkite juos Pirtis → Pirtininkai.",
+                masterChoices.length ? undefined : "Pirtininkų dar nėra: priskirkite darbuotojui pirtininkų rolę ir užpildykite jo profilį (Darbuotojai).",
               )
             : null}
           {category !== "pirtis" && spaceChoices.length

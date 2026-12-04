@@ -1,0 +1,47 @@
+"use client";
+
+import { TrashIcon, UploadSimpleIcon } from "@phosphor-icons/react";
+import { useRef, useState } from "react";
+import { useAdmin } from "../admin-store";
+import { StaffAvatar } from "../staff-avatar";
+import type { StaffMember } from "@/lib/admin/types";
+import { resizeImage } from "@/lib/image-resize";
+import { Button } from "@/components/ui/button";
+
+/** Profile photo of a staff member; upload and removal save immediately. */
+export function StaffPhotoField({ member }: { member: StaffMember }) {
+  const { uploadStaffPhoto, removeStaffPhoto } = useAdmin();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function upload(file: File | undefined) {
+    if (!file) return;
+    setBusy(true);
+    const form = new FormData();
+    form.append("file", await resizeImage(file, 800));
+    await uploadStaffPhoto(member.userId, form);
+    setBusy(false);
+    if (input.current) input.current.value = "";
+  }
+
+  async function remove() {
+    setBusy(true);
+    await removeStaffPhoto(member.userId);
+    setBusy(false);
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <StaffAvatar name={member.name} photoUrl={member.photoUrl} className="size-20" />
+      <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => input.current?.click()}>
+        <UploadSimpleIcon size={18} /> {busy ? "Saugoma…" : member.photoUrl ? "Keisti nuotrauką" : "Įkelti nuotrauką"}
+      </Button>
+      {member.photoUrl ? (
+        <Button type="button" variant="ghost" size="icon" className="size-11" aria-label="Pašalinti nuotrauką" disabled={busy} onClick={remove}>
+          <TrashIcon size={18} />
+        </Button>
+      ) : null}
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={(e) => upload(e.target.files?.[0])} />
+    </div>
+  );
+}

@@ -209,6 +209,8 @@ export interface StaffRole {
   name: string;
   description: string;
   isOwner: boolean;
+  /** People with this role are pirtininkai: their profile can be offered on the sauna pages. */
+  isSaunaMaster: boolean;
   permissions: PermissionId[];
 }
 
@@ -216,6 +218,10 @@ export interface StaffRole {
 export interface StaffMember {
   userId: string;
   name: string;
+  /** Profile description; shown publicly only for a pirtininkas. */
+  bio: string;
+  photoPath?: string;
+  photoUrl?: string;
   email: string;
   roleId: string;
   active: boolean;
@@ -510,6 +516,8 @@ export interface AdminData {
   upsells: Upsell[];
   /** All sauna masters (pirtininkai) incl. hidden ones, in display order. */
   saunaMasters: SaunaMaster[];
+  /** Pirtininkas id to the staff account it belongs to; readable with the `pirtis` permission. Unlinked records are missing. */
+  saunaMasterLinks: Record<string, string>;
   /** All sauna programs incl. hidden ones, in display order. */
   programs: SaunaProgram[];
   coupons: Coupon[];

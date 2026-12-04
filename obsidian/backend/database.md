@@ -80,10 +80,11 @@ repo). After connecting, the database is the source of truth for prices.
 | Table | Mirrors | Notes | RLS |
 |-------|---------|-------|-----|
 | `staff` | — | `user_id` → `auth.users`, `display_name`, `email`, `role_id`, `active`. A row = an admin login; its role says which pages (ADR-0012) | own row, or all for an owner; owners write |
-| `staff_roles` | `StaffRole` | `name` (unique, case-insensitive), `is_owner` (exactly one: "Savininkas", all pages + staff), `permissions text[]` of page keys, check-constrained to the known keys | active staff read; owners write |
+| `staff_roles` | `StaffRole` | `name` (unique, case-insensitive), `is_owner` (exactly one: "Savininkas", all pages + staff), `is_sauna_master` (ADR-0174), `permissions text[]` of page keys, check-constrained to the known keys | active staff read; owners write |
 | `saunas` | `Sauna` | Slug id; name, description, `features text[]`, `photos text[]` (paths in the public `sauna-photos` bucket, array order = display order), `weekday_prices` / `weekend_prices` (jsonb length → price, ADR-0066), `included_guests`, `extra_guest_fee`, `turnaround_hours`, `max_party`, `open_hour` / `close_hour`, `min_hours` / `max_hours` (shortest / longest length, kept by the app; the old group-rate and package columns are unused), `active`, `sort_order` (ADR-0017) | anon reads `active`; `pirtis` writes |
 | `sauna_programs` | `SaunaProgram` (not built yet) | Slug id; name, label, description, `kind` (session/private), `pricing` (person/family/group), price, child price, duration, capacity, `sauna_id` (private only), `active`, `sort_order`; seeded with six programs. `events.program_id`, `bookings.program_id`, `event_tickets.children`; RPCs `create_program_ticket`, `create_program_booking` (ADR-0022). Applied 2026-11-03 | anon reads `active`; `pirtis` writes |
-| `sauna_masters` | `SaunaMaster` | Slug id; name, description, `price` per booking, `min_hours` (hourly hire), `active`, `sort_order` (ADR-0067). Chosen master lands in `booking_extras` as "Pirtininkas: <name>" (no `upsell_id`); RPCs take `p_master_id` | anon reads `active`; `pirtis` writes |
+| `sauna_masters` | `SaunaMaster` | Slug id; `photo_path`; a row linked in `sauna_master_staff` takes name, description and photo from the staff profile (ADR-0174). name, description, `price` per booking, `min_hours` (hourly hire), `active`, `sort_order` (ADR-0067). Chosen master lands in `booking_extras` as "Pirtininkas: <name>" (no `upsell_id`); RPCs take `p_master_id` | anon reads `active`; `pirtis` writes |
+| `sauna_master_staff` | `AdminData.saunaMasterLinks` | `master_id` (pk, restrict) ↔ `user_id` (unique, → `staff`, cascade); which account a pirtininkas is (ADR-0174) | no anon; `pirtis` reads; owner inserts and deletes |
 | `sauna_upsell_links` | `Sauna.upsellIds` | (`sauna_id`, `upsell_id`): which extras a sauna offers | public read; `pirtis` writes |
 | `sauna_settings` | — | **Superseded** by `saunas` (20261030100000); no longer read by the app | public read; staff update |
 | `sauna_upsells` | `Upsell` | Slug id (`pirtininkas`, `vantos`, …) | anon reads `active`; staff all |
@@ -447,3 +448,9 @@ Migration `20261119210000_event_presets.sql`, APPLIED 2026-11-19. `event_presets
 | `20261203160000_stay_pet_fee_cabins_only.sql` | APPLIED 2026-12-03 (Supabase MCP, ref checked) | Check constraint: only `namelis` types may have a `pet_fee`; the "Su augintiniu" note is put first so the 300-character cut keeps it (ADR-0172). |
 
 `database.types.ts` regenerated from the live DB (it now also lists `coupon_refunds` / `request_refunds` and other objects applied from other branches); the `create_inquiry.p_date` nullable hand edit is kept.
+
+## Staff profiles and pirtininkai (ADR-0174)
+
+| Migration | State | What |
+|-----------|-------|------|
+| `20261204100000_staff_profiles_sauna_masters.sql` | APPLIED (2026-12-04, adds only) | `staff.bio` / `photo_path`, `staff_roles.is_sauna_master`, `sauna_masters.photo_path` (description limit 600), table `sauna_master_staff` (RLS), sync triggers, RPC `save_staff_profile` (security invoker, owner), public bucket `staff-photos` (owner writes). Checked with a rolled-back SQL test: link, sync, forced-off when inactive or unflagged, delete refused while linked, history kept after account removal, non-owner and anon refused. |

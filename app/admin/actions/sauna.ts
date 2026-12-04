@@ -14,6 +14,7 @@ import { dbError, done, fail, saunaIdSchema, staffClient, type ActionResult } fr
 /* ---------------- saunas & upsells ---------------- */
 
 const saunaRevalidate = () => {
+  revalidatePath("/pirtis");
   revalidatePath("/embed/pirtis");
   revalidatePath("/rezervacija");
 };
@@ -180,30 +181,37 @@ export async function saveUpsell(upsell: Upsell): Promise<ActionResult> {
 const masterInput = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/).max(60),
   name: z.string().trim().min(2).max(60),
-  description: z.string().trim().max(240),
+  description: z.string().trim().max(600),
   price: z.number().min(0).max(100000),
   minHours: z.number().int().min(1).max(12),
   active: z.boolean(),
   sortOrder: z.number().int().min(0).max(32000),
 });
 
+/** Edits an existing pirtininkas record; new ones come from staff profiles (ADR-0174). A linked record keeps the profile's name, description and photo. */
 export async function saveSaunaMaster(master: SaunaMaster): Promise<ActionResult> {
   const ctx = await staffClient("pirtis");
   if (!ctx.ok) return ctx.error;
   const parsed = masterInput.safeParse(master);
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
   const m = parsed.data;
-  const { error } = await ctx.supabase
+  const { data, error } = await ctx.supabase
     .from("sauna_masters")
-    .upsert({ id: m.id, name: m.name, description: m.description, price: m.price, min_hours: m.minHours, active: m.active, sort_order: m.sortOrder });
+    .update({ name: m.name, description: m.description, price: m.price, min_hours: m.minHours, active: m.active, sort_order: m.sortOrder })
+    .eq("id", m.id)
+    .select("id")
+    .maybeSingle();
+  if (error) return dbError(error);
+  if (!data) return fail("Pirtininkas nerastas.", "not_found");
   saunaRevalidate();
-  return error ? dbError(error) : done(null);
+  return done(null);
 }
 
 export async function deleteSaunaMaster(id: string): Promise<ActionResult> {
   const ctx = await staffClient("pirtis");
   if (!ctx.ok) return ctx.error;
   const { error } = await ctx.supabase.from("sauna_masters").delete().eq("id", id);
+  if (error?.code === "23503") return fail("Šis pirtininkas susietas su darbuotoju: jo ištrinti negalima, tik nerodyti.", "in_use");
   saunaRevalidate();
   return error ? dbError(error) : done(null);
 }

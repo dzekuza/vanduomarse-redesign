@@ -1,3 +1,9 @@
+## 2026-12-04: Pirtininkai from staff accounts
+
+- **Asked:** profiles (photo, description) for admin users, a Pirtininkas role, sauna pirtininkai taken from those users.
+- **Changed:** migration `20261204100000` (applied live), staff profile dialog, role switch, `/admin/pirtis` Pirtininkai card, public host photo/description, ADR-0174.
+- **Status:** PR from `feat/staff-sauna-masters`, stacked on `feat/remove-pay-on-site`. 402 tests, lint, `tsc`, build pass; the migration's behaviour checked with a rolled-back SQL test; public /pirtis and /renginiai checked on live data; admin screens checked only on a temporary sample-data page (removed). No signed-in save or photo upload.
+- **Next:** owner decides on the four pirtininkai without accounts; merge both PRs; deploy; create the role and take the records over.
 ## 2026-12-03: Pay by cash removed from the public site
 
 - **Asked:** remove the pay-by-cash option on the storefront.

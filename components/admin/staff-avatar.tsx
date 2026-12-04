@@ -1,3 +1,4 @@
+import { PersonPhoto } from "@/components/person-photo";
 import { cn } from "@/lib/utils";
 
 function initials(name: string): string {
@@ -8,11 +9,13 @@ function initials(name: string): string {
 
 interface StaffAvatarProps {
   name: string;
+  photoUrl?: string;
   className?: string;
 }
 
-/** Square monogram in the brand coral, standing in for a staff photo. */
-export function StaffAvatar({ name, className }: StaffAvatarProps) {
+/** The staff photo, or a square monogram in the brand coral until one is uploaded. */
+export function StaffAvatar({ name, photoUrl, className }: StaffAvatarProps) {
+  if (photoUrl) return <PersonPhoto url={photoUrl} className={cn("size-9", className)} />;
   return (
     <span aria-hidden className={cn("inline-flex size-9 shrink-0 items-center justify-center bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground", className)}>
       {initials(name)}
