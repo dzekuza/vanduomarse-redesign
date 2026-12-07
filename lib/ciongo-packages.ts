@@ -1,6 +1,7 @@
+import { SPACES } from "@/lib/event-pricing";
 import type { Money } from "@/lib/event-pricing";
 import { DEFAULT_QUAD_TOUR_MAX_UNITS, quadTourUnitPrice, type QuadTourRoute } from "@/lib/quads";
-import { guestSurcharge, isWeekendDay, type PriceTable, type SaunaRates } from "@/lib/sauna";
+import { guestSurcharge, hoursLabel, isWeekendDay, type PriceTable, type SaunaRates } from "@/lib/sauna";
 
 /**
  * CIONGO x Vanduo Marse packages (ADR-0142), from the offer sheet the owner sent on 2026-11-27 (Mergvakaris, Draugų savaitgalis and
@@ -31,6 +32,38 @@ export const CIONGO_OVERNIGHT_PER_PERSON: Money = { min: 50, max: 60 };
 
 /** A quad carries a driver and at most one passenger, and the price is per quad. */
 export const CIONGO_RIDERS_PER_QUAD = 2;
+
+/** Paid spaces a package group can add; rents and minimum bills are the event calculator's sheet (`SPACES`). */
+export const CIONGO_VENUE_IDS = ["terasa", "kupolas-svente", "restoranas", "corona"] as const;
+export type CiongoVenueId = (typeof CIONGO_VENUE_IDS)[number];
+
+/** Packages that already come with the dome offer no further space. */
+export const ciongoHasOwnVenue = (pkg: CiongoPackage) => pkg.items.some((item) => item.kind === "group" && item.id === "kupolas");
+
+/** The package's food line, if it has one. */
+export const ciongoFoodItem = (pkg: CiongoPackage) =>
+  pkg.items.find((item): item is Extract<PackageItem, { id: string }> => (item.kind === "group" || item.kind === "perPerson") && Boolean(item.food));
+
+/** Restoranas is hired privately only from October to May. */
+const inSummer = (day: string) => Number(day.slice(5, 7)) >= 6 && Number(day.slice(5, 7)) <= 9;
+
+/**
+ * A paid space for the group on that day (both day rates while no day is chosen): its rent and minimum food-and-drinks bill.
+ * Null when it cannot take the group or is not hired that day.
+ */
+export function ciongoVenue(id: CiongoVenueId, people: number, day: string | null, weekendOnly = false) {
+  const space = SPACES.find((candidate) => candidate.id === id);
+  if (!space || people > space.maxGuests || (id === "restoranas" && day && inSummer(day))) return null;
+  const types = day ? [isWeekendDay(day) ? "weekend" : "weekday"] as const : weekendOnly ? ["weekend"] as const : ["weekday", "weekend"] as const;
+  const rents = types.map((type) => space.rent(type, people));
+  if (rents.some((rent) => rent === null)) return null;
+  const spends = types.map((type) => space.minSpend(type, people));
+  return {
+    space,
+    rent: range(Math.min(...(rents as number[])), Math.max(...(rents as number[]))),
+    minSpend: range(Math.min(...spends), Math.max(...spends)),
+  };
+}
 
 /** Fewest quads a tour departs with when the route does not say. */
 const DEFAULT_MIN_QUADS = 5;
@@ -77,7 +110,7 @@ type PackageItem =
   | { kind: "quads" }
   | { kind: "sauna"; optional?: boolean }
   | { kind: "overnight" }
-  | { kind: "group" | "perPerson"; id: string; title: string; note: string; price: Money; optional?: boolean };
+  | { kind: "group" | "perPerson"; id: string; title: string; note: string; price: Money; optional?: boolean; food?: boolean };
 
 /** The key an optional item goes by in `CiongoChoice.extras`: the sauna is "pirtis", the rest their own id. */
 export const CIONGO_SAUNA_KEY = "pirtis";
@@ -132,7 +165,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     items: [
       { kind: "quads" },
       { kind: "sauna" },
-      { kind: "group", id: "terasa", title: "Maistas, gėrimai ir įstiklinta terasa arba priešpirčio nuoma", note: "Minimalus maisto ir gėrimų užsakymas.", price: range(600, 600) },
+      { kind: "group", id: "terasa", title: "Maistas ir gėrimai", note: "Minimalus maisto ir gėrimų užsakymas.", price: range(600, 600), food: true },
       { kind: "overnight" },
     ],
     overnight: "optional",
@@ -163,7 +196,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     items: [
       { kind: "quads" },
       { kind: "sauna" },
-      { kind: "group", id: "terasa", title: "Maistas, gėrimai ir įstiklinta terasa arba priešpirčio nuoma", note: "Minimalus maisto ir gėrimų užsakymas.", price: range(600, 600) },
+      { kind: "group", id: "terasa", title: "Maistas ir gėrimai", note: "Minimalus maisto ir gėrimų užsakymas.", price: range(600, 600), food: true },
       { kind: "overnight" },
     ],
     overnight: "optional",
@@ -193,7 +226,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     items: [
       { kind: "quads" },
       { kind: "sauna" },
-      { kind: "perPerson", id: "vakariene", title: "Vakarienė ir erdvė", note: "Užkandžiai, karštasis patiekalas, gaivieji gėrimai / kava.", price: range(35, 50) },
+      { kind: "perPerson", id: "vakariene", title: "Vakarienė", note: "Užkandžiai, karštasis patiekalas, gaivieji gėrimai / kava.", price: range(35, 50), food: true },
       { kind: "overnight" },
     ],
     overnight: "optional",
@@ -222,7 +255,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     items: [
       { kind: "quads" },
       { kind: "group", id: "kupolas", title: "Kupolas darbinei sesijai", note: "Erdvė pristatymui ar mokymams.", price: range(300, 500) },
-      { kind: "perPerson", id: "pietus", title: "Pietūs komandai", note: "Karštasis patiekalas, salotos, kava / arbata, stalo vanduo.", price: range(15, 25) },
+      { kind: "perPerson", id: "pietus", title: "Pietūs komandai", note: "Karštasis patiekalas, salotos, kava / arbata, stalo vanduo.", price: range(15, 25), food: true },
       { kind: "sauna" },
     ],
     overnight: "none",
@@ -253,7 +286,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
       { kind: "group", id: "kupolas", title: "Šildomas kupolas · iki 250 asm.", note: "Scena ir erdvė be garso apribojimų. 500 € + 21 % PVM.", price: range(605, 605) },
       { kind: "quads" },
       { kind: "sauna" },
-      { kind: "perPerson", id: "vakariene", title: "Šventinė vakarienė ir gėrimai", note: "Užkandžiai, karštasis patiekalas, gaivieji gėrimai ir pasitikimo gėrimas.", price: range(55, 80) },
+      { kind: "perPerson", id: "vakariene", title: "Šventinė vakarienė ir gėrimai", note: "Užkandžiai, karštasis patiekalas, gaivieji gėrimai ir pasitikimo gėrimas.", price: range(55, 80), food: true },
       { kind: "overnight" },
     ],
     overnight: "optional",
@@ -283,7 +316,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     items: [
       { kind: "quads" },
       { kind: "sauna" },
-      { kind: "perPerson", id: "vakariene", title: "Vakarienė", note: "Užkandžiai, karštasis patiekalas, gaivieji gėrimai / kava.", price: range(35, 50) },
+      { kind: "perPerson", id: "vakariene", title: "Vakarienė", note: "Užkandžiai, karštasis patiekalas, gaivieji gėrimai / kava.", price: range(35, 50), food: true },
       { kind: "overnight" },
     ],
     overnight: "included",
@@ -314,7 +347,7 @@ export const CIONGO_PACKAGES: readonly CiongoPackage[] = [
     items: [
       { kind: "quads" },
       { kind: "sauna", optional: true },
-      { kind: "perPerson", id: "vakariene", title: "Vakarienė", note: "Užkandžiai, karštasis patiekalas, gaivieji gėrimai / kava.", price: range(35, 50), optional: true },
+      { kind: "perPerson", id: "vakariene", title: "Vakarienė", note: "Užkandžiai, karštasis patiekalas, gaivieji gėrimai / kava.", price: range(35, 50), food: true, optional: true },
       { kind: "overnight" },
     ],
     overnight: "optional",
@@ -343,6 +376,14 @@ export interface CiongoChoice {
   people: number;
   /** The visitor switched the quads off; the package is then priced without them. */
   noQuads?: boolean;
+  /** The visitor switched the sauna off. */
+  noSauna?: boolean;
+  /** The visitor takes care of food themselves. */
+  noFood?: boolean;
+  /** Sauna hire: `CIONGO_SAUNA_HOURS` (default) or the full day (`FULL_DAY_HOURS`), which keeps it for this group alone. */
+  saunaHours?: number;
+  /** A paid space; without one the sauna's own room serves (free). */
+  venue?: CiongoVenueId | null;
   /** Quads booked, 1 or 2 people on each (`ciongoQuadRange`); defaults to one per person. */
   quads?: number;
   /** Runs of the tour for a big event (`maxGuests` packages), each with `quads`; default 1. */
@@ -382,16 +423,16 @@ function tablePrice(table: PriceTable, hours: number): number | null {
 }
 
 /**
- * The 3-hour sauna for the group: Mon-Thu and Fri-Sun prices (equal once the day is known, or the weekend one for a
+ * The sauna for the group (3 hours, or `hours`): Mon-Thu and Fri-Sun prices (equal once the day is known, or the weekend one for a
  * `weekend` package). Guests are counted up to what the sauna holds (`maxParty`); a bigger group shares it in turns.
  * Null when that sauna is not offered.
  */
-export function ciongoSaunaPrice(choice: CiongoSaunaChoice, people: number, sources: CiongoPriceSources, day: string | null, weekendOnly = false): Money | null {
+export function ciongoSaunaPrice(choice: CiongoSaunaChoice, people: number, sources: CiongoPriceSources, day: string | null, weekendOnly = false, hours = CIONGO_SAUNA_HOURS): Money | null {
   const rates = sources.saunas[choice];
   if (!rates) return null;
   const extra = guestSurcharge(Math.min(people, rates.maxParty || people), rates);
-  const weekday = tablePrice(rates.weekdayPrices, CIONGO_SAUNA_HOURS);
-  const weekend = tablePrice(rates.weekendPrices, CIONGO_SAUNA_HOURS);
+  const weekday = tablePrice(rates.weekdayPrices, hours);
+  const weekend = tablePrice(rates.weekendPrices, hours);
   if (weekday === null || weekend === null) return null;
   if (day) return isWeekendDay(day) ? range(weekend + extra, weekend + extra) : range(weekday + extra, weekday + extra);
   if (weekendOnly) return range(weekend + extra, weekend + extra);
@@ -399,8 +440,8 @@ export function ciongoSaunaPrice(choice: CiongoSaunaChoice, people: number, sour
 }
 
 export const CIONGO_SAUNA_LABEL: Record<CiongoSaunaChoice, { title: string; note: string }> = {
-  suomiska: { title: "Panoraminė elektrinė pirtis · 3 val.", note: "Privati." },
-  malkine: { title: "Lietuviška malkinė pirtis · 3 val.", note: "Kūrenama malkomis." },
+  suomiska: { title: "Panoraminė elektrinė pirtis", note: "Privati." },
+  malkine: { title: "Lietuviška malkinė pirtis", note: "Kūrenama malkomis." },
 };
 
 /** Whether the package's sauna comes with a master: always in the wood-fired one, by choice in the panoramic one. */
@@ -436,6 +477,7 @@ export function ciongoEstimate(pkg: CiongoPackage, choice: CiongoChoice, sources
   const extras = new Set(choice.extras ?? []);
   const lines = pkg.items.flatMap((item): CiongoLine[] => {
     if ("optional" in item && item.optional && !extras.has(ciongoItemKey(item) ?? "")) return [];
+    if (choice.noFood && "food" in item && item.food) return [];
     switch (item.kind) {
       case "quads": {
         if (choice.noQuads) return [];
@@ -454,12 +496,14 @@ export function ciongoEstimate(pkg: CiongoPackage, choice: CiongoChoice, sources
         }];
       }
       case "sauna": {
+        if (choice.noSauna) return [];
         const range = ciongoSaunaPeopleRange(people, sources.saunas[choice.sauna]);
         const bathers = Math.min(range.max, Math.max(range.min, choice.saunaPeople ?? range.max));
-        const price = ciongoSaunaPrice(choice.sauna, bathers, sources, choice.day, pkg.weekend);
+        const hours = choice.saunaHours ?? CIONGO_SAUNA_HOURS;
+        const price = ciongoSaunaPrice(choice.sauna, bathers, sources, choice.day, pkg.weekend, hours);
         const label = CIONGO_SAUNA_LABEL[choice.sauna];
         if (!price) return [];
-        const line = { id: "pirtis", title: label.title, detail: `${bathers} asm. · ${label.note}`, amount: price };
+        const line = { id: "pirtis", title: `${label.title} · ${hoursLabel(hours).toLocaleLowerCase("lt-LT")}`, detail: `${bathers} asm. · ${label.note}`, amount: price };
         if (!ciongoWithMaster(choice.sauna, choice.master)) return [line];
         return [line, { id: "pirtininkas", title: "Pirtininkas", detail: "Veda pirties programą.", amount: { min: CIONGO_MASTER_PRICE, max: CIONGO_MASTER_PRICE } }];
       }
@@ -480,6 +524,14 @@ export function ciongoEstimate(pkg: CiongoPackage, choice: CiongoChoice, sources
         return [{ id: item.id, title: item.title, detail: item.note, amount: item.price }];
     }
   });
+  const venue = choice.venue && !ciongoHasOwnVenue(pkg) ? ciongoVenue(choice.venue, people, choice.day, pkg.weekend) : null;
+  if (venue) {
+    const foodId = ciongoFoodItem(pkg);
+    const food = sum(lines.filter(({ id }) => id === foodId?.id));
+    const gap = range(Math.max(0, venue.minSpend.min - food.max), Math.max(0, venue.minSpend.max - food.min));
+    lines.push({ id: "erdve", title: venue.space.label, detail: venue.rent.max === 0 ? "Be nuomos mokesčio." : `Erdvės nuoma · ${venue.space.includedTime.toLocaleLowerCase("lt-LT")}`, amount: venue.rent });
+    if (gap.max > 0) lines.push({ id: "erdve-min", title: "Iki minimalios sąskaitos", detail: "Maistui ir gėrimams šioje erdvėje.", amount: gap });
+  }
   const total = sum(lines);
   return { lines, total, perPerson: range(Math.round(total.min / people), Math.round(total.max / people)) };
 }
@@ -497,9 +549,9 @@ export function ciongoFromPerPerson(pkg: CiongoPackage, sources: CiongoPriceSour
   return Math.round(ciongoFromPrice(pkg, sources).min / CIONGO_MIN_PEOPLE);
 }
 
-/** The packages from the cheapest to the dearest by the "nuo" price shown on them; "Individualus paketas" last; ties keep the list's order. */
+/** The packages from the cheapest to the dearest by the "nuo" price shown on them; "Individualus paketas" first (owner); ties keep the list's order. */
 export function ciongoPackagesByPrice(sources: CiongoPriceSources): CiongoPackage[] {
   return CIONGO_PACKAGES.map((pkg, index) => ({ pkg, index, from: ciongoFromPrice(pkg, sources).min }))
-    .toSorted((a, b) => Number(a.pkg.custom ?? false) - Number(b.pkg.custom ?? false) || a.from - b.from || a.index - b.index)
+    .toSorted((a, b) => Number(b.pkg.custom ?? false) - Number(a.pkg.custom ?? false) || a.from - b.from || a.index - b.index)
     .map(({ pkg }) => pkg);
 }

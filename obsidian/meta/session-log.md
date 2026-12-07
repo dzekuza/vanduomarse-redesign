@@ -1,3 +1,14 @@
+## 2026-12-07: Full-day sauna in CIONGO booking
+
+- **Changed:** 3 val. / Visa diena choice.
+- **Status:** tsc, eslint, 410 tests; branch `feat/ciongo-custom-first`, uncommitted.
+- **Open:** the day is blocked only when staff book the sauna from the inquiry.
+
+## 2026-12-07: Space and food in CIONGO booking
+
+- **Changed:** custom package listed first; "Maistas" switch; "Erdvė" step (ADR-0178).
+- **Status:** tsc, eslint, 409 tests; branch `feat/ciongo-custom-first`, uncommitted. Owner said "Dar ne" to pushing.
+
 ## 2026-12-07: Quads can be switched off in CIONGO booking
 
 - **Changed:** `CiongoChoice.noQuads`, quads switch, people stepper on its own.

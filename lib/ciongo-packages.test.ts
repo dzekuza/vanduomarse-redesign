@@ -13,12 +13,12 @@ describe("CIONGO packages", () => {
     expect(CIONGO_PACKAGES).toHaveLength(7);
   });
 
-  it("lists the packages from the cheapest to the dearest \"nuo\" price, Individualus paketas last", () => {
+  it("lists the packages from the cheapest to the dearest \"nuo\" price, with Individualus paketas first", () => {
     const listed = ciongoPackagesByPrice(sources);
     const from = listed.filter(({ custom }) => !custom).map((pkg) => ciongoFromPrice(pkg, sources).min);
     expect(from).toEqual(from.toSorted((a, b) => a - b));
-    expect(listed[0].id).toBe("svesk-su-veiksmu");
-    expect(listed.at(-1)?.id).toBe("sudek-pats");
+    expect(listed[0].id).toBe("sudek-pats");
+    expect(listed[1].id).toBe("svesk-su-veiksmu");
   });
 
   it("lets Komandos vakaras take up to 250 guests while 5-15 quads ride", () => {
@@ -144,6 +144,23 @@ describe("CIONGO packages", () => {
     expect(ciongoFromPrice(pkg("adrenalinas-ir-pirtis"), sources).min).toBe(1210);
   });
 
+  it("drops the food when switched off and prices an added space with its minimum bill", () => {
+    const base = { people: 10, sauna: "suomiska" as const, overnight: false, day: "2026-12-01" };
+    const ids = (choice: object) => ciongoEstimate(pkg("svesk-su-veiksmu"), { ...base, ...choice }, sources).lines.map(({ id }) => id);
+    expect(ids({ noFood: true })).toEqual(["keturraciai", "pirtis"]);
+    expect(ids({ venue: "kupolas-svente" })).toContain("erdve");
+    const terrace = ciongoEstimate(pkg("svesk-su-veiksmu"), { ...base, noFood: true, venue: "terasa" }, sources);
+    expect(terrace.lines.find(({ id }) => id === "erdve-min")?.amount).toEqual({ min: 600, max: 600 });
+    expect(ciongoEstimate(pkg("komandos-diena"), { ...base, venue: "corona" }, sources).lines.map(({ id }) => id)).not.toContain("erdve");
+  });
+
+  it("prices the sauna for the full day from its full-day rate", () => {
+    const full = { saunas: { suomiska: { ...rates(210, 270), weekdayPrices: { 3: 210, 12: 520 }, weekendPrices: { 3: 270, 12: 600 } } } };
+    const line = ciongoEstimate(pkg("adrenalinas-ir-pirtis"), { people: 10, sauna: "suomiska", saunaHours: 12, overnight: false, day: "2026-12-01" }, full).lines.find(({ id }) => id === "pirtis");
+    expect(line?.amount).toEqual({ min: 520, max: 520 });
+    expect(line?.title).toBe("Panoraminė elektrinė pirtis · visa diena");
+  });
+
   it("starts with two riders on each quad", () => {
     const route = { minUnits: 5, maxUnits: 15 };
     expect([5, 10, 11, 30].map((people) => ciongoDefaultQuads(people, route))).toEqual([5, 5, 6, 15]);
@@ -154,6 +171,8 @@ describe("CIONGO packages", () => {
     const estimate = ciongoEstimate(pkg("adrenalinas-ir-pirtis"), { people: 10, noQuads: true, sauna: "suomiska", overnight: false, day: "2026-12-01" }, sources);
     expect(estimate.lines.map(({ id }) => id)).not.toContain("keturraciai");
     expect(estimate.total.min).toBe(1530 - 720);
+    const dry = ciongoEstimate(pkg("adrenalinas-ir-pirtis"), { people: 10, noSauna: true, master: true, sauna: "malkine", overnight: false, day: "2026-12-01" }, sources);
+    expect(dry.lines.map(({ id }) => id).filter((id) => id.startsWith("pirt"))).toEqual([]);
   });
 
   it("adds a flat 200 € sauna master: always for the wood-fired sauna, by choice for the panoramic one", () => {

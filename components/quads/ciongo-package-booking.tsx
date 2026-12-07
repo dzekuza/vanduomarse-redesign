@@ -1,6 +1,6 @@
 "use client";
 
-import { BedIcon, FireIcon, ForkKnifeIcon, JeepIcon, SquaresFourIcon, UsersIcon } from "@phosphor-icons/react";
+import { BedIcon, FireIcon, ForkKnifeIcon, HouseLineIcon, JeepIcon, SquaresFourIcon, UsersIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookingPrice } from "@/components/booking/booking-price";
@@ -23,6 +23,11 @@ import {
   CIONGO_SAUNA_IDS,
   CIONGO_SAUNA_KEY,
   CIONGO_SAUNA_LABEL,
+  CIONGO_VENUE_IDS,
+  ciongoFoodItem,
+  ciongoHasOwnVenue,
+  ciongoVenue,
+  type CiongoVenueId,
   ciongoDefaultQuads,
   ciongoDefaultRuns,
   ciongoEstimate,
@@ -38,11 +43,12 @@ import {
   type CiongoPriceSources,
   type CiongoSaunaChoice,
 } from "@/lib/ciongo-packages";
-import { formatMoney } from "@/lib/event-pricing";
+import { formatMoney, SPACES } from "@/lib/event-pricing";
 import { QUAD_TOUR_LEAD_DAYS, quadTourFirstDay, quadTourLastDay, quadTourMaxUnits } from "@/lib/quads";
 import { RESERVATION_DAYS, type ReservationData } from "@/lib/reservation";
-import { dateKey, longDateLabel, nextDays } from "@/lib/sauna";
+import { dateKey, FULL_DAY_HOURS, hoursLabel, longDateLabel, nextDays } from "@/lib/sauna";
 import { CiongoPackageDialog } from "./ciongo-package-dialog";
+import { CiongoToggleBlock } from "./ciongo-toggle-block";
 import { useCiongoPackage } from "./ciongo-package-state";
 import { quadTourStarts } from "./quad-tour-plan";
 
@@ -82,13 +88,9 @@ export function CiongoPackageBooking({ data: own, summaryTarget }: {
   const sources = useCiongoSources(own);
   const { packageId, setPackageId } = useCiongoPackage();
   const pkg = ciongoPackage(packageId);
-  // The chosen package stands alone until "Keisti" opens the whole list again (owner, ADR-0175).
-  const [changing, setChanging] = useState(false);
-  const folded = Boolean(pkg) && !changing;
-  const choosePackage = (id: string) => {
-    setPackageId(id);
-    setChanging(false);
-  };
+  // The chosen package stands alone; "Keisti" clears the choice and opens the whole list again (owner, ADR-0175).
+  const folded = Boolean(pkg);
+  const choosePackage = setPackageId;
   const route = CIONGO_QUADS;
   const peopleRange = ciongoPeopleRange(route, pkg);
   // Each package starts at the smallest group, so 5 quads are chosen at once (owner); a count the visitor sets holds for that package.
@@ -110,13 +112,20 @@ export function CiongoPackageBooking({ data: own, summaryTarget }: {
   const sauna = pkg && saunaChoice?.packageId === pkg.id ? saunaChoice.value : pkg?.sauna ?? "suomiska";
   const setSauna = (value: CiongoSaunaChoice) => { if (pkg) setSaunaChoice({ packageId: pkg.id, value }); };
   const [masterChoice, setMasterChoice] = useState(false);
+  const [fullDayChoice, setFullDay] = useState(false);
   const [overnight, setOvernight] = useState(false);
+  const [foodOn, setFoodOn] = useState(true);
+  const [venueWanted, setVenueWanted] = useState(false);
+  const [venueChoice, setVenueChoice] = useState<CiongoVenueId | null>(null);
   // Optional items ("Individualus paketas"): what the visitor added, by `ciongoItemKey`.
   const [extras, setExtras] = useState<string[]>([]);
   const optionalItems = pkg ? ciongoOptionalItems(pkg) : [];
   const chosenExtras = extras.filter((key) => optionalItems.some((item) => item.key === key));
   const saunaOptional = optionalItems.some(({ key }) => key === CIONGO_SAUNA_KEY);
-  const hasSauna = Boolean(pkg?.items.some(({ kind }) => kind === "sauna")) && (!saunaOptional || chosenExtras.includes(CIONGO_SAUNA_KEY));
+  // An included sauna is on until switched off; an optional one is off until added.
+  const [saunaOn, setSaunaOn] = useState(true);
+  const offersSauna = Boolean(pkg?.items.some(({ kind }) => kind === "sauna"));
+  const hasSauna = offersSauna && (saunaOptional ? chosenExtras.includes(CIONGO_SAUNA_KEY) : saunaOn);
   const toggleExtra = (key: string, on: boolean) => setExtras((current) => on ? [...new Set([...current, key])] : current.filter((k) => k !== key));
   const [date, setDate] = useState<Date | null>(null);
   // Requests start two days out (CIONGO brings the quads to the park) and run to QUAD_TOUR_BOOK_UNTIL.
@@ -141,7 +150,16 @@ export function CiongoPackageBooking({ data: own, summaryTarget }: {
   const sleepers = Math.min(people, Math.max(1, pkg && sleepersChoice?.packageId === pkg.id ? sleepersChoice.value : people));
   const setSleepers = (value: number) => { if (pkg) setSleepersChoice({ packageId: pkg.id, value }); };
   const withMaster = hasSauna && ciongoWithMaster(chosenSauna, masterChoice);
-  const estimate = pkg ? ciongoEstimate(pkg, { people, noQuads: !quadsOn, quads, runs, sauna: chosenSauna, master: withMaster, saunaPeople, overnight, overnightPeople: sleepers, day, extras: chosenExtras }, sources) : null;
+  const foodItem = pkg ? ciongoFoodItem(pkg) : undefined;
+  // An optional food item has its own switch among the extras; an included one can be switched off here.
+  const includedFood = foodItem && "optional" in foodItem && foodItem.optional ? undefined : foodItem;
+  const offersVenue = pkg ? !ciongoHasOwnVenue(pkg) : false;
+  const venue = offersVenue && venueWanted && venueChoice && ciongoVenue(venueChoice, people, day, pkg?.weekend) ? venueChoice : null;
+  // The full day is offered when the chosen sauna has a full-day price.
+  const offersFullDay = Boolean(ciongoSaunaPrice(chosenSauna, saunaPeople, sources, day, pkg?.weekend, FULL_DAY_HOURS));
+  const saunaHours = fullDayChoice && offersFullDay ? FULL_DAY_HOURS : CIONGO_SAUNA_HOURS;
+  const saunaLength = hoursLabel(saunaHours).toLocaleLowerCase("lt-LT");
+  const estimate = pkg ? ciongoEstimate(pkg, { people, saunaHours, noSauna: !hasSauna, noFood: !foodOn, venue, noQuads: !quadsOn, quads, runs, sauna: chosenSauna, master: withMaster, saunaPeople, overnight, overnightPeople: sleepers, day, extras: chosenExtras }, sources) : null;
   const loaded = useMemo(() => new Set(days.map(dateKey)), [days]);
 
   // Laisva / Pilna like the other booking forms: enough quads free for the whole group (and its guides) at some start.
@@ -171,8 +189,10 @@ export function CiongoPackageBooking({ data: own, summaryTarget }: {
         messageLines={() => [
           `Paketas · ${pkg.title}`,
           quadsOn ? `Keturračiai · ${runs > 1 ? `${runs} reisai × ` : ""}${quads} (${people} asm.)` : `Be keturračių (${people} asm.)`,
-          hasSauna ? `Pirtis · ${CIONGO_SAUNA_LABEL[chosenSauna].title} (${saunaPeople} asm.)` : "Be pirties",
+          hasSauna ? `Pirtis · ${CIONGO_SAUNA_LABEL[chosenSauna].title}, ${saunaLength} (${saunaPeople} asm.)` : "Be pirties",
           withMaster ? "Su pirtininku" : "",
+          includedFood && !foodOn ? "Be maisto (pasirūpins patys)" : "",
+          venue ? `Erdvė · ${ciongoVenue(venue, people, day, pkg.weekend)?.space.label}` : "",
           ...optionalItems.filter(({ key }) => key !== CIONGO_SAUNA_KEY && chosenExtras.includes(key)).map(({ title }) => `Papildomai · ${title}`),
           withCabins ? `Su nakvyne nameliuose · ${sleepers} asm.${pkg.nights > 1 ? ` · ${pkg.nights} naktys` : ""}` : "",
           date ? `Data · ${longDateLabel(date)}` : "Data dar nepasirinkta",
@@ -188,6 +208,8 @@ export function CiongoPackageBooking({ data: own, summaryTarget }: {
             ciongoPackage: pkg.id,
             sauna: chosenSauna,
             master: withMaster,
+            food: Boolean(foodItem) && (includedFood ? foodOn : chosenExtras.length > 0),
+            venue,
             people,
             saunaPeople: hasSauna ? saunaPeople : 0,
             quads: quadsOn ? quads : 0,
@@ -198,7 +220,7 @@ export function CiongoPackageBooking({ data: own, summaryTarget }: {
             extras: chosenExtras,
             lines: estimate.lines,
             // Staff can book the sauna straight from the request (`inquirySaunas` in the admin).
-            saunas: hasSauna ? { [CIONGO_SAUNA_IDS[chosenSauna]]: { hours: CIONGO_SAUNA_HOURS, startHour: pkg.saunaStart } } : {},
+            saunas: hasSauna ? { [CIONGO_SAUNA_IDS[chosenSauna]]: { hours: saunaHours, startHour: saunaHours === FULL_DAY_HOURS ? sources.saunas[chosenSauna]?.openHour ?? pkg.saunaStart : pkg.saunaStart } } : {},
           },
         })}
       />
@@ -218,8 +240,9 @@ export function CiongoPackageBooking({ data: own, summaryTarget }: {
           return {
             key: option.id,
             node: (
-              <>
-                <FilterChip active={active} onClick={() => choosePackage(option.id)} className={`h-full w-full ${BOOKING_CHOICE_CLASS} justify-start`}>
+              // The chosen card holds the group size (owner): one dark block, the stepper under the card's own button (buttons cannot nest).
+              <div className={active ? "h-full bg-ink text-dust" : "h-full"}>
+                <FilterChip active={active} onClick={() => choosePackage(option.id)} className={`w-full ${active ? "" : "h-full"} ${BOOKING_CHOICE_CLASS} justify-start`}>
                   {/* Title and summary sit at the top, the price at the bottom, so prices line up across a row. Only the
                       title leaves room for the info button beside it; summary and price use the full width. */}
                   <span className="pr-8 font-bold">{option.title}</span>
@@ -228,13 +251,20 @@ export function CiongoPackageBooking({ data: own, summaryTarget }: {
                   <span className={`mt-auto pt-1 text-xs font-bold ${active ? "text-dust" : ""}`}>Grupei nuo {size.min} iki {size.max} asm.</span>
                   <span className={`text-xs font-bold ${active ? "text-dust" : ""}`}>Kaina nuo {formatMoney({ min: from, max: from })}</span>
                 </FilterChip>
+                {active ? (
+                  <div className="border-x border-b border-ink px-3 pt-1 pb-3">
+                    <div className="border-t border-dust/20 pt-3">
+                      <CompactStepper label="Asmenų" value={people} min={peopleRange.min} max={peopleRange.max} onChange={setPeople} editable />
+                    </div>
+                  </div>
+                ) : null}
                 <CiongoPackageDialog pkg={option} sources={sources} onChoose={() => choosePackage(option.id)} className={`absolute -top-1 right-0 ${active ? "text-dust" : "text-ink"}`} />
-              </>
+              </div>
             ),
           };
         })}
         action={folded ? (
-          <button type="button" onClick={() => setChanging(true)} className="inline-flex min-h-11 min-w-11 items-center justify-end text-xs font-bold underline underline-offset-4 hover:text-rust">
+          <button type="button" onClick={() => setPackageId(null)} className="inline-flex min-h-11 min-w-11 items-center justify-end text-xs font-bold underline underline-offset-4 hover:text-rust">
             Keisti
           </button>
         ) : null}
@@ -242,123 +272,116 @@ export function CiongoPackageBooking({ data: own, summaryTarget }: {
 
       {pkg && estimate ? (
         <>
+          {/* The parts of the package sit closer together than the panel's steps (owner). */}
           <div className="space-y-2">
-            <CompactStepper label="Asmenų" value={people} min={peopleRange.min} max={peopleRange.max} onChange={setPeople} editable />
-            <p className="text-xs text-copy">Visa grupė, nuo {peopleRange.min} iki {peopleRange.max} asmenų.</p>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex min-h-11 items-center justify-between gap-3">
-              <label htmlFor="ciongo-quads" className="flex items-center gap-2 text-sm font-bold"><JeepIcon size={18} aria-hidden /> Keturračiai</label>
-              <Switch size="lg" id="ciongo-quads" checked={quadsOn} onCheckedChange={setQuadsOn} />
+          <CiongoToggleBlock id="ciongo-quads" icon={<JeepIcon size={18} aria-hidden />} title="Keturračiai" on={quadsOn} onChange={setQuadsOn}
+            offNote="Be keturračių: kaina skaičiuojama tik už likusius pasirinkimus.">
+            <div className="flex flex-wrap gap-x-6 gap-y-3">
+              <CompactStepper label="Keturračių" value={quads} min={quadRange.min} max={quadRange.max} onChange={setQuadChoice} editable />
+              {pkg.maxGuests ? <CompactStepper label="Reisų" value={runs} min={1} max={CIONGO_MAX_RUNS} onChange={setRunsChoice} /> : null}
             </div>
-            {quadsOn ? (
-              <>
-                <div className="flex flex-wrap gap-x-6 gap-y-3">
-                  <CompactStepper label="Keturračių" value={quads} min={quadRange.min} max={quadRange.max} onChange={setQuadChoice} editable />
-                  {pkg.maxGuests ? <CompactStepper label="Reisų" value={runs} min={1} max={CIONGO_MAX_RUNS} onChange={setRunsChoice} /> : null}
-                </div>
-                <p className="text-xs text-copy">
-                  Keturratyje važiuoja 1 arba {CIONGO_RIDERS_PER_QUAD} asmenys, kaina skaičiuojama už keturratį. Mažiausiai {route.minUnits} keturračiai, nuo {route.groupFrom} taikoma grupės kaina.
-                  {pkg.maxGuests ? ` Vienu metu keturračiais važiuoja iki ${route.maxUnits * CIONGO_RIDERS_PER_QUAD} asmenų (po du ant keturračio); didesnei grupei suplanuosime iki ${CIONGO_MAX_RUNS} reisų, kiekvienas reisas skaičiuojamas atskirai, laiką suderinsime kartu.` : ""}
-                </p>
-              </>
-            ) : <p className="text-xs text-copy">Be keturračių: kaina skaičiuojama tik už likusius pasirinkimus.</p>}
-          </div>
+            <p className="text-xs leading-relaxed text-dust/80">
+              Keturratyje važiuoja 1 arba {CIONGO_RIDERS_PER_QUAD} asmenys, kaina skaičiuojama už keturratį. Mažiausiai {route.minUnits} keturračiai, nuo {route.groupFrom} taikoma grupės kaina.
+              {pkg.maxGuests ? ` Vienu metu keturračiais važiuoja iki ${route.maxUnits * CIONGO_RIDERS_PER_QUAD} asmenų (po du ant keturračio); didesnei grupei suplanuosime iki ${CIONGO_MAX_RUNS} reisų, kiekvienas reisas skaičiuojamas atskirai, laiką suderinsime kartu.` : ""}
+            </p>
+          </CiongoToggleBlock>
 
-          <ChoiceStep
-            legend={<><FireIcon size={18} aria-hidden /> Pirtis · {CIONGO_SAUNA_HOURS} val.</>}
-            gridClassName="grid grid-cols-1 gap-2 @xs:grid-cols-2"
-            items={[
-              ...saunaOffered.map((choice) => {
-                const active = hasSauna && choice === chosenSauna;
-                const range = ciongoSaunaPeopleRange(people, sources.saunas[choice]);
-                const price = ciongoSaunaPrice(choice, Math.min(range.max, saunaPeople), sources, day, pkg.weekend);
-                return {
-                  key: choice,
-                  node: (
-                    <FilterChip active={active} onClick={() => { setSauna(choice); if (saunaOptional) toggleExtra(CIONGO_SAUNA_KEY, true); }} className={`h-full w-full ${BOOKING_CHOICE_CLASS}`}>
-                      <span className="font-bold">{choice === "suomiska" ? "Panoraminė elektrinė pirtis" : "Lietuviška malkinė pirtis"}</span>
-                      <span className={`text-xs ${active ? "text-dust/80" : "text-copy"}`}>{price ? formatMoney(price) : ""}{day ? "" : pkg.weekend ? " · savaitgalį" : " · I-IV / V-VII"}</span>
-                    </FilterChip>
-                  ),
-                };
-              }),
-              ...(saunaOptional ? [{
-                key: "be-pirties",
-                node: (
-                  <FilterChip active={!hasSauna} onClick={() => toggleExtra(CIONGO_SAUNA_KEY, false)} className={`h-full w-full ${BOOKING_CHOICE_CLASS}`}>
-                    <span className="font-bold">Be pirties</span>
-                    <span className={`text-xs ${hasSauna ? "text-copy" : "text-dust/80"}`}>Tik keturračiai ir kiti pasirinkimai</span>
-                  </FilterChip>
-                ),
-              }] : []),
-            ]}
-          >
-            {hasSauna ? (
-              <div className="mt-3 space-y-2">
-                <CompactStepper label="Pirtyje asmenų" value={saunaPeople} min={saunaRange.min} max={saunaRange.max} onChange={setSaunaPeople} editable />
-                <p className="text-xs text-copy">
-                  Ne visi, kas važiuoja keturračiais, turi eiti į pirtį: kaina skaičiuojama pagal asmenis pirtyje.
-                  {saunaFull ? ` Pirtyje telpa iki ${saunaRange.max} asmenų.` : ""}
-                </p>
-              </div>
-            ) : null}
-          </ChoiceStep>
-
-          {hasSauna ? (
-            <ChoiceStep
-              legend={<><UsersIcon size={18} aria-hidden /> Pirtininkas</>}
-              gridClassName={chosenSauna === "malkine" ? "grid grid-cols-1 gap-2" : "grid grid-cols-2 gap-2"}
-              items={[
-                ...(chosenSauna === "malkine" ? [] : [{
-                  key: "be-pirtininko",
-                  node: (
-                    <FilterChip active={!withMaster} onClick={() => setMasterChoice(false)} className={`h-full w-full ${BOOKING_CHOICE_CLASS}`}>
-                      <span className="font-bold">Be pirtininko</span>
-                      <span className={`text-xs ${withMaster ? "text-copy" : "text-dust/80"}`}>0 €</span>
-                    </FilterChip>
-                  ),
-                }]),
-                {
-                  key: "su-pirtininku",
-                  node: (
-                    // Locked for the wood-fired sauna: pressing it changes nothing there.
-                    <FilterChip active={withMaster} onClick={() => { if (chosenSauna !== "malkine") setMasterChoice(true); }} className={`h-full w-full ${BOOKING_CHOICE_CLASS}`}>
-                      <span className="font-bold">Su pirtininku</span>
-                      <span className={`text-xs ${withMaster ? "text-dust/80" : "text-copy"}`}>+{CIONGO_MASTER_PRICE} €</span>
-                    </FilterChip>
-                  ),
-                },
-              ]}
-            >
-              {chosenSauna === "malkine" ? <p className="mt-2 text-xs text-copy">Malkinė pirtis galima tik su pirtininku.</p> : null}
-            </ChoiceStep>
+          {offersSauna ? (
+            <CiongoToggleBlock id="ciongo-sauna" icon={<FireIcon size={18} aria-hidden />} title="Pirtis" on={hasSauna}
+              onChange={(on) => saunaOptional ? toggleExtra(CIONGO_SAUNA_KEY, on) : setSaunaOn(on)}
+              offNote="Be pirties: kaina skaičiuojama tik už likusius pasirinkimus.">
+                  {offersFullDay ? (
+                    <div role="group" aria-label="Pirties trukmė" className="grid grid-cols-2 border border-dust/30">
+                      {[CIONGO_SAUNA_HOURS, FULL_DAY_HOURS].map((hours) => (
+                        <button key={hours} type="button" aria-pressed={saunaHours === hours} onClick={() => setFullDay(hours === FULL_DAY_HOURS)}
+                          className={`min-h-11 px-3 text-xs font-bold transition-colors duration-150 ease-out-strong ${saunaHours === hours ? "bg-dust text-ink" : "hover:text-rust"}`}>
+                          {hoursLabel(hours)}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                  <div role="group" aria-label="Pirtis" className="grid grid-cols-1 gap-2">
+                    {saunaOffered.map((choice) => {
+                      const active = choice === chosenSauna;
+                      const range = ciongoSaunaPeopleRange(people, sources.saunas[choice]);
+                      const price = ciongoSaunaPrice(choice, Math.min(range.max, saunaPeople), sources, day, pkg.weekend, saunaHours);
+                      return (
+                        <FilterChip key={choice} active={active} onClick={() => setSauna(choice)}
+                          className={`w-full ${BOOKING_CHOICE_CLASS} ${active ? "border-dust bg-dust text-ink" : "border-dust/30 enabled:hover:border-dust"}`}>
+                          <span className="font-bold">{choice === "suomiska" ? "Panoraminė elektrinė pirtis" : "Lietuviška malkinė pirtis"}</span>
+                          <span className={`text-xs ${active ? "text-copy" : "text-dust/80"}`}>{price ? formatMoney(price) : ""}{day ? "" : pkg.weekend ? " · savaitgalį" : " · I-IV / V-VII"}</span>
+                        </FilterChip>
+                      );
+                    })}
+                  </div>
+                  <div className="space-y-2">
+                    <CompactStepper label="Pirtyje asmenų" value={saunaPeople} min={saunaRange.min} max={saunaRange.max} onChange={setSaunaPeople} editable />
+                    <p className="text-xs leading-relaxed text-dust/80">
+                      Ne visi, kas važiuoja keturračiais, turi eiti į pirtį: kaina skaičiuojama pagal asmenis pirtyje.
+                      {saunaFull ? ` Pirtyje telpa iki ${saunaRange.max} asmenų.` : ""}
+                    </p>
+                    {saunaHours === FULL_DAY_HOURS ? <p className="text-xs font-bold">Pirtis visą dieną skirta tik jūsų grupei.</p> : null}
+                  </div>
+                  <div className="border-t border-dust/20 pt-2">
+                    <div className="flex min-h-11 items-center justify-between gap-3">
+                      <label htmlFor="ciongo-master" className="flex items-center gap-2 text-sm font-bold"><UsersIcon size={18} aria-hidden /> Pirtininkas</label>
+                      {/* Locked on for the wood-fired sauna. */}
+                      <Switch size="lg" id="ciongo-master" checked={withMaster} disabled={chosenSauna === "malkine"} onCheckedChange={setMasterChoice} className="data-checked:bg-rust data-unchecked:bg-dust/30" />
+                    </div>
+                    <p className="-mt-1 text-xs leading-relaxed text-dust/80">+{CIONGO_MASTER_PRICE} €.{chosenSauna === "malkine" ? " Malkinė pirtis galima tik su pirtininku." : ""}</p>
+                  </div>
+            </CiongoToggleBlock>
           ) : null}
 
           {optionalItems.filter(({ key }) => key !== CIONGO_SAUNA_KEY).map((item) => (
-            <div key={item.key} className="space-y-1">
-              <div className="flex min-h-11 items-center justify-between gap-3">
-                <label htmlFor={`ciongo-extra-${item.key}`} className="flex items-center gap-2 text-sm font-bold"><ForkKnifeIcon size={18} aria-hidden /> {item.title}</label>
-                <Switch size="lg" id={`ciongo-extra-${item.key}`} checked={chosenExtras.includes(item.key)} onCheckedChange={(on) => toggleExtra(item.key, on)} />
-              </div>
-              <p className="text-xs text-copy">{item.note} {item.priceLabel}.</p>
-            </div>
+            <CiongoToggleBlock key={item.key} id={`ciongo-extra-${item.key}`} icon={<ForkKnifeIcon size={18} aria-hidden />} title={item.title}
+              on={chosenExtras.includes(item.key)} onChange={(on) => toggleExtra(item.key, on)} offNote={`${item.note} ${item.priceLabel}.`}>
+              <p className="text-xs leading-relaxed text-dust/80">{item.note} {item.priceLabel}.</p>
+            </CiongoToggleBlock>
           ))}
 
-          {pkg.overnight !== "none" ? (
-            <div className="space-y-2">
-              <div className="flex min-h-11 items-center justify-between gap-3">
-                <label htmlFor="ciongo-overnight" className="flex items-center gap-2 text-sm font-bold"><BedIcon size={18} aria-hidden /> Nakvynė{pkg.overnight === "included" ? " (įskaičiuota)" : ""}</label>
-                {pkg.overnight === "optional" ? <Switch size="lg" id="ciongo-overnight" checked={overnight} onCheckedChange={setOvernight} /> : null}
-              </div>
-              {withCabins ? <CompactStepper label="Nakvos asmenų" value={sleepers} min={1} max={people} onChange={setSleepers} editable /> : null}
-              <p className="text-xs text-copy">
-                Nameliuose, {CIONGO_OVERNIGHT_PER_PERSON.min}-{CIONGO_OVERNIGHT_PER_PERSON.max} € asmeniui{pkg.nights > 1 ? ` už naktį, ${pkg.nights} naktys` : ""}.
-                {withCabins ? " Nebūtinai nakvoja visi: kaina skaičiuojama pagal nakvojančius." : ""}
-              </p>
-            </div>
+          {includedFood ? (
+            <CiongoToggleBlock id="ciongo-food" icon={<ForkKnifeIcon size={18} aria-hidden />} title="Maistas" on={foodOn} onChange={setFoodOn}
+              offNote="Maistu pasirūpinsite patys.">
+              <p className="text-xs leading-relaxed text-dust/80">{includedFood.title}. {includedFood.note}</p>
+            </CiongoToggleBlock>
           ) : null}
+
+          {offersVenue ? (
+            <CiongoToggleBlock id="ciongo-venue" icon={<HouseLineIcon size={18} aria-hidden />} title="Papildoma erdvė" on={venueWanted} onChange={setVenueWanted}
+              offNote={hasSauna ? "Ar reikia dar vienos erdvės be pirties erdvės? Pirties erdvė įskaičiuota su pirtimi." : "Ar reikia erdvės šventei?"}>
+              <div role="group" aria-label="Erdvė" className="grid grid-cols-1 gap-2">
+                {CIONGO_VENUE_IDS.map((id) => {
+                  const offer = ciongoVenue(id, people, day, pkg.weekend);
+                  const active = venue === id;
+                  const price = !offer ? "Šiai grupei ar dienai negalima"
+                    // Both costs up front: the rent, and the food-and-drinks bill the space expects.
+                    : [offer.rent.max > 0 ? formatMoney(offer.rent) : "", offer.minSpend.max > 0 ? `min. sąskaita ${formatMoney(offer.minSpend)}` : ""].filter(Boolean).join(" · ");
+                  return {
+                    key: id,
+                    node: (
+                      <FilterChip active={active} disabled={!offer} onClick={() => setVenueChoice(id)} className={`h-full w-full ${BOOKING_CHOICE_CLASS} ${active ? "border-dust bg-dust text-ink" : "border-dust/30 enabled:hover:border-dust"}`}>
+                        <span className="font-bold">{SPACES.find((space) => space.id === id)?.label}</span>
+                        <span className={`text-xs ${active ? "text-copy" : "text-dust/80"}`}>{price}</span>
+                      </FilterChip>
+                    ),
+                  };
+                }).map(({ key, node }) => <div key={key}>{node}</div>)}
+              </div>
+            </CiongoToggleBlock>
+          ) : null}
+
+          {pkg.overnight !== "none" ? (
+            <CiongoToggleBlock id="ciongo-overnight" icon={<BedIcon size={18} aria-hidden />} title={pkg.overnight === "included" ? "Nakvynė (įskaičiuota)" : "Nakvynė"}
+              on={withCabins} onChange={pkg.overnight === "optional" ? setOvernight : undefined}
+              offNote={`Nameliuose, ${CIONGO_OVERNIGHT_PER_PERSON.min}-${CIONGO_OVERNIGHT_PER_PERSON.max} € asmeniui${pkg.nights > 1 ? ` už naktį, ${pkg.nights} naktys` : ""}.`}>
+              <CompactStepper label="Nakvos asmenų" value={sleepers} min={1} max={people} onChange={setSleepers} editable />
+              <p className="text-xs leading-relaxed text-dust/80">
+                Nameliuose, {CIONGO_OVERNIGHT_PER_PERSON.min}-{CIONGO_OVERNIGHT_PER_PERSON.max} € asmeniui{pkg.nights > 1 ? ` už naktį, ${pkg.nights} naktys` : ""}. Nebūtinai nakvoja visi: kaina skaičiuojama pagal nakvojančius.
+              </p>
+            </CiongoToggleBlock>
+          ) : null}
+          </div>
 
           <div className="space-y-2">
             <BookingDatePicker wide={false} calendarOnly disabled={false} days={days} selected={date} dayDetails={dayDetails} onSelect={setDate} />
