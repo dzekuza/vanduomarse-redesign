@@ -10,6 +10,21 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0177 — CIONGO package quads no longer priced from the Mini / Midi / Maxi tours
+
+- **Decision (owner, 2026-12-07):** the Mini, Midi and Maxi tours are being removed, and packages do not use them. A quad costs 80 € with PVM, 72 € each from 10 quads (`CIONGO_QUADS` in `lib/ciongo-packages.ts`, which also holds 5-15 quads, 2 guide quads from 11, 2 hours). This replaces the "live tour route" price of ADR-0142; changing it is a code change.
+- **Not yet done:** the tour code, admin screen and `quad_tour_routes` table are still there (the routes are switched off in the database, so the public site shows no tours).
+
+## ADR-0176 — A flat-price sauna master in CIONGO packages
+
+- **Decision (owner, 2026-12-07):** packages charge 200 € for a sauna master, whoever leads, because the person is not known yet (before: the cheapest active master's price, folded into the wood-fired sauna line). The panoramic sauna offers it as a choice; the wood-fired sauna always includes it. Hourly hire on /pirtis is unchanged (each master's own price).
+- **How:** `CIONGO_MASTER_PRICE`, `CiongoChoice.master`, `ciongoWithMaster`; `CiongoPriceSources.masterPrice` removed. The inquiry carries `master` and "Su pirtininku".
+
+## ADR-0175 — The CIONGO package "Tipas" folds to the chosen package
+
+- **Decision (owner, 2026-12-07):** after a CIONGO package is chosen, the other packages are hidden and "Keisti" on the heading line opens the list again. Only this step: ADR-0148 (all options stay in view) holds for every other booking step.
+- **How:** local `changing` state in `CiongoPackageBooking`; `ChoiceStep` only gained an `action` slot on the heading line.
+
 ## ADR-0174 — Pirtininkai come from staff accounts with a profile
 
 - **Context (owner, 2026-12-04):** pirtininkai were typed in by hand at `/admin/pirtis`; the owner wants to give admin users a photo and description, create a "Pirtininkas" role and have the sauna pages offer those users.

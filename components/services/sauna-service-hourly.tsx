@@ -129,7 +129,7 @@ interface SaunaServicePeopleProps {
   disabled?: boolean;
 }
 
-/** Group size, asked after the time: the same "Žmonių" stepper as every booking panel, with the included-guests note. */
+/** Group size, open before and after a start is chosen: the same "Žmonių" stepper as every booking panel, with the included-guests note. */
 export function SaunaServicePeople({ sauna, people, onPeople, disabled }: SaunaServicePeopleProps) {
   const { rates } = sauna;
   const surcharge = Math.max(0, people - rates.includedGuests) * rates.extraGuestFee;
