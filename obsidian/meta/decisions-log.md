@@ -10,6 +10,11 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0178 — Space and food choices in CIONGO packages
+
+- **Decision (owner, 2026-12-07):** food can be switched off (the whole food line goes). Packages without their own dome offer a "Papildoma erdvė" switch (off by default) that opens the spaces: the sauna's room is free; the glazed terrace, dome, restaurant and "Corona" cost the event calculator's rent (`SPACES`), plus any shortfall to that space's minimum food-and-drinks bill, as the calculator does. The calculator's 100-350 € team fee is not added.
+- **How:** `CiongoChoice.noFood` / `venue`, `ciongoVenue`, `CIONGO_VENUE_IDS`. Food lines are named for food only ("Vakarienė", "Maistas ir gėrimai").
+
 ## ADR-0177 — CIONGO package quads no longer priced from the Mini / Midi / Maxi tours
 
 - **Decision (owner, 2026-12-07):** the Mini, Midi and Maxi tours are being removed, and packages do not use them. A quad costs 80 € with PVM, 72 € each from 10 quads (`CIONGO_QUADS` in `lib/ciongo-packages.ts`, which also holds 5-15 quads, 2 guide quads from 11, 2 hours). This replaces the "live tour route" price of ADR-0142; changing it is a code change.
@@ -22,8 +27,8 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ## ADR-0175 — The CIONGO package "Tipas" folds to the chosen package
 
-- **Decision (owner, 2026-12-07):** after a CIONGO package is chosen, the other packages are hidden and "Keisti" on the heading line opens the list again. Only this step: ADR-0148 (all options stay in view) holds for every other booking step.
-- **How:** local `changing` state in `CiongoPackageBooking`; `ChoiceStep` only gained an `action` slot on the heading line.
+- **Decision (owner, 2026-12-07):** after a CIONGO package is chosen, the other packages are hidden and "Keisti" on the heading line clears the choice and opens the list again. Only this step: ADR-0148 (all options stay in view) holds for every other booking step.
+- **How:** "Keisti" sets the package to null; `ChoiceStep` only gained an `action` slot on the heading line.
 
 ## ADR-0174 — Pirtininkai come from staff accounts with a profile
 

@@ -1,3 +1,15 @@
+- 2026-12-07 CIONGO booking: smaller gap (8 px) between the on/off blocks (owner).
+- 2026-12-07 CIONGO booking: Maistas, Papildoma erdvė, Nakvynė and the optional extras are bordered blocks like Keturračiai and Pirtis (dark when on), all through one `CiongoToggleBlock` (owner).
+- 2026-12-07 CIONGO booking: "Pirtis" is a block like the quads with an on/off switch for every package; length, sauna, bathers and the Pirtininkas switch live inside it (owner). `CiongoChoice.noSauna`.
+- 2026-12-07 CIONGO booking: the quads section looks like the chosen package card, a dark block with its switch, stepper and note; outlined when off (owner).
+- 2026-12-07 CIONGO booking: "Keisti" now clears the choice, so the full list shows with nothing selected and the options below hide until a package is picked (owner).
+- 2026-12-07 CIONGO booking: the "Asmenų" stepper sits inside the chosen package card (owner); the separate group-range line under it is gone since the card already says it.
+- 2026-12-07 CIONGO booking: the switch rows (Pirtininkas, Maistas, Papildoma erdvė, Nakvynė) read as one list, with a little air between title and note and a wider gap between rows (owner).
+- 2026-12-07 CIONGO booking: the space choice is behind a "Papildoma erdvė" switch asking whether another space is needed besides the sauna's own; the four paid spaces show only when it is on (owner).
+- 2026-12-07 CIONGO booking: "Pirtininkas" is an on/off switch (+200 €) like "Maistas", locked on for the wood-fired sauna (owner).
+- 2026-12-07 CIONGO booking (owner): a compact "3 val. / Visa diena" switch on the "Pirtis" heading line (the sauna's 12 h rate). The inquiry carries 12 h from the sauna's opening hour, so a booking made from it in the admin takes the whole day; the inquiry itself holds nothing. +1 test (410).
+- 2026-12-07 CIONGO booking (ADR-0178, owner): a "Maistas" switch and an "Erdvė" step (sauna room free; terrace, dome, restaurant, Corona at the calculator's rent and minimum bill). 409 tests; checked on /keturraciu-nuoma.
+- 2026-12-07 "Individualus paketas" is listed first (owner), in the booking panel and in the package cards; the rest stay cheapest first.
 - 2026-12-07 CIONGO booking: quads follow the group at two riders each (10 people 5 quads, 11 people 6; at least 5, at most 15) instead of one each (owner); the visitor can still add quads (`ciongoDefaultQuads`, +1 test).
 - 2026-12-07 CIONGO packages (owner): tiles show "Grupei nuo 5 iki 30 asm." and "Kaina nuo X €" for the smallest group of 5, both bold; package cards and their price lines are quoted for 5 too (`CIONGO_MIN_PEOPLE`, `basePeople` removed). The quads page writes "asmenų / asmeniui / asm." instead of žmonių. Wood-fired "su pirtininku" prices in the cards include the 200 € master again. 407 tests.
 - 2026-12-07 CIONGO booking (owner): "Žmonių" first, then a "Keturračiai" section with an on/off switch and the quad count. Switched off, quads drop from the price, the calendar's Laisva marks and the inquiry ("Be keturračių"). +1 test (407); checked on /keturraciu-nuoma.
