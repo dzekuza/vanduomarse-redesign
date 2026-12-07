@@ -54,7 +54,7 @@ const TYPES: { id: Mode; title: string }[] = [
   { id: "private", title: "Privati pirtis" },
 ];
 
-/** Type, date and time lead into the existing reservation plan. */
+/** Type, date and time lead into the existing reservation plan; a private hire's group size shows as soon as its sauna is chosen. */
 export function SaunaServiceBooking({
   data, days, date, plan, pick, people, busy, sessionId, onDate, onPick, onPeople, onRemove, onReserve, mode: lockedMode, initialMode, initialVenueId,
 }: SaunaServiceBookingProps) {
@@ -85,6 +85,8 @@ export function SaunaServiceBooking({
     if (!hourly) return setDraft((d) => ({ ...d, masterId: next }));
     onPick({ ...pick, masterId: next });
   }
+  /** The group size can be set before a start time is chosen; another sauna may hold fewer. */
+  const groupSize = sauna?.rates ? Math.min(people, sauna.rates.maxParty) : people;
   const canPickDate = mode === "session" || (mode === "private" && Boolean(venue?.hasPrices));
   /** A private booking is by the hour: one row holding the day's free starts; length and pirtininkas follow the start. */
   const hourlyRow = (day: string): SessionRow[] => {
@@ -220,7 +222,7 @@ export function SaunaServiceBooking({
             startHour,
             hours: wantedHours,
             masterId,
-          }, people)}
+          }, groupSize)}
         />
       ) : null}
       {mode === "session" && registerRow?.eventId ? (
@@ -229,7 +231,7 @@ export function SaunaServiceBooking({
           <EventRegister embedded key={registerRow.eventId} eventId={registerRow.eventId} title={registerRow.title} />
         </section>
       ) : null}
-      {mode === "private" && hourly?.startHour != null && sauna ? <SaunaServicePeople sauna={sauna} people={people} onPeople={onPeople} disabled={busy} /> : null}
+      {mode === "private" && sauna?.rates && venue?.hasPrices ? <SaunaServicePeople sauna={sauna} people={groupSize} onPeople={onPeople} disabled={busy} /> : null}
       {hourly && hourly.upsells.length ? (
         <fieldset disabled={busy}>
           <OptionGroupLabel>Papildomai</OptionGroupLabel>

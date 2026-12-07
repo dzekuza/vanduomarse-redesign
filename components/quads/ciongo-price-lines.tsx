@@ -1,4 +1,6 @@
 import {
+  CIONGO_MASTER_PRICE,
+  CIONGO_MIN_PEOPLE,
   CIONGO_SAUNA_HOURS,
   ciongoEstimate,
   ciongoOptionalItems,
@@ -9,20 +11,23 @@ import {
 import { formatMoney } from "@/lib/event-pricing";
 
 /**
- * What a package costs line by line for its quoted group (`basePeople`): each item with its price, the sauna as both choices
+ * What a package costs line by line for the smallest group (`CIONGO_MIN_PEOPLE`): each item with its price, the sauna as both choices
  * (Finnish or wood-fired, Mon–Thu / Fri–Sun), and whatever the visitor may add (optional cabins, sauna, food) as "+… €",
  * left out of the sum. Shared by the package rows and the details popup.
  */
 export function CiongoPriceLines({ pkg, sources }: { pkg: CiongoPackage; sources: CiongoPriceSources }) {
-  const people = pkg.basePeople;
+  const people = CIONGO_MIN_PEOPLE;
   const sauna = pkg.sauna ?? "suomiska";
   const base = ciongoEstimate(pkg, { people, sauna, overnight: false, day: null }, sources);
   const full = ciongoEstimate(pkg, { people, sauna, overnight: true, day: null, extras: ciongoOptionalItems(pkg).map(({ key }) => key) }, sources);
   const included = new Set(base.lines.map(({ id }) => id));
   const finnish = ciongoSaunaPrice("suomiska", people, sources, null, pkg.weekend);
-  const wood = ciongoSaunaPrice("malkine", people, sources, null, pkg.weekend);
+  const woodRate = ciongoSaunaPrice("malkine", people, sources, null, pkg.weekend);
+  // "su pirtininku" prices include the master.
+  const wood = woodRate && { min: woodRate.min + CIONGO_MASTER_PRICE, max: woodRate.max + CIONGO_MASTER_PRICE };
   const saunaText = sauna === "malkine"
-    ? `Lietuviška malkinė su pirtininku ${wood ? formatMoney(wood) : ""}${finnish ? ` arba panoraminė elektrinė ${formatMoney(finnish)}` : ""}`
+    // The master has its own line below, so only the sauna rate is named here.
+    ? `Lietuviška malkinė ${woodRate ? formatMoney(woodRate) : ""}${finnish ? ` arba panoraminė elektrinė ${formatMoney(finnish)}` : ""}`
     : `Panoraminė elektrinė ${finnish ? formatMoney(finnish) : ""}${wood ? ` arba lietuviška malkinė su pirtininku ${formatMoney(wood)}` : ""}`;
 
   return (

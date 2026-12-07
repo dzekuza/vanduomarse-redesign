@@ -1,3 +1,23 @@
+## 2026-12-07: Quads can be switched off in CIONGO booking
+
+- **Changed:** `CiongoChoice.noQuads`, quads switch, people stepper on its own.
+- **Status:** tsc, eslint, 407 tests; branch `feat/ciongo-type-fold`, uncommitted with the rest of today's work.
+
+## 2026-12-07: Sauna master in CIONGO packages
+
+- **Changed:** "Pirtininkas" step, flat 200 € (ADR-0176).
+- **Status:** on branch `feat/ciongo-type-fold`, uncommitted. Package quads are now priced from `CIONGO_QUADS` (ADR-0177); removing the tour code, admin screen and table is a follow-up.
+
+## 2026-12-07: CIONGO package list folds
+
+- **Changed:** `CiongoPackageBooking` shows only the chosen package plus "Keisti" (ADR-0175).
+- **Status:** tsc clean, checked locally; branch `feat/ciongo-type-fold`, uncommitted together with the sauna people-stepper change.
+
+## 2026-12-03: People stepper before the start time
+
+- **Changed:** `SaunaServiceBooking` shows `SaunaServicePeople` once the private sauna is chosen.
+- **Status:** tsc clean, checked locally; branch `fix/sauna-people-before-start`, uncommitted.
+
 ## 2026-12-04: Pirtininkai and card-only payment shipped
 
 - **Changed:** merged #209 and #210; applied `20261203170000` after the production deploy.

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Panel } from "@/components/panel";
 import {
-  CIONGO_DEFAULT_PEOPLE,
+  CIONGO_MIN_PEOPLE,
   ciongoPackagesByPrice,
   type CiongoPackage,
   type CiongoPriceSources,
@@ -26,7 +26,7 @@ export function CiongoPackagesSection({ celebrationsHref }: {
       <p className="text-sm leading-loose text-copy">
         CIONGO keturračių turas su gidu, privati pirtis ir vaišės prie vandens vienoje vietoje, 20 min. nuo Kauno: paketai gimtadieniui,
         bernvakariui, mergvakariui, įmonės renginiui ar draugų savaitgaliui. Kiekviename pakete rinkis panoraminę elektrinę pirtį arba lietuvišką
-        malkinę pirtį su pirtininku. Kainos nurodytos grupei (dažniausiai {CIONGO_DEFAULT_PEOPLE} žmonių); žmonių skaičių, datą ir nakvynę pasirinksi rezervacijos formoje.
+        malkinę pirtį su pirtininku. Kainos nurodytos mažiausiai grupei ({CIONGO_MIN_PEOPLE} asmenų); asmenų skaičių, datą ir nakvynę pasirinksi rezervacijos formoje.
         Nerandi tinkamo? Rinkis individualų paketą.
         {celebrationsHref ? <> Didesnei šventei be keturračių: <Link prefetch={false} href={celebrationsHref} className="font-bold underline underline-offset-4 hover:text-rust">šventės skaičiuoklė</Link>.</> : null}
       </p>

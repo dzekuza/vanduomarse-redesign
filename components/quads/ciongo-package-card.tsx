@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { ArrowButton } from "@/components/booking/arrow-button";
 import { ServiceGallery } from "@/components/landing/service-gallery";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { ciongoFromPerPerson, ciongoFromPrice, type CiongoPackage, type CiongoPriceSources } from "@/lib/ciongo-packages";
+import { CIONGO_MIN_PEOPLE, CIONGO_QUADS, ciongoFromPerPerson, ciongoFromPrice, ciongoPeopleRange, type CiongoPackage, type CiongoPriceSources } from "@/lib/ciongo-packages";
 import { formatMoney } from "@/lib/event-pricing";
 import { CiongoPriceLines } from "./ciongo-price-lines";
 import { CiongoProgram } from "./ciongo-program";
@@ -25,6 +25,7 @@ export function CiongoPackageCard({ pkg, sources, onChoose, inDialog = false, ch
 }) {
   const from = ciongoFromPrice(pkg, sources).min;
   const perPerson = ciongoFromPerPerson(pkg, sources);
+  const size = ciongoPeopleRange(CIONGO_QUADS, pkg);
   const titleClass = "mt-2 text-item font-bold";
   const summaryClass = "mt-1 text-xs leading-relaxed text-copy";
 
@@ -62,7 +63,8 @@ export function CiongoPackageCard({ pkg, sources, onChoose, inDialog = false, ch
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <div>
           <p className="flex items-baseline gap-1.5"><span className="text-xs text-copy">nuo</span><span className="font-display text-figure font-bold">{formatMoney({ min: from, max: from })}</span></p>
-          <p className="text-xs text-copy">apie {perPerson} € žmogui · {pkg.basePeople} žmonių grupei</p>
+          <p className="text-xs text-copy">{CIONGO_MIN_PEOPLE} asmenų grupei, apie {perPerson} € asmeniui</p>
+          <p className="text-xs font-bold">Galima nuo {size.min} iki {size.max} asmenų</p>
         </div>
         <ArrowButton onClick={onChoose}>Rinktis</ArrowButton>
       </div>
