@@ -1,7 +1,9 @@
 ---
 tags: [meta, status]
-updated: 2026-12-04
+updated: 2026-12-08
 ---
+
+**Calculator step scroll (2026-12-08):** "Toliau" on /skaiciuokle scrolls to the form top; branch `feat/calculator-step-scroll`, PR open. Not checked: live smooth glide / reduced motion.
 
 **Current focus (2026-12-04): pirtininkai from staff accounts (ADR-0174) and card-only payment (ADR-0173) are live.**
 

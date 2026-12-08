@@ -1,3 +1,9 @@
+## 2026-12-08: Calculator "Toliau" scrolls to the form top
+
+- **Changed:** `TabbedGroups` in `calculator-groups.tsx` scrolls its root into view after "Toliau" (flag ref + effect), `scroll-mt-4`.
+- **Status:** lint, tsc, 410 tests; checked at 375 / 768 / 1024 px with scroll-behavior forced to instant (the hidden preview pane stalls smooth scroll); branch `feat/calculator-step-scroll`.
+- **Open:** smooth glide and reduced-motion not seen live; compact accordion mode (`/sventes`) untouched.
+
 ## 2026-12-07: Full-day sauna in CIONGO booking
 
 - **Changed:** 3 val. / Visa diena choice.
