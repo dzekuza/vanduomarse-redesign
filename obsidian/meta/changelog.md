@@ -1,3 +1,4 @@
+- 2026-12-08 /skaiciuokle: "Toliau" scrolls back to the top of the form (the tab bar) on the new step; picking a tab from the bar does not scroll. Reuses the page's `scroll-padding-top` and CSS smooth scroll (off for reduced motion).
 - 2026-12-07 CIONGO booking: smaller gap (8 px) between the on/off blocks (owner).
 - 2026-12-07 CIONGO booking: Maistas, Papildoma erdvė, Nakvynė and the optional extras are bordered blocks like Keturračiai and Pirtis (dark when on), all through one `CiongoToggleBlock` (owner).
 - 2026-12-07 CIONGO booking: "Pirtis" is a block like the quads with an on/off switch for every package; length, sauna, bathers and the Pirtininkas switch live inside it (owner). `CiongoChoice.noSauna`.
