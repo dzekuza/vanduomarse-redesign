@@ -10,6 +10,13 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0183 — A pirtininkas is told about bookings on their own sauna sessions
+
+- **Date:** 2026-12-10 · **Status:** migration `20261210180000_session_creator_notifications.sql` applied live; app change not deployed
+- **Context:** the owner wants whoever created a seansas to hear about its bookings, by SMS, e-mail and bell, with the guest's name and phone.
+- **Decision:** a trigger records the creator in `event_creators` (not on `events`, which anon reads). `lib/session-notify.ts` sends on a new, paid or customer-cancelled ticket to an active, non-owner creator with `pirtis`. The owner types their number in the staff profile (`staff.phone`). The bell row carries `staff_id`, so only that person sees it.
+- **Consequences:** sessions created before this have no creator and notify nobody. A staff cancellation is not announced. A booking paid online brings two messages (new, then paid). Each is one or more paid SMS.
+
 ## ADR-0182 — Pirtis staff manage sauna sessions
 
 - **Date:** 2026-12-10 · **Status:** migration `20261210160000_pirtis_sauna_sessions.sql` applied live; app change live since 2026-12-10 (PR #217)

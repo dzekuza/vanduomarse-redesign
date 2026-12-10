@@ -3,7 +3,13 @@ tags: [meta, status]
 updated: 2026-12-10
 ---
 
-**Current focus (2026-12-10): Pirtininkas role could not create a seansas (ADR-0182).**
+**Current focus (2026-12-10): a pirtininkas hears about bookings on their own sessions (ADR-0183).**
+
+- **Done:** creator recorded, personal bell row, SMS + e-mail, phone field; `20261210180000` applied live; tests, `tsc`, lint pass; field checked at 375 / 1024 px.
+- **Next:** deploy; the owner adds each pirtininkas' phone in /admin/darbuotojai; one real signup on a session they created.
+- **Blockers:** none. Not checked: a real SMS or e-mail, the signed-in admin.
+
+**Also (2026-12-10): Pirtininkas role could not create a seansas (ADR-0182).**
 
 - **Done:** cause was `events` writes needing `renginiai`; `20261210160000` applied live and checked as a Pirtininkas in a rolled-back transaction; server actions allow `pirtis`.
 - **Next:** PR #217 is merged and deployed; save one seansas as a Pirtininkas. Follow-up `20261210170000` (no event space) is applied live, its file not yet on main.

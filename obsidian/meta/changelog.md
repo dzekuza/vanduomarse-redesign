@@ -1,3 +1,4 @@
+- 2026-12-10 feat: bookings on a sauna session reach its creator by SMS, e-mail and bell; staff profile has a phone field (ADR-0183, migration `20261210180000`).
 - 2026-12-10 PR #217 released (Pirtininkas can create sauna sessions); follow-up `20261210170000` stops pirtis staff attaching an event space.
 - 2026-12-10 fix: staff with only Pirtis permission (Pirtininkas) can create and manage sauna sessions (ADR-0182, migration `20261210160000`).
 - 2026-12-10 PR #215 released: subscribers page, welcome e-mail and customer cancellations are live (ADR-0179 – ADR-0181), with the review fixes and migrations `20261210140000` / `20261210150000`.

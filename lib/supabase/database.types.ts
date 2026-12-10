@@ -544,6 +544,36 @@ export type Database = {
         }
         Relationships: []
       }
+      event_creators: {
+        Row: {
+          event_id: string
+          staff_id: string
+        }
+        Insert: {
+          event_id: string
+          staff_id: string
+        }
+        Update: {
+          event_id?: string
+          staff_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_creators_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_creators_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       event_tickets: {
         Row: {
           cancelled_by_customer: boolean
@@ -2788,6 +2818,7 @@ export type Database = {
       }
       staff: {
         Row: {
+          phone: string | null
           active: boolean
           bio: string
           created_at: string
@@ -2798,6 +2829,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          phone?: string | null
           active?: boolean
           bio?: string
           created_at?: string
@@ -2808,6 +2840,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          phone?: string | null
           active?: boolean
           bio?: string
           created_at?: string
@@ -2870,6 +2903,7 @@ export type Database = {
       }
       staff_notifications: {
         Row: {
+          staff_id: string | null
           body: string
           created_at: string
           href: string
@@ -2880,6 +2914,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          staff_id?: string | null
           body?: string
           created_at?: string
           href?: string
@@ -2890,6 +2925,7 @@ export type Database = {
           title: string
         }
         Update: {
+          staff_id?: string | null
           body?: string
           created_at?: string
           href?: string

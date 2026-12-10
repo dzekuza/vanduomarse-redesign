@@ -20,6 +20,8 @@ export interface StaffNotificationInput {
   reference?: string;
   /** An admin path; defaults to the overview. */
   href?: string;
+  /** Only this staff account sees the row (`permissions` is then ignored by the read policy). */
+  staffId?: string;
 }
 
 /** Feed rows older than this are dropped whenever a new one is written. */
@@ -35,6 +37,7 @@ export async function recordStaffNotification(n: StaffNotificationInput): Promis
       body: (n.body ?? "").slice(0, 1000),
       reference: n.reference ?? null,
       href: n.href ?? "/admin",
+      staff_id: n.staffId ?? null,
     });
     if (error) {
       console.error("staff_notifications insert failed:", error.message);

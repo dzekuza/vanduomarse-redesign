@@ -30,6 +30,7 @@ export function StaffProfileDialog({ member, onOpenChange }: { member: StaffMemb
     defaultValues: {
       name: member.name,
       bio: member.bio || match?.description || "",
+      phone: member.phone ?? "",
       linkMasterId: linked?.id ?? match?.id ?? (unlinked.length ? "" : NEW_RECORD),
       price: source ? String(source.price) : "",
       minHours: source ? String(source.minHours) : "3",
@@ -44,6 +45,7 @@ export function StaffProfileDialog({ member, onOpenChange }: { member: StaffMemb
       userId: member.userId,
       name: v.name,
       bio: v.bio,
+      phone: v.phone,
       master: isMaster
         ? {
             price: Number(v.price.replace(",", ".")),
@@ -79,6 +81,12 @@ export function StaffProfileDialog({ member, onOpenChange }: { member: StaffMemb
               <Label htmlFor="sp-bio">Aprašymas</Label>
               <Textarea id="sp-bio" rows={4} aria-invalid={!!err.bio} {...register("bio")} />
               {err.bio ? <p className="text-xs text-destructive">{err.bio.message}</p> : null}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="sp-phone">Telefonas</Label>
+              <Input id="sp-phone" type="tel" autoComplete="off" className="min-h-11" aria-invalid={!!err.phone} aria-describedby="sp-phone-hint" {...register("phone")} />
+              {err.phone ? <p className="text-xs text-destructive">{err.phone.message}</p> : null}
+              <p id="sp-phone-hint" className="text-xs text-muted-foreground">SMS apie registracijas į šio darbuotojo sukurtus pirties seansus. Klientams nerodomas.</p>
             </div>
             {isMaster ? <SaunaMasterFields linked={!!linked} unlinked={unlinked} disabled={!member.active} /> : null}
           </form>

@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { z } from "zod";
 import { eventDurationMinutes } from "@/components/admin/events/event-schema";
 import { applyStaffDiscountCode } from "@/lib/admin/discount-code";
@@ -8,6 +9,7 @@ import { toTourTicket } from "@/lib/admin/mappers";
 import type { ManagedEvent, PriceItem, TourTicket } from "@/lib/admin/types";
 import { dbError, done, fail, removeFailedRequest, staffClient, type ActionResult } from "@/lib/admin/action-helpers";
 import { describeRequest } from "@/lib/sms/notify";
+import { notifySessionCreator } from "@/lib/session-notify";
 import { requestStaffPayment, staffPaymentProblem } from "@/lib/staff-payment";
 
 /* ---------------- events ---------------- */
@@ -218,11 +220,15 @@ export async function createEventTicket(input: NewEventTicketInput): Promise<Act
   if (error) return dbError(error);
 
   const ticket = toTourTicket(data);
-  if (!unpaid) return done({ ticket });
+  if (!unpaid) {
+    after(() => notifySessionCreator([data.reference], "nauja"));
+    return done({ ticket });
+  }
   // Not paid at entry: open a payment and e-mail the link; without it the ticket would sit unpaid, so it is removed again.
   const summary = describeRequest([event.title, event.date, `${v.people} asm.`, `${total} EUR`]);
   const paymentRequest = await requestStaffPayment({ reference: data.reference, email: v.customer.email, phone: v.customer.phone, summary });
   if (!paymentRequest.ok) return removeFailedRequest(supabase, "event_tickets", data.id, data.reference, paymentRequest);
+  after(() => notifySessionCreator([data.reference], "nauja"));
   ticket.payment = { id: paymentRequest.paymentId, status: "laukia", amount: paymentRequest.amount, refunded: 0, pointsDiscount: 0, needsReview: false };
   return done({ ticket, emailSent: paymentRequest.emailSent, smsSent: paymentRequest.smsSent, paymentUrl: paymentRequest.url });
 }

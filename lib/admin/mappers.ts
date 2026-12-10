@@ -536,7 +536,7 @@ export function toStaffRole(r: Tables<"staff_roles">): StaffRole {
 }
 
 export function toStaffMember(r: Tables<"staff">): StaffMember {
-  return { userId: r.user_id, name: r.display_name, bio: r.bio, photoPath: r.photo_path ?? undefined, email: r.email, roleId: r.role_id, active: r.active, createdAt: r.created_at };
+  return { userId: r.user_id, name: r.display_name, bio: r.bio, photoPath: r.photo_path ?? undefined, phone: r.phone ?? undefined, email: r.email, roleId: r.role_id, active: r.active, createdAt: r.created_at };
 }
 
 export function toNotificationRecipient(r: Tables<"notification_recipients">): NotificationRecipient {
