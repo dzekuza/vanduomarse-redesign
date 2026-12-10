@@ -5,6 +5,8 @@ export const staffProfileSchema = z.object({
   userId: z.uuid(),
   name: z.string().trim().min(2).max(60),
   bio: z.string().trim().max(600),
+  /** Empty = no SMS; left out = keep the stored number. */
+  phone: z.string().trim().max(30).optional(),
   master: z
     .object({
       price: z.number().min(0).max(100000),

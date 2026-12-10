@@ -1,3 +1,9 @@
+## 2026-12-10: Booking notifications for session creators
+
+- **Changed:** `event_creators`, `staff.phone`, personal bell rows, `lib/session-notify.ts`, phone field in the staff profile, ADR-0183.
+- **Status:** database live; app on `feat/pirtininkas-notifications`, not deployed.
+- **Next:** deploy, add phone numbers, test with one signup.
+
 ## 2026-12-10: Pirtininkas can create sauna sessions
 
 - **Changed:** RLS migration `20261210160000`, event server actions, permission hint, ADR-0182.

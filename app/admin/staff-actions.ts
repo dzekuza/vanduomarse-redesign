@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { dbError, done, fail, staffClient, type ActionResult } from "@/lib/admin/action-helpers";
 import { PERMISSION_IDS } from "@/lib/admin/permissions";
+import { toE164 } from "@/lib/sms/twilio";
 import { staffProfileSchema, type StaffProfileInput } from "@/lib/staff-profile";
 import { STAFF_PHOTO_BUCKET } from "@/lib/staff-photo";
 import { createAdminClient, MissingServiceKeyError } from "@/lib/supabase/admin";
@@ -199,13 +200,15 @@ export async function deleteRole(id: string): Promise<ActionResult> {
   return error ? dbError(error) : done(null);
 }
 
-/** Name and description; for a pirtininkai role also the price, shortest session and visibility (and, once, the record to take over). */
+/** Name, description and phone; for a pirtininkai role also the price, shortest session and visibility (and, once, the record to take over). */
 export async function saveStaffProfile(input: StaffProfileInput): Promise<ActionResult> {
   const ctx = await staffClient("owner");
   if (!ctx.ok) return ctx.error;
   const parsed = staffProfileSchema.safeParse(input);
   if (!parsed.success) return fail("Patikrinkite profilio laukus.", "invalid");
   const v = parsed.data;
+  const phone = v.phone ? toE164(v.phone) : null;
+  if (v.phone && !phone) return fail("Patikrinkite telefono numerį.", "invalid");
   const { error } = await ctx.supabase.rpc("save_staff_profile", {
     p_user: v.userId,
     p_name: v.name,
@@ -218,6 +221,10 @@ export async function saveStaffProfile(input: StaffProfileInput): Promise<Action
   if (error?.hint === "master_taken" || error?.code === "23505") return fail("Šis pirtininko įrašas jau priskirtas kitam darbuotojui.", "duplicate");
   if (error?.hint === "not_sauna_master") return fail("Darbuotojo rolė nėra pažymėta kaip pirtininkų.", "invalid");
   if (error) return dbError(error);
+  if (v.phone !== undefined) {
+    const { error: phoneError } = await ctx.supabase.from("staff").update({ phone }).eq("user_id", v.userId);
+    if (phoneError) return dbError(phoneError);
+  }
   revalidateSaunaPages();
   return done(null);
 }

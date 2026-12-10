@@ -22,6 +22,7 @@ import {
 } from "@/lib/sms/notify";
 import { sendStaffPush } from "@/lib/push/staff-push";
 import { bookingTopics, type PushTopic } from "@/lib/notification-topics";
+import { notifySessionCreator } from "@/lib/session-notify";
 import { hrefOfServices, permissionsOfServices, recordStaffNotification } from "@/lib/staff-notifications";
 
 /**
@@ -87,6 +88,7 @@ export const notifyRequestFiled = (
       body: summary,
       data: reference ? { reference } : undefined,
     }),
+    notifySessionCreator(reference ? [reference] : [], "nauja"),
   );
 };
 
@@ -115,6 +117,7 @@ export const notifyCancelledByCustomer = (service: NotifyService, contact: Custo
       reference,
       href: hrefOfServices([service]),
     }),
+    notifySessionCreator([reference], "atsaukta"),
   );
 
 export const notifyPaymentReceived = (
@@ -144,6 +147,7 @@ export const notifyPaymentReceived = (
       body: [`${references.join(", ")} · ${Number.isInteger(amount) ? amount : amount.toFixed(2)} €`, ...requests.map(staffRequestLine)].join("\n"),
       data: { references: references.join(",") },
     }),
+    notifySessionCreator(references, "apmoketa"),
   );
 };
 

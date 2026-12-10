@@ -222,6 +222,8 @@ export interface StaffMember {
   name: string;
   /** Profile description; shown publicly only for a pirtininkas. */
   bio: string;
+  /** Where this person's SMS go (bookings on sessions they created). */
+  phone?: string;
   photoPath?: string;
   photoUrl?: string;
   email: string;
