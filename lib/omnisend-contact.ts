@@ -47,3 +47,16 @@ export async function subscribeContact(email: string, proof: ConsentProof): Prom
     return false;
   }
 }
+
+/** Whether the e-mail already receives the newsletter. False when Omnisend cannot say, so a real new signup is never missed. */
+export async function isSubscribed(email: string): Promise<boolean> {
+  if (!omnisendConfigured()) return false;
+  try {
+    const res = await fetch(`${OMNISEND_API}/contacts?${new URLSearchParams({ email })}`, { headers: omnisendHeaders(), cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return false;
+    const body = (await res.json()) as { contacts?: { identifiers?: { type: string; channels?: { email?: { status?: string } } }[] }[] };
+    return Boolean(body.contacts?.some((c) => c.identifiers?.some((i) => i.type === "email" && i.channels?.email?.status === "subscribed")));
+  } catch {
+    return false;
+  }
+}

@@ -1,6 +1,6 @@
 ---
 tags: [frontend, catalog, stable]
-updated: 2026-11-24
+updated: 2026-12-10
 ---
 
 # Utils Catalog
@@ -76,7 +76,7 @@ them pure and typed; anything with client state belongs in a hook instead.
 | `PaidRequest` / `requestHeading` / `requestDate` / `requestTime` / `contactFor` | `lib/paid-request.ts` | `(request)` | One request of a paid reservation as the confirmation lists it ("Pirties seansas: name", date with nights, "HH:MM-HH:MM"); `contactFor` picks pirtis@ for sauna-only reservations, else info@ (ADR-0079) |
 | `loadPaidRequests` | `lib/payment-notice.ts` (server-only) | `(paymentId) => Promise<PaidRequest[]>` | Reads `paid_request_details`; a failure gives `[]` so the webhook falls back to the short message |
 | `emailReceived` / `emailOutcome` / `emailPaid` | `lib/email/notify.ts` (server-only) | `(to, reference?, summary)` / `(to, reference, outcome, summary)` / `(to, refs, amount)` → `Promise<boolean>` | Lithuanian customer email texts (text + branded HTML via `brandedEmailHtml`, amounts via `formatEuro`) |
-| `brandedEmailHtml` | `lib/email/layout.ts` (server-only) | `({ subject?, paragraphs, button? }) => string` | Shared HTML shell of the notification emails (aubergine header with logo, blush paper, contact band, inline styles); customer booking mails pass the "Atšaukti rezervaciją" button (`/paskyra`) through `body(…, cancel)` in `lib/email/notify.ts` |
+| `brandedEmailHtml` | `lib/email/layout.ts` (server-only) | `({ subject?, kicker?, paragraphs, button? }) => string` | Shared HTML shell of the notification emails (aubergine header with logo, blush paper, contact band, inline styles); customer booking mails pass the "Atšaukti rezervaciją" button (`/paskyra`) through `body(…, cancel)` in `lib/email/notify.ts` |
 | `releaseCancelledPayment` / `ownsPayment` / `closeCheckoutSession` | `lib/payment-release.ts` (server-only) | `(paymentId) => Promise<void>` / `(paymentId) => Promise<boolean>` / `(sessionId) => Promise<"expired"\|"paid">` | `/rezervacija/mokejimas?atsaukta=1` and `cancelUnpaidPayment`: only the payment's owner (`user_id` match) can release; the slots are freed only after the Checkout Session is confirmed expired (it throws when unconfirmed, a paid one stops the release); never throws from `releaseCancelledPayment` (ADR-0077) |
 | `emailStaffNew` / `emailStaffPaid` / `emailStaffDuplicate` | `lib/email/notify.ts` (server-only) | `(service, reference?, summary)` / `(refs, amount, review)` / `(refs, amount)` → `Promise<boolean>` | Staff emails to the service inbox (`STAFF_INBOX`), else `STAFF_NOTIFY_EMAIL`, plus `STAFF_BOOKING_COPY` on new and paid (not on double-charge); payment emails routed by reference prefix |
 | `normalizeCode` / `formatCode` / `formatEuro` / `formatExpiry` | `lib/coupons.ts` | `(string) => string` / `(n) => string` | Coupon codes ("ab12-cd34" → `AB12CD34…`, 12 chars → `XXXX-XXXX-XXXX`), euro and expiry-date wording |

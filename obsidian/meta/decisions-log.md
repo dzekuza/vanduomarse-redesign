@@ -21,8 +21,8 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 - **Date:** 2026-12-10 · **Status:** built, not deployed; migration `20261210120000_newsletter_welcome.sql` applied live
 - **Context:** the owner wants a thank-you e-mail for every new subscriber and an admin notification with the address. Omnisend's "Welcome Email" automation is disabled, and pop-up signups never reach the site.
-- **Decision:** the site sends the thank-you through Resend and writes an owner-only bell row (`prenumerata`). The footer action does it right away; `/api/cron/newsletter-welcome` (every 5 minutes) finds the signups of the last 24 hours in Omnisend. `newsletter_welcomes` (address hash) makes it once per address. At most 60 e-mails an hour, because the footer form is public.
-- **Consequences:** pop-up subscribers are greeted within about 5 minutes. A failed e-mail is not retried. If the Omnisend welcome automation is switched on again, people get two e-mails.
+- **Decision:** the site sends the thank-you through Resend and writes an owner-only bell row (`prenumerata`). The footer action does it right away; `/api/cron/newsletter-welcome` (every 5 minutes) finds the signups of the last 24 hours in Omnisend. `newsletter_welcomes` (address hash) makes it once per address. At most 60 e-mails an hour, because the footer form is public; past that the address stays unclaimed and a later cron run greets it. Someone already subscribed is not greeted again.
+- **Consequences:** pop-up subscribers are greeted within about 5 minutes. A failed e-mail is logged, not retried. Over the limit, a signup older than 24 hours by the time there is room is not greeted. The address hash is keyed (`PHONE_VERIFICATION_SECRET`); the bell row holds the address itself, which the owner asked to see. If the Omnisend welcome automation is switched on again, people get two e-mails.
 
 ## ADR-0179 — Website signups in the admin are read live from Omnisend
 

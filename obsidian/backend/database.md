@@ -462,3 +462,5 @@ Migration `20261119210000_event_presets.sql`, APPLIED 2026-11-19. `event_presets
 ## Customer cancellations (ADR-0181)
 
 `bookings`, `quad_rentals` and `event_tickets` have `cancelled_by_customer` (default false), set only by `cancelMyRequest`. Migration `20261210130000_cancelled_by_customer.sql`.
+
+Migration `20261210140000_cancelled_by_customer_reset.sql`: a trigger clears the flag when a request leaves `atsaukta`.

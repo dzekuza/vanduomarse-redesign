@@ -12,7 +12,7 @@ interface ContactsPage {
 }
 
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${OMNISEND_API}${path}`, { headers: omnisendHeaders(), cache: "no-store" });
+  const res = await fetch(`${OMNISEND_API}${path}`, { headers: omnisendHeaders(), cache: "no-store", signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error(`Omnisend HTTP ${res.status}`);
   return res.json() as Promise<T>;
 }
@@ -25,9 +25,10 @@ async function contactsWithTag(tag: string): Promise<OmnisendContact[]> {
     const body = await get<ContactsPage>(`/contacts?${query}`);
     all.push(...(body.contacts ?? []));
     after = body.paging?.hasMore ? body.paging.cursors?.after : null;
-    if (!after) break;
+    if (!after) return all;
   }
-  return all;
+  // A cut-off list would pass for the whole one.
+  throw new Error(`Omnisend has more than ${MAX_PAGES} pages tagged "${tag}"`);
 }
 
 /** Every website signup, newest first. Null when Omnisend is not configured or did not answer. Personal data: owner-only pages. */

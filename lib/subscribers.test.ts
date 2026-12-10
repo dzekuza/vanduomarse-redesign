@@ -35,3 +35,20 @@ describe("toSubscriber", () => {
     expect(subscribersToCsv([row]).trim().split("\r\n")).toHaveLength(2);
   });
 });
+
+describe("subscribedSince", () => {
+  it("keeps the older date of someone who signs up again", () => {
+    const again = toSubscriber(
+      {
+        id: "c",
+        email: "c@example.lt",
+        createdAt: "2025-01-01T00:00:00Z",
+        identifiers: [{ type: "email", id: "c@example.lt", channels: { email: { status: "subscribed", statusChangedAt: "2025-01-02T00:00:00Z" } } }],
+        consents: [{ channel: "email", source: "form:f1", createdAt: "2026-12-10T00:00:00Z" }],
+      },
+      new Map(),
+    );
+    expect(again?.signedUpAt).toBe("2026-12-10T00:00:00Z");
+    expect(again?.subscribedSince).toBe("2025-01-02T00:00:00Z");
+  });
+});

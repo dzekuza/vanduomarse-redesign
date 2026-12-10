@@ -4,8 +4,8 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 import { normalizeEmail } from "@/lib/meta-capi";
 import { newsletterSchema } from "@/lib/newsletter-schema";
-import { welcomeSubscriber } from "@/lib/newsletter-welcome";
-import { subscribeContact } from "@/lib/omnisend-contact";
+import { skipWelcome, welcomeSubscriber } from "@/lib/newsletter-welcome";
+import { isSubscribed, subscribeContact } from "@/lib/omnisend-contact";
 
 export type NewsletterResult = { ok: true } | { error: string };
 
@@ -21,9 +21,14 @@ export async function subscribeToNewsletter(input: unknown): Promise<NewsletterR
 
   const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip");
+  // Asked before subscribing: afterwards everyone is subscribed.
+  const already = await isSubscribed(email);
   const ok = await subscribeContact(email, { ip, userAgent: h.get("user-agent") });
   if (!ok) return { error: "Nepavyko užsiprenumeruoti. Pabandyk dar kartą vėliau." };
   // The thank-you e-mail and the admin notification go out after the form has answered.
-  after(() => welcomeSubscriber(email, "footer"));
+  after(async () => {
+    if (already) await skipWelcome(email, "footer");
+    else await welcomeSubscriber(email, "footer");
+  });
   return { ok: true };
 }

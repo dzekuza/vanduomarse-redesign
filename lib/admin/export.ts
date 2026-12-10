@@ -48,7 +48,7 @@ export function toCsv(rows: readonly (readonly (string | number)[])[]): string {
 const csvAmount = (n: number) => n.toFixed(2).replace(".", ",");
 
 /** ISO timestamp -> local "2026-10-19 14:05" (sortable, keeps the year). */
-function csvDateTime(iso: string): string {
+export function csvDateTime(iso: string): string {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;

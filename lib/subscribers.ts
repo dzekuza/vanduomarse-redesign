@@ -1,5 +1,4 @@
-import { toCsv } from "@/lib/admin/export";
-import { formatDateTime } from "@/lib/admin/format";
+import { csvDateTime, toCsv } from "@/lib/admin/export";
 
 /**
  * Website newsletter signups as the admin lists them (ADR-0179). Omnisend is the only record of them; a contact
@@ -18,6 +17,8 @@ export interface Subscriber {
   /** ISO time of the latest website consent. */
   signedUpAt: string;
   subscribed: boolean;
+  /** ISO time of the oldest sign of a subscription: older than `signedUpAt` when the person signed up again. */
+  subscribedSince: string;
 }
 
 export const SOURCE_LABEL: Record<SubscriberSource, string> = { footer: "Poraštės forma", popup: "Pop-up forma" };
@@ -29,7 +30,7 @@ export interface OmnisendContact {
   firstName?: string;
   lastName?: string;
   createdAt: string;
-  identifiers?: { type: string; id: string; channels?: { email?: { status?: string } } }[];
+  identifiers?: { type: string; id: string; channels?: { email?: { status?: string; statusChangedAt?: string } } }[];
   consents?: { channel: string; source?: string; createdAt: string }[];
 }
 
@@ -54,6 +55,9 @@ export function toSubscriber(contact: OmnisendContact, formNames: ReadonlyMap<st
   }
   if (!sources.size) return null;
 
+  const earlier = [identifier?.channels?.email?.statusChangedAt, ...(contact.consents ?? []).filter((c) => c.channel === "email").map((c) => c.createdAt)];
+  const subscribedSince = [signedUpAt || contact.createdAt, ...earlier.filter((t) => t !== undefined)].toSorted()[0];
+
   return {
     id: contact.id,
     email,
@@ -62,6 +66,7 @@ export function toSubscriber(contact: OmnisendContact, formNames: ReadonlyMap<st
     forms: [...forms],
     signedUpAt: signedUpAt || contact.createdAt,
     subscribed: identifier?.channels?.email?.status === "subscribed",
+    subscribedSince,
   };
 }
 
@@ -73,6 +78,6 @@ export const subscriberSourceText = (s: Subscriber) =>
 export function subscribersToCsv(rows: readonly Subscriber[]): string {
   return toCsv([
     ["El. paštas", "Vardas", "Šaltinis", "Užsiprenumeravo", "Būsena"],
-    ...rows.map((s) => [s.email, s.name, subscriberSourceText(s), formatDateTime(s.signedUpAt), subscriberStatus(s)]),
+    ...rows.map((s) => [s.email, s.name, subscriberSourceText(s), csvDateTime(s.signedUpAt), subscriberStatus(s)]),
   ]);
 }

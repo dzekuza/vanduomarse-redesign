@@ -12,7 +12,7 @@ updated: 2026-12-10
 **Also (2026-12-10): subscribers page in the admin (ADR-0179).**
 
 - **Done:** `/admin/prenumeratoriai` (owner) lists footer and pop-up signups from Omnisend. Tests, lint, `tsc` pass; live read returned 78; layout checked with made-up rows.
-- **Next:** merge the PR from `feat/admin-subscribers-cancellations`, deploy, open it signed in as owner.
+- **Next:** merge the PR from `feat/admin-subscribers-cancellations`, check that Omnisend's "Welcome Email" automation is off (otherwise two e-mails), deploy, open it signed in as owner.
 - **Blockers:** none. Not checked: the page behind the admin login, the CSV download, `OMNISEND_API_KEY` in Vercel.
 
 **Also (2026-12-10): thank-you e-mail and owner notification for new subscribers (ADR-0180).** On the same branch; `20261210120000` applied live. Next: deploy (needs `CRON_SECRET`, `OMNISEND_API_KEY`, `RESEND_API_KEY` in Vercel; not checked), then one real signup from the footer and one from the pop-up. Signups from the 24 hours before the first cron run are greeted too.
