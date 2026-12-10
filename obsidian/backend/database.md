@@ -1,6 +1,6 @@
 ---
 tags: [backend, wip]
-updated: 2026-12-04
+updated: 2026-12-10
 ---
 
 # Database
@@ -455,12 +455,10 @@ Migration `20261119210000_event_presets.sql`, APPLIED 2026-11-19. `event_presets
 |-----------|-------|------|
 | `20261204100000_staff_profiles_sauna_masters.sql` | APPLIED (2026-12-04, adds only) | `staff.bio` / `photo_path`, `staff_roles.is_sauna_master`, `sauna_masters.photo_path` (description limit 600), table `sauna_master_staff` (RLS), sync triggers, RPC `save_staff_profile` (security invoker, owner), public bucket `staff-photos` (owner writes). Checked with a rolled-back SQL test: link, sync, forced-off when inactive or unflagged, delete refused while linked, history kept after account removal, non-owner and anon refused. |
 
-## Newsletter welcomes (ADR-0180)
+## Subscribers and customer cancellations (ADR-0180, ADR-0181)
 
-`newsletter_welcomes(email_hash, source, created_at)`: who was already greeted. RLS on with no policies (service role only). `staff_notifications.kind` also allows `prenumerata`.
-
-## Customer cancellations (ADR-0181)
-
-`bookings`, `quad_rentals` and `event_tickets` have `cancelled_by_customer` (default false), set only by `cancelMyRequest`. Migration `20261210130000_cancelled_by_customer.sql`.
-
-Migration `20261210140000_cancelled_by_customer_reset.sql`: a trigger clears the flag when a request leaves `atsaukta`.
+| Migration | State | What |
+|-----------|-------|------|
+| `20261210120000_newsletter_welcome.sql` | APPLIED 2026-12-10 | `newsletter_welcomes(email_hash, source, created_at)`: who was already greeted, RLS on with no policies (service role only). `staff_notifications.kind` also allows `prenumerata` |
+| `20261210130000_cancelled_by_customer.sql` | APPLIED 2026-12-10 | `cancelled_by_customer` (default false) on `bookings`, `quad_rentals`, `event_tickets`. `cancelMyRequest` sets it; the migration also filled it in for past cancellations that still had a bell row (60 days) |
+| `20261210140000_cancelled_by_customer_reset.sql` | APPLIED 2026-12-10 | Trigger: the flag clears when a request leaves `atsaukta` |

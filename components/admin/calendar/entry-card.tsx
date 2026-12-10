@@ -5,7 +5,7 @@ import { seatsLabel, type CalendarEntry } from "@/lib/admin/calendar-entries";
 import { CANCELLED_BY_CUSTOMER } from "@/lib/admin/labels";
 import { cn } from "@/lib/utils";
 
-/** Status dot for a booking, seat dot for an event: green while it has room or is confirmed, red when it needs staff or is full. */
+/** Status dot for a booking, seat dot for an event: green while it has room or is confirmed, red when it needs staff, is full or the customer cancelled it. */
 function stateDot(entry: CalendarEntry): string {
   if (entry.event) return entry.event.capacity && entry.event.sold + entry.event.held >= entry.event.capacity ? "bg-status-pending" : "bg-status-confirmed";
   if (entry.status === "atsaukta") return "bg-status-bad";

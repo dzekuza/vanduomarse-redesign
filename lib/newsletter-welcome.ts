@@ -74,8 +74,8 @@ export async function welcomeSubscriber(email: string, source: SubscriberSource)
     // Not retried: a timed-out send may still arrive, and a second one is worse.
     if (!sent) console.error("Newsletter thank-you e-mail was not sent");
     return sent;
-  } catch {
-    console.error("Newsletter welcome failed (no service key?)");
+  } catch (error) {
+    console.error("Newsletter welcome failed:", error instanceof Error ? error.message : error);
     return false;
   }
 }

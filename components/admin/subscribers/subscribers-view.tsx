@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { exportFileName } from "@/lib/admin/export";
 import { downloadText } from "@/lib/download";
+import { todayKey } from "@/lib/sauna";
 import { SOURCE_LABEL, subscribersToCsv, type Subscriber, type SubscriberSource } from "@/lib/subscribers";
 
 const PAGE_SIZE = 50;
@@ -51,7 +52,7 @@ export function SubscribersView({ subscribers }: { subscribers: Subscriber[] | n
           variant="outline"
           className="min-h-11"
           disabled={filtered.length === 0}
-          onClick={() => downloadText(subscribersToCsv(filtered), exportFileName("prenumeratoriai", new Date().toISOString().slice(0, 10)))}
+          onClick={() => downloadText(subscribersToCsv(filtered), exportFileName("prenumeratoriai", todayKey()))}
         >
           <DownloadSimpleIcon size={18} aria-hidden />
           Eksportuoti CSV
