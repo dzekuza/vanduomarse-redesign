@@ -26,7 +26,7 @@ function key(purpose: "code" | "token" | "ip" | "login-email" | "subscriber-emai
   return createHmac("sha256", secret).update(`vanduomarse:${purpose}`).digest();
 }
 
-const hmac = (purpose: "code" | "token" | "ip" | "login-email" | "subscriber-email", value: string) => createHmac("sha256", key(purpose)).update(value).digest("base64url");
+const hmac = (purpose: "code" | "token" | "ip" | "login-email", value: string) => createHmac("sha256", key(purpose)).update(value).digest("base64url");
 
 export const newCode = () => String(randomInt(0, 10 ** CODE_LENGTH)).padStart(CODE_LENGTH, "0");
 
@@ -39,8 +39,8 @@ export const hashIp = (ip: string) => hmac("ip", ip);
 /** Staff e-mails are only kept hashed, for the sign-in attempt limit. */
 export const hashLoginEmail = (email: string) => hmac("login-email", email.trim().toLowerCase());
 
-/** Greeted newsletter addresses are only kept hashed (ADR-0180). */
-export const hashSubscriberEmail = (email: string) => hmac("subscriber-email", email);
+/** Greeted newsletter addresses are only kept hashed (ADR-0180). Hex: `newsletter_welcomes.email_hash` checks for 64 of them. */
+export const hashSubscriberEmail = (email: string) => createHmac("sha256", key("subscriber-email")).update(email).digest("hex");
 
 interface TokenPayload {
   /** E.164 phone. */

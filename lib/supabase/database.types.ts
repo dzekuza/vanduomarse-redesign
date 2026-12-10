@@ -3114,6 +3114,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_newsletter_welcome: {
+        Args: { p_hash: string; p_limit: number; p_source: string }
+        Returns: boolean
+      }
       public_review_summary: {
         Args: { p_service: string }
         Returns: { average: number; total: number }[]

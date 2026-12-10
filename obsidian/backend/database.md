@@ -461,4 +461,5 @@ Migration `20261119210000_event_presets.sql`, APPLIED 2026-11-19. `event_presets
 |-----------|-------|------|
 | `20261210120000_newsletter_welcome.sql` | APPLIED 2026-12-10 | `newsletter_welcomes(email_hash, source, created_at)`: who was already greeted, RLS on with no policies (service role only). `staff_notifications.kind` also allows `prenumerata` |
 | `20261210130000_cancelled_by_customer.sql` | APPLIED 2026-12-10 | `cancelled_by_customer` (default false) on `bookings`, `quad_rentals`, `event_tickets`. `cancelMyRequest` sets it; the migration also filled it in for past cancellations that still had a bell row (60 days) |
+| `20261210150000_claim_newsletter_welcome.sql` | APPLIED 2026-12-10 | `claim_newsletter_welcome(hash, source, limit)`: checks the hourly limit and claims the address under one lock; service role only |
 | `20261210140000_cancelled_by_customer_reset.sql` | APPLIED 2026-12-10 | Trigger: the flag clears when a request leaves `atsaukta` |
