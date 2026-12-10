@@ -1,3 +1,9 @@
+## 2026-12-10: Pirtininkas can create sauna sessions
+
+- **Changed:** RLS migration `20261210160000`, event server actions, permission hint, ADR-0182.
+- **Status:** database live; app change not committed or deployed.
+- **Next:** commit, deploy, test as a Pirtininkas.
+
 ## 2026-12-10: PR #215 released
 
 - **Changed:** merged and deployed the subscribers page, welcome e-mail and customer cancellations, with the review fixes (atomic claim, migration `20261210150000`).

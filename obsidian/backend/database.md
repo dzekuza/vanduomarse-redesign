@@ -159,7 +159,7 @@ deliberate, so a page never opens onto silently empty data.
 | `kuponai` | coupon_products, coupons, coupon_redemptions; `activate_coupon()` | — |
 | `nuolaidos` | discount_codes; `discount_code_usage()` | — (uses are counted across bookings, quad rentals and tickets inside the function) |
 | `renginiai` | events, event_tickets, sauna_event_templates; `materialize_sauna_events()` | — |
-| `pirtis` | saunas, sauna_upsell_links, sauna_upsells, `sauna-photos` objects | — (saunas are also read by `rezervacijos`, `uzimtumas`, `apzvalga`) |
+| `pirtis` | saunas, sauna_upsell_links, sauna_upsells, `sauna-photos` objects; events of category `pirtis` (sauna sessions, ADR-0182) | — (saunas are also read by `rezervacijos`, `uzimtumas`, `apzvalga`) |
 | `kainos` | price_items | — |
 | `apyrankes` | ride_plans, riders, rider_cards, purchases (read/insert), rider_comments, rider_documents, rider_waivers (read, ADR-0043) | — |
 | `klientai` (ADR-0042) | riders, rider_comments, rider_documents, rider_waivers (read, ADR-0043) | purchases, bookings, quad_rentals, event_tickets, coupons |
@@ -462,4 +462,5 @@ Migration `20261119210000_event_presets.sql`, APPLIED 2026-11-19. `event_presets
 | `20261210120000_newsletter_welcome.sql` | APPLIED 2026-12-10 | `newsletter_welcomes(email_hash, source, created_at)`: who was already greeted, RLS on with no policies (service role only). `staff_notifications.kind` also allows `prenumerata` |
 | `20261210130000_cancelled_by_customer.sql` | APPLIED 2026-12-10 | `cancelled_by_customer` (default false) on `bookings`, `quad_rentals`, `event_tickets`. `cancelMyRequest` sets it; the migration also filled it in for past cancellations that still had a bell row (60 days) |
 | `20261210150000_claim_newsletter_welcome.sql` | APPLIED 2026-12-10 | `claim_newsletter_welcome(hash, source, limit)`: checks the hourly limit and claims the address under one lock; service role only |
+| `20261210160000_pirtis_sauna_sessions.sql` | APPLIED 2026-12-10 | `pirtis` staff may read, insert, update and delete events of category `pirtis` (ADR-0182); checked in a rolled-back transaction |
 | `20261210140000_cancelled_by_customer_reset.sql` | APPLIED 2026-12-10 | Trigger: the flag clears when a request leaves `atsaukta` |

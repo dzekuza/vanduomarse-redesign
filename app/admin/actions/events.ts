@@ -44,8 +44,11 @@ const eventInput = z.object({
   // A sale needs a (lower) price to charge; the database checks the same (events_regular_price_above_price).
   .refine((event) => event.regularPrice === undefined || (event.price !== null && event.regularPrice > event.price));
 
-/** Events are managed with `renginiai`; staff with only `keturraciai` manage the guided per-person tours (RLS limits them to category keturratis). */
-const EVENT_STAFF = ["renginiai", "keturraciai"] as const;
+/**
+ * Events are managed with `renginiai`; staff with only `keturraciai` manage the guided per-person tours and staff with
+ * only `pirtis` the sauna sessions (RLS limits each to its category).
+ */
+const EVENT_STAFF = ["renginiai", "keturraciai", "pirtis"] as const;
 
 export async function saveEvent(event: ManagedEvent): Promise<ActionResult> {
   const ctx = await staffClient(EVENT_STAFF);
@@ -167,7 +170,7 @@ export type CreatedTicket = { ticket: TourTicket; emailSent?: boolean; smsSent?:
  */
 export async function createEventTicket(input: NewEventTicketInput): Promise<ActionResult<CreatedTicket>> {
   // Like the tickets table's policy: Renginiai for any event, Keturračiai only for guided quad tours (category keturratis).
-  const ctx = await staffClient(EVENT_STAFF);
+  const ctx = await staffClient(["renginiai", "keturraciai"]);
   if (!ctx.ok) return ctx.error;
   const parsed = eventTicketInput.safeParse(input);
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");

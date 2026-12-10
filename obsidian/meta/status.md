@@ -3,7 +3,13 @@ tags: [meta, status]
 updated: 2026-12-10
 ---
 
-**Current focus (2026-12-10): subscribers, welcome e-mail and customer cancellations are live (ADR-0179 – ADR-0181).**
+**Current focus (2026-12-10): Pirtininkas role could not create a seansas (ADR-0182).**
+
+- **Done:** cause was `events` writes needing `renginiai`; `20261210160000` applied live and checked as a Pirtininkas in a rolled-back transaction; server actions allow `pirtis`.
+- **Next:** deploy (until then the app still refuses), then save one seansas as a Pirtininkas.
+- **Blockers:** none. Not checked: the signed-in admin screen.
+
+**Also (2026-12-10): subscribers, welcome e-mail and customer cancellations are live (ADR-0179 – ADR-0181).**
 
 - **Done:** PR #215 MERGED (14b9f61), production deployment READY. Migrations `20261210120000` – `20261210150000` applied live. Home, /rezervacija and /nakvyne answer 200, the welcome cron refuses calls without its secret, /admin/prenumeratoriai asks for login. The first cron run greeted one footer signup (claim and bell row written, no error logged).
 - **Next:** one signup from a pop-up, one test self-cancel on /paskyra, then open /admin/prenumeratoriai and the overview signed in as owner. Keep Omnisend's "Welcome Email" automation off.
