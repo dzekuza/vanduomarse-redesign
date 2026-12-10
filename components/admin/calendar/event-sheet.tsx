@@ -61,7 +61,7 @@ export function EventSheet({ event, onOpenChange, onEdit, onAddTicket }: { event
                   <div key={r.id} className="space-y-2 border p-3">
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-1">
-                        <BookingStatusBadge status={r.status} />
+                        <BookingStatusBadge status={r.status} byCustomer={r.cancelledByCustomer} />
                         <PaymentBadge payment={r.payment} method={r.paymentMethod} />
                       </div>
                       <div className="min-w-0">
@@ -93,7 +93,7 @@ export function EventSheet({ event, onOpenChange, onEdit, onAddTicket }: { event
                   <div key={t.id} className="space-y-2 border p-3">
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-1">
-                        <BookingStatusBadge status={t.status} />
+                        <BookingStatusBadge status={t.status} byCustomer={t.cancelledByCustomer} />
                         <PaymentBadge payment={t.payment} method={t.paymentMethod} />
                       </div>
                       <div className="min-w-0">

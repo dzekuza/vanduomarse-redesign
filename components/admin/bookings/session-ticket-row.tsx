@@ -27,7 +27,7 @@ export function SessionTicketRow({ ticket, onOpen }: { ticket: TourTicket; onOpe
       <TableCell className="hidden sm:table-cell text-right tabular-nums">{formatEur(ticket.total)}</TableCell>
       <TableCell>
         <div className="flex flex-wrap gap-1">
-          <BookingStatusBadge status={ticket.status} />
+          <BookingStatusBadge status={ticket.status} byCustomer={ticket.cancelledByCustomer} />
           <PaymentBadge payment={ticket.payment} method={ticket.paymentMethod} />
         </div>
       </TableCell>

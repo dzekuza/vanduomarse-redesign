@@ -161,7 +161,7 @@ export function BookingsView() {
                     <TableCell className="hidden sm:table-cell text-right tabular-nums">{formatEur(b.total)}</TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
-                        <BookingStatusBadge status={b.status} />
+                        <BookingStatusBadge status={b.status} byCustomer={b.cancelledByCustomer} />
                         <PaymentBadge payment={b.payment} method={b.paymentMethod} />
                       </div>
                     </TableCell>

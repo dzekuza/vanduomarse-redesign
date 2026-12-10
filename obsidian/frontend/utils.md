@@ -119,3 +119,11 @@ them pure and typed; anything with client state belongs in a hook instead.
 - `lib/ciongo-availability.ts`: `parseCiongoMonth`, `ciongoFreeByDay`, `ciongoMonthIds`, `CIONGO_APPOINTMENT_URL` — read CIONGO's Odoo slot calendar into free quads per day (ADR-0144). Fetching: `getCiongoFreeQuads(days)` in `lib/data/ciongo.ts` (server only, cached 30 min, null on failure); exposed as `QuadPageData.partnerFree` and applied in `quadTourSlots`.
 - `QUAD_TOUR_BOOK_UNTIL` / `quadTourLastDay(fallback)` (`lib/quads.ts`): the quad tour calendar and quad data window run to 2027-05-01, or the usual window once that has passed.
 
+
+## Website subscribers (ADR-0179)
+
+| Name | File | Purpose |
+|------|------|---------|
+| `toSubscriber` / `subscribersToCsv` | `lib/subscribers.ts` | Maps an Omnisend contact to a website signup (by consent source) and exports the list |
+| `loadWebsiteSubscribers` | `lib/omnisend-subscribers.ts` | Server only: reads the contacts with the two website tags; null when Omnisend is unavailable |
+| `welcomeSubscriber` | `lib/newsletter-welcome.ts` | Server only: once per address, thank-you e-mail and owner bell row (ADR-0180) |

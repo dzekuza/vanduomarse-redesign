@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { useSaleDetails } from "./sale-details";
 import { formatDay, formatEur } from "@/lib/admin/format";
 import { exportFileName } from "@/lib/admin/export";
-import { DEFAULT_SALE_SORT, filterSales, SALE_CATEGORIES, SALE_STATE_LABEL, salesRevenue, salesToCsv, sortSales, type Sale, type SaleFilters, type SaleSort, type SaleSortKey } from "@/lib/admin/sales";
+import { DEFAULT_SALE_SORT, filterSales, SALE_CATEGORIES, saleBadgeLabel, salesRevenue, salesToCsv, sortSales, type Sale, type SaleFilters, type SaleSort, type SaleSortKey } from "@/lib/admin/sales";
 import { downloadText } from "@/lib/download";
 import { todayKey } from "@/lib/sauna";
 import { SaleOriginBadge } from "./sale-origin-badge";
@@ -120,7 +120,7 @@ export function SalesTable({ all, filters }: SalesTableProps) {
                   <TableCell className="hidden max-w-48 truncate sm:table-cell">{cleanName(s.customer)}</TableCell>
                   <TableCell className="whitespace-nowrap text-right tabular-nums">{formatEur(s.total)}</TableCell>
                   <TableCell className="hidden whitespace-nowrap sm:table-cell">
-                    <SaleStatusBadge state={s.state} label={s.state === "galioja" ? s.statusLabel : SALE_STATE_LABEL[s.state]} />
+                    <SaleStatusBadge state={s.state} label={saleBadgeLabel(s)} />
                   </TableCell>
                   <TableCell className="hidden whitespace-nowrap xl:table-cell">
                     <SaleOriginBadge source={s.source} />
