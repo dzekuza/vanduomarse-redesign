@@ -1,3 +1,4 @@
+- 2026-12-10 PR #215 released: subscribers page, welcome e-mail and customer cancellations are live (ADR-0179 – ADR-0181), with the review fixes and migrations `20261210140000` / `20261210150000`.
 - 2026-12-10 Admin "Prenumeratoriai" (ADR-0179, owner): `/admin/prenumeratoriai` lists footer and pop-up newsletter signups from Omnisend with source filter, search and CSV. 4 new tests, tsc, lint; live read returned 78 (8 footer, 70 pop-up); layout checked at 375 / 768 / 1024 px with made-up rows. Not deployed.
 - 2026-12-10 Bookings the customer cancels stay in the admin overview and calendar as "Atšaukė klientas" (ADR-0181), migration `20261210130000` applied live. 409 tests, lint, tsc. Not deployed.
 - 2026-12-10 New subscribers get a thank-you e-mail and owners a bell notification with the address (ADR-0180): `lib/newsletter-welcome.ts`, `/api/cron/newsletter-welcome`, migration `20261210120000` applied live. 407 tests, lint, tsc. No real e-mail sent; not deployed.
