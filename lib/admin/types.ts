@@ -51,6 +51,8 @@ export interface PaymentInfo {
 }
 
 export interface Booking {
+  /** The customer cancelled it on /paskyra: the admin keeps showing it (ADR-0181). */
+  cancelledByCustomer?: boolean;
   id: string;
   reference: string;
   kind: BookingKind;
@@ -249,7 +251,7 @@ export interface NotificationRecipient {
 /** One line of the admin notification bell (`staff_notifications`, ADR-0088). */
 export interface StaffNotification {
   id: string;
-  kind: "uzklausa" | "mokejimas" | "mokejimas_patikrinti" | "dvigubas" | "atsaukta";
+  kind: "uzklausa" | "mokejimas" | "mokejimas_patikrinti" | "dvigubas" | "atsaukta" | "prenumerata";
   title: string;
   body: string;
   reference: string | null;
@@ -261,6 +263,8 @@ export interface StaffNotification {
 
 /** An hourly quad rental request or booking. */
 export interface QuadRental {
+  /** The customer cancelled it on /paskyra: the admin keeps showing it (ADR-0181). */
+  cancelledByCustomer?: boolean;
   id: string;
   reference: string;
   items: { quadTypeId: string; units: number }[];
@@ -290,6 +294,8 @@ export interface QuadRental {
 
 /** A ticket for an event (a row of event_tickets); quad tours and other events share the shape. */
 export interface TourTicket {
+  /** The customer cancelled it on /paskyra: the admin keeps showing it (ADR-0181). */
+  cancelledByCustomer?: boolean;
   id: string;
   reference: string;
   eventId: string;

@@ -1,6 +1,6 @@
 ---
 tags: [meta, decision]
-updated: 2026-12-04
+updated: 2026-12-10
 ---
 
 # Decisions Log (ADRs)
@@ -9,6 +9,27 @@ Architecture Decision Records. Each entry captures a choice, its context, and it
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
+
+## ADR-0181 — Customer cancellations stay visible in the admin
+
+- **Date:** 2026-12-10 · **Status:** built, not deployed; migration `20261210130000_cancelled_by_customer.sql` applied live
+- **Context:** a booking the customer cancelled on /paskyra dropped out of the admin overview and calendar, the same as a staff cancellation (owner: it should stay, shown as cancelled by the user).
+- **Decision:** `cancelled_by_customer` on `bookings`, `quad_rentals` and `event_tickets`, set by `cancelMyRequest`. Those rows stay in the overview's default Pardavimai list and on the calendar, labelled "Atšaukė klientas"; they hold no slot and count no revenue. Staff cancellations are unchanged.
+- **Consequences:** older cancellations were filled in only where the bell still had the row (60 days). Staff can still remove a cancelled request for good.
+
+## ADR-0180 — The site greets new subscribers and tells the owner
+
+- **Date:** 2026-12-10 · **Status:** built, not deployed; migration `20261210120000_newsletter_welcome.sql` applied live
+- **Context:** the owner wants a thank-you e-mail for every new subscriber and an admin notification with the address. Omnisend's "Welcome Email" automation is disabled, and pop-up signups never reach the site.
+- **Decision:** the site sends the thank-you through Resend and writes an owner-only bell row (`prenumerata`). The footer action does it right away; `/api/cron/newsletter-welcome` (every 5 minutes) finds the signups of the last 24 hours in Omnisend. `newsletter_welcomes` (address hash) makes it once per address. At most 60 e-mails an hour, because the footer form is public; past that the address stays unclaimed and a later cron run greets it. Someone already subscribed is not greeted again.
+- **Consequences:** pop-up subscribers are greeted within about 5 minutes. A failed e-mail is logged, not retried. Over the limit, a signup older than 24 hours by the time there is room is not greeted. The address hash is keyed (`PHONE_VERIFICATION_SECRET`); the bell row holds the address itself, which the owner asked to see. If the Omnisend welcome automation is switched on again, people get two e-mails.
+
+## ADR-0179 — Website signups in the admin are read live from Omnisend
+
+- **Date:** 2026-12-10 · **Status:** built, not deployed
+- **Context:** the owner wants to see who subscribed through the footer form and the pop-ups. Omnisend is the only record of them (ADR-0154, ADR-0156); it also holds about 12,000 imported contacts, which the owner left out.
+- **Decision:** `/admin/prenumeratoriai` (owner only) reads the contacts tagged `source: website footer` or `source: form` on each visit and dates them by their website consent. No table, no migration. The page checks the owner role itself and fails closed, because no database rule protects this data. Omnisend's `status=subscribed` filter is not used: it returned 287 of about 12,000.
+- **Consequences:** always current, but the page depends on Omnisend and `OMNISEND_API_KEY` (Contacts read). A contact whose tags are removed in Omnisend drops off the list.
 
 ## ADR-0178 — Space and food choices in CIONGO packages
 

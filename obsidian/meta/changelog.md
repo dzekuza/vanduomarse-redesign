@@ -1,3 +1,6 @@
+- 2026-12-10 Admin "Prenumeratoriai" (ADR-0179, owner): `/admin/prenumeratoriai` lists footer and pop-up newsletter signups from Omnisend with source filter, search and CSV. 4 new tests, tsc, lint; live read returned 78 (8 footer, 70 pop-up); layout checked at 375 / 768 / 1024 px with made-up rows. Not deployed.
+- 2026-12-10 Bookings the customer cancels stay in the admin overview and calendar as "Atšaukė klientas" (ADR-0181), migration `20261210130000` applied live. 409 tests, lint, tsc. Not deployed.
+- 2026-12-10 New subscribers get a thank-you e-mail and owners a bell notification with the address (ADR-0180): `lib/newsletter-welcome.ts`, `/api/cron/newsletter-welcome`, migration `20261210120000` applied live. 407 tests, lint, tsc. No real e-mail sent; not deployed.
 - 2026-12-08 /skaiciuokle: "Toliau" scrolls back to the top of the form (the tab bar) on the new step; picking a tab from the bar does not scroll. Reuses the page's `scroll-padding-top` and CSS smooth scroll (off for reduced motion).
 - 2026-12-07 CIONGO booking: smaller gap (8 px) between the on/off blocks (owner).
 - 2026-12-07 CIONGO booking: Maistas, Papildoma erdvė, Nakvynė and the optional extras are bordered blocks like Keturračiai and Pirtis (dark when on), all through one `CiongoToggleBlock` (owner).

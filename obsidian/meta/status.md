@@ -1,11 +1,25 @@
 ---
 tags: [meta, status]
-updated: 2026-12-08
+updated: 2026-12-10
 ---
+
+**Current focus (2026-12-10): customer-cancelled bookings stay visible in the admin (ADR-0181).**
+
+- **Done:** flag set on self-cancel; overview and calendar keep those rows as "Atšaukė klientas". `20261210130000` applied live (1 past booking filled in). Tests, lint, `tsc` pass.
+- **Next:** deploy (until then a new self-cancel is not flagged), then cancel one test booking on /paskyra and check the admin.
+- **Blockers:** none. Not checked: the signed-in admin, a real cancellation. The production build passes.
+
+**Also (2026-12-10): subscribers page in the admin (ADR-0179).**
+
+- **Done:** `/admin/prenumeratoriai` (owner) lists footer and pop-up signups from Omnisend. Tests, lint, `tsc` pass; live read returned 78; layout checked with made-up rows.
+- **Next:** merge the PR from `feat/admin-subscribers-cancellations`, check that Omnisend's "Welcome Email" automation is off (otherwise two e-mails), deploy, open it signed in as owner.
+- **Blockers:** none. Not checked: the page behind the admin login, the CSV download, `OMNISEND_API_KEY` in Vercel.
+
+**Also (2026-12-10): thank-you e-mail and owner notification for new subscribers (ADR-0180).** On the same branch; `20261210120000` applied live. Next: deploy (needs `CRON_SECRET`, `OMNISEND_API_KEY`, `RESEND_API_KEY` in Vercel; not checked), then one real signup from the footer and one from the pop-up. Signups from the 24 hours before the first cron run are greeted too.
 
 **Calculator step scroll (2026-12-08):** "Toliau" on /skaiciuokle scrolls to the form top; branch `feat/calculator-step-scroll`, PR open. Not checked: live smooth glide / reduced motion.
 
-**Current focus (2026-12-04): pirtininkai from staff accounts (ADR-0174) and card-only payment (ADR-0173) are live.**
+**Earlier (2026-12-04): pirtininkai from staff accounts (ADR-0174) and card-only payment (ADR-0173) are live.**
 
 - **Done:** PR #209 (b0f65e6) and #210 (e1476c2) MERGED; production deployment of e1476c2 READY. `20261204100000` and `20261203170000` applied live; checked: `anon` and `authenticated` can no longer run `confirm_cash_request`. The live /pirtis checkout offers card payment only.
 - **Next:** create the "Pirtininkas" role with "Pirtininkų rolė" on, add each person's account, fill the profile and take over their hand-typed record.

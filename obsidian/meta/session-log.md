@@ -1,3 +1,21 @@
+## 2026-12-10: Customer-cancelled bookings stay in the admin
+
+- **Changed:** `cancelled_by_customer` column + `cancelMyRequest`, overview sales list, calendar, status badge, ADR-0181.
+- **Status:** on `feat/admin-subscribers-cancellations`; migration applied live where there is one.
+- **Next:** merge, deploy, test one real self-cancel.
+
+## 2026-12-10: Thank-you e-mail and subscriber notification
+
+- **Changed:** `lib/newsletter-welcome.ts` (+ tests), cron route, footer action, bell kind `prenumerata`, ADR-0180.
+- **Status:** on `feat/admin-subscribers-cancellations`; migration applied live where there is one.
+- **Next:** merge, deploy, test one real signup.
+
+## 2026-12-10: Subscribers page in the admin
+
+- **Changed:** `/admin/prenumeratoriai`, `lib/subscribers.ts` (+ tests), `lib/omnisend-subscribers.ts`, menu item, ADR-0179.
+- **Status:** on `feat/admin-subscribers-cancellations`; migration applied live where there is one.
+- **Next:** merge, deploy, check signed in as owner.
+
 ## 2026-12-08: Calculator "Toliau" scrolls to the form top
 
 - **Changed:** `TabbedGroups` in `calculator-groups.tsx` scrolls its root into view after "Toliau" (flag ref + effect), `scroll-mt-4`.

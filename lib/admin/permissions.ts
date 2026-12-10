@@ -41,6 +41,9 @@ export const PAGE_CONTENT_HREF = "/admin/puslapiai";
 /** Where owners choose which phone numbers get staff SMS. Owner-only, like staff management. */
 export const NOTIFICATIONS_HREF = "/admin/pranesimai";
 
+/** Website newsletter signups, read from Omnisend. Owner-only: personal data no database rule covers. */
+export const SUBSCRIBERS_HREF = "/admin/prenumeratoriai";
+
 /** The signed-in staff member and what they may open. */
 export interface StaffAccess {
   userId: string;
