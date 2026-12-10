@@ -6,7 +6,7 @@ updated: 2026-12-10
 **Current focus (2026-12-10): Pirtininkas role could not create a seansas (ADR-0182).**
 
 - **Done:** cause was `events` writes needing `renginiai`; `20261210160000` applied live and checked as a Pirtininkas in a rolled-back transaction; server actions allow `pirtis`.
-- **Next:** deploy (until then the app still refuses), then save one seansas as a Pirtininkas.
+- **Next:** PR #217 is merged and deployed; save one seansas as a Pirtininkas. Follow-up `20261210170000` (no event space) is applied live, its file not yet on main.
 - **Blockers:** none. Not checked: the signed-in admin screen.
 
 **Also (2026-12-10): subscribers, welcome e-mail and customer cancellations are live (ADR-0179 – ADR-0181).**

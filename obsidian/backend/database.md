@@ -463,4 +463,5 @@ Migration `20261119210000_event_presets.sql`, APPLIED 2026-11-19. `event_presets
 | `20261210130000_cancelled_by_customer.sql` | APPLIED 2026-12-10 | `cancelled_by_customer` (default false) on `bookings`, `quad_rentals`, `event_tickets`. `cancelMyRequest` sets it; the migration also filled it in for past cancellations that still had a bell row (60 days) |
 | `20261210150000_claim_newsletter_welcome.sql` | APPLIED 2026-12-10 | `claim_newsletter_welcome(hash, source, limit)`: checks the hourly limit and claims the address under one lock; service role only |
 | `20261210160000_pirtis_sauna_sessions.sql` | APPLIED 2026-12-10 | `pirtis` staff may read, insert, update and delete events of category `pirtis` (ADR-0182); checked in a rolled-back transaction |
+| `20261210170000_pirtis_sauna_sessions_no_space.sql` | APPLIED 2026-12-10 | `pirtis` writes need `space_id` null, so sauna staff cannot book an event space (security review) |
 | `20261210140000_cancelled_by_customer_reset.sql` | APPLIED 2026-12-10 | Trigger: the flag clears when a request leaves `atsaukta` |

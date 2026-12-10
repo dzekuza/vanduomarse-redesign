@@ -12,10 +12,10 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ## ADR-0182 — Pirtis staff manage sauna sessions
 
-- **Date:** 2026-12-10 · **Status:** migration `20261210160000_pirtis_sauna_sessions.sql` applied live; app change not deployed
+- **Date:** 2026-12-10 · **Status:** migration `20261210160000_pirtis_sauna_sessions.sql` applied live; app change live since 2026-12-10 (PR #217)
 - **Context:** a sauna session is an `events` row, which only `renginiai` (or `keturraciai` for tours) could write, so a Pirtininkas role with only `pirtis` could open /admin/pirtis but not save a seansas.
 - **Decision:** `pirtis` gets RLS read/write on events of category `pirtis`, and passes the event server actions (save, delete, publish, held places). Not ticket creation or the ticket list.
-- **Consequences:** pirtis staff cannot see who is signed up for a session, and cannot touch other events.
+- **Consequences:** pirtis staff cannot see who is signed up for a session, and cannot touch other events. Their writes need an empty `space_id` (`20261210170000`), so a session cannot block an event space.
 
 ## ADR-0181 — Customer cancellations stay visible in the admin
 
