@@ -3,19 +3,11 @@ tags: [meta, status]
 updated: 2026-12-10
 ---
 
-**Current focus (2026-12-10): customer-cancelled bookings stay visible in the admin (ADR-0181).**
+**Current focus (2026-12-10): subscribers, welcome e-mail and customer cancellations are live (ADR-0179 – ADR-0181).**
 
-- **Done:** flag set on self-cancel; overview and calendar keep those rows as "Atšaukė klientas". `20261210130000` applied live (1 past booking filled in). Tests, lint, `tsc` pass.
-- **Next:** deploy (until then a new self-cancel is not flagged), then cancel one test booking on /paskyra and check the admin.
-- **Blockers:** none. Not checked: the signed-in admin, a real cancellation. The production build passes.
-
-**Also (2026-12-10): subscribers page in the admin (ADR-0179).**
-
-- **Done:** `/admin/prenumeratoriai` (owner) lists footer and pop-up signups from Omnisend. Tests, lint, `tsc` pass; live read returned 78; layout checked with made-up rows.
-- **Next:** merge the PR from `feat/admin-subscribers-cancellations`, check that Omnisend's "Welcome Email" automation is off (otherwise two e-mails), deploy, open it signed in as owner.
-- **Blockers:** none. Not checked: the page behind the admin login, the CSV download, `OMNISEND_API_KEY` in Vercel.
-
-**Also (2026-12-10): thank-you e-mail and owner notification for new subscribers (ADR-0180).** On the same branch; `20261210120000` applied live. Next: deploy (needs `CRON_SECRET`, `OMNISEND_API_KEY`, `RESEND_API_KEY` in Vercel; not checked), then one real signup from the footer and one from the pop-up. Signups from the 24 hours before the first cron run are greeted too.
+- **Done:** PR #215 MERGED (14b9f61), production deployment READY. Migrations `20261210120000` – `20261210150000` applied live. Home, /rezervacija and /nakvyne answer 200, the welcome cron refuses calls without its secret, /admin/prenumeratoriai asks for login. The first cron run greeted one footer signup (claim and bell row written, no error logged).
+- **Next:** one signup from a pop-up, one test self-cancel on /paskyra, then open /admin/prenumeratoriai and the overview signed in as owner. Keep Omnisend's "Welcome Email" automation off.
+- **Blockers:** none. Not checked: the e-mail in a real inbox, the signed-in admin, the CSV download, a real cancellation.
 
 **Calculator step scroll (2026-12-08):** "Toliau" on /skaiciuokle scrolls to the form top; branch `feat/calculator-step-scroll`, PR open. Not checked: live smooth glide / reduced motion.
 

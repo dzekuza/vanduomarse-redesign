@@ -1,3 +1,9 @@
+## 2026-12-10: PR #215 released
+
+- **Changed:** merged and deployed the subscribers page, welcome e-mail and customer cancellations, with the review fixes (atomic claim, migration `20261210150000`).
+- **Status:** live; first cron run greeted one signup.
+- **Next:** test a pop-up signup and a self-cancel; check the signed-in admin.
+
 ## 2026-12-10: Customer-cancelled bookings stay in the admin
 
 - **Changed:** `cancelled_by_customer` column + `cancelMyRequest`, overview sales list, calendar, status badge, ADR-0181.
