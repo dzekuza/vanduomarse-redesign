@@ -3,10 +3,16 @@ tags: [meta, status]
 updated: 2026-12-10
 ---
 
-**Current focus (2026-12-10): a pirtininkas hears about bookings on their own sessions (ADR-0183).**
+**Current focus (2026-12-11): star-only reviews on the service pages (ADR-0184).**
 
-- **Done:** creator recorded, personal bell row, SMS + e-mail, phone field; `20261210180000` applied live; tests, `tsc`, lint pass; field checked at 375 / 1024 px.
-- **Next:** deploy; the owner adds each pirtininkas' phone in /admin/darbuotojai; one real signup on a session they created.
+- **Done:** migration `20261211100000` applied live, admin switch and page card updated; tests, `tsc`, lint pass; card checked at 375 / 1024 px. Pirtis: 1 of 9 rated reviews is switched on.
+- **Next:** deploy, then the owner switches reviews on in /admin/atsiliepimai.
+- **Blockers:** none. Not checked: the signed-in admin switch.
+
+**Also (2026-12-10): a pirtininkas hears about bookings on their own sessions (ADR-0183).**
+
+- **Done:** merged (PR #219) and deployed; `20261210180000` applied live.
+- **Next:** the owner adds each pirtininkas' phone in /admin/darbuotojai; one real signup on a session they created.
 - **Blockers:** none. Not checked: a real SMS or e-mail, the signed-in admin.
 
 **Also (2026-12-10): Pirtininkas role could not create a seansas (ADR-0182).**

@@ -10,9 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0184 — Star-only reviews can be shown
+
+- **Date:** 2026-12-11 · **Status:** migration `20261211100000_reviews_without_comment.sql` applied live; app change not deployed. Changes ADR-0166's "with a comment" rule.
+- **Context:** the owner wants ratings without a comment on the service pages too.
+- **Decision:** any 4-5 star answered review can be switched on in /admin/atsiliepimai. Without a comment the page card is stars, name and date; the JSON-LD review has no `reviewBody`.
+- **Consequences:** staff still switch each one on; the page shows the newest 6.
+
 ## ADR-0183 — A pirtininkas is told about bookings on their own sauna sessions
 
-- **Date:** 2026-12-10 · **Status:** migration `20261210180000_session_creator_notifications.sql` applied live; app change not deployed
+- **Date:** 2026-12-10 · **Status:** migration `20261210180000_session_creator_notifications.sql` applied live; live since 2026-12-10 (PR #219)
 - **Context:** the owner wants whoever created a seansas to hear about its bookings, by SMS, e-mail and bell, with the guest's name and phone.
 - **Decision:** a trigger records the creator in `event_creators` (not on `events`, which anon reads). `lib/session-notify.ts` sends on a new, paid or customer-cancelled ticket to an active, non-owner creator with `pirtis`. The owner types their number in the staff profile (`staff.phone`). The bell row carries `staff_id`, so only that person sees it.
 - **Consequences:** sessions created before this have no creator and notify nobody. A staff cancellation is not announced. A booking paid online brings two messages (new, then paid). Each is one or more paid SMS.

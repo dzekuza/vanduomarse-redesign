@@ -1,3 +1,9 @@
+## 2026-12-11: Star-only reviews
+
+- **Changed:** constraint and public review functions, admin switch, `own-reviews.tsx`, ADR-0184. Also noted that PR #219 is live.
+- **Status:** database live; app on `fix/pirtis-reviews`, not deployed.
+- **Next:** deploy, switch reviews on.
+
 ## 2026-12-10: Booking notifications for session creators
 
 - **Changed:** `event_creators`, `staff.phone`, personal bell rows, `lib/session-notify.ts`, phone field in the staff profile, ADR-0183.
