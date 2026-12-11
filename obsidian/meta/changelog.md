@@ -1,3 +1,4 @@
+- 2026-12-11 PR #220 released; the 8 hidden 4-5 star pirtis reviews switched on (9 public).
 - 2026-12-11 4-5 star reviews without a comment can be shown on the service pages, as stars and name (ADR-0184, migration `20261211100000`).
 - 2026-12-10 feat: bookings on a sauna session reach its creator by SMS, e-mail and bell; staff profile has a phone field (ADR-0183, migration `20261210180000`).
 - 2026-12-10 PR #217 released (Pirtininkas can create sauna sessions); follow-up `20261210170000` stops pirtis staff attaching an event space.
