@@ -12,7 +12,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ## ADR-0184 — Star-only reviews can be shown
 
-- **Date:** 2026-12-11 · **Status:** migration `20261211100000_reviews_without_comment.sql` applied live; app change not deployed. Changes ADR-0166's "with a comment" rule.
+- **Date:** 2026-12-11 · **Status:** migration `20261211100000_reviews_without_comment.sql` applied live; live since 2026-12-11 (PR #220). Changes ADR-0166's "with a comment" rule.
 - **Context:** the owner wants ratings without a comment on the service pages too.
 - **Decision:** any 4-5 star answered review can be switched on in /admin/atsiliepimai. Without a comment the page card is stars, name and date; the JSON-LD review has no `reviewBody`.
 - **Consequences:** staff still switch each one on; the page shows the newest 6.
