@@ -13,6 +13,6 @@ export async function setReviewVisibility(id: string, show: boolean): Promise<Ac
   const parsed = visibilitySchema.safeParse({ id, show });
   if (!parsed.success) return fail("Netinkamas atsiliepimas.", "invalid");
   const { error } = await ctx.supabase.rpc("set_review_visibility", { p_id: parsed.data.id, p_show: parsed.data.show });
-  if (error?.code === "23514") return fail("Rodyti galima tik 4–5 žvaigždučių atsiliepimą su komentaru.", "not_eligible");
+  if (error?.code === "23514") return fail("Rodyti galima tik 4–5 žvaigždučių atsiliepimą.", "not_eligible");
   return error ? dbError(error) : done(null);
 }

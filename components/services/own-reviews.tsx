@@ -10,11 +10,11 @@ export function OwnReviews({ data }: { data: PublicReviews }) {
         <span><strong>{averageLabel(data.average)}</strong> iš 5 · {reviewCountLabel(data.total)}</span>
       </p>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {data.reviews.map((review) => (
-          <li key={`${review.name}-${review.date}-${review.comment.slice(0, 20)}`} className="flex min-w-0 flex-col gap-3 border border-line bg-card p-4 sm:p-5">
+        {data.reviews.map((review, index) => (
+          <li key={`${review.name}-${review.date}-${index}`} className="flex min-w-0 flex-col gap-3 border border-line bg-card p-4 sm:p-5">
             <StarsDisplay rating={review.rating} />
-            <p className="grow text-sm leading-loose whitespace-pre-line">{review.comment}</p>
-            <p className="border-t border-line pt-3 text-xs">
+            {review.comment ? <p className="grow text-sm leading-loose whitespace-pre-line">{review.comment}</p> : null}
+            <p className="mt-auto border-t border-line pt-3 text-xs">
               <span className="font-bold">{review.name}</span> <span className="text-copy">· {review.date}</span>
             </p>
           </li>

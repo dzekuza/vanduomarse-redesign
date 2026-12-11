@@ -28,6 +28,8 @@ describe("public review helpers", () => {
   });
 
   it("builds rating markup only from the given reviews", () => {
+    const bare = reviewsJsonLd({ total: 1, average: 5, reviews: [{ rating: 5, comment: null, name: "Ona K.", date: "2026-12-01" }] });
+    expect(JSON.stringify(bare)).not.toContain("reviewBody");
     const ld = reviewsJsonLd({ total: 2, average: 4.5, reviews: [{ rating: 5, comment: "Super", name: "Jonas P.", date: "2026-12-01" }] });
     expect(ld.aggregateRating).toMatchObject({ ratingValue: "4.5", reviewCount: 2 });
     expect(ld.review).toHaveLength(1);

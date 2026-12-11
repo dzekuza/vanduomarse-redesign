@@ -13,7 +13,8 @@ export const PAGE_REVIEW_SERVICE: Partial<Record<string, ReviewService>> = {
 
 export interface PublicReview {
   rating: number;
-  comment: string;
+  /** Null when the visitor only gave stars. */
+  comment: string | null;
   /** First name and the initial of the last name. */
   name: string;
   /** yyyy-mm-dd of the visit. */
@@ -48,7 +49,7 @@ export function reviewsJsonLd(data: PublicReviews | null): Record<string, unknow
       "@type": "Review",
       author: { "@type": "Person", name: r.name },
       datePublished: r.date,
-      reviewBody: r.comment,
+      ...(r.comment ? { reviewBody: r.comment } : {}),
       reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
     })),
   };

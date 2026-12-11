@@ -14,7 +14,7 @@ const CHANNEL_LABEL: Record<string, string> = { sms: "SMS", email: "El. paštas"
 /** One review request: who and what visit, how it was sent, and the answer once it arrived. */
 export function ReviewCard({ review }: { review: Review }) {
   const { setReviewVisibility } = useAdmin();
-  const eligible = (review.rating ?? 0) >= PUBLIC_REVIEW_MIN_RATING && Boolean(review.comment);
+  const eligible = (review.rating ?? 0) >= PUBLIC_REVIEW_MIN_RATING;
   const via = review.sentVia.map((c) => CHANNEL_LABEL[c] ?? c).join(" + ");
   return (
     <li className="space-y-2 border bg-card p-4">

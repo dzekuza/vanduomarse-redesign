@@ -3160,7 +3160,7 @@ export type Database = {
       }
       public_reviews: {
         Args: { p_limit?: number; p_service: string }
-        Returns: { comment: string; name: string; rating: number; visit_date: string }[]
+        Returns: { comment: string | null; name: string; rating: number; visit_date: string }[]
       }
       save_staff_profile: {
         Args: {
