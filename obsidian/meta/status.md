@@ -1,9 +1,29 @@
 ---
 tags: [meta, status]
-updated: 2026-12-03
+updated: 2026-12-10
 ---
 
-**Current focus (2026-12-03): pet fee on cabin bookings (ADR-0172).**
+**Current focus (2026-12-10): customer-cancelled bookings stay visible in the admin (ADR-0178).**
+
+- **Done:** flag set on self-cancel; overview and calendar keep those rows as "Atšaukė klientas". `20261210130000` applied live (1 past booking filled in). Tests, lint, `tsc` pass.
+- **Next:** deploy (until then a new self-cancel is not flagged), then cancel one test booking on /paskyra and check the admin.
+- **Blockers:** none. Not checked: the signed-in admin, a real cancellation, the production build.
+
+**Also (2026-12-10): subscribers page in the admin (ADR-0176).**
+
+- **Done:** `/admin/prenumeratoriai` (owner) lists footer and pop-up signups from Omnisend. Tests, lint, `tsc` pass; live read returned 78; layout checked with made-up rows.
+- **Next:** commit on its own branch (it sits uncommitted on `feat/sirvoy-embed-preview`), deploy, open it signed in as owner.
+- **Blockers:** none. Not checked: the page behind the admin login, the CSV download, `OMNISEND_API_KEY` in Vercel, the production build.
+
+**Also (2026-12-10): thank-you e-mail and owner notification for new subscribers (ADR-0177).** Built, uncommitted; `20261210120000` applied live. Next: deploy (needs `CRON_SECRET`, `OMNISEND_API_KEY`, `RESEND_API_KEY` in Vercel; not checked), then one real signup from the footer and one from the pop-up. Signups from the 24 hours before the first cron run are greeted too.
+
+**Earlier (2026-12-04): two Sirvoy previews for the cabins.**
+
+- **Done:** on branch `feat/sirvoy-embed-preview`, not committed: `/rezervacija/sirvoy` (Sirvoy's engine) and `/rezervacija/sirvoy-ical` (our form + fresh feed read, ADR-0175) with the webhook `/api/sirvoy/webhook/<secret>`. Tested locally (health 200, wrong key 404, event synced 14/14 rooms); checked at 375 / 768 / 1024 px.
+- **Next:** the owner picks one. To use the webhook: deploy, set `SIRVOY_WEBHOOK_SECRET` in Vercel, add the webhook in Sirvoy.
+- **Blockers:** website bookings still do not reach Sirvoy / Booking.com (feed URLs rejected); ask Sirvoy support. Embed: no payment provider in Sirvoy. Not checked: a finished booking, a real Sirvoy webhook call, the production build.
+
+**Earlier (2026-12-03): pet fee on cabin bookings (ADR-0172).**
 
 - **Done:** PR #207 MERGED (f34c215) and deployed to production. Migrations `20261203150000` and `20261203160000` applied live. Checked on www.vanduomarse.lt/nakvyne: ticking the pet option raised a cabin from 100 € to 120 €.
 - **Next:** one real cabin booking with a pet.

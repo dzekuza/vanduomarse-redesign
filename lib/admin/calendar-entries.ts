@@ -45,6 +45,8 @@ export interface CalendarEntry {
   detail: string;
   customer: Customer;
   status: BookingStatus;
+  /** A cancelled entry is listed only when the customer cancelled it (ADR-0178). */
+  cancelledByCustomer?: boolean;
   reference: string;
   /** Set for events: seats taken and the limit (null = unlimited). Their bookings are the event's tickets. */
   event?: {
@@ -99,7 +101,7 @@ function lastNight(date: string, nights: number): string {
   return dateKey(d);
 }
 
-/** Every non-cancelled booking and rental, plus every event (its tickets are read with `ticketsFor`), as one flat, date-sorted list. */
+/** Every booking and rental that is not cancelled (plus those the customer cancelled themselves), plus every event (its tickets are read with `ticketsFor`), as one flat, date-sorted list. */
 export function calendarEntries({
   bookings,
   stayTypes,
@@ -113,7 +115,7 @@ export function calendarEntries({
   const entries: CalendarEntry[] = [];
 
   for (const b of bookings) {
-    if (b.status === "atsaukta") continue;
+    if (b.status === "atsaukta" && !b.cancelledByCustomer) continue;
     const stay = b.kind !== "pirtis";
     entries.push({
       key: `booking:${b.id}`,
@@ -126,12 +128,13 @@ export function calendarEntries({
       detail: bookingWhen(b),
       customer: b.customer,
       status: b.status,
+      cancelledByCustomer: b.cancelledByCustomer,
       reference: b.reference,
     });
   }
 
   for (const r of quadRentals) {
-    if (r.status === "atsaukta" || r.tourEventId) continue; // a tour booking is listed inside its departure
+    if ((r.status === "atsaukta" && !r.cancelledByCustomer) || r.tourEventId) continue; // a tour booking is listed inside its departure
     entries.push({
       key: `rental:${r.id}`,
       id: r.id,
@@ -143,6 +146,7 @@ export function calendarEntries({
       detail: `${hhmm(r.startHour)}-${hhmm(r.startHour + r.hours)}`,
       customer: r.customer,
       status: r.status,
+      cancelledByCustomer: r.cancelledByCustomer,
       reference: r.reference,
     });
   }

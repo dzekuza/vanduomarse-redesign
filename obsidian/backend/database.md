@@ -448,3 +448,11 @@ Migration `20261119210000_event_presets.sql`, APPLIED 2026-11-19. `event_presets
 | `20261203160000_stay_pet_fee_cabins_only.sql` | APPLIED 2026-12-03 (Supabase MCP, ref checked) | Check constraint: only `namelis` types may have a `pet_fee`; the "Su augintiniu" note is put first so the 300-character cut keeps it (ADR-0172). |
 
 `database.types.ts` regenerated from the live DB (it now also lists `coupon_refunds` / `request_refunds` and other objects applied from other branches); the `create_inquiry.p_date` nullable hand edit is kept.
+
+## Newsletter welcomes (ADR-0177)
+
+`newsletter_welcomes(email_hash, source, created_at)`: who was already greeted. RLS on with no policies (service role only). `staff_notifications.kind` also allows `prenumerata`.
+
+## Customer cancellations (ADR-0178)
+
+`bookings`, `quad_rentals` and `event_tickets` have `cancelled_by_customer` (default false), set only by `cancelMyRequest`. Migration `20261210130000_cancelled_by_customer.sql`.

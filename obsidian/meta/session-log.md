@@ -1,3 +1,33 @@
+## 2026-12-10: Customer-cancelled bookings stay in the admin
+
+- **Changed:** `cancelled_by_customer` column + `cancelMyRequest`, overview sales list, calendar, status badge, ADR-0178.
+- **Status:** uncommitted; migration applied live.
+- **Next:** commit, deploy, test one real self-cancel.
+
+## 2026-12-10: Thank-you e-mail and subscriber notification
+
+- **Changed:** `lib/newsletter-welcome.ts` (+ tests), cron route, footer action, bell kind `prenumerata`, ADR-0177.
+- **Status:** uncommitted; migration applied live.
+- **Next:** commit with the subscribers page, deploy, test one real signup.
+
+## 2026-12-10: Subscribers page in the admin
+
+- **Changed:** `/admin/prenumeratoriai`, `lib/subscribers.ts` (+ tests), `lib/omnisend-subscribers.ts`, menu item, ADR-0176.
+- **Status:** uncommitted on `feat/sirvoy-embed-preview` (separate from the Sirvoy files).
+- **Next:** commit on its own branch, deploy, check signed in as owner.
+
+## 2026-12-04: Sirvoy webhook and own-form preview
+
+- **Changed:** webhook route, `lib/sirvoy-refresh.ts`, `/rezervacija/sirvoy-ical`, `.env.example`, ADR-0175.
+- **Status:** uncommitted on `feat/sirvoy-embed-preview`; tested locally.
+- **Next:** owner's choice; solve website → Sirvoy with Sirvoy support.
+
+## 2026-12-04: Sirvoy embed preview
+
+- **Changed:** added `/rezervacija/sirvoy` and `components/booking/sirvoy-widget.tsx`; read the engine settings in Sirvoy (nothing changed there).
+- **Status:** branch `feat/sirvoy-embed-preview`, uncommitted.
+- **Next:** owner's verdict; online payment in Sirvoy before any switch.
+
 ## 2026-12-03: Pet fee merged and deployed
 
 - **Changed:** PR #207 squash-merged (f34c215); Vercel production deploy succeeded.

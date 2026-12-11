@@ -63,3 +63,5 @@ error when either variable is missing. Every client (`lib/supabase/server.ts`,
 `SMS_IN_DEV` (optional, `1`): by default `next dev` sends no SMS and the phone gate auto-confirms the typed number; set it to send real SMS locally. Ignored in production builds.
 
 `PHONE_VERIFICATION_SKIP`: **removed** (ADR-0157). The code no longer reads it; delete it from Vercel if it is still set. Every public booking needs the SMS code.
+
+- `SIRVOY_WEBHOOK_SECRET` (server only): last path segment of the Sirvoy booking webhook URL (ADR-0175).

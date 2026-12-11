@@ -64,6 +64,7 @@ export type Database = {
       }
       bookings: {
         Row: {
+          cancelled_by_customer: boolean
           created_at: string
           customer_email: string | null
           customer_name: string
@@ -97,6 +98,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          cancelled_by_customer?: boolean
           created_at?: string
           customer_email?: string | null
           customer_name: string
@@ -130,6 +132,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          cancelled_by_customer?: boolean
           created_at?: string
           customer_email?: string | null
           customer_name?: string
@@ -543,6 +546,7 @@ export type Database = {
       }
       event_tickets: {
         Row: {
+          cancelled_by_customer: boolean
           children: number
           created_at: string
           customer_email: string | null
@@ -566,6 +570,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          cancelled_by_customer?: boolean
           children?: number
           created_at?: string
           customer_email?: string | null
@@ -589,6 +594,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          cancelled_by_customer?: boolean
           children?: number
           created_at?: string
           customer_email?: string | null
@@ -1431,6 +1437,7 @@ export type Database = {
       }
       quad_rentals: {
         Row: {
+          cancelled_by_customer: boolean
           created_at: string
           customer_email: string | null
           customer_name: string
@@ -1462,6 +1469,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          cancelled_by_customer?: boolean
           created_at?: string
           customer_email?: string | null
           customer_name: string
@@ -1493,6 +1501,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          cancelled_by_customer?: boolean
           created_at?: string
           customer_email?: string | null
           customer_name?: string
@@ -2798,6 +2807,24 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
         ]
+      }
+      newsletter_welcomes: {
+        Row: {
+          created_at: string
+          email_hash: string
+          source: string
+        }
+        Insert: {
+          created_at?: string
+          email_hash: string
+          source: string
+        }
+        Update: {
+          created_at?: string
+          email_hash?: string
+          source?: string
+        }
+        Relationships: []
       }
       staff_notifications: {
         Row: {

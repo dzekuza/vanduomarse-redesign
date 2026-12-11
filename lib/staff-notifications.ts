@@ -9,12 +9,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * fail a booking or a payment.
  */
 
-export type StaffNotificationKind = "uzklausa" | "mokejimas" | "mokejimas_patikrinti" | "dvigubas" | "atsaukta";
+export type StaffNotificationKind = "uzklausa" | "mokejimas" | "mokejimas_patikrinti" | "dvigubas" | "atsaukta" | "prenumerata";
 
 export interface StaffNotificationInput {
   kind: StaffNotificationKind;
-  /** Staff whose role has any of these admin page permissions see it (owners see everything). */
-  permissions: PermissionId[];
+  /** Staff whose role has any of these admin page permissions see it (owners see everything); `"owner"` matches no role, so only owners. */
+  permissions: (PermissionId | "owner")[];
   title: string;
   body?: string;
   reference?: string;

@@ -39,7 +39,7 @@ export function ToursTab() {
                 </button>
               </CardTitle>
               <div className="flex flex-wrap justify-end gap-1">
-                <BookingStatusBadge status={r.status} />
+                <BookingStatusBadge status={r.status} byCustomer={r.cancelledByCustomer} />
                 <PaymentBadge payment={r.payment} method={r.paymentMethod} />
               </div>
             </CardHeader>
@@ -61,7 +61,7 @@ export function ToursTab() {
             <CardHeader className="flex flex-row items-start justify-between gap-3">
               <CardTitle className="text-item">{t.eventTitle}</CardTitle>
               <div className="flex flex-wrap justify-end gap-1">
-                <BookingStatusBadge status={t.status} />
+                <BookingStatusBadge status={t.status} byCustomer={t.cancelledByCustomer} />
                 <PaymentBadge payment={t.payment} method={t.paymentMethod} />
               </div>
             </CardHeader>

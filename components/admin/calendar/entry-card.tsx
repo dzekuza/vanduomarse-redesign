@@ -2,11 +2,13 @@
 
 import { KIND_CARD, KindMark } from "./kind-dot";
 import { seatsLabel, type CalendarEntry } from "@/lib/admin/calendar-entries";
+import { CANCELLED_BY_CUSTOMER } from "@/lib/admin/labels";
 import { cn } from "@/lib/utils";
 
 /** Status dot for a booking, seat dot for an event: green while it has room or is confirmed, red when it needs staff or is full. */
 function stateDot(entry: CalendarEntry): string {
   if (entry.event) return entry.event.capacity && entry.event.sold + entry.event.held >= entry.event.capacity ? "bg-status-pending" : "bg-status-confirmed";
+  if (entry.status === "atsaukta") return "bg-status-bad";
   return entry.status === "laukia" ? "bg-status-pending" : "bg-status-confirmed";
 }
 
@@ -23,7 +25,8 @@ export function EntryCard({ entry, onOpen }: { entry: CalendarEntry; onOpen: (en
         <span className="tabular-nums">{entry.time || "Visą dieną"}</span>
         <KindMark kind={entry.kind} />
       </span>
-      <span className="line-clamp-2 text-xs leading-snug font-bold">{entry.title}</span>
+      <span className={cn("line-clamp-2 text-xs leading-snug font-bold", entry.status === "atsaukta" && "line-through")}>{entry.title}</span>
+      {entry.status === "atsaukta" ? <span className="text-xs font-bold text-muted-foreground">{CANCELLED_BY_CUSTOMER}</span> : null}
       <span className="flex items-center gap-1.5 text-xs font-medium tabular-nums">
         <span aria-hidden className={cn("size-2 shrink-0 rounded-full", stateDot(entry))} />
         {entry.event ? seatsLabel(entry.event) : <span className="truncate font-normal text-muted-foreground">{entry.external ? entry.detail : entry.customer.name}</span>}

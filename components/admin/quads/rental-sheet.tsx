@@ -40,7 +40,7 @@ export function RentalSheet({ rental, onOpenChange }: RentalSheetProps) {
             </SheetHeader>
             <div className="space-y-6 px-4 pb-6">
               <div className="flex flex-wrap gap-1">
-                <BookingStatusBadge status={rental.status} />
+                <BookingStatusBadge status={rental.status} byCustomer={rental.cancelledByCustomer} />
                 <PaymentBadge payment={rental.payment} method={rental.paymentMethod} />
               </div>
               <PaymentNote payment={rental.payment} paidAt={rental.paidAt} method={rental.paymentMethod} />

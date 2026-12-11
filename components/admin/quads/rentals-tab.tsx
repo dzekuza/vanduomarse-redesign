@@ -54,7 +54,7 @@ export function RentalsTab() {
                 </button>
               </CardTitle>
               <div className="flex flex-wrap justify-end gap-1">
-                <BookingStatusBadge status={r.status} />
+                <BookingStatusBadge status={r.status} byCustomer={r.cancelledByCustomer} />
                 <PaymentBadge payment={r.payment} method={r.paymentMethod} />
               </div>
             </CardHeader>

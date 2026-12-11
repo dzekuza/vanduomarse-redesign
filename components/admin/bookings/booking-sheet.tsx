@@ -30,7 +30,7 @@ export function BookingSheet({ booking, onOpenChange }: BookingSheetProps) {
           <>
             <SheetHeader>
               <SheetTitle className="flex items-center gap-3">
-                {booking.reference} <BookingStatusBadge status={booking.status} /> <PaymentBadge payment={booking.payment} method={booking.paymentMethod} />
+                {booking.reference} <BookingStatusBadge status={booking.status} byCustomer={booking.cancelledByCustomer} /> <PaymentBadge payment={booking.payment} method={booking.paymentMethod} />
               </SheetTitle>
               <SheetDescription>Gauta {formatDateTime(booking.createdAt)}</SheetDescription>
             </SheetHeader>

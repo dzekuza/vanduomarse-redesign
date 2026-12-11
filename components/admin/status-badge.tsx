@@ -1,4 +1,4 @@
-import { BOOKING_STATUS, INQUIRY_STATUS, PAYMENT_STATUS } from "@/lib/admin/labels";
+import { BOOKING_STATUS, INQUIRY_STATUS, PAYMENT_STATUS, CANCELLED_BY_CUSTOMER } from "@/lib/admin/labels";
 import { COUPON_STATUS_LABEL, type CouponStatus } from "@/lib/coupons";
 import type { BookingStatus, InquiryStatus, PaymentInfo, PaymentStatus, StaffPaymentMethod } from "@/lib/admin/types";
 import { Badge } from "@/components/ui/badge";
@@ -69,8 +69,10 @@ export function StatusPill({ tone, label, pulse }: StatusPillProps) {
   );
 }
 
-export function BookingStatusBadge({ status }: { status: BookingStatus }) {
-  return <StatusPill tone={BOOKING_TONE[status]} label={BOOKING_STATUS[status]} pulse={status === "laukia"} />;
+/** `byCustomer`: the customer cancelled it themselves, which the label says. */
+export function BookingStatusBadge({ status, byCustomer }: { status: BookingStatus; byCustomer?: boolean }) {
+  const label = status === "atsaukta" && byCustomer ? CANCELLED_BY_CUSTOMER : BOOKING_STATUS[status];
+  return <StatusPill tone={BOOKING_TONE[status]} label={label} pulse={status === "laukia"} />;
 }
 
 export function InquiryStatusBadge({ status }: { status: InquiryStatus }) {

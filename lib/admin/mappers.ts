@@ -60,6 +60,7 @@ export function toBooking(r: BookingRow): Booking {
     extras: r.booking_extras.map((x) => (x.unit === "vienetui" ? `${x.name} × ${x.quantity}` : x.name)),
     total: r.total,
     status: r.status,
+    cancelledByCustomer: r.cancelled_by_customer || undefined,
     createdAt: r.created_at,
     source: r.source,
     note: r.note ?? undefined,
@@ -499,6 +500,7 @@ export function toQuadRental(r: QuadRentalRow): QuadRental {
     customer: { name: r.customer_name, email: r.customer_email ?? "", phone: r.customer_phone ?? "" },
     total: r.total,
     status: r.status,
+    cancelledByCustomer: r.cancelled_by_customer || undefined,
     source: r.source,
     note: r.note ?? undefined,
     createdAt: r.created_at,
@@ -521,6 +523,7 @@ export function toTourTicket(r: TicketRow): TourTicket {
     customer: { name: r.customer_name, email: r.customer_email ?? "", phone: r.customer_phone ?? "" },
     total: r.total,
     status: r.status,
+    cancelledByCustomer: r.cancelled_by_customer || undefined,
     source: r.source,
     createdAt: r.created_at,
     ...staffPaid(r),
@@ -540,7 +543,7 @@ export function toNotificationRecipient(r: Tables<"notification_recipients">): N
   return { id: r.id, name: r.name, phone: r.phone, email: r.email, topics: r.topics.filter(isNotificationTopic), active: r.active };
 }
 
-const NOTIFICATION_KINDS: StaffNotification["kind"][] = ["uzklausa", "mokejimas", "mokejimas_patikrinti", "dvigubas", "atsaukta"];
+const NOTIFICATION_KINDS: StaffNotification["kind"][] = ["uzklausa", "mokejimas", "mokejimas_patikrinti", "dvigubas", "atsaukta", "prenumerata"];
 
 export function toStaffNotification(r: Tables<"staff_notifications">): StaffNotification {
   const kind = NOTIFICATION_KINDS.find((k) => k === r.kind) ?? "uzklausa";

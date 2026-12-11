@@ -12,6 +12,9 @@ export const BOOKING_SOURCE: Record<BookingSource, string> = {
   vietoje: "Vietoje",
 };
 
+/** Status wording for a request the customer cancelled themselves (ADR-0178). */
+export const CANCELLED_BY_CUSTOMER = "Atšaukė klientas";
+
 export const BOOKING_STATUS: Record<BookingStatus, string> = {
   laukia: "Laukia",
   patvirtinta: "Patvirtinta",

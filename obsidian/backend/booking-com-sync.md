@@ -139,3 +139,22 @@ Sirvoy's room feed lists only active bookings (no `STATUS` property); a booking 
 Tried adding all 14 room addresses in Sirvoy (Settings → Channels → the connected "Ical (Airbnb)" channel, one import field per room 1–14). Sirvoy rejected every one: "Given URL is not supported. Try valid iCal provider link." Nothing was saved. The feeds themselves are fine (200, `text/calendar`, valid VCALENDAR). Sirvoy's import seems to accept only providers it recognises. Open question for Sirvoy support: can a custom iCal URL (www.vanduomarse.lt) be imported or allow-listed. Until then website cabin bookings do not reach Sirvoy / Booking.com automatically.
 
 Duplicate cleanup the same day: Sirvoy copies 26857, 26858, 26859, 26860, 26862 cancelled (no guest email/SMS); the website bookings were kept (most were paid online). MM-1118 extended to 31 Dec–2 Jan (140 €, 100 € paid, 40 € due) to match the guest's real stay.
+
+## Booking engine embed: preview (2026-12-04)
+
+`/rezervacija/sirvoy` (unlinked, noindex) embeds Sirvoy's booking engine (`components/booking/sirvoy-widget.tsx`, form id `988844e5a21c2744`, Lithuanian). A booking made there is created in Sirvoy, so Booking.com is updated without our outbound feeds. It is real: do not finish a test booking. The live cabin flow on /rezervacija is unchanged.
+
+Before it could replace the live flow:
+- No payment provider is set up in Sirvoy (Settings → Financials → Card payments), so bookings there are unpaid.
+- Prices and room texts come from Sirvoy, not Supabase `stay_types`; our pet fee, coupons and extras do not apply.
+- Our database and /admin learn of such a booking only as a dates-only block from the room iCal sync (up to 15 minutes).
+- Styling is changed in Sirvoy (engine → Custom CSS).
+
+## Webhook and own-form preview (2026-12-04, ADR-0175)
+
+- `POST /api/sirvoy/webhook/<SIRVOY_WEBHOOK_SECRET>`: Sirvoy's booking event webhook. Only a signal: the body is never read or stored; all room feeds are re-read at once (the 15-minute cron stays as repair). `GET` answers the health check; wrong key 404, unset secret 503.
+- `/rezervacija/sirvoy-ical` (unlinked, noindex): our cabin form (`ReservationFlow`), with `refreshSirvoyBlocks()` (`lib/sirvoy-refresh.ts`, shared for 60 s per instance) reading the feeds before it renders. Bookings there are real.
+- Turning the webhook on (after deploy): add `SIRVOY_WEBHOOK_SECRET` in Vercel, redeploy, then Sirvoy → Settings → Sirvoy account → Booking event webhook → Add. Leave the existing Google Apps Script webhook alone. Repeated failures make Sirvoy remove a webhook.
+- Still open: our bookings do not reach Sirvoy (outbound feeds rejected, above). The webhook only runs Sirvoy → us.
+
+**2026-12-04:** the owner's screenshots show one general "iCal" connection (the one tried on 30 November), no other iCal channel. Sirvoy's [channel list](https://help.sirvoy.com/setting-up-new-channels/all-of-sirvoy%E2%80%99s-booking-channel-partners) names the two-way iCal partners: Costasur, Glamping Hub, Campanyon, Campcation, GoTo HUB, Campio, Vrbo. Neither custom URLs nor Google Calendar are listed, so the import most likely accepts only these (inferred, not confirmed). Ask support@sirvoy.com.
