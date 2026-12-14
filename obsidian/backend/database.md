@@ -466,4 +466,5 @@ Migration `20261119210000_event_presets.sql`, APPLIED 2026-11-19. `event_presets
 | `20261210170000_pirtis_sauna_sessions_no_space.sql` | APPLIED 2026-12-10 | `pirtis` writes need `space_id` null, so sauna staff cannot book an event space (security review) |
 | `20261210180000_session_creator_notifications.sql` | APPLIED 2026-12-10 | `staff.phone`; `event_creators` (trigger on sauna session insert, server-only); `staff_notifications.staff_id` (a personal bell row) (ADR-0183) |
 | `20261211100000_reviews_without_comment.sql` | APPLIED 2026-12-11 | A 4-5 star review without a comment can be shown; `public_reviews` / `public_review_summary` include it (`comment` null) (ADR-0184) |
+| `20261214095445_hidden_sessions_respect_private_bookings.sql` | APPLIED 2026-12-14 (Supabase MCP, project ref checked) | ADR-0185. `events_published_sauna_slot` and its function also check hidden and private sauna sessions against private bookings; publishing re-checks. |
 | `20261210140000_cancelled_by_customer_reset.sql` | APPLIED 2026-12-10 | Trigger: the flag clears when a request leaves `atsaukta` |
