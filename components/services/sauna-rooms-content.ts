@@ -53,10 +53,10 @@ export const SAUNA_ROOMS: readonly SaunaRoomCopy[] = [
     ],
     bookLabel: "Rezervuoti lietuvišką malkinę pirtį",
     photos: [
-      { src: "/landing/lietuviska-pirtis-krosnis.webp", alt: "Lietuviška malkinė pirtis: krosnis GROM 80 ir platūs medžio plautai" },
-      { src: "/landing/lietuviska-pirtis-plautai.webp", alt: "Erdvūs vieno lygio plautai lietuviškoje malkinėje pirtyje" },
-      { src: "/landing/lietuviska-pirtis-kampas.webp", alt: "Kampiniai plautai ir akmens apdailos krosnis lietuviškoje malkinėje pirtyje" },
-      { src: "/landing/lietuviska-pirtis-iejimas.webp", alt: "Vieno pjovimo medienos lentos ir plautai prie įėjimo į garinę" },
+      { src: "/landing/lietuviska-pirtis-01.webp", alt: "Lietuviška malkinė pirtis: akmens apdailos krosnis ir platūs plautai prie lango" },
+      { src: "/landing/lietuviska-pirtis-02.webp", alt: "Lietuviška malkinė pirtis: apšviesti plautai, kibiras ir samtis" },
+      { src: "/landing/lietuviska-pirtis-03.webp", alt: "Lietuviška malkinė pirtis: kampiniai plautai su šviesos juostomis" },
+      { src: "/landing/lietuviska-pirtis-04.webp", alt: "Lietuviška malkinė pirtis: sudrėkę plautai, dubenys ir kibiras pirties programai" },
     ],
   },
   {
@@ -118,5 +118,7 @@ export const SAUNA_SHARED_SPACE: SaunaRoomCopy = {
     { src: "/landing/pirtys-marse-priepirtis.webp", alt: "Erdvus priepirtis su sofomis ir langu į vandenį" },
     { src: "/landing/pirtys-marse-iejimas.webp", alt: "Pirtys Marse įėjimas vakare: stiklinės durys ir apšviesta terasa" },
     { src: "/landing/pirtys-marse-vaizdas-i-vandeni.webp", alt: "Vaizdas iš priepirčio pro duris į vandenį" },
+    { src: "/landing/pirtys-marse-isore.webp", alt: "Pirtys Marse iš išorės: terasa su gultais prie vandens saulėlydžio šviesoje" },
+    { src: "/landing/pirtys-marse-isore-dronas.webp", alt: "Pirtys Marse iš paukščio skrydžio: terasa, smėlis ir vandens telkinys" },
   ],
 };
