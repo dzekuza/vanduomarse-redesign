@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AdminPage } from "../admin-page";
 import { useAdmin } from "../admin-store";
+import { AdminTabsList } from "../admin-toolbar";
 import { QuadSettingsCard } from "./quad-settings-card";
 import { QuadTypesCard } from "./quad-types-card";
 import { TourAccessoriesCard } from "./tour-accessories-card";
 import { TourRoutesCard } from "./tour-routes-card";
 import { ToursTab } from "./tours-tab";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 
 const TAB_IDS = ["turai", "inventorius"] as const;
 
@@ -26,14 +27,14 @@ export function QuadsView() {
       description="Turų tipai, rezervacijos ir parko nustatymai. Turus galima rezervuoti bet kuriuo laiku, kol yra laisvų keturračių."
     >
       <Tabs defaultValue={initialTab}>
-        <TabsList>
+        <AdminTabsList>
           <TabsTrigger value="turai" className="min-h-11">
             Turai{pendingTours ? ` (${pendingTours})` : ""}
           </TabsTrigger>
           <TabsTrigger value="inventorius" className="min-h-11">
             Inventorius
           </TabsTrigger>
-        </TabsList>
+        </AdminTabsList>
         <TabsContent value="turai" className="mt-6 space-y-8">
           <TourRoutesCard />
           <ToursTab />

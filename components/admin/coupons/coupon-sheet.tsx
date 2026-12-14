@@ -68,7 +68,7 @@ export function CouponSheet({ coupon, onOpenChange }: CouponSheetProps) {
                 </div>
               ) : null}
 
-              <dl className="grid grid-cols-2 gap-4 text-sm">
+              <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 {[
                   ["Vertė", formatEuro(coupon.faceValue)],
                   ["Likutis", formatEuro(coupon.balance)],

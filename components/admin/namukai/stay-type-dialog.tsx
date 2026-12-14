@@ -89,7 +89,7 @@ export function StayTypeDialog({ kind, stayType, onOpenChange }: StayTypeDialogP
             <Label htmlFor="st-note">Pastaba (nebūtina)</Label>
             <Input id="st-note" placeholder={kind === "kemperis" ? "su elektra" : ""} {...register("note")} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="st-guests">Svečių</Label>
               <Input id="st-guests" inputMode="numeric" aria-invalid={!!err.maxGuests} {...register("maxGuests")} />
@@ -101,7 +101,7 @@ export function StayTypeDialog({ kind, stayType, onOpenChange }: StayTypeDialogP
           </div>
           <fieldset className="space-y-1.5">
             <legend className="text-sm font-medium">Bazinė kaina € už naktį</legend>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {PRICE_TIERS.map(({ name, id, label }) => (
                 <div key={name} className="space-y-1.5">
                   <Label htmlFor={id} className="text-xs font-normal text-muted-foreground">{label}</Label>

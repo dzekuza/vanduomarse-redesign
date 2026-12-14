@@ -71,7 +71,7 @@ export function SalesTable({ all, filters }: SalesTableProps) {
             </Button>
           </CardAction>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-3 sm:px-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2">
             <p className="text-sm text-muted-foreground">Rodoma pardavimų: {rows.length}</p>
             <p className="text-sm">
@@ -80,23 +80,23 @@ export function SalesTable({ all, filters }: SalesTableProps) {
           </div>
 
           <Table>
-            <TableHeader className="[&_th]:px-3">
+            <TableHeader className="[&_th]:px-2 sm:[&_th]:px-3">
               <TableRow>
                 <SortHead label="Parduota" field="soldAt" sort={sort} onSort={onSort} />
                 <SortHead label="Prekė" field="item" sort={sort} onSort={onSort} />
                 <SortHead label="Kategorija" field="category" sort={sort} onSort={onSort} className="hidden xl:table-cell" />
                 <SortHead label="Paslaugos laikas" field="when" sort={sort} onSort={onSort} className="hidden xl:table-cell" />
-                <SortHead label="Klientas" field="customer" sort={sort} onSort={onSort} className="hidden sm:table-cell" />
+                <SortHead label="Klientas" field="customer" sort={sort} onSort={onSort} className="hidden xl:table-cell" />
                 <SortHead label="Suma" field="total" sort={sort} onSort={onSort} className="text-right" align="right" />
                 <SortHead label="Būsena" field="state" sort={sort} onSort={onSort} className="hidden sm:table-cell" />
                 <SortHead label="Šaltinis" field="source" sort={sort} onSort={onSort} className="hidden xl:table-cell" />
               </TableRow>
             </TableHeader>
-            <TableBody className="[&_td]:px-3 [&_td]:py-3">
+            <TableBody className="[&_td]:px-2 [&_td]:py-3 sm:[&_td]:px-3">
               {rows.slice(0, shown).map((s) => (
                 <TableRow key={s.id} onClick={() => openSale(s.target)} className="cursor-pointer">
                   <TableCell className="whitespace-nowrap">{formatDay(s.soldOn)}</TableCell>
-                  <TableCell className="max-w-48 sm:max-w-64 xl:max-w-none">
+                  <TableCell className="w-full max-w-0 sm:w-auto sm:max-w-56 xl:max-w-none">
                     <button
                       type="button"
                       className="block max-w-full truncate text-left outline-none focus-visible:ring-3 focus-visible:ring-ring"
@@ -107,7 +107,7 @@ export function SalesTable({ all, filters }: SalesTableProps) {
                     >
                       {s.item}
                     </button>
-                    <p className="truncate text-xs text-muted-foreground sm:hidden">{cleanName(s.customer)}</p>
+                    <p className="truncate text-xs text-muted-foreground xl:hidden">{cleanName(s.customer)}</p>
                     <p className="hidden truncate text-xs text-muted-foreground sm:block">
                       {[s.reference, CATEGORY_LABEL[s.category], s.when].filter(Boolean).join(" · ")}
                     </p>
@@ -117,7 +117,7 @@ export function SalesTable({ all, filters }: SalesTableProps) {
                   </TableCell>
                   <TableCell className="hidden xl:table-cell">{CATEGORY_LABEL[s.category]}</TableCell>
                   <TableCell className="hidden xl:table-cell">{s.when || "-"}</TableCell>
-                  <TableCell className="hidden max-w-48 truncate sm:table-cell">{cleanName(s.customer)}</TableCell>
+                  <TableCell className="hidden max-w-48 truncate xl:table-cell">{cleanName(s.customer)}</TableCell>
                   <TableCell className="whitespace-nowrap text-right tabular-nums">{formatEur(s.total)}</TableCell>
                   <TableCell className="hidden whitespace-nowrap sm:table-cell">
                     <SaleStatusBadge state={s.state} label={saleBadgeLabel(s)} />

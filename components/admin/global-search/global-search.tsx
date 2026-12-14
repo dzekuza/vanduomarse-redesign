@@ -78,13 +78,13 @@ export function GlobalSearch() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="hidden min-h-11 w-56 items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none md:flex xl:w-72"
+        className="hidden min-h-11 w-64 items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none xl:flex"
       >
         <MagnifyingGlassIcon size={18} aria-hidden />
         <span className="flex-1 text-left">Ieškoti…</span>
         <kbd className="rounded border border-border bg-background px-1.5 text-xs">⌘K</kbd>
       </button>
-      <Button type="button" variant="ghost" size="icon" className="size-11 md:hidden" aria-label="Paieška" onClick={() => setOpen(true)}>
+      <Button type="button" variant="ghost" size="icon" className="size-11 xl:hidden" aria-label="Paieška" onClick={() => setOpen(true)}>
         <MagnifyingGlassIcon size={20} />
       </Button>
 

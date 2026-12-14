@@ -28,7 +28,7 @@ export function InquirySheet({ inquiry, onOpenChange, onRemove }: InquirySheetPr
   const holdable = !!inquiry && (inquiry.stays.length > 0 || inquiry.saunas.length > 0);
   return (
     <Sheet open={!!inquiry} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+      <SheetContent className="w-full overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-md">
         {inquiry ? (
           <>
             <SheetHeader>
@@ -60,7 +60,7 @@ export function InquirySheet({ inquiry, onOpenChange, onRemove }: InquirySheetPr
                 </Select>
               </div>
 
-              <dl className="grid grid-cols-2 gap-4 text-sm">
+              <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 {[
                   ["Data", inquiry.date ? formatDay(inquiry.date) : "Data nenurodyta"],
                   ["Svečiai", `${inquiry.guests} asm.`],

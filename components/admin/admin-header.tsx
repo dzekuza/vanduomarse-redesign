@@ -23,36 +23,36 @@ export function AdminHeader() {
   const isHome = section.href === "/admin";
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur-md md:px-6">
+    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur-md sm:gap-3 sm:px-4 md:px-6">
       {/* Below lg the tab bar is the navigation; the sidebar toggle is desktop-only. */}
       <SidebarTrigger className="-ml-1 hidden size-10 lg:inline-flex" />
       <Separator orientation="vertical" className="hidden h-5 lg:block" />
-      <Link href="/admin" aria-label="Valdymas, apžvalga" className="lg:hidden">
+      <Link href="/admin" aria-label="Valdymas, apžvalga" className="shrink-0 lg:hidden">
         <Image src="/brand/vanduo-marse-badge.svg" alt="" width={85} height={110} className="h-9 w-auto" />
       </Link>
 
-      <Breadcrumb className="min-w-0">
-        <BreadcrumbList>
-          <BreadcrumbItem className="hidden sm:inline-flex">
+      <Breadcrumb className="min-w-0 flex-1 overflow-hidden">
+        <BreadcrumbList className="flex-nowrap">
+          <BreadcrumbItem className="hidden xl:inline-flex">
             {isHome ? <BreadcrumbPage>Valdymas</BreadcrumbPage> : <BreadcrumbLink asChild><Link href="/admin">Valdymas</Link></BreadcrumbLink>}
           </BreadcrumbItem>
           {isHome ? null : (
             <>
-              <BreadcrumbSeparator className="hidden sm:inline-flex" />
-              <BreadcrumbItem>
+              <BreadcrumbSeparator className="hidden xl:inline-flex" />
+              <BreadcrumbItem className="min-w-0">
                 <BreadcrumbPage className="truncate font-bold">{section.label}</BreadcrumbPage>
               </BreadcrumbItem>
             </>
           )}
           {isHome ? (
-            <BreadcrumbItem className="sm:hidden">
-              <BreadcrumbPage className="font-bold">{section.label}</BreadcrumbPage>
+            <BreadcrumbItem className="xl:hidden">
+              <BreadcrumbPage className="truncate font-bold">{section.label}</BreadcrumbPage>
             </BreadcrumbItem>
           ) : null}
         </BreadcrumbList>
       </Breadcrumb>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
         <GlobalSearch />
         <NotificationBell />
         <AdminAgentTrigger />

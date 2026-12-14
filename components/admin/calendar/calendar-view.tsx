@@ -4,6 +4,7 @@ import { BuildingsIcon, CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/re
 import { useMemo, useState } from "react";
 import { AdminPage } from "../admin-page";
 import { useAdmin } from "../admin-store";
+import { AdminTabsList, AdminToolbar, AdminToolbarGroup } from "../admin-toolbar";
 import { BookingSheet } from "../bookings/booking-sheet";
 import { SpaceBookingSheet } from "../spaces/space-booking-sheet";
 import { RentalSheet } from "../quads/rental-sheet";
@@ -24,7 +25,7 @@ import type { ManagedEvent } from "@/lib/admin/types";
 import { dateKey } from "@/lib/sauna";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 const monthLabel = new Intl.DateTimeFormat("lt-LT", { year: "numeric", month: "long" });
@@ -78,16 +79,16 @@ export function CalendarView() {
 
   return (
     <AdminPage title="Kalendorius" description="Renginiai, seansai ir turai su vietų užimtumu bei visos rezervacijos vienoje vietoje: pirtis, apgyvendinimas ir keturračiai. Renginio rezervacijas matysite jį atidarę.">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="icon" aria-label={`Ankstesnis: ${STEP_LABEL[view]}`} onClick={() => shift(-1)}>
+      <AdminToolbar>
+        <AdminToolbarGroup>
+          <Button variant="outline" size="icon" className="size-11" aria-label={`Ankstesnis: ${STEP_LABEL[view]}`} onClick={() => shift(-1)}>
             <CaretLeftIcon size={18} />
           </Button>
-          <p className="min-w-40 text-center text-sm font-medium capitalize">{label}</p>
-          <Button variant="outline" size="icon" aria-label={`Kitas: ${STEP_LABEL[view]}`} onClick={() => shift(1)}>
+          <p className="min-w-36 flex-1 text-center text-sm font-medium capitalize sm:flex-none">{label}</p>
+          <Button variant="outline" size="icon" className="size-11" aria-label={`Kitas: ${STEP_LABEL[view]}`} onClick={() => shift(1)}>
             <CaretRightIcon size={18} />
           </Button>
-          <Button variant="outline" onClick={() => setSelected(today)}>
+          <Button variant="outline" className="min-h-11" onClick={() => setSelected(today)}>
             Šiandien
           </Button>
           {hasPermission(me, "rezervacijos") ? (
@@ -96,23 +97,23 @@ export function CalendarView() {
             </Button>
           ) : null}
           <Tabs value={view} onValueChange={(v) => setView(v as View)}>
-            <TabsList>
+            <AdminTabsList>
               {VIEWS.map((v) => (
                 <TabsTrigger key={v.id} value={v.id} className="min-h-11 px-4">
                   {v.label}
                 </TabsTrigger>
               ))}
-            </TabsList>
+            </AdminTabsList>
           </Tabs>
-        </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Rodyti pagal tipą">
+        </AdminToolbarGroup>
+        <AdminToolbarGroup role="group" aria-label="Rodyti pagal tipą">
           {CALENDAR_KINDS.map((k) => (
             <Button key={k.id} variant="outline" size="sm" aria-pressed={!hidden.has(k.id)} onClick={() => toggle(k.id)} className={cn("min-h-11", hidden.has(k.id) && "text-muted-foreground line-through")}>
               <KindMark kind={k.id} /> {k.label}
             </Button>
           ))}
-        </div>
-      </div>
+        </AdminToolbarGroup>
+      </AdminToolbar>
 
       <Card className="py-0">
         <CardContent className="p-0">

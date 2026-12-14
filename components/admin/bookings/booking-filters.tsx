@@ -3,9 +3,10 @@
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { BOOKING_STATUS } from "@/lib/admin/labels";
 import type { BookingStatus } from "@/lib/admin/types";
+import { AdminTabsList } from "../admin-toolbar";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsTrigger } from "@/components/ui/tabs";
 
 export type KindFilter = "visos" | "pirtis" | "nakvyne";
 export type WhenFilter = "busimos" | "praejusios" | "visos";
@@ -28,11 +29,11 @@ export function BookingFilters({ value, onChange }: BookingFiltersProps) {
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <Tabs value={value.kind} onValueChange={(v) => set("kind", v as KindFilter)}>
-        <TabsList>
+        <AdminTabsList>
           <TabsTrigger value="visos" className="min-h-11 px-4">Visos</TabsTrigger>
           <TabsTrigger value="pirtis" className="min-h-11 px-4">Pirtis</TabsTrigger>
           <TabsTrigger value="nakvyne" className="min-h-11 px-4">Nakvynė</TabsTrigger>
-        </TabsList>
+        </AdminTabsList>
       </Tabs>
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <Select value={value.when} onValueChange={(v) => set("when", v as WhenFilter)}>

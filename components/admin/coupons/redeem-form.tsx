@@ -41,12 +41,12 @@ export function RedeemForm({ coupon }: { coupon: Coupon }) {
   return (
     <form onSubmit={submit} className="space-y-3">
       <p className="text-sm font-medium">Nuskaityti panaudojimą</p>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="space-y-1.5">
           <Label htmlFor="redeem-amount">Suma, €</Label>
           <Input id="redeem-amount" inputMode="decimal" aria-invalid={!!err.amount} className="min-h-11" {...register("amount")} />
         </div>
-        <div className="col-span-2 space-y-1.5">
+        <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="redeem-note">Pastaba</Label>
           <Input id="redeem-note" placeholder="Pvz., pirtis PM-1042" className="min-h-11" {...register("note")} />
         </div>

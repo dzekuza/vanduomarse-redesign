@@ -11,7 +11,7 @@ export function QuadsStrip({ days }: { days: string[] }) {
   const fleet = quadTypes.filter((t) => t.active).reduce((sum, t) => sum + t.units, 0);
 
   return (
-    <div className={`grid gap-2 ${days.length === 1 ? "grid-cols-1" : "grid-cols-2 sm:grid-cols-4 lg:grid-cols-7"}`}>
+    <div className={`grid gap-2 ${days.length === 1 ? "grid-cols-1" : "grid-cols-2 sm:grid-cols-4 xl:grid-cols-7"}`}>
       {days.map((day) => {
         const rented = quadRentals.filter((r) => active(r.status) && r.date === day).reduce((sum, r) => sum + r.units, 0);
         const pct = fleet ? Math.min(100, Math.round((rented / fleet) * 100)) : 0;

@@ -45,7 +45,7 @@ export function RentalSheet({ rental, onOpenChange }: RentalSheetProps) {
               </div>
               <PaymentNote payment={rental.payment} paidAt={rental.paidAt} method={rental.paymentMethod} />
               <PaymentActions kind="rental" id={rental.id} status={rental.status} source={rental.source} payment={rental.payment} paidAt={rental.paidAt} email={rental.customer.email} />
-              <dl className="grid grid-cols-2 gap-4 text-sm">
+              <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 {[
                   ["Data", formatDay(rental.date)],
                   ["Laikas", `${hourLabel(rental.startHour)}-${hourLabel(rental.startHour + rental.hours)}`],
