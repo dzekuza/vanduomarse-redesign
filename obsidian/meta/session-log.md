@@ -1,3 +1,8 @@
+## 2026-12-14: New sauna photos
+
+- **Changed:** wood-fired photos replaced, two outside photos added to the shared spaces and gallery.
+- **Status:** checked on /pirtis locally; branch `feat/new-sauna-photos`, uncommitted.
+
 ## 2026-12-11: Star-only reviews
 
 - **Changed:** constraint and public review functions, admin switch, `own-reviews.tsx`, ADR-0184. Also noted that PR #219 is live.

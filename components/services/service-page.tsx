@@ -20,7 +20,6 @@ import { type ServicePageCopy, type ServiceSlug } from "./service-content";
 import { ServicePhotoMosaic } from "./service-photo-mosaic";
 import { ServicePricing } from "./service-pricing";
 import { OwnReviews } from "./own-reviews";
-import { ServiceReviews } from "./service-reviews";
 import { SectionTabs } from "./section-tabs";
 import { CalendarSchedule, InquirySchedule } from "./service-schedule";
 import { BOOKING_FLASH_CLASS } from "./booking-flash";
@@ -109,7 +108,7 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
             <BookingTitle title={[copy.title]} />
             <p className="text-sm leading-loose text-copy">{copy.summary}</p>
           </header>
-          <SectionTabs tabs={SECTIONS.filter(({ id }) => (id !== "paketai" || packages) && (id !== "pirtys" || rooms) && (id !== "tvarkarastis" || schedule !== false))} className="sticky top-21.5 z-10 -mx-gutter min-w-0 bg-dust px-gutter py-1 md:top-26.5 lg:col-span-8 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:px-0" />
+          <SectionTabs tabs={SECTIONS.filter(({ id }) => (id !== "paketai" || packages) && (id !== "pirtys" || rooms) && (id !== "tvarkarastis" || schedule !== false) && (id !== "atsiliepimai" || ownReviews))} className="sticky top-21.5 z-10 -mx-gutter min-w-0 bg-dust px-gutter py-1 md:top-26.5 lg:col-span-8 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:px-0" />
           <aside id="rezervuoti" aria-labelledby="service-booking-title" className={cn(
             "min-w-0 scroll-mt-32 border border-line bg-foam lg:sticky lg:top-32 lg:col-span-4 lg:col-start-9 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-9rem)]",
             BOOKING_FLASH_CLASS,
@@ -157,10 +156,8 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
             <Section id="kainos"><ServicePricing slug={slug} sauna={sauna} quads={quads} stayTypes={stayTypes} /></Section>
             <Section id="galerija"><ServicePhotoMosaic photos={gallery} label={`${copy.label}: galerija`} /></Section>
             {schedule === false ? null : <Section id="tvarkarastis">{schedule ?? (booking ? <CalendarSchedule wake={wake} note={copy.availabilityNote} ctaLabel={slug === "vandenlentes" ? "Pirkti plaukimą" : undefined} /> : <InquirySchedule wake={wake} note={copy.availabilityNote} />)}</Section>}
-            <Section id="atsiliepimai">
-              {ownReviews ? <OwnReviews data={ownReviews} /> : null}
-              <ServiceReviews service={copy.service} />
-            </Section>
+            {/* Only real reviews from our own visitors (owner); no reviews yet, no section and no tab. */}
+            {ownReviews ? <Section id="atsiliepimai"><OwnReviews data={ownReviews} /></Section> : null}
             <Section id="duk">
               <LandingAccordion rows={copy.questions.map((question, index) => ({ ...question, id: `${slug}-${index}` }))} variant="faq" mode="multiple" />
             </Section>
