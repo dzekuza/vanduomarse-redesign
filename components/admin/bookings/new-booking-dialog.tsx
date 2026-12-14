@@ -270,7 +270,7 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[92svh] overflow-x-hidden overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Nauja rezervacija</DialogTitle>
           <DialogDescription>{step === "choose" ? "Pasirinkite datą ir ką rezervuoti. Rodoma, kas tą dieną laisva." : "Kai klientas skambina ar atvyksta. Rodomi tik laisvi laikai."}</DialogDescription>
@@ -291,7 +291,7 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
             onPickStay={(t) => choose({ kind: t.kind, stayTypeId: t.id })}
           />
         ) : (
-          <form id="new-booking" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+          <form id="new-booking" onSubmit={submit} className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2 sm:col-span-2">
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold">{summary.title}</p>
@@ -362,7 +362,7 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
           </form>
         )}
 
-        <DialogFooter className="items-center justify-between *:flex-none">
+        <DialogFooter className="flex-row flex-wrap items-center justify-between gap-3">
           {step === "form" ? (
             <div>
               {discountAmount > 0 ? <p className="text-xs text-muted-foreground">Nuolaida: -{formatEur(discountAmount)}</p> : null}
@@ -372,11 +372,11 @@ export function NewBookingDialog({ onOpenChange, onCreated, initial }: NewBookin
             <span />
           )}
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
+            <Button variant="outline" className="min-h-11" onClick={() => onOpenChange(false)}>
               Atšaukti
             </Button>
             {step === "form" ? (
-              <Button type="submit" form="new-booking" disabled={formState.isSubmitting || discountPending}>
+              <Button type="submit" form="new-booking" className="min-h-11" disabled={formState.isSubmitting || discountPending}>
                 {formState.isSubmitting ? "Kuriama…" : discountPending ? "Tikrinamas kodas…" : "Sukurti"}
               </Button>
             ) : null}

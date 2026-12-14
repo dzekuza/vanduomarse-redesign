@@ -31,7 +31,7 @@ export function PhoneInput({ id, value, onChange, onBlur, invalid, disabled, pla
   const { country, national, foreign } = useMemo(() => splitPhone(value), [value]);
 
   return (
-    <div className={cn("flex gap-2", className)}>
+    <div className={cn("flex min-w-0 w-full gap-2", className)}>
       <div className="relative w-30 shrink-0">
         <select
           aria-label="Šalies kodas"
@@ -41,7 +41,7 @@ export function PhoneInput({ id, value, onChange, onBlur, invalid, disabled, pla
             const next = PHONE_COUNTRIES.find((c) => c.code === e.target.value) ?? DEFAULT_PHONE_COUNTRY;
             onChange(joinPhone(next, national));
           }}
-          className={cn(FIELD, "peer w-full appearance-none pr-9 pl-2 forced-colors:appearance-auto")}
+          className={cn(FIELD, "peer w-full appearance-none whitespace-nowrap pr-8 pl-2.5 forced-colors:appearance-auto")}
         >
           {PHONE_COUNTRIES.map((c) => (
             <option key={c.code} value={c.code}>
@@ -69,7 +69,7 @@ export function PhoneInput({ id, value, onChange, onBlur, invalid, disabled, pla
           if (parsed?.foreign) return onChange(typed);
           onChange(joinPhone(country, typed));
         }}
-        className={cn(FIELD, "w-full")}
+        className={cn(FIELD, "min-w-0 flex-1")}
       />
     </div>
   );
