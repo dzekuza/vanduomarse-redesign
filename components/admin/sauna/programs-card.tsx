@@ -12,9 +12,10 @@ import { SaunaSessionHistory } from "./sauna-session-history";
 import { SaunaSessionsList } from "./sauna-sessions-list";
 import type { ManagedEvent } from "@/lib/admin/types";
 import type { SaunaProgram } from "@/lib/sauna-programs";
+import { AdminTabsList } from "../admin-toolbar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 
 type Editing = { program?: SaunaProgram } | null;
 
@@ -36,11 +37,11 @@ export function ProgramsCard() {
       <div>
         <Tabs value={tab} onValueChange={setTab}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <TabsList>
+            <AdminTabsList>
               <TabsTrigger value="seansai" className="min-h-11 px-4">Seansai</TabsTrigger>
               <TabsTrigger value="istorija" className="min-h-11 px-4">Istorija</TabsTrigger>
               <TabsTrigger value="programos" className="min-h-11 px-4">Programos</TabsTrigger>
-            </TabsList>
+            </AdminTabsList>
             {tab === "programos" ? (
               <Button onClick={() => setEditing({})}>
                 <PlusIcon size={18} /> <span className="hidden sm:inline">Nauja programa</span>

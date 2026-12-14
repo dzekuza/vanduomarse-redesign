@@ -41,12 +41,12 @@ export function PlansTab() {
             return (
               <>
               <div className="mb-3 flex justify-end">
-                <Button size="sm" className="min-h-9" onClick={() => setEditing({ category })}>
+                <Button size="sm" className="min-h-11" onClick={() => setEditing({ category })}>
                   <PlusIcon size={18} /> Naujas planas
                 </Button>
               </div>
               {plans.length === 0 ? <p className="py-3 text-sm text-muted-foreground">Šioje kategorijoje planų nėra.</p> : null}
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {plans.map((p) => (
                   <PlanCard key={p.id} plan={p} onSave={saveRidePlan} onEdit={() => setEditing({ plan: p, category })} onDelete={() => setDeleting(p)} />
                 ))}

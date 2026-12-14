@@ -138,7 +138,7 @@ export function KlientaiView() {
               type="button"
               size="sm"
               variant={activityFilters.includes(f.id) ? "default" : "outline"}
-              className="min-h-9"
+              className="min-h-11"
               onClick={() => toggleActivityFilter(f.id)}
             >
               {f.label}

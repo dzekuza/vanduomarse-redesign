@@ -188,7 +188,7 @@ export function SalesTab() {
                         {item.paymentMethod ? ` · ${PURCHASE_PAYMENT_LABELS[item.paymentMethod]}` : ""}
                       </p>
                     ) : (
-                      <Button type="button" size="sm" variant="outline" className="h-8 w-full" onClick={() => openPick(item)}>
+                      <Button type="button" size="sm" variant="outline" className="min-h-11 w-full" onClick={() => openPick(item)}>
                         <UserPlusIcon size={14} /> Priskirti klientui
                       </Button>
                     )}
@@ -213,10 +213,10 @@ export function SalesTab() {
                 <DialogDescription>Kam priskirti šį planą?</DialogDescription>
               </DialogHeader>
               <div className="inline-flex gap-1 rounded-lg bg-muted p-1">
-                <Button type="button" size="sm" variant={recipient === "rider" ? "default" : "ghost"} className="min-h-9 flex-1" onClick={() => setRecipient("rider")}>
+                <Button type="button" size="sm" variant={recipient === "rider" ? "default" : "ghost"} className="min-h-11 flex-1" onClick={() => setRecipient("rider")}>
                   Esamas naudotojas
                 </Button>
-                <Button type="button" size="sm" variant={recipient === "guest" ? "default" : "ghost"} className="min-h-9 flex-1" onClick={() => setRecipient("guest")}>
+                <Button type="button" size="sm" variant={recipient === "guest" ? "default" : "ghost"} className="min-h-11 flex-1" onClick={() => setRecipient("guest")}>
                   Naujas svečias
                 </Button>
               </div>

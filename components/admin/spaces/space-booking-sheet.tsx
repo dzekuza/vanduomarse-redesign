@@ -28,7 +28,7 @@ export function SpaceBookingSheet({ booking, onOpenChange }: SpaceBookingSheetPr
             </SheetHeader>
             <div className="space-y-6 px-4 pb-6">
               <BookingStatusBadge status={booking.status} />
-              <dl className="grid grid-cols-2 gap-4 text-sm">
+              <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 {[
                   ["Nuo", `${formatDay(booking.date)} ${booking.startTime}`],
                   ["Iki", `${formatDay(booking.endDate)} ${booking.endTime}`],

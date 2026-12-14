@@ -40,7 +40,7 @@ export function PlanCard({ plan: p, onSave, onEdit, onDelete }: PlanCardProps) {
         {p.description ? <p className="line-clamp-2 text-xs text-muted-foreground">{p.description}</p> : null}
         <p className="mt-auto font-display text-figure font-bold tabular-nums">{formatPlanPrice(p.price)}</p>
         <div className="space-y-2 border-t pt-3 text-xs text-muted-foreground">
-          <label className="flex min-h-8 items-center justify-between gap-2">
+          <label className="flex min-h-11 items-center justify-between gap-2">
             Rodyti
             <Switch
               checked={p.active}
@@ -51,7 +51,7 @@ export function PlanCard({ plan: p, onSave, onEdit, onDelete }: PlanCardProps) {
               }}
             />
           </label>
-          <label className="flex min-h-8 items-center justify-between gap-2">
+          <label className="flex min-h-11 items-center justify-between gap-2">
             Internetu
             <Switch
               checked={p.soldOnline}

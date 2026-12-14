@@ -210,7 +210,7 @@ export function AdminAgentPanel() {
       </div>
 
       {/* Input Form */}
-      <div className="shrink-0 border-t bg-background p-3">
+      <div className="shrink-0 border-t bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <form onSubmit={handleSubmit} className="flex items-end gap-2">
           <textarea
             ref={textareaRef}

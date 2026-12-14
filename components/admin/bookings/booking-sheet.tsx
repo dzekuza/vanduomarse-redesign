@@ -25,11 +25,11 @@ export function BookingSheet({ booking, onOpenChange }: BookingSheetProps) {
   const saunaName = saunas.find((s) => s.id === booking?.saunaId)?.name;
   return (
     <Sheet open={!!booking} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-md">
+      <SheetContent className="w-full overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-md">
         {booking ? (
           <>
             <SheetHeader>
-              <SheetTitle className="flex items-center gap-3">
+              <SheetTitle className="flex flex-wrap items-center gap-2">
                 {booking.reference} <BookingStatusBadge status={booking.status} byCustomer={booking.cancelledByCustomer} /> <PaymentBadge payment={booking.payment} method={booking.paymentMethod} />
               </SheetTitle>
               <SheetDescription>Gauta {formatDateTime(booking.createdAt)}</SheetDescription>
@@ -38,7 +38,7 @@ export function BookingSheet({ booking, onOpenChange }: BookingSheetProps) {
               <PaymentNote payment={booking.payment} paidAt={booking.paidAt} method={booking.paymentMethod} />
               <PaymentActions kind="booking" id={booking.id} status={booking.status} source={booking.source} payment={booking.payment} paidAt={booking.paidAt} email={booking.customer.email} />
             </div>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-4 px-4 text-sm">
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-4 px-4 text-sm sm:grid-cols-2">
               {[
                 ["Tipas", saunaName ?? bookingTypeLabel(booking, stayTypes)],
                 ["Data", formatDay(booking.date)],

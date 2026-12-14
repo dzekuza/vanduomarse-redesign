@@ -67,7 +67,7 @@ export function AdminMoreSheet({ open, onOpenChange, items, pathname, counts }: 
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
+      <SheetContent side="bottom" className="max-h-[85svh] overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
         <SheetHeader>
           <SheetTitle className="font-display">Daugiau</SheetTitle>
           <SheetDescription>Kiti valdymo skyriai ir paskyra.</SheetDescription>

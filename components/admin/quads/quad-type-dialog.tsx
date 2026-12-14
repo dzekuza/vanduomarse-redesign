@@ -75,7 +75,7 @@ export function QuadTypeDialog({ quadType, onOpenChange }: QuadTypeDialogProps) 
             <Label htmlFor="qt-desc">Aprašymas</Label>
             <Input id="qt-desc" {...register("description")} />
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="qt-seats">Vietų</Label>
               <Controller

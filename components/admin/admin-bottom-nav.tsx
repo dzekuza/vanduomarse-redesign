@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 const SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
 
 const TAB =
-  "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs transition-colors active:scale-[0.96]";
+  "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-xs transition-colors active:scale-[0.96]";
 
 function TabBadge({ count }: { count: number }) {
   if (!count) return null;
@@ -88,13 +88,13 @@ export function AdminBottomNav() {
           {(canBook ? primary.slice(0, 2) : primary).map(tab)}
           {canBook ? (
             <>
-              <div className="flex flex-1 items-center justify-center">
+              <div className="flex shrink-0 items-center justify-center px-1.5">
                 <Link
                   href={NEW_BOOKING_HREF}
                   aria-label="Nauja rezervacija"
-                  className="-mt-6 inline-flex size-14 items-center justify-center bg-sidebar-primary text-sidebar-primary-foreground shadow-float ring-4 ring-background transition-transform active:scale-[0.94]"
+                  className="-mt-4 inline-flex size-12 items-center justify-center bg-sidebar-primary text-sidebar-primary-foreground shadow-float ring-4 ring-background transition-transform active:scale-[0.94]"
                 >
-                  <PlusIcon size={26} weight="bold" />
+                  <PlusIcon size={24} weight="bold" />
                 </Link>
               </div>
               {primary.slice(2).map(tab)}

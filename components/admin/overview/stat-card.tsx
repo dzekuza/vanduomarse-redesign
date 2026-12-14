@@ -17,7 +17,7 @@ export function StatCard({ label, value, hint, icon: Icon }: StatCardProps) {
         <Icon size={20} className="shrink-0 text-rust" />
       </CardHeader>
       <CardContent>
-        <p className="font-display whitespace-nowrap text-figure font-bold sm:text-total">{value}</p>
+        <p className="font-display text-figure font-bold tabular-nums xl:text-total">{value}</p>
         <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
       </CardContent>
     </Card>

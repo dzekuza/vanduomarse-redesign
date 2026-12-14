@@ -7,9 +7,10 @@ import { EventDialog } from "../events/event-dialog";
 import { NewSpaceBookingDialog } from "./new-space-booking-dialog";
 import { SpaceEventsList } from "./space-events-list";
 import { UpcomingHiresList } from "./upcoming-hires-list";
+import { AdminTabsList } from "../admin-toolbar";
 import type { ManagedEvent } from "@/lib/admin/types";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 
 type EventEditing = { event?: ManagedEvent; template?: ManagedEvent } | null;
 
@@ -26,10 +27,10 @@ export function SpaceActivityCard({ firstSpaceId }: { firstSpaceId?: string }) {
     <AdminSection framed hideHeading title="Renginiai ir nuomos">
       <Tabs value={tab} onValueChange={setTab}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList>
+          <AdminTabsList>
             <TabsTrigger value="renginiai" className="min-h-11 px-4">Renginiai</TabsTrigger>
             <TabsTrigger value="nuomos" className="min-h-11 px-4">Nuomos</TabsTrigger>
-          </TabsList>
+          </AdminTabsList>
           {tab === "renginiai" ? (
             <Button onClick={() => setEventEditing({})} className="min-h-11">
               <PlusIcon size={18} /> Naujas renginys

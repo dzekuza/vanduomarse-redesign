@@ -3,11 +3,12 @@
 import { useSearchParams } from "next/navigation";
 import { AdminPage } from "../admin-page";
 import { useAdmin } from "../admin-store";
+import { AdminTabsList } from "../admin-toolbar";
 import { CustomersTab } from "./customers-tab";
 import { PassesTab } from "./passes-tab";
 import { PlansTab } from "./plans-tab";
 import { SalesTab } from "./sales-tab";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 
 const TAB_IDS = ["pardavimas", "kodai", "klientai", "planai"] as const;
 
@@ -21,7 +22,7 @@ export function ApyrankesView() {
   return (
     <AdminPage title="Apyrankės" description="Planų pardavimas, abonementų kodai, klientai ir planų katalogas.">
       <Tabs defaultValue={initialTab}>
-        <TabsList>
+        <AdminTabsList>
           <TabsTrigger value="pardavimas" className="min-h-11">
             Pardavimas
           </TabsTrigger>
@@ -34,7 +35,7 @@ export function ApyrankesView() {
           <TabsTrigger value="planai" className="min-h-11">
             Planai
           </TabsTrigger>
-        </TabsList>
+        </AdminTabsList>
         <TabsContent value="pardavimas" className="mt-6">
           <SalesTab />
         </TabsContent>
