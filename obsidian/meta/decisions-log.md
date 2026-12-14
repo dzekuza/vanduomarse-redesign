@@ -12,7 +12,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ## ADR-0185 — Hidden sauna sessions cannot overlap private bookings
 
-- **Date:** 2026-12-14 · **Status:** migration `20261214100000_hidden_sessions_respect_private_bookings.sql` NOT applied to the live database.
+- **Date:** 2026-12-14 · **Status:** migration `20261214095445_hidden_sessions_respect_private_bookings.sql` applied live 2026-12-14.
 - **Context:** only published sessions were checked against private bookings, and the admin form starts a new session as hidden, so staff could save one over a booking.
 - **Decision:** `events_published_sauna_slot` fires for every sauna session. Publishing always checks again, since a private booking can still be made while a session is hidden. The window stays the session plus the hour before (ADR-0162).
 - **Consequences:** hidden sessions still do not block private bookings.

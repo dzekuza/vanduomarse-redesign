@@ -1,4 +1,4 @@
-- 2026-12-14 fix: a hidden or private sauna session can no longer be saved over a private sauna booking (ADR-0185, migration `20261214100000`, not applied). 11 cases checked on a local Postgres.
+- 2026-12-14 fix: a hidden or private sauna session can no longer be saved over a private sauna booking (ADR-0185, migration `20261214095445`, applied live). 11 cases checked on a local Postgres.
 - 2026-12-11 PR #220 released; the 8 hidden 4-5 star pirtis reviews switched on (9 public).
 - 2026-12-11 4-5 star reviews without a comment can be shown on the service pages, as stars and name (ADR-0184, migration `20261211100000`).
 - 2026-12-10 feat: bookings on a sauna session reach its creator by SMS, e-mail and bell; staff profile has a phone field (ADR-0183, migration `20261210180000`).
