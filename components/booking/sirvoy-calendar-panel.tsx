@@ -8,7 +8,8 @@ import { StayRangeField, type StayRange, type StayRangeEdit } from "@/components
 import { Cta } from "@/components/cta";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { nightsLabel } from "@/lib/cabin";
+import { StickyBookingBar } from "@/components/booking/sticky-booking-bar";
+import { lowestStayPrice, nightsLabel } from "@/lib/cabin";
 import type { CabinPageData } from "@/lib/data/public-types";
 import { dateKey, nextDays } from "@/lib/sauna";
 import { SIRVOY_CATEGORY, SIRVOY_CHOOSE_EVENT, SIRVOY_FORM_ID } from "@/lib/sirvoy";
@@ -28,6 +29,8 @@ export function SirvoyCalendarPanel({ data }: { data: CabinPageData }) {
   const checkOut = range.checkOut ?? (checkIn ? dateKey(nextDays(checkIn, 2)[1]) : undefined);
   const types = data.stayTypes.filter((type) => type.active && type.kind === "namelis");
   const typeLabel = types.find((type) => type.id === typeId)?.label;
+  const lowest = lowestStayPrice(types, "namelis");
+  const dates = checkIn && checkOut ? `${DAY.format(nextDays(checkIn, 1)[0])} – ${DAY.format(nextDays(checkOut, 1)[0])}` : undefined;
 
   /** Without dates Sirvoy would open on its own search form, so ask for them here first. */
   function book() {
@@ -56,6 +59,12 @@ export function SirvoyCalendarPanel({ data }: { data: CabinPageData }) {
         <StayPartyFields types={types} typeId={typeId} onTypeChange={setTypeId} guests={guests} onGuestsChange={setGuests} />
         <Cta tone="coral" className="w-full" aria-haspopup="dialog" onClick={book}>Rezervuoti dabar</Cta>
       </div>
+      <StickyBookingBar
+        target={panel}
+        title={lowest === null ? "Nameliai prie vandens" : `Nuo ${lowest} € / naktį`}
+        detail={dates ?? "Pasirink datas"}
+        onBook={book}
+      />
       <Dialog open={open} onOpenChange={setOpen}>
         {/* A compact card over the page, like a room picker: close button, title, then Sirvoy's rooms. */}
         <DialogContent

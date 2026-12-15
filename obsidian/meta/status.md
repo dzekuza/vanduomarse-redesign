@@ -3,12 +3,12 @@ tags: [meta, status]
 updated: 2026-12-15
 ---
 
-**Current focus (2026-12-15): Sirvoy cabin booking previews are on main; smooth scroll added.**
+**Current focus (2026-12-15): polishing the Sirvoy calendar preview `/rezervacija/sirvoy-kalendorius`.**
 
-- **Done:** previews `/rezervacija/sirvoy` and `/rezervacija/sirvoy-kalendorius` (calendar card, cabin type and guest fields, room-picker dialog, summary footer styled) pushed to main (4e46ee6); CSS draft in [[sirvoy-booking-engine.css]] (not pasted into Sirvoy yet). Eased wheel scrolling (Lenis, `SmoothScroll`) on the calendar preview only, ADR-0185; uncommitted.
-- **Also done (2026-12-15):** the Pirtininkas calendar at /admin/kalendorius (sessions and private sauna bookings only, ADR-0186); `20261215100000` applied live; uncommitted. Not checked: signed in as a real Pirtininkas.
-- **Next:** check the live preview page; owner picks a variant, then pastes the CSS into Sirvoy; push the smooth scroll if kept.
-- **Blockers:** none. Not checked: touch scrolling, the payment step, the CSS inside Sirvoy itself.
+- **Done:** previews pushed to main earlier (4e46ee6, 95a7ba6). Since then, uncommitted: white date popover that closes after both dates, white rounded dropdowns, Söhne Buch for text and h2-h5 (16 / 14 px, [[decisions-log]] ADR-0186), a bottom-fixed booking bar on phones and tablets, a bottom-sheet date picker on phones, eased scrolling (ADR-0185). CSS draft in [[sirvoy-booking-engine.css]] not pasted into Sirvoy yet.
+- **In progress:** the pirtininkas calendar (sauna sessions and private bookings in /admin) is committed locally (ed41d16), not pushed.
+- **Next:** owner reviews the preview and says push; then picks a variant and pastes the CSS into Sirvoy. Söhne bold files would replace the synthesized bold.
+- **Blockers:** none. Not checked: touch scrolling, the compact bar button on a real phone, the payment step, the CSS inside Sirvoy itself.
 
 **Earlier (2026-12-11): star-only reviews on the service pages (ADR-0184).**
 

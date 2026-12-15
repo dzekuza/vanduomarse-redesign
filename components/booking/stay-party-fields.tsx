@@ -50,7 +50,7 @@ export function StayPartyFields({ types, typeId, onTypeChange, guests, onGuestsC
               </span>
             </span>
           </SelectTrigger>
-          <SelectContent position="popper">
+          <SelectContent position="popper" className="border-0 bg-white p-2 shadow-float ring-0">
             {field.options.map((option) => (
               <SelectItem key={option.value} value={option.value} className="min-h-11">{option.label}</SelectItem>
             ))}

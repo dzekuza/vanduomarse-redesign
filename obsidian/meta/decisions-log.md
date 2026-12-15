@@ -17,6 +17,12 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 - **Decision:** no new policy on `bookings`. `public.pirtis_calendar_bookings()` (security definer, `pirtis` only, authenticated) returns id, sauna, date, start hour, hours and status of live private sauna bookings from a week ago on. Sessions are already readable (ADR-0182). `/admin/kalendorius` shows `PirtisCalendar` to a role with `pirtis` and no `rezervacijos` / `uzimtumas` (`hasSaunaCalendarOnly`), and `firstAllowedHref` sends such a role there instead of to Pirtys.
 - **Consequences:** the Pirtininkas sees when the sauna is taken, never who by or for how much. Staff closures (`sauna_blocks`) and the pre-session buffer are not shown. Roles with booking access keep the full calendar.
 
+## ADR-0186 — Söhne through a plain `@font-face`, preview page only
+
+- **Context:** the owner wants Söhne Buch for text and h2-h5 on the calendar preview; popovers and dropdowns render in a portal outside the page wrapper, so a `next/font` variable set on the page never reached them.
+- **Decision:** `@font-face "Sohne"` in `app/globals.css` with the file in `public/fonts/`; only the preview's trial block asks for it, so other pages never download it. Body copy 16 px, small print 14 px.
+- **Consequences:** only the regular weight exists, so bold is synthesized until Söhne bold files are added; the file's licence must cover web use.
+
 ## ADR-0185 — Hidden sauna sessions cannot overlap private bookings
 
 - **Date:** 2026-12-14 · **Status:** migration `20261214095445_hidden_sessions_respect_private_bookings.sql` applied live 2026-12-14.

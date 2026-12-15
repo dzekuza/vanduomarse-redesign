@@ -1,7 +1,16 @@
+## 2026-12-15: phone date sheet on the calendar preview
+
+- **Changed:** below `md` the date field opens a bottom sheet (`Sheet`, `useIsMobile`) with stacked months, Clear / Save; `StayRangeCalendar` got a `scrolling` mode; desktop popover unchanged.
+- **Status:** sheet opens from the sticky bar and the card at 375 px (6 months, Söhne, no overflow); Save and Clear not clicked by me. Uncommitted.
+- **Next:** owner tries it on a real phone, then says push.
+
 ## 2026-12-15: date popover on the calendar preview
 
 - **Changed:** `components/booking/stay-range-field.tsx`: popover white, no border, shadow; closes after the departure date is picked.
 - **Status:** checked in the browser (first date keeps it open, second closes it). Uncommitted.
+- **Also:** cabin type and guest dropdowns white, rounded, shadow (`stay-party-fields.tsx`, `globals.css`).
+- **Also:** paragraph text in Söhne Buch on this page only (`app/fonts/Sohne-Buch.woff`).
+- **Also:** Söhne moved to a plain `@font-face` (`public/fonts/Sohne-Buch.woff`) so portaled popovers get it; mobile sticky booking bar (`sticky-booking-bar.tsx`).
 - **Next:** push if the look is right.
 
 ## 2026-12-15: Pirtininkas calendar

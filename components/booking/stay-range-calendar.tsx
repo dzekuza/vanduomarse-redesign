@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { dateKey, nextDays } from "@/lib/sauna";
 import { cn } from "@/lib/utils";
 
-const WEEKDAYS = ["Pr", "An", "Tr", "Kt", "Pn", "Št", "Sk"];
+export const WEEKDAYS = ["Pr", "An", "Tr", "Kt", "Pn", "Št", "Sk"];
 const MONTH = new Intl.DateTimeFormat("lt-LT", { month: "long" });
 const DAY = new Intl.DateTimeFormat("lt-LT", { year: "numeric", month: "long", day: "numeric" });
 const KEY_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
@@ -26,10 +26,12 @@ interface StayRangeCalendarProps {
   /** Whether availability is known for that night (inside the booking window), so it can be marked free. */
   isListed: (key: string) => boolean;
   onSelect: (key: string) => void;
+  /** Phone bottom sheet: this many months stacked in one scrolling column, with no arrows or per-month weekday row (the sheet shows one). */
+  scrolling?: { monthCount: number };
 }
 
 /** Two months side by side (one on phones) with a check-in to check-out range. Free nights carry a dot, booked ones are struck through. */
-export function StayRangeCalendar({ start, end, today, isDisabled, isTaken, isListed, onSelect }: StayRangeCalendarProps) {
+export function StayRangeCalendar({ start, end, today, isDisabled, isTaken, isListed, onSelect, scrolling }: StayRangeCalendarProps) {
   const first = monthStart(nextDays(today, 1)[0]);
   const [month, setMonth] = useState(() => (start ? monthStart(nextDays(start, 1)[0]) : first));
   const [hovered, setHovered] = useState<string>();
@@ -51,13 +53,13 @@ export function StayRangeCalendar({ start, end, today, isDisabled, isTaken, isLi
   }
 
   return (
-    <div ref={root} onKeyDown={moveFocus} onMouseLeave={() => setHovered(undefined)} className="grid gap-8 md:grid-cols-2">
-      {[month, addMonths(month, 1)].map((shown, index) => {
+    <div ref={root} onKeyDown={moveFocus} onMouseLeave={() => setHovered(undefined)} className={scrolling ? "space-y-8" : "grid gap-8 md:grid-cols-2"}>
+      {(scrolling ? Array.from({ length: scrolling.monthCount }, (_, i) => addMonths(first, i)) : [month, addMonths(month, 1)]).map((shown, index) => {
         const blanks = (shown.getDay() + 6) % 7;
         const count = new Date(shown.getFullYear(), shown.getMonth() + 1, 0).getDate();
         return (
-          <div key={dateKey(shown)} className={cn("w-77", index === 1 && "hidden md:block")}>
-            <div className="mb-2 flex items-center justify-between">
+          <div key={dateKey(shown)} className={cn(scrolling ? "w-full" : "w-77", !scrolling && index === 1 && "hidden md:block")}>
+            {scrolling ? <p className="mb-2 text-sm font-bold capitalize">{MONTH.format(shown)} {shown.getFullYear()}</p> : <div className="mb-2 flex items-center justify-between">
               <Button variant="ghost" aria-label="Ankstesnis mėnuo" disabled={month <= first} onClick={() => setMonth(addMonths(month, -1))} className={cn("size-11 rounded-none disabled:opacity-30", index === 1 && "invisible")}>
                 <CaretLeftIcon aria-hidden />
               </Button>
@@ -65,9 +67,9 @@ export function StayRangeCalendar({ start, end, today, isDisabled, isTaken, isLi
               <Button variant="ghost" aria-label="Kitas mėnuo" onClick={() => setMonth(addMonths(month, 1))} className={cn("size-11 rounded-none", index === 0 && "md:invisible")}>
                 <CaretRightIcon aria-hidden />
               </Button>
-            </div>
+            </div>}
             <div className="grid grid-cols-7">
-              {WEEKDAYS.map((day) => <span key={day} aria-hidden className="pb-1 text-center text-micro text-copy">{day}</span>)}
+              {scrolling ? null : WEEKDAYS.map((day) => <span key={day} aria-hidden className="pb-1 text-center text-micro text-copy">{day}</span>)}
               {Array.from({ length: blanks }, (_, i) => <span key={`blank-${i}`} aria-hidden />)}
               {Array.from({ length: count }, (_, i) => {
                 const date = new Date(shown.getFullYear(), shown.getMonth(), i + 1);
@@ -88,7 +90,7 @@ export function StayRangeCalendar({ start, end, today, isDisabled, isTaken, isLi
                     onClick={() => onSelect(key)}
                     onMouseEnter={() => setHovered(key)}
                     className={cn(
-                      "relative size-11 border border-transparent text-xs tabular-nums hover:border-ink",
+                      "relative border border-transparent text-xs tabular-nums hover:border-ink", scrolling ? "h-11 w-full" : "size-11",
                       between && "bg-muted",
                       picked && "bg-ink font-bold text-foam",
                       disabled && !picked && "text-copy opacity-50 hover:border-transparent",

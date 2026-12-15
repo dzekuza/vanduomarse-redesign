@@ -1,9 +1,12 @@
 "use client";
 
+import { XIcon } from "@phosphor-icons/react";
 import { useRef } from "react";
-import { StayRangeCalendar } from "@/components/booking/stay-range-calendar";
+import { StayRangeCalendar, WEEKDAYS } from "@/components/booking/stay-range-calendar";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { freeStayUnitsOfKind, MAX_STAY_NIGHTS, nightsLabel, stayBookingDays } from "@/lib/cabin";
 import type { CabinPageData } from "@/lib/data/public-types";
 import { dateKey, nextDays } from "@/lib/sauna";
@@ -44,9 +47,18 @@ export function StayRangeField({ data, value, onChange, editing, onEditingChange
     return nights >= 1 && nights <= MAX_STAY_NIGHTS && free(from, nights);
   };
   const leaving = editing === "checkOut" && Boolean(checkIn);
+  const mobile = useIsMobile();
+  // Months from today to the last arrival, plus the one a stay can end in.
+  const [lastYear, lastMonth] = lastArrival.split("-").map(Number);
+  const [thisYear, thisMonth] = today.split("-").map(Number);
+  const monthCount = (lastYear - thisYear) * 12 + (lastMonth - thisMonth) + 2;
 
   function select(key: string) {
-    if (leaving && checkIn && canLeave(checkIn, key)) return onChange({ checkIn, checkOut: key });
+    if (leaving && checkIn && canLeave(checkIn, key)) {
+      onChange({ checkIn, checkOut: key });
+      setEditing(undefined);
+      return;
+    }
     onChange({ checkIn: key, checkOut: checkOut && canLeave(key, checkOut) ? checkOut : undefined });
     setEditing("checkOut");
   }
@@ -54,7 +66,7 @@ export function StayRangeField({ data, value, onChange, editing, onEditingChange
   const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0;
 
   return (
-    <Popover open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(undefined)}>
+    <Popover open={Boolean(editing) && !mobile} onOpenChange={(open) => !open && setEditing(undefined)}>
       {/* The trigger anchors the popover; each field says which date it edits. */}
       <PopoverTrigger asChild>
         <div
@@ -88,7 +100,7 @@ export function StayRangeField({ data, value, onChange, editing, onEditingChange
       <PopoverContent
         align="end"
         aria-label="Pasirink datas"
-        className="space-y-4 p-3 md:p-6"
+        className="space-y-4 border-0 bg-white p-3 shadow-float md:p-6"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           opener.current?.focus({ preventScroll: true });
@@ -131,6 +143,50 @@ export function StayRangeField({ data, value, onChange, editing, onEditingChange
           </Button>
         </div>
       </PopoverContent>
+      {/* Phones: a bottom sheet with the months stacked, a Clear / Save footer, like a room-booking app. */}
+      <Sheet open={Boolean(editing) && mobile} onOpenChange={(open) => !open && setEditing(undefined)}>
+        <SheetContent side="bottom" showCloseButton={false} className="data-[side=bottom]:h-[92svh] gap-0 bg-white p-0">
+          <div className="flex items-center justify-between px-2 pt-2">
+            <SheetClose asChild>
+              <Button variant="ghost" className="size-11 rounded-full" aria-label="Uždaryti">
+                <XIcon aria-hidden className="size-5" />
+              </Button>
+            </SheetClose>
+            <Button variant="ghost" className="min-h-11 rounded-none px-3 text-sm font-bold underline underline-offset-4" onClick={() => { onChange({}); setEditing("checkIn"); }}>
+              Išvalyti datas
+            </Button>
+          </div>
+          <div className="space-y-1 px-5 pb-3">
+            <SheetTitle className="font-display text-heading normal-case">{nights ? nightsLabel(nights) : leaving ? "Pasirink išvykimą" : "Pasirink atvykimą"}</SheetTitle>
+            <SheetDescription className="text-sm text-copy">
+              {checkIn && checkOut
+                ? `${DATE_LABEL.format(nextDays(checkIn, 1)[0])} – ${DATE_LABEL.format(nextDays(checkOut, 1)[0])} · laisvų namelių: ${freeUnits(checkIn, nights)}`
+                : "Pasirink naktis, kai yra laisvų namelių."}
+            </SheetDescription>
+          </div>
+          <div aria-hidden className="grid grid-cols-7 border-b border-line px-5 pb-2">
+            {WEEKDAYS.map((day) => <span key={day} className="text-center text-xs text-copy">{day}</span>)}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4" data-lenis-prevent>
+            <StayRangeCalendar
+              start={checkIn}
+              end={checkOut}
+              today={today}
+              onSelect={select}
+              isDisabled={(key) => !((leaving && checkIn && canLeave(checkIn, key)) || canArrive(key))}
+              isListed={listed}
+              isTaken={(key) => !free(key, 1)}
+              scrolling={{ monthCount }}
+            />
+          </div>
+          <div className="flex items-center justify-between gap-4 border-t border-line px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <p className="min-w-0 text-sm font-bold">{nights ? nightsLabel(nights) : "Pasirink datas"}</p>
+            <Button className="min-h-11 rounded-none bg-ink px-6 text-sm font-bold text-foam hover:bg-ink-soft" disabled={!checkIn || !checkOut} onClick={() => setEditing(undefined)}>
+              Išsaugoti
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
     </Popover>
   );
 }

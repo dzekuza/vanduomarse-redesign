@@ -659,16 +659,26 @@ html body [class*="omnisend-form-"][class$="-close-action"] {
   }
 }
 
+/* Söhne Buch (licensed), used by the calendar preview's text only; the browser fetches it only where a rule asks for it. */
+@font-face {
+  font-family: "Sohne";
+  src: url("/fonts/Sohne-Buch.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /*
   Trial (2026-12-14): rounded corners on the Sirvoy calendar preview only, to judge the look. The page carries
   `.rounded-preview`; `:has()` on <body> also reaches the portaled popover and dialog. Delete this block to undo.
+  The select dropdowns and the date sheet portal to <body> as well.
 */
 body:has(.rounded-preview) {
   --preview-radius-card: var(--tile-radius);
   --preview-radius-control: calc(var(--tile-radius) * 0.6);
 
   /* Blocks: cards, photos, map, popover. */
-  :is(main aside, #kainos li, #kainos div.border, #atsiliepimai p, main button.group.overflow-hidden, div:has(> iframe[title*="žemėlapyje"]), [data-slot="popover-content"], [data-slot="dialog-content"]) {
+  :is(main aside, #kainos li, #kainos div.border, #atsiliepimai p, main button.group.overflow-hidden, div:has(> iframe[title*="žemėlapyje"]), [data-slot="popover-content"], [data-slot="sheet-content"], [data-slot="dialog-content"]) {
     border-radius: var(--preview-radius-card);
   }
 
@@ -676,9 +686,45 @@ body:has(.rounded-preview) {
     overflow: hidden;
   }
 
+  /* Paragraph text in Söhne (`@font-face` above; loads only where used), 16 px, small print 14 px (same file, resaved to refresh); headings and bold labels keep Termina. */
+  :is(main p, main li, main dd, #duk summary + *, [data-slot="popover-content"] p):not(.font-bold, [class*="uppercase"]) {
+    font-family: "Sohne", var(--font-termina), system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  /* Sub-headings (h2-h5) take Söhne too; h1 and the display type stay Termina. */
+  :is(main, [data-slot="popover-content"], [data-slot="dialog-content"]) :is(h2, h3, h4, h5) {
+    font-family: "Sohne", var(--font-termina), system-ui, sans-serif;
+  }
+
+  /* The booking card's fields and every dropdown or calendar popover use it as well. */
+  :is(main aside, [data-slot="popover-content"], [data-slot="sheet-content"], [data-slot="select-content"]) :is(button, span, div, p, li, h2) {
+    font-family: "Sohne", var(--font-termina), system-ui, sans-serif;
+  }
+
+  /* Card fields and popover rows: 14 px; the main button and dropdown options: 16 px. */
+  :is(main aside, [data-slot="popover-content"], [data-slot="sheet-content"]) :is(button, span):not([data-slot="button"]) {
+    font-size: 0.875rem;
+  }
+  :is(main aside, [data-slot="popover-content"]) [data-slot="button"],
+  [data-slot="select-content"] [data-slot="select-item"] {
+    font-size: 1rem;
+  }
+
+  /* Small print (was text-xs / text-micro): 14 px; text-sm body copy is primary, so 16 px. */
+  :is(main p, main li, main dd, #duk summary + *, [data-slot="popover-content"] p):is(.text-xs, .text-micro, .text-fine):not(.font-bold, [class*="uppercase"]) {
+    font-size: 0.875rem;
+  }
+
   /* Buttons, fields, badges. */
-  :is([data-slot="button"], [role="group"][aria-label="Datos"], button[data-date], main header a.border, main button.border, body > div header a.border, body > div header button.border, a[href="/paskyra"], input:not([type="checkbox"]):not([type="radio"]), [data-slot="party-fields"]) {
+  :is([data-slot="button"], [role="group"][aria-label="Datos"], button[data-date], main header a.border, main button.border, body > div header a.border, body > div header button.border, a[href="/paskyra"], [data-slot="select-content"], input:not([type="checkbox"]):not([type="radio"]), [data-slot="party-fields"]) {
     border-radius: var(--preview-radius-control);
+  }
+
+  /* Dropdown rows sit inside the padded list, so their corners are smaller than the list's. */
+  [data-slot="select-item"] {
+    border-radius: calc(var(--preview-radius-control) * 0.6);
   }
 
   [role="group"][aria-label="Datos"],
@@ -695,3 +741,4 @@ body:has(.rounded-preview) {
     border-radius: calc(var(--tile-radius) * 0.25);
   }
 }
+
