@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookedHours, externalUnitsOn, freeStartHours, pickableLengths, fullStayNights, saunaBookingAt, saunaHourTaken, stayUnitsOn } from "@/lib/admin/occupancy";
+import { bookedHours, saunaBusyAt, externalUnitsOn, freeStartHours, pickableLengths, fullStayNights, saunaBookingAt, saunaHourTaken, stayUnitsOn } from "@/lib/admin/occupancy";
 import type { Block, Booking, ExternalBlock } from "@/lib/admin/types";
 import type { StayType } from "@/lib/cabin";
 import { DEFAULT_SAUNA_RATES as RATES, FULL_DAY_HOURS } from "@/lib/sauna";
@@ -46,6 +46,17 @@ describe("sauna occupancy", () => {
     expect(starts).not.toContain(13); // 13 + 2 h overlaps 14
     expect(starts).toContain(11);
     expect(starts).toContain(17);
+  });
+});
+
+describe("sauna busy slots", () => {
+  const slot = { id: "x", saunaId: "s1", date: "2026-11-16", startHour: 14, hours: 2, status: "patvirtinta" as const };
+
+  it("covers the booked hours of that sauna only", () => {
+    expect(saunaBusyAt([slot], "s1", "2026-11-16", 15)).toBe(slot);
+    expect(saunaBusyAt([slot], "s1", "2026-11-16", 16)).toBeUndefined();
+    expect(saunaBusyAt([slot], "s2", "2026-11-16", 14)).toBeUndefined();
+    expect(saunaBusyAt([{ ...slot, status: "atsaukta" }], "s1", "2026-11-16", 14)).toBeUndefined();
   });
 });
 

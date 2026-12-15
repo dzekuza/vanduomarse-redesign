@@ -40,6 +40,8 @@ export interface AdminNavItem {
   group: AdminNavGroup;
   /** Page permission needed to see this item; `"owner"` for staff management. */
   permission: PermissionId | "owner";
+  /** Further permissions that also open the item (the calendar shows a Pirtininkas their own slice). */
+  alsoFor?: PermissionId[];
   /** Store-driven count shown as a badge. */
   badge?: "pendingBookings" | "newInquiries" | "pendingCoupons" | "pendingQuads" | "pendingEvents" | "pendingAll";
   /** Shown directly in the mobile tab bar; the rest live under "Daugiau". */
@@ -78,7 +80,7 @@ export const ADMIN_NAV: AdminNavEntry[] = [
   { href: SUBSCRIBERS_HREF, label: "Prenumeratoriai", icon: PaperPlaneTiltIcon, group: "apzvalga", permission: "owner" },
   { href: "/admin/atsiliepimai", label: "Atsiliepimai", icon: StarIcon, group: "apzvalga", permission: "klientai" },
   { href: "/admin/uzklausos", label: "Užklausos", icon: EnvelopeSimpleIcon, group: "apzvalga", permission: "uzklausos", badge: "newInquiries" },
-  { href: "/admin/kalendorius", label: "Kalendorius", icon: CalendarBlankIcon, group: "apzvalga", permission: "rezervacijos", badge: "pendingBookings", primary: true },
+  { href: "/admin/kalendorius", label: "Kalendorius", icon: CalendarBlankIcon, group: "apzvalga", permission: "rezervacijos", alsoFor: ["pirtis"], badge: "pendingBookings", primary: true },
   { href: "/admin/pirtis", label: "Pirtis", icon: FireIcon, group: "pardavimai", permission: "pirtis" },
   { href: "/admin/namukai", label: "Namukai", icon: BedIcon, group: "pardavimai", permission: "owner" },
   { href: "/admin/keturraciai", label: "Keturračiai", icon: MotorcycleIcon, group: "pardavimai", permission: "keturraciai", badge: "pendingQuads" },
@@ -99,7 +101,8 @@ export const ADMIN_NAV: AdminNavEntry[] = [
 export const NEW_BOOKING_HREF = "/admin/rezervacijos?nauja=1";
 
 /** Whether this person's role opens the item. */
-export const canOpen = (item: AdminNavItem, access: StaffAccess) => (item.permission === "owner" ? access.isOwner : hasPermission(access, item.permission));
+export const canOpen = (item: AdminNavItem, access: StaffAccess) =>
+  item.permission === "owner" ? access.isOwner : [item.permission, ...(item.alsoFor ?? [])].some((p) => hasPermission(access, p));
 
 /** The sidebar tree for one person: a domain keeps only the children their role opens, and drops out entirely with none left. */
 export function visibleNav(access: StaffAccess): AdminNavEntry[] {

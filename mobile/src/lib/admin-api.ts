@@ -219,6 +219,7 @@ export async function fetchMobileAdminData(me: StaffAccess): Promise<AdminData> 
 
   return {
     bookings: (bookings.data ?? []).map((r) => ({ ...toBooking(r), payment: paymentOf(r.payment_id) })),
+    saunaBusy: [],
     blocks: (blocks.data ?? []).map(toBlock),
     inquiries: (inquiries.data ?? []).map(toInquiry),
     events: (events.data ?? []).map(toManagedEvent),

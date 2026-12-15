@@ -1,5 +1,5 @@
 import { parseDay } from "@/lib/admin/format";
-import type { Block, Booking, ExternalBlock, ManagedEvent } from "./types";
+import type { Block, Booking, ExternalBlock, ManagedEvent, SaunaBusySlot } from "./types";
 import type { SaunaProgram } from "@/lib/sauna-programs";
 import type { StayType } from "@/lib/cabin";
 import { FULL_DAY_HOURS, dateKey, sessionLengths, type Sauna, type SaunaRates } from "@/lib/sauna";
@@ -32,6 +32,11 @@ export function saunaBookingAt(bookings: Booking[], day: string, hour: number): 
   );
 }
 
+/** The private booking slot of one sauna covering `hour` on `day`, if any (the customer-free list the Pirtininkas calendar reads). */
+export function saunaBusyAt(slots: readonly SaunaBusySlot[], saunaId: string, day: string, hour: number): SaunaBusySlot | undefined {
+  return slots.find((s) => s.status !== "atsaukta" && s.saunaId === saunaId && s.date === day && hour >= s.startHour && hour < s.startHour + s.hours);
+}
+
 /** A sauna as the session helpers need it (id, and name for old sessions that only name it in their place). */
 type NamedSauna = Pick<Sauna, "id" | "name">;
 
@@ -45,7 +50,8 @@ export function sessionUsesSauna(e: ManagedEvent, saunaId: string, saunas: reado
 
 /**
  * The published public sauna session covering `hour` on `day` (same-day part of the session), if any. With `inSauna`,
- * only a session held in that sauna counts (a session may use several saunas).
+ * only a session held in that sauna counts (a session may use several saunas). `includeHidden` also counts sessions not
+ * yet published, which keep their hours closed to private bookings all the same (the Pirtininkas calendar).
  */
 export function saunaSessionAt(
   events: readonly ManagedEvent[],
@@ -53,9 +59,10 @@ export function saunaSessionAt(
   day: string,
   hour: number,
   inSauna?: { id: string; saunas: readonly NamedSauna[] },
+  includeHidden = false,
 ): ManagedEvent | undefined {
   return events.find((e) => {
-    if (!e.published || e.category !== "pirtis" || e.date !== day) return false;
+    if ((!e.published && !includeHidden) || e.category !== "pirtis" || e.date !== day) return false;
     if (inSauna && !sessionUsesSauna(e, inSauna.id, inSauna.saunas)) return false;
     const start = Number(e.time.slice(0, 2)) * 60 + Number(e.time.slice(3, 5));
     const minutes = sessionMinutesOf(e, programs);

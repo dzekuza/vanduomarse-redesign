@@ -1,3 +1,15 @@
+## 2026-12-15: date popover on the calendar preview
+
+- **Changed:** `components/booking/stay-range-field.tsx`: popover white, no border, shadow; closes after the departure date is picked.
+- **Status:** checked in the browser (first date keeps it open, second closes it). Uncommitted.
+- **Next:** push if the look is right.
+
+## 2026-12-15: Pirtininkas calendar
+
+- **Changed:** `PirtisCalendar` at `/admin/kalendorius` for a role with `pirtis` and no booking access: sessions and private sauna bookings of one sauna, no customer data. New function `pirtis_calendar_bookings()` (`20261215100000`, applied live), `AdminData.saunaBusy`, `saunaBusyAt` (+ test), nav item opens for `pirtis`, `firstAllowedHref` lands a Pirtininkas on the calendar (ADR-0186).
+- **Status:** `tsc`, eslint and 433 tests pass; the function returns 11 rows to the Pirtininkas role while direct `bookings` reads return none (rolled-back transaction); page checked at 375 / 768 px with sample data. Not checked: a real signed-in Pirtininkas, 1024 px. Uncommitted.
+- **Next:** owner signs in as a Pirtininkas and checks the calendar; commit when happy.
+
 ## 2026-12-15: smooth scroll on the calendar preview
 
 - **Changed:** `components/smooth-scroll.tsx` (Lenis, `autoRaf`, `anchors`, `allowNestedScroll`) rendered by `app/rezervacija/sirvoy-kalendorius/page.tsx`; Lenis CSS in `app/globals.css`; `lenis` added to `package.json`.

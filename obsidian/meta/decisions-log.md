@@ -10,6 +10,13 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0186 — The Pirtininkas calendar reads a customer-free function
+
+- **Date:** 2026-12-15 · **Status:** migration `20261215100000_pirtis_calendar_bookings.sql` applied live
+- **Context:** the owner wants a Pirtininkas (role with only `pirtis`) to see sauna availability in a calendar: sauna sessions and private bookings, nothing else. Bookings hold customer contact data and need `rezervacijos` to read.
+- **Decision:** no new policy on `bookings`. `public.pirtis_calendar_bookings()` (security definer, `pirtis` only, authenticated) returns id, sauna, date, start hour, hours and status of live private sauna bookings from a week ago on. Sessions are already readable (ADR-0182). `/admin/kalendorius` shows `PirtisCalendar` to a role with `pirtis` and no `rezervacijos` / `uzimtumas` (`hasSaunaCalendarOnly`), and `firstAllowedHref` sends such a role there instead of to Pirtys.
+- **Consequences:** the Pirtininkas sees when the sauna is taken, never who by or for how much. Staff closures (`sauna_blocks`) and the pre-session buffer are not shown. Roles with booking access keep the full calendar.
+
 ## ADR-0185 — Hidden sauna sessions cannot overlap private bookings
 
 - **Date:** 2026-12-14 · **Status:** migration `20261214095445_hidden_sessions_respect_private_bookings.sql` applied live 2026-12-14.

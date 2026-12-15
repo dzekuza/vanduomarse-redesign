@@ -179,6 +179,7 @@ Map `23P01` to a form error with `setError` (the trigger `hint` says which:
 | Function | Who | Purpose |
 |----------|-----|---------|
 | `sauna_taken(from, to)` | anon, authenticated | Booked and closed hours per sauna, including published sessions at Pirtis Marse after the priority migration. No customer data |
+| `pirtis_calendar_bookings()` | authenticated with `pirtis` | Live private sauna bookings (sauna, date, start hour, hours, status) from a week ago on, no customer data; feeds the Pirtininkas calendar (ADR-0186) |
 | `sauna_taken_hours(from, to)` | anon, authenticated | **Deprecated**: hours taken in any sauna; kept for the deploy window |
 | `stay_occupancy(from, to)` | anon, authenticated | Units reserved vs stock per stay type per night, without contact data |
 | `booked_space_dates(from, to)` | anon, authenticated | Event spaces taken per day by live hires and space events (08:00-24:00 overlap; whole park = every space), today to +400 days. Day and space id only (ADR-0161) |

@@ -507,8 +507,21 @@ export interface ExternalBlock {
   bookingNo?: string;
 }
 
+/** One private sauna booking as the Pirtininkas calendar sees it: when and where only, no customer or price (ADR-0186). */
+export interface SaunaBusySlot {
+  id: string;
+  saunaId: string;
+  /** yyyy-mm-dd */
+  date: string;
+  startHour: number;
+  hours: number;
+  status: BookingStatus;
+}
+
 export interface AdminData {
   bookings: Booking[];
+  /** Private sauna bookings without customer data, for roles with `pirtis` but no booking access; empty for everyone else. */
+  saunaBusy: SaunaBusySlot[];
   blocks: Block[];
   /** Event-space hires; empty before the space bookings migration or without calendar access. */
   spaceBookings: SpaceBooking[];

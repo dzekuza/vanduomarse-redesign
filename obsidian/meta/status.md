@@ -6,7 +6,7 @@ updated: 2026-12-15
 **Current focus (2026-12-15): Sirvoy cabin booking previews are on main; smooth scroll added.**
 
 - **Done:** previews `/rezervacija/sirvoy` and `/rezervacija/sirvoy-kalendorius` (calendar card, cabin type and guest fields, room-picker dialog, summary footer styled) pushed to main (4e46ee6); CSS draft in [[sirvoy-booking-engine.css]] (not pasted into Sirvoy yet). Eased wheel scrolling (Lenis, `SmoothScroll`) on the calendar preview only, ADR-0185; uncommitted.
-- **In progress:** a separate session builds the pirtininkas calendar (sauna sessions and private bookings only) in /admin.
+- **Also done (2026-12-15):** the Pirtininkas calendar at /admin/kalendorius (sessions and private sauna bookings only, ADR-0186); `20261215100000` applied live; uncommitted. Not checked: signed in as a real Pirtininkas.
 - **Next:** check the live preview page; owner picks a variant, then pastes the CSS into Sirvoy; push the smooth scroll if kept.
 - **Blockers:** none. Not checked: touch scrolling, the payment step, the CSS inside Sirvoy itself.
 

@@ -1,11 +1,11 @@
 import "server-only";
 import { pageContentSchema, type PageContentOverride } from "@/lib/page-content";
-import { hasPermission, isPermissionId, type StaffAccess } from "@/lib/admin/permissions";
+import { hasPermission, hasSaunaCalendarOnly, isPermissionId, type StaffAccess } from "@/lib/admin/permissions";
 import type { ServerSupabase } from "@/lib/supabase/server";
 import { toBlock, toBooking, toManagedEventPreset, toSpaceBooking, toSpace, toCoupon, toExternalBlock, toExternalCalendar, toCouponProduct, toDiscountCode, toInquiry, toManagedEvent, toNotificationRecipient, toPaymentInfo, toPriceItem, toQuadTourAccessory, toSaunaMaster, toQuadTourRoute, toPlanPass, toPurchase, toQuadRental, toQuadSettings, toQuadType, toReview, toStayType, toRider, toRiderCard, toRiderComment, toRiderDocument, toRiderSession, toRiderWaiver, toRidePlan, toSauna, toSaunaProgram, toStaffMember, toStaffNotification, toStaffRole, toTourTicket, toUpsell } from "./mappers";
 import { withPhotoUrl } from "@/lib/staff-photo";
 import { supabaseEnv } from "@/lib/supabase/env";
-import type { AdminData, SiteSettings } from "./types";
+import type { AdminData, SaunaBusySlot, SiteSettings } from "./types";
 
 /**
  * Who is signed in, their staff row (everyone can read their own) and what their
@@ -107,6 +107,17 @@ async function readPageContent(supabase: ServerSupabase, me: StaffAccess): Promi
     if (parsed.success && Object.keys(parsed.data).length) pageContent[row.slug] = parsed.data;
   }
   return { pageContent, hiddenPages: data.filter((row) => row.hidden).map((row) => row.slug) };
+}
+
+/** Private sauna bookings without customer data, for the Pirtininkas calendar; empty for every role that reads bookings itself (ADR-0186). */
+async function readSaunaBusy(supabase: ServerSupabase, me: StaffAccess): Promise<SaunaBusySlot[]> {
+  if (me.isOwner || !hasSaunaCalendarOnly(me)) return [];
+  const { data, error } = await supabase.rpc("pirtis_calendar_bookings");
+  if (error) {
+    console.error("Admin data: sauna calendar", error.message);
+    return [];
+  }
+  return data.map((r) => ({ id: r.id, saunaId: r.sauna_id, date: r.date, startHour: r.start_hour, hours: r.hours, status: r.status }));
 }
 
 /** Ids of customers who have a site account; empty without the Klientai / Apyrankės page or before the migration. */
@@ -298,6 +309,7 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
   const paymentOf = (id: string | null | undefined) => (id ? paymentById.get(id) : undefined);
 
   return {
+    saunaBusy: await readSaunaBusy(supabase, me),
     bookings: bookings.data!.map((r) => ({ ...toBooking(r), payment: paymentOf(r.payment_id) })),
     blocks: blocks.data!.map(toBlock),
     spaceBookings: await readSpaceBookings(supabase),

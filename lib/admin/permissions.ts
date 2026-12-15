@@ -29,6 +29,9 @@ export const permissionLabel = (id: PermissionId) => PERMISSIONS.find((p) => p.i
 
 export const isPermissionId = (value: string): value is PermissionId => (PERMISSION_IDS as string[]).includes(value);
 
+/** The calendar page; a Pirtininkas sees only sauna sessions and private sauna bookings there. */
+export const SAUNA_CALENDAR_HREF = "/admin/kalendorius";
+
 /** Where owners manage staff and roles. */
 export const STAFF_HREF = "/admin/darbuotojai";
 
@@ -61,8 +64,15 @@ export const hasPermission = (access: Grants, permission: PermissionId) => acces
 
 export const hasAnyPermission = (access: Grants, permissions: readonly PermissionId[]) => permissions.some((p) => hasPermission(access, p));
 
-/** First page a person may open, or null when their role has none. */
+/** Roles that read bookings, so the Kalendorius page shows every booking type. */
+export const hasBookingCalendar = (access: Grants) => hasAnyPermission(access, ["rezervacijos", "uzimtumas"]);
+
+/** The Pirtininkas: sauna page but no booking access, so the Kalendorius page shows sessions and private sauna bookings only (ADR-0186). */
+export const hasSaunaCalendarOnly = (access: Grants) => hasPermission(access, "pirtis") && !hasBookingCalendar(access);
+
+/** First page a person may open, or null when their role has none. A Pirtininkas lands on the calendar, not on the sauna settings. */
 export function firstAllowedHref(access: Grants): string | null {
   if (access.isOwner) return "/admin";
-  return PERMISSIONS.find((p) => access.permissions.includes(p.id))?.href ?? null;
+  const first = PERMISSIONS.find((p) => access.permissions.includes(p.id));
+  return first?.id === "pirtis" ? SAUNA_CALENDAR_HREF : (first?.href ?? null);
 }

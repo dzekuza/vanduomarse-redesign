@@ -3978,6 +3978,17 @@ export type Database = {
           stripe_session_id: string
         }[]
       }
+      pirtis_calendar_bookings: {
+        Args: never
+        Returns: {
+          date: string
+          hours: number
+          id: string
+          sauna_id: string
+          start_hour: number
+          status: Database["public"]["Enums"]["booking_status"]
+        }[]
+      }
       plan_order_state: {
         Args: { p_session_id: string }
         Returns: {
