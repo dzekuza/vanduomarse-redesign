@@ -1,13 +1,14 @@
 ---
 tags: [meta, status]
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
-**Current focus (2026-12-14): styling Sirvoy's cabin booking form.**
+**Current focus (2026-12-15): Sirvoy cabin booking previews are on main; smooth scroll added.**
 
-- **Done:** draft CSS in [[sirvoy-booking-engine.css]] covers search, results, extras, guest details, availability calendar; language switcher hidden. Two previews on `feat/sirvoy-cabin-page`: `/rezervacija/sirvoy` (form in the panel) and `/rezervacija/sirvoy-kalendorius` (bento photos, our dates, cabin type and guest fields, then Sirvoy in a room-picker dialog; white page and header, cabin cards, map, reviews section, open DUK, trial rounded corners). Uncommitted.
-- **Next:** owner picks a variant, then pastes the CSS into Sirvoy (live for every site embedding that engine).
-- **Blockers:** none. Not checked: Sirvoy's date-picker popup, the payment step, the CSS inside Sirvoy itself; the Termina font is not hosted publicly.
+- **Done:** previews `/rezervacija/sirvoy` and `/rezervacija/sirvoy-kalendorius` (calendar card, cabin type and guest fields, room-picker dialog, summary footer styled) pushed to main (4e46ee6); CSS draft in [[sirvoy-booking-engine.css]] (not pasted into Sirvoy yet). Eased wheel scrolling (Lenis, `SmoothScroll`) on the calendar preview only, ADR-0185; uncommitted.
+- **In progress:** a separate session builds the pirtininkas calendar (sauna sessions and private bookings only) in /admin.
+- **Next:** check the live preview page; owner picks a variant, then pastes the CSS into Sirvoy; push the smooth scroll if kept.
+- **Blockers:** none. Not checked: touch scrolling, the payment step, the CSS inside Sirvoy itself.
 
 **Earlier (2026-12-11): star-only reviews on the service pages (ADR-0184).**
 

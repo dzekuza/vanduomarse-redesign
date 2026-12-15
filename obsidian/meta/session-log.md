@@ -1,3 +1,9 @@
+## 2026-12-15: smooth scroll on the calendar preview
+
+- **Changed:** `components/smooth-scroll.tsx` (Lenis, `autoRaf`, `anchors`, `allowNestedScroll`) rendered by `app/rezervacija/sirvoy-kalendorius/page.tsx`; Lenis CSS in `app/globals.css`; `lenis` added to `package.json`.
+- **Status:** wheel scroll eases and the "DUK" anchor lands 112 px under the top; no console errors. `tsc` shows one error from another session's unfinished pirtininkas calendar work. Not checked: touch devices, the dialog on a phone. Uncommitted.
+- **Next:** keep or roll out site-wide.
+
 ## 2026-12-14: Sirvoy preview refinements
 
 - **Changed:** `/rezervacija/sirvoy-kalendorius`: lower header, smaller heading, bento photos, check-in / check-out popover, white booking card, section links as the sticky bar; then Galerija removed, facts and "Aprašymas" under the intro, address with map embed below it, price list as cabin cards with "Pasirinkti", rating badge and reviews section (empty state), DUK as two columns, free / booked marks in the date picker, rounded-corner trial, booking dialog as a compact room picker with Sirvoy rooms as cards; the card now asks cabin type and guests and opens Sirvoy straight on free cabins; dialog white and hugging its content, room choice tidied, summary footer restyled. Sirvoy sold 17–18 Dec but refused 17–27 Dec although our feeds show free cabins (cause unknown).

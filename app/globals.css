@@ -278,6 +278,18 @@ html {
   }
 }
 
+/* Lenis (`SmoothScroll`) drives the scrolling itself: the native glide must stay off while it runs. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 ::selection {
   background: var(--rust);
   color: var(--foam);

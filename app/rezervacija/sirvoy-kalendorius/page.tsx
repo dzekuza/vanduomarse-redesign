@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SirvoyCalendarPanel } from "@/components/booking/sirvoy-calendar-panel";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { ServicePage } from "@/components/services/service-page";
 import { getCabinPageData } from "@/lib/data/public";
 
@@ -16,6 +17,7 @@ export default async function SirvoyCalendarPreviewPage() {
 
   return (
     <div className="rounded-preview contents">
+      <SmoothScroll />
       <ServicePage
         slug="nakvyne"
         stayTypes={cabin.stayTypes}
