@@ -1,9 +1,15 @@
 ---
 tags: [meta, status]
-updated: 2026-12-10
+updated: 2026-12-14
 ---
 
-**Current focus (2026-12-11): star-only reviews on the service pages (ADR-0184).**
+**Current focus (2026-12-14): styling Sirvoy's cabin booking form.**
+
+- **Done:** draft CSS in [[sirvoy-booking-engine.css]] covers search, results, extras, guest details, availability calendar; language switcher hidden. Two previews on `feat/sirvoy-cabin-page`: `/rezervacija/sirvoy` (form in the panel) and `/rezervacija/sirvoy-kalendorius` (bento photos, our dates, cabin type and guest fields, then Sirvoy in a room-picker dialog; white page and header, cabin cards, map, reviews section, open DUK, trial rounded corners). Uncommitted.
+- **Next:** owner picks a variant, then pastes the CSS into Sirvoy (live for every site embedding that engine).
+- **Blockers:** none. Not checked: Sirvoy's date-picker popup, the payment step, the CSS inside Sirvoy itself; the Termina font is not hosted publicly.
+
+**Earlier (2026-12-11): star-only reviews on the service pages (ADR-0184).**
 
 - **Done:** migration `20261211100000` applied live, admin switch and page card updated; tests, `tsc`, lint pass; card checked at 375 / 1024 px. Merged (PR #220) and deployed; all 9 rated pirtis reviews switched on at the owner's request, /pirtis shows 4,9 · 9.
 - **Next:** switch new reviews on in /admin/atsiliepimai as they arrive.

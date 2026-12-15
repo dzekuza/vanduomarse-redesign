@@ -27,9 +27,9 @@ export function BookingBreadcrumb({ crumb }: { crumb: string }) {
   );
 }
 
-export function BookingTitle({ title: [first, second] }: Pick<BookingHeaderProps, "title">) {
+export function BookingTitle({ title: [first, second], className }: Pick<BookingHeaderProps, "title"> & { className?: string }) {
   return (
-    <h1 className="text-total font-bold tracking-tighter uppercase sm:text-title">
+    <h1 className={cn("text-total font-bold tracking-tighter uppercase sm:text-title", className)}>
       {first}
       {second ? <><br />{typeof second === "string" ? <span className="text-rust">{second}</span> : second}</> : null}
     </h1>

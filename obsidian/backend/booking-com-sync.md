@@ -139,3 +139,15 @@ Sirvoy's room feed lists only active bookings (no `STATUS` property); a booking 
 Tried adding all 14 room addresses in Sirvoy (Settings → Channels → the connected "Ical (Airbnb)" channel, one import field per room 1–14). Sirvoy rejected every one: "Given URL is not supported. Try valid iCal provider link." Nothing was saved. The feeds themselves are fine (200, `text/calendar`, valid VCALENDAR). Sirvoy's import seems to accept only providers it recognises. Open question for Sirvoy support: can a custom iCal URL (www.vanduomarse.lt) be imported or allow-listed. Until then website cabin bookings do not reach Sirvoy / Booking.com automatically.
 
 Duplicate cleanup the same day: Sirvoy copies 26857, 26858, 26859, 26860, 26862 cancelled (no guest email/SMS); the website bookings were kept (most were paid online). MM-1118 extended to 31 Dec–2 Jan (140 €, 100 € paid, 40 € due) to match the guest's real stay.
+
+## Booking engine styling (draft, 2026-12-14)
+
+[sirvoy-booking-engine.css](sirvoy-booking-engine.css) is our look for Sirvoy's embedded engine. It goes into Sirvoy → Web tools → Booking engines → Edit → Custom CSS; our site's CSS cannot reach the engine's iframe. Not pasted in yet.
+
+The CSS also turns Sirvoy's room list into compact cards (grid on `.page-results__card-item`), matching the preview's booking dialog. It hides Sirvoy's availability calendar and search form once rooms are listed, so on any other embed (`/rezervacija/sirvoy` too) guests cannot change dates there after a search. `lib/sirvoy.ts` maps our stay types to Sirvoy room type ids (11064, 11065).
+
+## Cabin page preview (2026-12-14)
+
+`/rezervacija/sirvoy` (unlinked, noindex) is `ServicePage` for `nakvyne` with `SirvoyWidget` as the booking panel; our availability calendar is left out. Bookings made there are real. The price list on the left comes from Supabase `stay_types`, the form prices from Sirvoy: they can differ.
+
+`/rezervacija/sirvoy-kalendorius` is the second variant: our date fields (Supabase availability) first, Sirvoy's form full screen. Our date picker and Sirvoy's have separate sources, so a night can read free on ours and taken in Sirvoy.

@@ -1,3 +1,23 @@
+## 2026-12-14: Sirvoy preview refinements
+
+- **Changed:** `/rezervacija/sirvoy-kalendorius`: lower header, smaller heading, bento photos, check-in / check-out popover, white booking card, section links as the sticky bar; then Galerija removed, facts and "Aprašymas" under the intro, address with map embed below it, price list as cabin cards with "Pasirinkti", rating badge and reviews section (empty state), DUK as two columns, free / booked marks in the date picker, rounded-corner trial, booking dialog as a compact room picker with Sirvoy rooms as cards; the card now asks cabin type and guests and opens Sirvoy straight on free cabins; dialog white and hugging its content, room choice tidied, summary footer restyled. Sirvoy sold 17–18 Dec but refused 17–27 Dec although our feeds show free cabins (cause unknown).
+- **Status:** `tsc` and eslint pass; latest DUK, reviews and map changes checked on desktop. Uncommitted.
+- **Next:** owner picks a variant; rewrite DUK answers for the Sirvoy flow; paste the CSS into Sirvoy; site price "nuo 60 €" differs from Sirvoy's.
+
+## 2026-12-14: Sirvoy calendar variant and remaining steps
+
+- **Changed:** `/rezervacija/sirvoy-kalendorius` (`SirvoyCalendarPanel`): cabin calendar in the panel, full-screen dialog with `SirvoyWidget`, picked night prefilled. CSS extended to results, details and calendar; language switcher hidden.
+- **Later:** the calendar variant got a white background and header (`ServicePage white`).
+- **Status:** `tsc` and eslint pass; checked at 375 / 768 / 1024 / 1280 px through the local CSS proxy. Uncommitted. Test bookings were never submitted.
+- **Next:** owner picks a variant; paste the CSS into Sirvoy.
+
+## 2026-12-14: Sirvoy form styling draft
+
+- **Changed:** added `obsidian/backend/sirvoy-booking-engine.css`; ran the unmerged `/rezervacija/sirvoy` preview from `wip/2026-12-12` in `_worktrees/vanduomarse-sirvoy-preview`.
+- **Also:** `/rezervacija/sirvoy` now uses `ServicePage` (house info left, `SirvoyWidget` right); checked at 375 / 768 / 1024 / 1280 px.
+- **Status:** branch `feat/sirvoy-cabin-page`; search and results screens checked locally with the CSS injected; uncommitted.
+- **Next:** owner compares; paste into Sirvoy; host Termina under `public/brand/fonts/` with CORS if the brand font is wanted.
+
 ## 2026-12-14: New sauna photos
 
 - **Changed:** wood-fired photos replaced, two outside photos added to the shared spaces and gallery.

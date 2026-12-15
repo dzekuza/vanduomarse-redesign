@@ -646,3 +646,40 @@ html body [class*="omnisend-form-"][class$="-close-action"] {
     font-size: 1.75rem !important;
   }
 }
+
+/*
+  Trial (2026-12-14): rounded corners on the Sirvoy calendar preview only, to judge the look. The page carries
+  `.rounded-preview`; `:has()` on <body> also reaches the portaled popover and dialog. Delete this block to undo.
+*/
+body:has(.rounded-preview) {
+  --preview-radius-card: var(--tile-radius);
+  --preview-radius-control: calc(var(--tile-radius) * 0.6);
+
+  /* Blocks: cards, photos, map, popover. */
+  :is(main aside, #kainos li, #kainos div.border, #atsiliepimai p, main button.group.overflow-hidden, div:has(> iframe[title*="žemėlapyje"]), [data-slot="popover-content"], [data-slot="dialog-content"]) {
+    border-radius: var(--preview-radius-card);
+  }
+
+  #kainos li {
+    overflow: hidden;
+  }
+
+  /* Buttons, fields, badges. */
+  :is([data-slot="button"], [role="group"][aria-label="Datos"], button[data-date], main header a.border, main button.border, body > div header a.border, body > div header button.border, a[href="/paskyra"], input:not([type="checkbox"]):not([type="radio"]), [data-slot="party-fields"]) {
+    border-radius: var(--preview-radius-control);
+  }
+
+  [role="group"][aria-label="Datos"],
+  [data-slot="party-fields"] {
+    overflow: hidden;
+  }
+
+  /* Nights inside a picked range stay square, so the band reads as one strip. */
+  button[data-date].bg-muted {
+    border-radius: 0;
+  }
+
+  [data-slot="checkbox"] {
+    border-radius: calc(var(--tile-radius) * 0.25);
+  }
+}
