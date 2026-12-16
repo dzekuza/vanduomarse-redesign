@@ -695,6 +695,7 @@ body:has(.rounded-preview) {
 
   /* Sub-headings (h2-h5) take Söhne too; h1 and the display type stay Termina. */
   :is(main, [data-slot="popover-content"], [data-slot="dialog-content"]) :is(h2, h3, h4, h5) {
+    letter-spacing: -0.01em; /* Termina's tight tracking squashes Söhne, so headings reset it. */
     font-family: "Sohne", var(--font-termina), system-ui, sans-serif;
   }
 
