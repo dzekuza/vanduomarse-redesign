@@ -468,6 +468,7 @@ export type Database = {
           active: boolean
           code: string
           created_at: string
+          deleted_at: string | null
           id: string
           kind: Database["public"]["Enums"]["discount_kind"]
           max_uses: number | null
@@ -482,6 +483,7 @@ export type Database = {
           active?: boolean
           code: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
           kind: Database["public"]["Enums"]["discount_kind"]
           max_uses?: number | null
@@ -496,6 +498,7 @@ export type Database = {
           active?: boolean
           code?: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["discount_kind"]
           max_uses?: number | null

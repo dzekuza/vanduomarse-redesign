@@ -84,9 +84,7 @@ export function DiscountCodesView() {
           <DialogHeader>
             <DialogTitle>Ištrinti kodą {deleting?.code}?</DialogTitle>
             <DialogDescription>
-              {deleting && deleting.uses !== 0
-                ? "Panaudoto kodo ištrinti negalima, nes dingtų jo panaudojimų skaičius. Tokį kodą išjunkite."
-                : "Kodo nebus galima panaudoti."}
+              Kodas dings iš sąrašo ir klientai jo nebegalės panaudoti. Ankstesnėse rezervacijose nuolaida išliks.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

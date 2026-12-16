@@ -44,7 +44,7 @@ export async function applyStaffDiscountCode(code: string, service: DiscountServ
   if (!normalized) return { ok: true, applied: null };
 
   const admin = createAdminClient();
-  const { data, error } = await admin.from("discount_codes").select("id, code, kind, value, services, active, valid_from, valid_until, max_uses").eq("code", normalized).maybeSingle();
+  const { data, error } = await admin.from("discount_codes").select("id, code, kind, value, services, active, valid_from, valid_until, max_uses").eq("code", normalized).is("deleted_at", null).maybeSingle();
   if (error) return { ok: false, message: "Nepavyko patikrinti nuolaidos kodo." };
   const today = todayKey();
   const services = (data?.services ?? []).filter(isDiscountService);

@@ -160,7 +160,7 @@ async function readReviews(supabase: ServerSupabase, me: StaffAccess) {
 async function readDiscountCodes(supabase: ServerSupabase, me: StaffAccess) {
   if (!hasPermission(me, "nuolaidos")) return [];
   const [codes, usage] = await Promise.all([
-    supabase.from("discount_codes").select("*").order("created_at", { ascending: false }),
+    supabase.from("discount_codes").select("*").is("deleted_at", null).order("created_at", { ascending: false }),
     supabase.rpc("discount_code_usage"),
   ]);
   if (codes.error) {

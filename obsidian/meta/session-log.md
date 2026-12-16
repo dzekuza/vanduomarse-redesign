@@ -1,3 +1,9 @@
+## 2026-12-17: removing used discount codes
+
+- **Changed:** `deleteDiscountCode` hides the code (`deleted_at`) instead of refusing used ones; list, staff path and checkout skip removed codes; migration `20261217100000_discount_codes_removable`; `lib/admin/discount-delete.test.ts`; ADR-0187.
+- **Status:** migration live; tests, `tsc`, lint pass. Committed and pushed to main; screen not checked.
+- **Next:** owner removes the old codes once deployed.
+
 ## 2026-12-15: phone date sheet on the calendar preview
 
 - **Changed:** below `md` the date field opens a bottom sheet (`Sheet`, `useIsMobile`) with stacked months, Clear / Save; `StayRangeCalendar` got a `scrolling` mode; desktop popover unchanged.

@@ -1,12 +1,21 @@
 ---
 tags: [meta, decision]
-updated: 2026-12-10
+updated: 2026-12-17
 ---
 
 # Decisions Log (ADRs)
 
 Architecture Decision Records. Each entry captures a choice, its context, and its
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
+
+---
+
+## ADR-0187 — Removing a discount code hides it
+
+- **Date:** 2026-12-17 · **Status:** migration `20261217100000_discount_codes_removable.sql` applied live; app change pushed to main 2026-12-17
+- **Context:** the owner could not remove old codes. Any code with a live use was refused (ADR-0036), which was 6 of the 7 live codes, and a hard delete would unlink past requests (`on delete set null`).
+- **Decision:** `discount_codes.deleted_at`. "Ištrinti" switches the code off and stamps it, used or not. The list, the staff booking path and `private.apply_discount_code` skip removed rows. The unique index on `code` covers live rows only, so the same text can be created again.
+- **Consequences:** past requests keep `discount_code`, `discount_amount` and the link. A code created again with the same text starts with zero uses. There is no restore button.
 
 ---
 

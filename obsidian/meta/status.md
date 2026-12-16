@@ -1,7 +1,13 @@
 ---
 tags: [meta, status]
-updated: 2026-12-15
+updated: 2026-12-17
 ---
+
+**Latest (2026-12-17): old discount codes can be removed in /admin/nuolaidos (ADR-0187).**
+
+- **Done:** remove hides the code (`deleted_at`), used or not; migration `20261217100000` applied live and checked in a rolled-back transaction; tests, `tsc`, lint pass. Committed and pushed to main.
+- **Next:** once deployed, the owner removes the old codes in /admin/nuolaidos.
+- **Blockers:** none. Not checked: the screen itself (no staff sign-in).
 
 **Current focus (2026-12-15): polishing the Sirvoy calendar preview `/rezervacija/sirvoy-kalendorius`.**
 
