@@ -1,8 +1,8 @@
 ## 2026-12-17: Pirtininkas calendar scrolling and adding
 
 - **Changed:** `PirtisCalendar` is a sideways-scrolled strip of days (`PirtisDayColumn`, `useDayStrip`, `lib/admin/day-strip.ts`), with a cell menu and "Naujas seansas" opening `EventDialog` prefilled (`presetTime`, `presetSaunaId`); ADR-0188.
-- **Status:** 439 tests, `tsc`, lint pass; checked at 375 / 768 / 1024 px with sample data. Saving not exercised. Pushed to the branch, not on main.
-- **Next:** merge to main when the owner asks; try it signed in as a Pirtininkas.
+- **Status:** 439 tests, `tsc`, lint pass; checked at 375 / 768 / 1024 px with sample data. Saving not exercised. Pushed to main 2026-12-17.
+- **Next:** try it signed in as a Pirtininkas.
 
 ## 2026-12-17: removing used discount codes
 
@@ -19,8 +19,8 @@
 ## 2026-12-17: phone and e-mail in the sales export
 
 - **Changed:** `Sale.phone` / `Sale.email` in `lib/admin/sales.ts` (order contact, else linked customer); `salesToCsv` adds Telefonas, El. paštas; test added; changelog, utils and common catalogs.
-- **Status:** 434 tests, `tsc`, lint pass. Pushed to the branch, not on main. Not checked signed in.
-- **Next:** merge to main when the owner asks.
+- **Status:** 434 tests, `tsc`, lint pass. Pushed to main 2026-12-17. Not checked signed in.
+- **Next:** export once deployed.
 
 ## 2026-12-15: date popover on the calendar preview
 

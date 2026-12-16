@@ -5,8 +5,8 @@ updated: 2026-12-17
 
 **Latest (2026-12-17): the Pirtininkas calendar scrolls sideways and adds sessions from a cell (ADR-0188).**
 
-- **Done:** strip of days in /admin/kalendorius for a `pirtis`-only role; right-click / long-press menu and "Naujas seansas" open the session dialog prefilled; tests, `tsc`, lint pass; checked at 375 / 768 / 1024 px with sample data. Pushed to `origin/feat/sirvoy-cabin-page`, not merged to main.
-- **Next:** owner says merge to main, then creates one session signed in as a Pirtininkas.
+- **Done:** strip of days in /admin/kalendorius for a `pirtis`-only role; right-click / long-press menu and "Naujas seansas" open the session dialog prefilled; tests, `tsc`, lint pass; checked at 375 / 768 / 1024 px with sample data. Pushed to main 2026-12-17.
+- **Next:** once deployed, the owner creates one session signed in as a Pirtininkas.
 - **Blockers:** none. Not checked: saving (no staff sign-in), a real phone or trackpad.
 
 **Also (2026-12-17): old discount codes can be removed in /admin/nuolaidos (ADR-0187).**
@@ -17,8 +17,8 @@ updated: 2026-12-17
 
 **Also (2026-12-17): phone and e-mail in the /admin "Pardavimai" export.**
 
-- **Done:** two new CSV columns; tests, `tsc`, lint pass. Pushed to `origin/feat/sirvoy-cabin-page`, not merged to main.
-- **Next:** owner says merge to main, then exports once signed in.
+- **Done:** two new CSV columns; tests, `tsc`, lint pass. Pushed to main 2026-12-17.
+- **Next:** once deployed, the owner exports while signed in.
 - **Blockers:** none. Not checked: the signed-in export on real data.
 
 **Current focus (2026-12-15): polishing the Sirvoy calendar preview `/rezervacija/sirvoy-kalendorius`.**
