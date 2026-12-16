@@ -1,3 +1,9 @@
+## 2026-12-17: all saunas in the Pirtininkas calendar
+
+- **Changed:** `PirtisCalendar` shows every active sauna by default, a lane each (`PirtisDayColumn` `lanes`); `SaunaSelect` got `allLabel`; `useDayStrip(layout)` keeps the date when columns change width.
+- **Status:** tests, `tsc`, lint pass; checked at 375 / 768 px with sample data. Pushed to main.
+- **Next:** the owner checks it signed in as a Pirtininkas.
+
 ## 2026-12-17: Pirtininkas calendar scrolling and adding
 
 - **Changed:** `PirtisCalendar` is a sideways-scrolled strip of days (`PirtisDayColumn`, `useDayStrip`, `lib/admin/day-strip.ts`), with a cell menu and "Naujas seansas" opening `EventDialog` prefilled (`presetTime`, `presetSaunaId`); ADR-0188.

@@ -15,6 +15,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 - **Date:** 2026-12-17 · **Status:** pushed to main 2026-12-17
 - **Context:** the calendar drew one week (one day on phones), so it could only be moved with the arrows, and a session could only be created on Pirtys. The owner wants to scroll sideways and add from a cell.
 - **Decision:** a native horizontal scroller with fixed-width day columns and sticky hour labels (2 days on phones, 4 or 7 by container width); `useDayStrip` renders 4 weeks back and 8 ahead and adds 4 weeks near either end. One `ContextMenu` around the grid reads the cell's `data-day` / `data-hour` (right-click, long-press on touch); "Naujas seansas" in the toolbar is the visible way. Both open `EventDialog` with the day, time and shown sauna prefilled (`presetTime`, `presetSaunaId`). On a privately booked hour the menu item is disabled (ADR-0185).
+- **Update (same day, owner):** all saunas show by default ("Visos pirtys"), each day split into a lane per active sauna, so day columns are wider (1, 2 or 3 per screen); picking one sauna gives the narrow columns. A cell carries its sauna (`data-sauna`), which the menu and dialog use.
 - **Consequences:** columns added while scrolling stay rendered until the page is left. Private bookings older than a week are still not shown (ADR-0186).
 
 ---

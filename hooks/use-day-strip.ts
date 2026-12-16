@@ -7,7 +7,7 @@ import { growDayWindow, INITIAL_DAY_WINDOW } from "@/lib/admin/day-strip";
  * A sideways-scrolled strip of day columns around today. The scroller holds columns marked `data-column`; more days
  * are added as the scroll nears either end. Offsets are days from today; the column of the sticky hour labels is marked `data-labels`.
  */
-export function useDayStrip() {
+export function useDayStrip(layout: string | number) {
   const ref = useRef<HTMLDivElement>(null);
   const [range, setRange] = useState(INITIAL_DAY_WINDOW);
   const [shown, setShown] = useState({ first: 0, count: 1 });
@@ -42,7 +42,8 @@ export function useDayStrip() {
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [range.from, measure]);
+    // `layout` changes the column width without resizing the scroller.
+  }, [range.from, layout, measure]);
 
   const scrollByDays = (days: number) => ref.current?.scrollBy({ left: days * columnWidth() });
   const scrollToToday = () => ref.current?.scrollTo({ left: -range.from * columnWidth() });

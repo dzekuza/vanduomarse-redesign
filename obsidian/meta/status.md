@@ -3,7 +3,13 @@ tags: [meta, status]
 updated: 2026-12-17
 ---
 
-**Latest (2026-12-17): the Pirtininkas calendar scrolls sideways and adds sessions from a cell (ADR-0188).**
+**Latest (2026-12-17): the Pirtininkas calendar shows all saunas at once (ADR-0188 update).**
+
+- **Done:** "Visos pirtys" is the default, a lane per sauna in each day; checked at 375 / 768 px with sample data; tests, `tsc`, lint pass. Pushed to main 2026-12-17.
+- **Next:** once deployed, the owner looks at it signed in as a Pirtininkas.
+- **Blockers:** none. Not checked: signed in, on real sauna data.
+
+**Also (2026-12-17): the Pirtininkas calendar scrolls sideways and adds sessions from a cell (ADR-0188).**
 
 - **Done:** strip of days in /admin/kalendorius for a `pirtis`-only role; right-click / long-press menu and "Naujas seansas" open the session dialog prefilled; tests, `tsc`, lint pass; checked at 375 / 768 / 1024 px with sample data. Pushed to main 2026-12-17.
 - **Next:** once deployed, the owner creates one session signed in as a Pirtininkas.

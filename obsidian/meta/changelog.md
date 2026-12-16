@@ -1,3 +1,4 @@
+- 2026-12-17 /admin/kalendorius for a Pirtininkas (owner): every sauna shows at once by default, a lane each in the day column; "Visos pirtys" in the selector (`SaunaSelect` `allLabel`), a single sauna can still be picked.
 - 2026-12-17 /admin/kalendorius for a Pirtininkas (owner): the calendar scrolls sideways (swipe, trackpad, scrollbar) and a right-click or long-press on a cell, or "Naujas seansas", opens the session dialog with that day, hour and sauna (ADR-0188).
 - 2026-12-17 /admin/nuolaidos (owner): any discount code can be removed, including used and expired ones; past orders keep their discount (ADR-0187, `20261217100000_discount_codes_removable.sql`, applied live).
 - 2026-12-17 /admin (owner): the "Pardavimai" CSV export has "Telefonas" and "El. paštas" columns, taken from the order, else from the linked customer (`buildSales`, `salesToCsv`). The on-screen table is unchanged.

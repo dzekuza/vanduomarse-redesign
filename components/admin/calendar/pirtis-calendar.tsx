@@ -5,7 +5,7 @@ import { useState, type SyntheticEvent } from "react";
 import { AdminPage } from "../admin-page";
 import { useAdmin } from "../admin-store";
 import { AdminToolbar, AdminToolbarGroup } from "../admin-toolbar";
-import { SaunaSelect } from "../sauna/sauna-select";
+import { ALL_SAUNAS, SaunaSelect } from "../sauna/sauna-select";
 import { EventDialog } from "../events/event-dialog";
 import { PirtisDayColumn } from "./pirtis-day-column";
 import { daysFrom, saunaBusyAt } from "@/lib/admin/occupancy";
@@ -17,10 +17,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
 
-/** The day, and the hour if any, that a new session starts from. */
+/** The day, and the hour and sauna if any, that a new session starts from. */
 interface Slot {
   day?: string;
   hour?: number;
+  saunaId?: string;
 }
 
 const dayFromToday = (offset: number) => {
@@ -39,19 +40,22 @@ const LEGEND = [
 ];
 
 /**
- * What a Pirtininkas sees at /admin/kalendorius: one sauna's hours in a sideways-scrolled strip of days, with its
+ * What a Pirtininkas sees at /admin/kalendorius: every sauna's hours side by side (or one picked sauna's) in a
+ * sideways-scrolled strip of days, with their
  * sessions and private bookings and nothing else (no cabins, events, spaces or customer details; ADR-0186). A new
  * session starts from the right-click / long-press menu or the toolbar button; existing ones are edited on Pirtys.
  */
 export function PirtisCalendar() {
   const { saunas, events, programs, saunaBusy } = useAdmin();
-  const [saunaId, setSaunaId] = useState(() => (saunas.find((s) => s.active) ?? saunas[0])?.id ?? "");
-  const sauna = saunas.find((s) => s.id === saunaId) ?? saunas[0];
-  const { ref, range, shown, onScroll, scrollByDays, scrollToToday } = useDayStrip();
+  const [saunaId, setSaunaId] = useState(ALL_SAUNAS);
+  const picked = saunas.find((s) => s.id === saunaId);
+  const active = saunas.filter((s) => s.active);
+  const lanes = picked ? [picked] : active.length ? active : saunas;
+  const { ref, range, shown, onScroll, scrollByDays, scrollToToday } = useDayStrip(lanes.length);
   const [target, setTarget] = useState<Slot>({});
   const [creating, setCreating] = useState<Slot | null>(null);
 
-  if (!sauna) {
+  if (!lanes.length) {
     return (
       <AdminPage title="Kalendorius" description="Pirties seansai ir privatūs užsakymai.">
         <p className="text-sm text-muted-foreground">Pirčių dar nėra.</p>
@@ -59,17 +63,19 @@ export function PirtisCalendar() {
     );
   }
 
-  const { openHour, closeHour } = sauna.rates;
+  const openHour = Math.min(...lanes.map((s) => s.rates.openHour));
+  const closeHour = Math.max(...lanes.map((s) => s.rates.closeHour));
   const hours = Array.from({ length: closeHour - openHour }, (_, i) => openHour + i);
   const days = daysFrom(parseDay(dayFromToday(range.from)), range.to - range.from);
   const firstDay = dayFromToday(shown.first);
   const lastDay = dayFromToday(shown.first + shown.count - 1);
-  const taken = target.day !== undefined && target.hour !== undefined && !!saunaBusyAt(saunaBusy, sauna.id, target.day, target.hour);
+  const targetSauna = lanes.find((s) => s.id === target.saunaId);
+  const taken = targetSauna !== undefined && target.day !== undefined && target.hour !== undefined && !!saunaBusyAt(saunaBusy, targetSauna.id, target.day, target.hour);
   // Runs before the menu opens: on right-click, and on touch before the long-press timer fires.
   const aim = (e: SyntheticEvent) => {
     const cell = (e.target as Element).closest<HTMLElement>("[data-day]");
     const hour = cell?.dataset.hour;
-    setTarget({ day: cell?.dataset.day, hour: hour === undefined ? undefined : Number(hour) });
+    setTarget({ day: cell?.dataset.day, hour: hour === undefined ? undefined : Number(hour), saunaId: cell?.dataset.sauna });
   };
 
   return (
@@ -88,8 +94,8 @@ export function PirtisCalendar() {
           <p className="min-w-40 text-sm font-medium">{firstDay === lastDay ? formatDay(firstDay) : `${formatDay(firstDay)} - ${formatDay(lastDay)}`}</p>
         </AdminToolbarGroup>
         <AdminToolbarGroup>
-          <SaunaSelect value={sauna.id} onChange={setSaunaId} className="min-h-11 w-full sm:w-56" />
-          <Button className="min-h-11" onClick={() => setCreating({ day: shown.first <= 0 && shown.first + shown.count > 0 ? dayFromToday(0) : firstDay })}>
+          <SaunaSelect value={picked?.id ?? ALL_SAUNAS} onChange={setSaunaId} allLabel="Visos pirtys" className="min-h-11 w-full sm:w-56" />
+          <Button className="min-h-11" onClick={() => setCreating({ day: shown.first <= 0 && shown.first + shown.count > 0 ? dayFromToday(0) : firstDay, saunaId: picked?.id })}>
             <PlusIcon /> Naujas seansas
           </Button>
         </AdminToolbarGroup>
@@ -107,12 +113,15 @@ export function PirtisCalendar() {
                   ))}
                 </div>
                 {days.map((day) => (
-                  <PirtisDayColumn key={day} day={day} hours={hours} saunaId={sauna.id} saunas={saunas} events={events} programs={programs} saunaBusy={saunaBusy} />
+                  <PirtisDayColumn key={day} day={day} hours={hours} lanes={lanes} saunas={saunas} events={events} programs={programs} saunaBusy={saunaBusy} />
                 ))}
               </div>
             </ContextMenuTrigger>
             <ContextMenuContent collisionPadding={8}>
-              <ContextMenuLabel>{slotLabel(target)}</ContextMenuLabel>
+              <ContextMenuLabel>
+                {slotLabel(target)}
+                {targetSauna && lanes.length > 1 ? ` · ${targetSauna.name}` : null}
+              </ContextMenuLabel>
               <ContextMenuItem className="min-h-11" disabled={taken} onSelect={() => setCreating(target)}>
                 <FireIcon /> {taken ? "Pirtis užimta privačiai" : "Naujas pirties seansas"}
               </ContextMenuItem>
@@ -135,7 +144,7 @@ export function PirtisCalendar() {
           presetCategory="pirtis"
           presetDate={creating.day}
           presetTime={creating.hour === undefined ? undefined : formatHour(creating.hour)}
-          presetSaunaId={sauna.id}
+          presetSaunaId={creating.saunaId}
           onOpenChange={(o) => !o && setCreating(null)}
         />
       ) : null}
