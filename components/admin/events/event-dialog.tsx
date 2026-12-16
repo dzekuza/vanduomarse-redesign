@@ -33,6 +33,10 @@ interface EventDialogProps {
   presetCategory?: EventCategory;
   /** When creating, start on this day (yyyy-mm-dd), e.g. from a calendar cell. */
   presetDate?: string;
+  /** When creating, start at this time (hh:mm), e.g. from a calendar hour cell. */
+  presetTime?: string;
+  /** When creating a sauna session, start with this sauna ticked. */
+  presetSaunaId?: string;
   /** When creating, start in this event space (from the Erdvės page). */
   presetSpaceId?: string;
 }
@@ -44,14 +48,14 @@ interface EventDialogProps {
 /** Closing hours of the given saunas, for a "Visa diena" session's length. */
 const closeHoursOf = (saunas: readonly Sauna[], ids: readonly string[]) => saunas.filter((s) => ids.includes(s.id)).map((s) => s.rates.closeHour);
 
-function toValues(saunas: readonly Sauna[], e?: ManagedEvent, presetCategory?: EventCategory, presetDate?: string, defaultPlace = "Skoniai Marse", presetSpaceId = ""): EventFormValues {
-  const firstSauna = (saunas.find((s) => s.active) ?? saunas[0])?.id;
+function toValues(saunas: readonly Sauna[], e?: ManagedEvent, presetCategory?: EventCategory, presetDate?: string, defaultPlace = "Skoniai Marse", presetSpaceId = "", presetTime = "19:00", presetSaunaId?: string): EventFormValues {
+  const firstSauna = presetSaunaId ?? (saunas.find((s) => s.active) ?? saunas[0])?.id;
   const sessionSaunas = e?.category === "pirtis" ? sessionSaunaIds(e, saunas) : firstSauna ? [firstSauna] : [];
   return {
     title: e?.title ?? "",
     category: e?.category ?? presetCategory ?? "vakarai",
     date: e?.date ?? presetDate ?? "",
-    time: e?.time ?? "19:00",
+    time: e?.time ?? presetTime,
     durationMinutes: e?.durationMinutes == null ? (!e && presetSpaceId ? "180" : "") : String(e.durationMinutes),
     place: e ? e.place : defaultPlace,
     // While a sale runs the form shows the regular price in "Kaina" and the charged price in "Akcijos kaina".
@@ -77,7 +81,7 @@ const KIND_COPY: Partial<Record<EventCategory, { nom: string; acc: string; creat
 };
 
 /** Create or edit an event. Remounted per event (key) so defaults reset. */
-export function EventDialog({ open, onOpenChange, event, template, presetCategory, presetDate, presetSpaceId }: EventDialogProps) {
+export function EventDialog({ open, onOpenChange, event, template, presetCategory, presetDate, presetTime, presetSaunaId, presetSpaceId }: EventDialogProps) {
   // A copy of a past event (e.g. from the sauna session history) starts without a date, so a new one is picked.
   const source = event ?? (template && template.date < dateKey(new Date()) ? { ...template, date: "" } : template);
   const { saveEvent, programs, saunas, saunaMasters, spaces, spaceBookings, events } = useAdmin();
@@ -86,7 +90,7 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
   const defaultPlace = sessionDialog ? "" : presetSpace?.label;
   const { register, control, handleSubmit, setError, setValue, formState } = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
-    defaultValues: toValues(saunas, source, presetCategory, presetDate, defaultPlace, presetSpaceId),
+    defaultValues: toValues(saunas, source, presetCategory, presetDate, defaultPlace, presetSpaceId, presetTime, presetSaunaId),
   });
   const lockCategory = !!presetCategory;
   const copy = presetCategory ? KIND_COPY[presetCategory] : undefined;
