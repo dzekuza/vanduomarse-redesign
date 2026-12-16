@@ -53,6 +53,9 @@ export interface Sale {
   /** Service date and time, when the sale has one. */
   when: string;
   customer: string;
+  /** The buyer's contacts, from the order, else from the linked customer; "" when neither has one. */
+  phone: string;
+  email: string;
   reference: string;
   total: number;
   state: SaleState;
@@ -99,6 +102,8 @@ export function passSale(p: NonNullable<SalesSource["planPasses"]>[number], cust
     item: `${p.planName}${p.gift ? " (dovana)" : ""}`,
     when: "",
     customer: p.buyerName,
+    phone: "",
+    email: p.buyerEmail,
     reference: p.reference,
     total: paid,
     state: cancelled ? "atsaukta" : "galioja",
@@ -165,6 +170,8 @@ export function buildSales(data: SalesSource): Sale[] {
       item: bookingTypeLabel(b, data.stayTypes),
       when,
       customer: b.customer.name,
+      phone: b.customer.phone,
+      email: b.customer.email,
       reference: b.reference,
       total: b.total,
       state: bookingState(b.status),
@@ -186,6 +193,8 @@ export function buildSales(data: SalesSource): Sale[] {
       item: quadRentalLabel(r, data.quadTypes),
       when: `${formatDay(r.date)}, ${r.hours} val.`,
       customer: r.customer.name,
+      phone: r.customer.phone,
+      email: r.customer.email,
       reference: r.reference,
       total: r.total,
       state: bookingState(r.status),
@@ -207,6 +216,8 @@ export function buildSales(data: SalesSource): Sale[] {
       item: `${t.eventTitle} · ${t.people} asm.`,
       when: `${formatDay(t.eventDate)}, ${t.eventTime}`,
       customer: t.customer.name,
+      phone: t.customer.phone,
+      email: t.customer.email,
       reference: t.reference,
       total: t.total,
       state: bookingState(t.status),
@@ -230,6 +241,8 @@ export function buildSales(data: SalesSource): Sale[] {
       item: `${t.eventTitle} · ${t.people} asm.`,
       when: `${formatDay(t.eventDate)}, ${t.eventTime}`,
       customer: t.customer.name,
+      phone: t.customer.phone,
+      email: t.customer.email,
       reference: t.reference,
       total: t.total,
       state: bookingState(t.status),
@@ -253,6 +266,8 @@ export function buildSales(data: SalesSource): Sale[] {
       item: spaceLabels(s.spaces, data.spaces ?? []),
       when: s.endDate === s.date ? `${formatDay(s.date)}, ${s.startTime}-${s.endTime}` : `${formatDay(s.date)} ${s.startTime} - ${formatDay(s.endDate)} ${s.endTime}`,
       customer: customer.name,
+      phone: customer.phone ?? "",
+      email: customer.email ?? "",
       reference: "",
       total: s.price,
       state: bookingState(s.status),
@@ -273,6 +288,8 @@ export function buildSales(data: SalesSource): Sale[] {
       item: c.productName,
       when: "",
       customer: c.buyer.name,
+      phone: "",
+      email: c.buyer.email,
       reference: c.reference,
       total: c.faceValue,
       state: couponState(c.status),
@@ -303,6 +320,8 @@ export function buildSales(data: SalesSource): Sale[] {
       item: p.planName,
       when: p.paymentMethod ? PURCHASE_PAYMENT_LABELS[p.paymentMethod] : "",
       customer: riderName.get(p.riderId) ?? "-",
+      phone: "",
+      email: "",
       reference: "",
       total: p.price ?? 0,
       state: "galioja",
@@ -313,7 +332,13 @@ export function buildSales(data: SalesSource): Sale[] {
     });
   }
 
-  return sortSales(sales, DEFAULT_SALE_SORT);
+  const riderById = new Map(data.riders.map((r) => [r.id, r]));
+  const withContacts = sales.map((s) => {
+    const rider = s.riderId ? riderById.get(s.riderId) : undefined;
+    return { ...s, phone: s.phone || rider?.phone || "", email: s.email || rider?.email || "" };
+  });
+
+  return sortSales(withContacts, DEFAULT_SALE_SORT);
 }
 
 export type SaleStateFilter = "galiojancios" | "visos" | SaleState;
@@ -352,7 +377,7 @@ export const salesRevenue = (sales: readonly Sale[], withCoupons = false) =>
 export function salesToCsv(sales: readonly Sale[]): string {
   const label = (id: SaleCategory) => SALE_CATEGORIES.find((c) => c.id === id)?.label ?? id;
   return toCsv([
-    ["Pardavimo data", "Kategorija", "Prekė", "Paslaugos laikas", "Klientas", "Nr.", "Suma €", "Būsena", "Šaltinis"],
-    ...sales.map((s) => [s.soldOn, label(s.category), s.item, s.when, s.customer, s.reference, s.total.toFixed(2).replace(".", ","), s.statusLabel, BOOKING_SOURCE[s.source]]),
+    ["Pardavimo data", "Kategorija", "Prekė", "Paslaugos laikas", "Klientas", "Telefonas", "El. paštas", "Nr.", "Suma €", "Būsena", "Šaltinis"],
+    ...sales.map((s) => [s.soldOn, label(s.category), s.item, s.when, s.customer, s.phone, s.email, s.reference, s.total.toFixed(2).replace(".", ","), s.statusLabel, BOOKING_SOURCE[s.source]]),
   ]);
 }
