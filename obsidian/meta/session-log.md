@@ -1,3 +1,9 @@
+## 2026-12-17: Pirtininkas calendar scrolling and adding
+
+- **Changed:** `PirtisCalendar` is a sideways-scrolled strip of days (`PirtisDayColumn`, `useDayStrip`, `lib/admin/day-strip.ts`), with a cell menu and "Naujas seansas" opening `EventDialog` prefilled (`presetTime`, `presetSaunaId`); ADR-0188.
+- **Status:** 439 tests, `tsc`, lint pass; checked at 375 / 768 / 1024 px with sample data. Saving not exercised. Committed, not pushed.
+- **Next:** push when the owner asks; try it signed in as a Pirtininkas.
+
 ## 2026-12-17: removing used discount codes
 
 - **Changed:** `deleteDiscountCode` hides the code (`deleted_at`) instead of refusing used ones; list, staff path and checkout skip removed codes; migration `20261217100000_discount_codes_removable`; `lib/admin/discount-delete.test.ts`; ADR-0187.
@@ -9,6 +15,12 @@
 - **Changed:** below `md` the date field opens a bottom sheet (`Sheet`, `useIsMobile`) with stacked months, Clear / Save; `StayRangeCalendar` got a `scrolling` mode; desktop popover unchanged.
 - **Status:** sheet opens from the sticky bar and the card at 375 px (6 months, Söhne, no overflow); Save and Clear not clicked by me. Uncommitted.
 - **Next:** owner tries it on a real phone, then says push.
+
+## 2026-12-17: phone and e-mail in the sales export
+
+- **Changed:** `Sale.phone` / `Sale.email` in `lib/admin/sales.ts` (order contact, else linked customer); `salesToCsv` adds Telefonas, El. paštas; test added; changelog, utils and common catalogs.
+- **Status:** 434 tests, `tsc`, lint pass. Committed, not pushed. Not checked signed in.
+- **Next:** push when the owner asks.
 
 ## 2026-12-15: date popover on the calendar preview
 

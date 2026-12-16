@@ -3,16 +3,28 @@ tags: [meta, status]
 updated: 2026-12-17
 ---
 
-**Latest (2026-12-17): old discount codes can be removed in /admin/nuolaidos (ADR-0187).**
+**Latest (2026-12-17): the Pirtininkas calendar scrolls sideways and adds sessions from a cell (ADR-0188).**
+
+- **Done:** strip of days in /admin/kalendorius for a `pirtis`-only role; right-click / long-press menu and "Naujas seansas" open the session dialog prefilled; tests, `tsc`, lint pass; checked at 375 / 768 / 1024 px with sample data. Committed on `feat/sirvoy-cabin-page`, not pushed.
+- **Next:** owner says push, then creates one session signed in as a Pirtininkas.
+- **Blockers:** none. Not checked: saving (no staff sign-in), a real phone or trackpad.
+
+**Also (2026-12-17): old discount codes can be removed in /admin/nuolaidos (ADR-0187).**
 
 - **Done:** remove hides the code (`deleted_at`), used or not; migration `20261217100000` applied live and checked in a rolled-back transaction; tests, `tsc`, lint pass. Committed and pushed to main.
 - **Next:** once deployed, the owner removes the old codes in /admin/nuolaidos.
 - **Blockers:** none. Not checked: the screen itself (no staff sign-in).
 
+**Also (2026-12-17): phone and e-mail in the /admin "Pardavimai" export.**
+
+- **Done:** two new CSV columns; tests, `tsc`, lint pass. Committed on `feat/sirvoy-cabin-page`, not pushed.
+- **Next:** owner says push, then exports once signed in.
+- **Blockers:** none. Not checked: the signed-in export on real data.
+
 **Current focus (2026-12-15): polishing the Sirvoy calendar preview `/rezervacija/sirvoy-kalendorius`.**
 
 - **Done:** previews pushed to main earlier (4e46ee6, 95a7ba6). Since then, uncommitted: white date popover that closes after both dates, white rounded dropdowns, Söhne Buch for text and h2-h5 (16 / 14 px, [[decisions-log]] ADR-0186), a bottom-fixed booking bar on phones and tablets, a bottom-sheet date picker on phones, eased scrolling (ADR-0185). CSS draft in [[sirvoy-booking-engine.css]] not pasted into Sirvoy yet.
-- **In progress:** the pirtininkas calendar (sauna sessions and private bookings in /admin) is committed locally (ed41d16), not pushed.
+- **In progress:** nothing else on the preview; the Pirtininkas calendar (ed41d16) is on `origin/main`.
 - **Next:** owner reviews the preview and says push; then picks a variant and pastes the CSS into Sirvoy. Söhne bold files would replace the synthesized bold.
 - **Blockers:** none. Not checked: touch scrolling, the compact bar button on a real phone, the payment step, the CSS inside Sirvoy itself.
 
