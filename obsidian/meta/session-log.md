@@ -1,3 +1,9 @@
+## 2026-12-18: Naujas pirtininkas
+
+- **Changed:** `NewMasterDialog` + button in `MastersCard` (replaces the Darbuotojai link).
+- **Status:** `tsc`, eslint pass; dialog checked on localhost, not submitted (creates a real login). On branch `feat/create-pirtininkas`, uncommitted until now.
+- **Next:** owner creates one and lists it after adding a photo.
+
 ## 2026-12-18: Wake sidebar dropdown, lesson relabel fix
 
 - **Changed:** `ADMIN_NAV` has a "Wake" domain (Vandenlentės, Pamokos, Apyrankių skenavimas); `saveEvent` checks the stored category before the lesson exemption.

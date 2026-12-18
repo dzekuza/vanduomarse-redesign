@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAdmin } from "../admin-store";
 import { AdminSection } from "../admin-section";
 import { MasterDialog } from "./master-dialog";
 import { MasterRow } from "./master-row";
-import { STAFF_HREF } from "@/lib/admin/permissions";
+import { NewMasterDialog } from "./new-master-dialog";
 import type { SaunaMaster } from "@/lib/sauna-masters";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,6 +16,7 @@ export function MastersCard() {
   const { me, saunaMasters, saunaMasterLinks, deleteSaunaMaster } = useAdmin();
   const [editing, setEditing] = useState<SaunaMaster | null>(null);
   const [deleting, setDeleting] = useState<SaunaMaster | null>(null);
+  const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function remove(id: string) {
@@ -38,11 +38,11 @@ export function MastersCard() {
     <AdminSection
       framed
       title="Pirtininkai"
-      description="Pirtininkai yra darbuotojai, kurių rolė pažymėta kaip pirtininkų. Susietų pirtininkų vardas, nuotrauka ir aprašymas keičiami jų profilyje, įrašai „Be paskyros“ redaguojami čia."
+      description="Pirtininkai yra darbuotojai, kurių rolė pažymėta kaip pirtininkų. Naujas pirtininkas gauna prisijungimą ir atsiranda skiltyje Darbuotojai. Susietų pirtininkų vardas, nuotrauka ir aprašymas keičiami jų profilyje, įrašai „Be paskyros“ redaguojami čia."
       action={
         me.isOwner ? (
-          <Button asChild variant="outline" className="min-h-11">
-            <Link href={STAFF_HREF}>Darbuotojai</Link>
+          <Button className="min-h-11" onClick={() => setCreating(true)}>
+            Naujas pirtininkas
           </Button>
         ) : undefined
       }
@@ -54,6 +54,8 @@ export function MastersCard() {
           return <MasterRow key={m.id} master={m} linked={linked} onEdit={() => setEditing(m)} onDelete={linked ? undefined : () => setDeleting(m)} />;
         })}
       </div>
+
+      {creating ? <NewMasterDialog onOpenChange={(o) => !o && setCreating(false)} /> : null}
 
       {editing ? <MasterDialog key={editing.id} master={editing} linked={!!saunaMasterLinks[editing.id]} onOpenChange={(o) => !o && setEditing(null)} /> : null}
 
