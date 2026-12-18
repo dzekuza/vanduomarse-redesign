@@ -1,3 +1,9 @@
+## 2026-12-18: IndexNow key file
+
+- **Changed:** added `public/9c5b519775ee409fa6f238e4659cb815.txt` (OpenSEO IndexNow key) so Bing can verify the site. Submitted URLs after deploy.
+- **Status:** on `feat/indexnow-key`; key not yet served on the live site.
+- **Next:** merge, check the key URL returns 200, then submit pages.
+
 ## 2026-12-18: Agency SEO audit folded into SEO tools
 
 - **Changed:** read the Whatabout agency deck (44 pages). Stored findings in OpenSEO (context section, 6 competitors, 4 key pages, research log) and added 8 plan tasks on seo.gvozdovic (prices vs Breezit, event page answers, missing event pages, positioning decision, analytics fix, Google profile and directories, old URLs). Added an audit section to `SEO-CONTEXT.md`. No site code changed.
