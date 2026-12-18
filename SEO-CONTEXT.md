@@ -43,3 +43,12 @@ Directories that own sauna and stay results (list the park on each): prieezero.l
 - `/straipsniai` is noindex and out of the sitemap while no article is published (ADR-0199 and PR 229).
 - Docs and decisions live in `obsidian/`; the code never edits `.env*`.
 - Fixed locally 2026-12-18, not yet deployed: two H1 on `/rezervacija` (Suspense placeholder header; `placeholder` prop on `BookingHeader`).
+
+## Agency audit (Whatabout, Dec 2026; figures are theirs, not re-measured)
+- Search demand: brand ~8,100/mo, ~18,100 summer, 1,900-2,400 winter. Events are the revenue gap: 12 target searches (2,960/mo) have no top-10 result; niche map 63 searches, visible for 5.
+- ChatGPT names the park in 3 of 24 event answers (always via CIONGO) and never cites vanduomarse.lt. It quotes Breezit prices, which differ from the site (kupolas, restoranas). Owner must confirm real prices and capacity before any copy or listing change.
+- No pages yet for krikštynos, mergvakariai/bernvakariai, kalėdiniai vakarėliai (`/krikstynos`, `/mergvakariai` return 404). `/en` returns 404.
+- Brand is shown as "vandenlenčių parkas" on JSON-LD, the Google profile and directories; the events-first positioning is not decided by the owner.
+- Tracking: GA4 had test and `/admin` traffic, event-form leads not counted, Meta Lead fires on page load. Tag source not found in this repo.
+- Plan tasks for all of this are on seo.gvozdovic (client `vanduomarse`); OpenSEO has the section `agency-audit-2026-12`.
+

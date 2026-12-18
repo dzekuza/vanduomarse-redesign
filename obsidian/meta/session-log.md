@@ -1,3 +1,9 @@
+## 2026-12-18: Agency SEO audit folded into SEO tools
+
+- **Changed:** read the Whatabout agency deck (44 pages). Stored findings in OpenSEO (context section, 6 competitors, 4 key pages, research log) and added 8 plan tasks on seo.gvozdovic (prices vs Breezit, event page answers, missing event pages, positioning decision, analytics fix, Google profile and directories, old URLs). Added an audit section to `SEO-CONTEXT.md`. No site code changed.
+- **Status:** `SEO-CONTEXT.md` and vault notes uncommitted on `main`. Agency figures not re-measured; `/en`, `/krikstynos`, `/mergvakariai` confirmed 404 live.
+- **Next:** owner confirms real prices and positioning; then event page copy.
+
 ## 2026-12-18: Article editor cover sidebar
 
 - **Changed:** `ArticleEditor` now has a right sidebar (publish switch + cover upload block). Checked in the browser at 1500 px; `tsc` and eslint clean. Upload itself not clicked (writes storage); phone width not checked.

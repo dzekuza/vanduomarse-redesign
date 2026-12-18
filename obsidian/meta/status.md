@@ -1,4 +1,8 @@
-**Latest (2026-12-18): the article editor has a right sidebar with the publish switch and cover upload; uncommitted on `feat/article-cover-sidebar`. Upload and phone width not checked.**
+**Latest (2026-12-18): the agency SEO audit is stored in OpenSEO, 8 new seo.gvozdovic tasks and `SEO-CONTEXT.md`; uncommitted on `main`. Needs owner answers on prices (site vs Breezit) and events-first positioning.**
+
+- **Next:** commit the notes; owner decisions; then event page content.
+
+**Earlier:** **Latest (2026-12-18): the article editor has a right sidebar with the publish switch and cover upload; uncommitted on `feat/article-cover-sidebar`. Upload and phone width not checked.**
 
 **Earlier:** **Latest (2026-12-18): `/admin/straipsniai` is a card grid with cover previews (`ArticleCard`); uncommitted on `feat/articles-admin-grid`. Four SEO drafts sit in `articles` unpublished.**
 
