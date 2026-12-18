@@ -1,4 +1,8 @@
-**Latest (2026-12-18): `/rezervacija` double H1 fixed (uncommitted; one H1 in local raw HTML, tsc and eslint clean; not yet checked on the live site). Earlier today: SEO agent and plan set up. New global agent `seo-scheduled-runner`; `SEO-CONTEXT.md` in the repo root; 5 plan tasks for client `vanduomarse` on seo.gvozdovic. Articles work (PRs 226-229) is merged to `main`.**
+**Latest (2026-12-18): `/admin/straipsniai` is a card grid with cover previews (`ArticleCard`); uncommitted on `feat/articles-admin-grid`. Four SEO drafts sit in `articles` unpublished.**
+
+- **Next:** commit and merge; add covers to the drafts; phone width unchecked.
+
+**Earlier:** **Latest (2026-12-18): `/rezervacija` double H1 fixed (uncommitted; one H1 in local raw HTML, tsc and eslint clean; not yet checked on the live site). Earlier today: SEO agent and plan set up. New global agent `seo-scheduled-runner`; `SEO-CONTEXT.md` in the repo root; 5 plan tasks for client `vanduomarse` on seo.gvozdovic. Articles work (PRs 226-229) is merged to `main`.**
 
 - **Done:** audit e86cb3e6 read (no critical issues); `/straipsniai` noindex shipped in PR 229; SEO notes and tasks created.
 - **In progress:** nothing running. `SEO-CONTEXT.md` and these vault notes are uncommitted on `fix/articles-noindex` (already merged).
