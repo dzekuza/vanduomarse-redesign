@@ -6,6 +6,7 @@ updated: 2026-12-18
 **Latest (2026-12-18): /admin/pamokos for vandenlenčių pamokos (ADR-0197).**
 
 - **Done:** new page under Vandenlentės: create, edit, duplicate and publish lessons (`akademija` events) with an instruktorius; instructors managed in their own tab; migration `20261218154931` applied live; `tsc`, lint, 458 tests pass. Uncommitted.
+- **Update:** "Naujas instruktorius" now creates a staff login (owner-only, role Instruktorius by default) linked via `lesson_instructors.user_id`; migration `20261218161021` applied; uncommitted on top of PR 225.
 - **Next:** try it signed in; show the instructor on the public Marso akademija page; commit and push.
 - **Blockers:** none. Not checked: in the browser (needs staff sign-in), writes as `apyrankes`-only staff.
 

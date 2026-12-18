@@ -26,7 +26,7 @@ export function LessonHistory({ onDuplicate }: { onDuplicate: (event: ManagedEve
     [
       lessonInstructors.find((i) => i.id === e.instructorId)?.name ?? "Be instruktoriaus",
       e.price === null ? "Nemok." : formatEur(e.price),
-      e.capacity ? `${e.sold + e.held} / ${e.capacity} vietų` : `Registracijų: ${e.sold + e.held} asm.`,
+      e.capacity !== null ? `${e.sold + e.held} / ${e.capacity} vietų` : `Registracijų: ${e.sold + e.held} asm. · vietos neribotos`,
     ].join(" · ");
 
   return (

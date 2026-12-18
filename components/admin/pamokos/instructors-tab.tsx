@@ -26,7 +26,7 @@ export function InstructorsTab({ editing, onEditingChange }: { editing: { instru
             <div className="min-w-0 flex-1">
               <p className={`text-sm font-medium break-words ${i.active ? "" : "text-muted-foreground line-through"}`}>{i.name}</p>
               <p className="text-xs text-muted-foreground">Pamokų: {lessons(i.id)}</p>
-              {i.active ? null : <Badge variant="outline">Paslėptas</Badge>}
+              {i.active ? null : <Badge variant="outline">Paslėptas</Badge>} {i.userId ? null : <Badge variant="outline">Be paskyros</Badge>}
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -59,9 +59,10 @@ export function InstructorsTab({ editing, onEditingChange }: { editing: { instru
             </Button>
             <Button
               variant="destructive"
-              onClick={() => {
+              onClick={async () => {
                 if (!deleting) return;
-                deleteLessonInstructor(deleting.id);
+                const result = await deleteLessonInstructor(deleting.id);
+                if ("error" in result) return;
                 toast.success("Instruktorius ištrintas");
                 setDeleting(null);
               }}

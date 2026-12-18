@@ -1,3 +1,9 @@
+## 2026-12-18: Instructors get logins
+
+- **Changed:** `createLessonInstructor` (owner-only; `createStaff` + linked record), `InstructorDialog` (create with name, e-mail, role and the one-time password; edit), "Be paskyros" badge, `lesson_instructors.user_id` (migration `20261218161021`, applied) (ADR-0197 update).
+- **Status:** `tsc`, eslint, 458 tests pass; uncommitted. Not run end to end (needs an owner sign-in, and it creates a real login).
+- **Next:** owner creates one instructor and signs in as them; commit and push to PR 225.
+
 ## 2026-12-18: Pamokos page
 
 - **Changed:** /admin/pamokos with tabs Pamokos / Istorija / Instruktoriai (`components/admin/pamokos/`), `EventDialog` handles `akademija` (instructor, length, no space), `lesson_instructors` + `events.instructor_id` + `apyrankes` RLS on `akademija` events (migration `20261218154931`, applied live, ref `mwngljhcvqkvncwbmgeo` checked; columns, RLS and 8 policies read back), store/actions/mapper/repository, nav item (ADR-0197).

@@ -17,7 +17,7 @@ import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 
 /** Vandenlenčių pamokos: upcoming lessons (events of category akademija), past ones to duplicate, and their instructors. */
 export function PamokosView() {
-  const { lessonInstructors } = useAdmin();
+  const { lessonInstructors, me } = useAdmin();
   const [tab, setTab] = useState("pamokos");
   const [lesson, setLesson] = useState<{ event?: ManagedEvent; template?: ManagedEvent } | null>(null);
   const [instructor, setInstructor] = useState<{ instructor?: LessonInstructor } | null>(null);
@@ -33,10 +33,13 @@ export function PamokosView() {
               <TabsTrigger value="istorija" className="min-h-11 px-4">Istorija</TabsTrigger>
               <TabsTrigger value="instruktoriai" className="min-h-11 px-4">Instruktoriai</TabsTrigger>
             </AdminTabsList>
-            <Button onClick={() => (tab === "instruktoriai" ? setInstructor({}) : setLesson({}))}>
-              <PlusIcon size={18} /> <span className="hidden sm:inline">{newLabel}</span>
-              <span className="sr-only sm:hidden">{newLabel}</span>
-            </Button>
+            {/* A new instructor gets a login, which only owners create. */}
+            {tab === "instruktoriai" && !me.isOwner ? null : (
+              <Button onClick={() => (tab === "instruktoriai" ? setInstructor({}) : setLesson({}))}>
+                <PlusIcon size={18} /> <span className="hidden sm:inline">{newLabel}</span>
+                <span className="sr-only sm:hidden">{newLabel}</span>
+              </Button>
+            )}
           </div>
           <TabsContent value="pamokos" className="mt-4">
             <CategoryEventsList
@@ -51,6 +54,7 @@ export function PamokosView() {
             <LessonHistory onDuplicate={(template) => setLesson({ template })} />
           </TabsContent>
           <TabsContent value="instruktoriai" className="mt-4">
+            {me.isOwner ? null : <p className="mb-3 text-sm text-muted-foreground">Naują instruktorių su prisijungimu sukuria savininkas.</p>}
             <InstructorsTab editing={instructor} onEditingChange={setInstructor} />
           </TabsContent>
         </Tabs>

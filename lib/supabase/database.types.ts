@@ -1057,6 +1057,7 @@ export type Database = {
           name: string
           sort_order: number
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           active?: boolean
@@ -1065,6 +1066,7 @@ export type Database = {
           name: string
           sort_order?: number
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           active?: boolean
@@ -1073,8 +1075,17 @@ export type Database = {
           name?: string
           sort_order?: number
           updated_at?: string
+          user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "lesson_instructors_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "staff"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       notification_recipients: {
         Row: {

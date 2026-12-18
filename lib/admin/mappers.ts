@@ -274,7 +274,7 @@ export function toSaunaMaster(r: Tables<"sauna_masters">): SaunaMaster {
 }
 
 export function toLessonInstructor(r: Tables<"lesson_instructors">): LessonInstructor {
-  return { id: r.id, name: r.name, active: r.active, sortOrder: r.sort_order };
+  return { id: r.id, name: r.name, active: r.active, sortOrder: r.sort_order, userId: r.user_id ?? undefined };
 }
 
 export function toSaunaProgram(r: Tables<"sauna_programs">): SaunaProgram {

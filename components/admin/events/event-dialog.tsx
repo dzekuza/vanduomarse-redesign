@@ -130,7 +130,8 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
   const err = formState.errors;
 
   const submit = handleSubmit(async (v) => {
-    const space = v.category !== "pirtis" && v.spaceId ? v.spaceId : undefined;
+    // A lesson never books an event space (the `apyrankes` policy requires none), so an old one is freed on save.
+    const space = v.category !== "pirtis" && !lessonDialog && v.spaceId ? v.spaceId : undefined;
     if (space) {
       const taken = spaceTakenBy([space], eventWindow(v.date, v.time, Number(v.durationMinutes)), spaceBookings, events, spaces, event?.id);
       if (taken) return setError("spaceId", { message: `Erdvė šiuo laiku užimta: ${taken}.` });

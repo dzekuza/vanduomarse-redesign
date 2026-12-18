@@ -1,6 +1,6 @@
 ---
 tags: [backend, wip]
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Database
@@ -83,7 +83,7 @@ repo). After connecting, the database is the source of truth for prices.
 | `staff_roles` | `StaffRole` | `name` (unique, case-insensitive), `is_owner` (exactly one: "Savininkas", all pages + staff), `is_sauna_master` (ADR-0174), `permissions text[]` of page keys, check-constrained to the known keys | active staff read; owners write |
 | `saunas` | `Sauna` | Slug id; name, description, `features text[]`, `photos text[]` (paths in the public `sauna-photos` bucket, array order = display order), `weekday_prices` / `weekend_prices` (jsonb length → price, ADR-0066), `included_guests`, `extra_guest_fee`, `turnaround_hours`, `max_party`, `open_hour` / `close_hour`, `min_hours` / `max_hours` (shortest / longest length, kept by the app; the old group-rate and package columns are unused), `active`, `sort_order` (ADR-0017) | anon reads `active`; `pirtis` writes |
 | `sauna_programs` | `SaunaProgram` (not built yet) | Slug id; name, label, description, `kind` (session/private), `pricing` (person/family/group), price, child price, duration, capacity, `sauna_id` (private only), `active`, `sort_order`; seeded with six programs. `events.program_id`, `bookings.program_id`, `event_tickets.children`; RPCs `create_program_ticket`, `create_program_booking` (ADR-0022). Applied 2026-11-03 | anon reads `active`; `pirtis` writes |
-| `lesson_instructors` | `LessonInstructor` | Slug id; name, `active`, `sort_order`; `events.instructor_id` (set null on delete, only for `akademija`) names the instructor of a pamoka (ADR-0197, migration `20261218154931`, applied 2026-12-18) | no anon; `apyrankes` writes, `apyrankes` / `renginiai` read; `apyrankes` also manages `akademija` events |
+| `lesson_instructors` | `LessonInstructor` | Slug id; name, `active`, `sort_order`, `user_id` (unique → `staff`, set null on delete; the instructor's login, migration `20261218161021`); `events.instructor_id` (set null on delete, only for `akademija`) names the instructor of a pamoka (ADR-0197, migration `20261218154931`, applied 2026-12-18) | no anon; `apyrankes` writes, `apyrankes` / `renginiai` read; `apyrankes` also manages `akademija` events |
 | `sauna_masters` | `SaunaMaster` | Slug id; `photo_path`; a row linked in `sauna_master_staff` takes name, description and photo from the staff profile (ADR-0174). name, description, `price` per booking, `min_hours` (hourly hire), `active`, `sort_order` (ADR-0067). Chosen master lands in `booking_extras` as "Pirtininkas: <name>" (no `upsell_id`); RPCs take `p_master_id` | anon reads `active`; `pirtis` writes |
 | `sauna_master_staff` | `AdminData.saunaMasterLinks` | `master_id` (pk, restrict) ↔ `user_id` (unique, → `staff`, cascade); which account a pirtininkas is (ADR-0174) | no anon; `pirtis` reads; owner inserts and deletes |
 | `sauna_upsell_links` | `Sauna.upsellIds` | (`sauna_id`, `upsell_id`): which extras a sauna offers | public read; `pirtis` writes |
@@ -163,7 +163,7 @@ deliberate, so a page never opens onto silently empty data.
 | `renginiai` | events, event_tickets, sauna_event_templates; `materialize_sauna_events()` | — |
 | `pirtis` | saunas, sauna_upsell_links, sauna_upsells, `sauna-photos` objects; events of category `pirtis` (sauna sessions, ADR-0182) | — (saunas are also read by `rezervacijos`, `uzimtumas`, `apzvalga`) |
 | `kainos` | price_items | — |
-| `apyrankes` | ride_plans, riders, rider_cards, purchases (read/insert), rider_comments, rider_documents, rider_waivers (read, ADR-0043) | — |
+| `apyrankes` | ride_plans, riders, rider_cards, purchases (read/insert), rider_comments, rider_documents, rider_waivers (read, ADR-0043); `lesson_instructors`; events of category `akademija` without a space (pamokos, ADR-0197) | — (`lesson_instructors` is also read by `renginiai`) |
 | `klientai` (ADR-0042) | riders, rider_comments, rider_documents, rider_waivers (read, ADR-0043) | purchases, bookings, quad_rentals, event_tickets, coupons |
 | `instruktorius` (ADR-0045) | rider_sessions (read/insert/update, no delete — audit log) | riders, ride_plans, rider_cards |
 | owner only | staff, staff_roles, stay_types, stay_type_seasons | everything |

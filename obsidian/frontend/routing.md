@@ -1,6 +1,6 @@
 ---
 tags: [frontend, stable]
-updated: 2026-12-10
+updated: 2026-12-18
 ---
 
 # Routing

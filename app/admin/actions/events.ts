@@ -56,11 +56,15 @@ const EVENT_STAFF = ["renginiai", "keturraciai", "pirtis", "apyrankes"] as const
 
 type StaffOk = Extract<Awaited<ReturnType<typeof staffClient>>, { ok: true }>;
 
+/** A role with `apyrankes` that is also sauna-only (a Pirtininkas) still manages lessons: the own-sessions limit covers sauna sessions only. */
+const managesLessons = (ctx: StaffOk, category: string | null | undefined) => category === "akademija" && ctx.permissions.includes("apyrankes");
+
 /** A Pirtininkas may change only the sauna sessions led by their own pirtininkas record; anyone else passes. */
 async function ownSessionProblem(ctx: StaffOk, id: string) {
   if (!isPirtininkas(ctx)) return null;
   const master = await ownSaunaMasterId(ctx);
   const { data } = await ctx.supabase.from("events").select("category, sauna_master_id").eq("id", id).maybeSingle();
+  if (managesLessons(ctx, data?.category)) return null;
   return data && data.category === "pirtis" && master && data.sauna_master_id === master ? null : fail("Galite keisti tik savo seansus.", "forbidden");
 }
 
@@ -70,7 +74,7 @@ export async function saveEvent(event: ManagedEvent): Promise<ActionResult> {
   const parsed = eventInput.safeParse(event);
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
   const e = parsed.data;
-  if (isPirtininkas(ctx)) {
+  if (isPirtininkas(ctx) && !managesLessons(ctx, e.category)) {
     // A Pirtininkas only creates sauna sessions led by themselves, and edits only those.
     const master = await ownSaunaMasterId(ctx);
     if (e.category !== "pirtis") return fail("Galite kurti tik pirties seansus.", "forbidden");

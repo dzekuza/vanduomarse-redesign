@@ -513,13 +513,28 @@ function useAdminReducer(initial: AdminData) {
         if (!("error" in result)) dispatch({ type: "master/delete", id });
         return result;
       },
-      saveLessonInstructor: (instructor: LessonInstructor) => {
-        dispatch({ type: "instructor/upsert", instructor });
-        return report(actions.saveLessonInstructor(instructor));
+      /** Not optimistic: the login and its temporary password come from the server. */
+      createLessonInstructor: async (input: { email: string; displayName: string; roleId: string }) => {
+        const result = await report(actions.createLessonInstructor(input));
+        if ("data" in result) {
+          dispatch({
+            type: "staff/add",
+            member: { userId: result.data.userId, name: input.displayName, bio: "", email: input.email.toLowerCase(), roleId: input.roleId, active: true, notifyOwnSessions: true, createdAt: new Date().toISOString() },
+          });
+          dispatch({ type: "instructor/upsert", instructor: result.data.instructor });
+        }
+        return result;
       },
-      deleteLessonInstructor: (id: string) => {
-        dispatch({ type: "instructor/delete", id });
-        return report(actions.deleteLessonInstructor(id));
+      // Not optimistic: a refused save or delete (permissions, database) must not leave the list changed.
+      saveLessonInstructor: async (instructor: LessonInstructor) => {
+        const result = await report(actions.saveLessonInstructor(instructor));
+        if ("data" in result) dispatch({ type: "instructor/upsert", instructor });
+        return result;
+      },
+      deleteLessonInstructor: async (id: string) => {
+        const result = await report(actions.deleteLessonInstructor(id));
+        if ("data" in result) dispatch({ type: "instructor/delete", id });
+        return result;
       },
       saveProgram: (program: SaunaProgram) => {
         dispatch({ type: "program/upsert", program });

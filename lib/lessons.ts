@@ -7,4 +7,6 @@ export interface LessonInstructor {
   name: string;
   active: boolean;
   sortOrder: number;
+  /** The staff account (login) of this instructor; unset for a record without one. */
+  userId?: string;
 }

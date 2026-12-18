@@ -1,44 +1,50 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useAdmin } from "../admin-store";
+import { CredentialsPanel } from "../staff/credentials-panel";
 import type { LessonInstructor } from "@/lib/lessons";
-import { slugify } from "@/lib/sauna";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 
-const schema = z.object({
+const editSchema = z.object({
   name: z.string().trim().min(2, "Įveskite vardą.").max(60, "Daugiausia 60 simbolių."),
   active: z.boolean(),
 });
-type Values = z.infer<typeof schema>;
+type EditValues = z.infer<typeof editSchema>;
 
-/** Create (`instructor` unset) or edit an instruktorius. Remounted per item (key) so defaults reset. */
+const createSchema = z.object({
+  name: z.string().trim().min(2, "Įveskite vardą.").max(60, "Daugiausia 60 simbolių."),
+  email: z.email("Neteisingas el. paštas.").max(120),
+  roleId: z.string().min(1, "Pasirinkite rolę."),
+});
+type CreateValues = z.infer<typeof createSchema>;
+
+/** Edit an instruktorius (name, visibility), or create one together with a staff login. Remounted per item (key). */
 export function InstructorDialog({ instructor, onOpenChange }: { instructor?: LessonInstructor; onOpenChange: (open: boolean) => void }) {
-  const { lessonInstructors, saveLessonInstructor } = useAdmin();
-  const { register, control, handleSubmit, formState } = useForm<Values>({
-    resolver: zodResolver(schema),
-    defaultValues: { name: instructor?.name ?? "", active: instructor?.active ?? true },
+  return instructor ? <EditInstructor instructor={instructor} onOpenChange={onOpenChange} /> : <CreateInstructor onOpenChange={onOpenChange} />;
+}
+
+function EditInstructor({ instructor, onOpenChange }: { instructor: LessonInstructor; onOpenChange: (open: boolean) => void }) {
+  const { saveLessonInstructor } = useAdmin();
+  const { register, control, handleSubmit, formState } = useForm<EditValues>({
+    resolver: zodResolver(editSchema),
+    defaultValues: { name: instructor.name, active: instructor.active },
   });
   const err = formState.errors;
 
-  const submit = handleSubmit((v) => {
-    if (instructor) {
-      saveLessonInstructor({ ...instructor, name: v.name, active: v.active });
-    } else {
-      const taken = new Set(lessonInstructors.map((i) => i.id));
-      const base = slugify(v.name) || "instruktorius";
-      let id = base;
-      for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
-      saveLessonInstructor({ id, name: v.name, active: v.active, sortOrder: Math.max(-1, ...lessonInstructors.map((i) => i.sortOrder)) + 1 });
-    }
-    toast.success(instructor ? "Instruktorius atnaujintas" : "Instruktorius pridėtas");
+  const submit = handleSubmit(async (v) => {
+    const result = await saveLessonInstructor({ ...instructor, name: v.name, active: v.active });
+    if ("error" in result) return;
+    toast.success("Instruktorius atnaujintas");
     onOpenChange(false);
   });
 
@@ -46,13 +52,13 @@ export function InstructorDialog({ instructor, onOpenChange }: { instructor?: Le
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>{instructor ? "Redaguoti instruktorių" : "Naujas instruktorius"}</DialogTitle>
-          <DialogDescription>Instruktorių galima pasirinkti kuriant ar keičiant pamoką.</DialogDescription>
+          <DialogTitle>Redaguoti instruktorių</DialogTitle>
+          <DialogDescription>Prisijungimo duomenis keičia savininkas skiltyje Darbuotojai.</DialogDescription>
         </DialogHeader>
         <form id="instructor-form" onSubmit={submit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="instructor-name">Vardas</Label>
-            <Input id="instructor-name" aria-invalid={!!err.name} {...register("name")} />
+            <Input id="instructor-name" aria-invalid={!!err.name} className="min-h-11" {...register("name")} />
             {err.name ? <p className="text-xs text-destructive">{err.name.message}</p> : null}
           </div>
           <Controller
@@ -73,6 +79,96 @@ export function InstructorDialog({ instructor, onOpenChange }: { instructor?: Le
           <Button type="submit" form="instructor-form">
             Išsaugoti
           </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Creates the staff login (temporary password) and the instructor in one step, then shows the password once. */
+function CreateInstructor({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
+  const { roles, createLessonInstructor } = useAdmin();
+  const [created, setCreated] = useState<{ email: string; password: string | null } | null>(null);
+  const choices = roles.filter((r) => !r.isOwner);
+  const { register, control, handleSubmit, setError, formState } = useForm<CreateValues>({
+    resolver: zodResolver(createSchema),
+    // The "Instruktorius" role (apyrankių skenavimas) when it exists.
+    defaultValues: { name: "", email: "", roleId: (choices.find((r) => r.name === "Instruktorius") ?? choices[0])?.id ?? "" },
+  });
+  const err = formState.errors;
+
+  const submit = handleSubmit(async (v) => {
+    const result = await createLessonInstructor({ email: v.email, displayName: v.name, roleId: v.roleId });
+    if ("error" in result) return setError("root", { message: result.error.message });
+    setCreated({ email: v.email.toLowerCase(), password: result.data.tempPassword });
+  });
+
+  return (
+    <Dialog open onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{created ? "Instruktorius sukurtas" : "Naujas instruktorius"}</DialogTitle>
+          <DialogDescription>
+            {created ? "Perduokite prisijungimo duomenis instruktoriui." : "Sukursime instruktorių ir jo prisijungimą su laikinu slaptažodžiu (jis atsiras ir skiltyje Darbuotojai)."}
+          </DialogDescription>
+        </DialogHeader>
+        {created ? (
+          created.password ? (
+            <CredentialsPanel email={created.email} password={created.password} />
+          ) : (
+            <p className="text-sm text-muted-foreground">Šis el. paštas jau turėjo paskyrą su slaptažodžiu. Prieiga suteikta, instruktorius prisijungia savo esamais duomenimis.</p>
+          )
+        ) : (
+          <form id="instructor-form" onSubmit={submit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="instructor-name">Vardas, pavardė</Label>
+              <Input id="instructor-name" autoComplete="off" aria-invalid={!!err.name} className="min-h-11" {...register("name")} />
+              {err.name ? <p className="text-xs text-destructive">{err.name.message}</p> : null}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="instructor-email">El. paštas (prisijungimui)</Label>
+              <Input id="instructor-email" type="email" autoComplete="off" aria-invalid={!!err.email} className="min-h-11" {...register("email")} />
+              {err.email ? <p className="text-xs text-destructive">{err.email.message}</p> : null}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="instructor-role">Rolė</Label>
+              <Controller
+                control={control}
+                name="roleId"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger id="instructor-role" className="w-full">
+                      <SelectValue placeholder="Pasirinkite rolę" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {choices.map((r) => (
+                        <SelectItem key={r.id} value={r.id}>
+                          {r.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              <p className="text-xs text-muted-foreground">Rolė nustato, kuriuos skyrius instruktorius mato.</p>
+              {err.roleId ? <p className="text-xs text-destructive">{err.roleId.message}</p> : null}
+            </div>
+            {err.root?.message ? <p role="alert" className="text-xs text-destructive">{err.root.message}</p> : null}
+          </form>
+        )}
+        <DialogFooter>
+          {created ? (
+            <Button onClick={() => onOpenChange(false)}>Baigta</Button>
+          ) : (
+            <>
+              <Button variant="outline" onClick={() => onOpenChange(false)}>
+                Atšaukti
+              </Button>
+              <Button type="submit" form="instructor-form" disabled={formState.isSubmitting}>
+                {formState.isSubmitting ? "Kuriama..." : "Sukurti"}
+              </Button>
+            </>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
