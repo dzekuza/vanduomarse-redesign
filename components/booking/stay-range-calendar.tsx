@@ -26,17 +26,21 @@ interface StayRangeCalendarProps {
   /** Whether availability is known for that night (inside the booking window), so it can be marked free. */
   isListed: (key: string) => boolean;
   onSelect: (key: string) => void;
+  /** One month and one picked day (a date dropdown): no hover band, no second month. */
+  single?: boolean;
+  /** Last day that can be browsed to (single mode); the next-month arrow stops in its month. */
+  last?: string;
   /** Phone bottom sheet: this many months stacked in one scrolling column, with no arrows or per-month weekday row (the sheet shows one). */
   scrolling?: { monthCount: number };
 }
 
 /** Two months side by side (one on phones) with a check-in to check-out range. Free nights carry a dot, booked ones are struck through. */
-export function StayRangeCalendar({ start, end, today, isDisabled, isTaken, isListed, onSelect, scrolling }: StayRangeCalendarProps) {
+export function StayRangeCalendar({ start, end, today, isDisabled, isTaken, isListed, onSelect, single, last, scrolling }: StayRangeCalendarProps) {
   const first = monthStart(nextDays(today, 1)[0]);
   const [month, setMonth] = useState(() => (start ? monthStart(nextDays(start, 1)[0]) : first));
   const [hovered, setHovered] = useState<string>();
   const root = useRef<HTMLDivElement>(null);
-  const rangeEnd = end ?? (start && hovered && hovered > start && !isDisabled(hovered) ? hovered : undefined);
+  const rangeEnd = end ?? (!single && start && hovered && hovered > start && !isDisabled(hovered) ? hovered : undefined);
 
   function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
     const step = KEY_STEPS[event.key];
@@ -53,8 +57,8 @@ export function StayRangeCalendar({ start, end, today, isDisabled, isTaken, isLi
   }
 
   return (
-    <div ref={root} onKeyDown={moveFocus} onMouseLeave={() => setHovered(undefined)} className={scrolling ? "space-y-8" : "grid gap-8 md:grid-cols-2"}>
-      {(scrolling ? Array.from({ length: scrolling.monthCount }, (_, i) => addMonths(first, i)) : [month, addMonths(month, 1)]).map((shown, index) => {
+    <div ref={root} onKeyDown={moveFocus} onMouseLeave={() => setHovered(undefined)} className={scrolling ? "space-y-8" : single ? "grid" : "grid gap-8 md:grid-cols-2"}>
+      {(scrolling ? Array.from({ length: scrolling.monthCount }, (_, i) => addMonths(first, i)) : single ? [month] : [month, addMonths(month, 1)]).map((shown, index) => {
         const blanks = (shown.getDay() + 6) % 7;
         const count = new Date(shown.getFullYear(), shown.getMonth() + 1, 0).getDate();
         return (
@@ -64,7 +68,7 @@ export function StayRangeCalendar({ start, end, today, isDisabled, isTaken, isLi
                 <CaretLeftIcon aria-hidden />
               </Button>
               <p aria-live="polite" className="text-sm font-bold capitalize">{MONTH.format(shown)} {shown.getFullYear()}</p>
-              <Button variant="ghost" aria-label="Kitas mėnuo" onClick={() => setMonth(addMonths(month, 1))} className={cn("size-11 rounded-none", index === 0 && "md:invisible")}>
+              <Button variant="ghost" aria-label="Kitas mėnuo" disabled={Boolean(single && last && month >= monthStart(nextDays(last, 1)[0]))} onClick={() => setMonth(addMonths(month, 1))} className={cn("size-11 rounded-none disabled:opacity-30", !single && index === 0 && "md:invisible")}>
                 <CaretRightIcon aria-hidden />
               </Button>
             </div>}

@@ -491,6 +491,10 @@ html.lenis body {
   min-width: 200%;
 }
 
+@utility pause-animation {
+  animation-play-state: paused;
+}
+
 @utility clip-hero-narrow {
   clip-path: polygon(17% 0, 100% 0, 100% 100%, 0 100%, 0 25%);
 }
@@ -678,11 +682,14 @@ body:has(.rounded-preview) {
   --preview-radius-control: calc(var(--tile-radius) * 0.6);
 
   /* Blocks: cards, photos, map, popover. */
-  :is(main aside, #kainos li, #kainos div.border, #atsiliepimai p, main button.group.overflow-hidden, div:has(> iframe[title*="žemėlapyje"]), [data-slot="popover-content"], [data-slot="sheet-content"], [data-slot="dialog-content"]) {
+  :is(main aside:not([aria-label="Rezervacija"]), #kainos li, #pirtys li, #pirtininkai li, #atsiliepimai li, #kainos div.border, #atsiliepimai p, main button.group.overflow-hidden, div:has(> iframe[title*="žemėlapyje"]), [data-slot="popover-content"], [data-slot="sheet-content"], [data-slot="dialog-content"]) {
     border-radius: var(--preview-radius-card);
   }
 
-  #kainos li {
+  #kainos li,
+  #pirtys li,
+  #pirtininkai li,
+  #atsiliepimai li {
     overflow: hidden;
   }
 
@@ -700,7 +707,7 @@ body:has(.rounded-preview) {
   }
 
   /* The booking card's fields and every dropdown or calendar popover use it as well. */
-  :is(main aside, [data-slot="popover-content"], [data-slot="sheet-content"], [data-slot="select-content"]) :is(button, span, div, p, li, h2) {
+  :is(main aside, [data-slot="popover-content"], [data-slot="sheet-content"], [data-slot="select-content"]) :is(button, span, div, p, li, h2):not(.font-display) {
     font-family: "Sohne", var(--font-termina), system-ui, sans-serif;
   }
 
@@ -719,7 +726,7 @@ body:has(.rounded-preview) {
   }
 
   /* Buttons, fields, badges. */
-  :is([data-slot="button"], [role="group"][aria-label="Datos"], button[data-date], main header a.border, main button.border, body > div header a.border, body > div header button.border, a[href="/paskyra"], [data-slot="select-content"], input:not([type="checkbox"]):not([type="radio"]), [data-slot="party-fields"]) {
+  :is([data-slot="button"], [role="group"][aria-label="Datos"], button[data-date], main header a.border, main button.border, body > div header a.border, body > div header button.border, a[href="/paskyra"], [data-slot="select-content"], input:not([type="checkbox"]):not([type="radio"]), [data-slot="party-fields"], main aside fieldset div.grid > div.border, #pirtininkai li > div > :first-child) {
     border-radius: var(--preview-radius-control);
   }
 
@@ -729,7 +736,9 @@ body:has(.rounded-preview) {
   }
 
   [role="group"][aria-label="Datos"],
-  [data-slot="party-fields"] {
+  [data-slot="party-fields"],
+  main aside fieldset div.grid > div.border,
+  #pirtininkai li > div > :first-child {
     overflow: hidden;
   }
 
@@ -742,4 +751,3 @@ body:has(.rounded-preview) {
     border-radius: calc(var(--tile-radius) * 0.25);
   }
 }
-
