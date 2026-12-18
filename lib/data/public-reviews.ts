@@ -28,3 +28,23 @@ async function loadPublicReviews(service: ReviewService): Promise<PublicReviews 
 }
 
 export const getPublicReviews = cache(loadPublicReviews);
+
+/**
+ * Approved reviews of each listed pirtininkas, keyed by the pirtininkas id (ADR-0195): the same staff approval and
+ * anon-safe fields as the page reviews. Empty when there are none or the read failed.
+ */
+async function loadMasterReviews(): Promise<Record<string, PublicReviews>> {
+  const { data, error } = await createPublicClient().rpc("public_sauna_master_reviews");
+  if (error) {
+    console.error("Public pirtininkas reviews", error.message);
+    return {};
+  }
+  const byMaster: Record<string, PublicReviews> = {};
+  for (const r of data) {
+    const entry = (byMaster[r.master_id] ??= { total: r.total, average: Number(r.average), reviews: [] });
+    entry.reviews.push({ rating: r.rating, comment: r.comment, name: r.name, date: r.visit_date });
+  }
+  return byMaster;
+}
+
+export const getMasterReviews = cache(loadMasterReviews);

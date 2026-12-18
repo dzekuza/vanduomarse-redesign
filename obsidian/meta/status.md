@@ -3,7 +3,13 @@ tags: [meta, status]
 updated: 2026-12-18
 ---
 
-**Latest (2026-12-18): new sauna sessions can repeat (Dažnumas, ADR-0194).**
+**Latest (2026-12-18): /pirtis shows a Pirtininkai section with reviews (ADR-0195).**
+
+- **Done:** section after Galerija, dialog with description and approved reviews; migration `20261218125601` applied; checked on localhost with real data; `tsc`, lint pass. Uncommitted.
+- **Next:** the owner uploads photos for pirtininkai without one; commit and push.
+- **Blockers:** none. Not checked: phone width.
+
+**Also (2026-12-18): new sauna sessions can repeat (Dažnumas, ADR-0194).**
 
 - **Done:** select, until-date or picked days, one save per copy; `tsc`, lint, 454 tests pass. Uncommitted.
 - **Next:** the owner creates a repeating session in /admin/pirtis.

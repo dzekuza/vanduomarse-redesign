@@ -1,3 +1,9 @@
+## 2026-12-18: Pirtininkai section on /pirtis
+
+- **Changed:** `SaunaMasters`, `SaunaMasterCard`, `getMasterReviews`, `ServicePage` section, migration `20261218125601` (ADR-0195).
+- **Status:** checked in the browser on localhost with real data; `tsc`, eslint pass; uncommitted.
+- **Next:** commit and push; photos for pirtininkai without one.
+
 ## 2026-12-18: Dažnumas for new sauna sessions
 
 - **Changed:** `lib/session-repeat.ts` (+ test), `RepeatField`, `EventDialog` loop, schema fields (ADR-0194).

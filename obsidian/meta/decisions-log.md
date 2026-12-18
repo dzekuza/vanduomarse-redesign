@@ -10,6 +10,12 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0195 — "Pirtininkai" section on /pirtis
+
+- **Context:** customers could see a pirtininkas only inside a session's popup; the page had no place to meet them or read what guests said.
+- **Decision:** after "Galerija" on /pirtis a "Pirtininkai" section (and tab) lists every listed (`active`) pirtininkas: photo, name, rating and a short description, with "Rodyti daugiau" opening a dialog with the full description and their reviews. Reviews come from `public.public_sauna_master_reviews()` (anon-safe): the same staff approval as the page reviews (`show_on_site`, 4 stars or more, ADR-0166), only tickets of sauna sessions that pirtininkas led, first name and initial, newest 20 with total and average over all approved. Migration `20261218125601`, applied.
+- **Consequences:** private bookings and reviews without a session link are not counted for a pirtininkas; the name shown is the profile name (name and surname as typed); a pirtininkas with no photo shows a plain square.
+
 ## ADR-0194 — "Dažnumas": a new sauna session can repeat
 
 - **Context:** staff created every weekly or daily session by hand or by duplicating.

@@ -3163,6 +3163,10 @@ export type Database = {
         Args: never
         Returns: { comment: string | null; customer: string; id: string; rating: number; session_title: string; submitted_at: string; visit_date: string }[]
       }
+      public_sauna_master_reviews: {
+        Args: never
+        Returns: { average: number; comment: string | null; master_id: string; name: string; rating: number; total: number; visit_date: string }[]
+      }
       public_review_summary: {
         Args: { p_service: string }
         Returns: { average: number; total: number }[]

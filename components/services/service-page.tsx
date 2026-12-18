@@ -24,6 +24,7 @@ import { type ServicePageCopy, type ServiceSlug } from "./service-content";
 import { ServicePhotoMosaic } from "./service-photo-mosaic";
 import { ServicePricing } from "./service-pricing";
 import { OwnReviews } from "./own-reviews";
+import { SaunaMasters } from "./sauna-masters";
 import { RatingBadge } from "./rating-badge";
 import { SectionTabs } from "./section-tabs";
 import { CalendarSchedule, InquirySchedule } from "./service-schedule";
@@ -38,6 +39,7 @@ const SECTIONS = [
   { id: "informacija", label: "Informacija" },
   { id: "kainos", label: "Kainos" },
   { id: "galerija", label: "Galerija" },
+  { id: "pirtininkai", label: "Pirtininkai" },
   { id: "tvarkarastis", label: "Tvarkaraštis" },
   { id: "atsiliepimai", label: "Atsiliepimai" },
   { id: "duk", label: "DUK" },
@@ -76,6 +78,9 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
   const ownReviews = reviewService ? await getPublicReviews(reviewService) : null;
   // Pages switched off in /admin/puslapiai get no links from here.
   const hiddenPages = copy.service === "party" ? await getHiddenServiceSlugs() : [];
+  // Listed pirtininkai (active, with a profile) get their own section on the sauna page.
+  const masters = slug === "pirtis" ? (sauna?.masters ?? []).filter((m) => m.active) : [];
+  const hasMasters = masters.length > 0;
   const facts = [
     // With the "Pirtys" section (rooms) each sauna is described there; Informacija keeps the shared facts only.
     ...(rooms ? [] : sauna?.saunas ?? []).map(({ id, name, description, rates }) => ({
@@ -135,7 +140,7 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
               </div>
             ) : null}
           </header>
-          <SectionTabs tabs={SECTIONS.filter(({ id }) => (id !== "paketai" || packages) && (id !== "pirtys" || rooms) && (id !== "tvarkarastis" || schedule !== false) && (id !== "atsiliepimai" || ownReviews || (white && reviewService)) && ((id !== "galerija" && id !== "informacija") || !white))} asHeader={white} className={white ? undefined : "sticky top-21.5 z-10 -mx-gutter min-w-0 bg-dust px-gutter py-1 md:top-26.5 lg:col-span-8 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:px-0"} />
+          <SectionTabs tabs={SECTIONS.filter(({ id }) => (id !== "paketai" || packages) && (id !== "pirtys" || rooms) && (id !== "tvarkarastis" || schedule !== false) && (id !== "pirtininkai" || hasMasters) && (id !== "atsiliepimai" || ownReviews || (white && reviewService)) && ((id !== "galerija" && id !== "informacija") || !white))} asHeader={white} className={white ? undefined : "sticky top-21.5 z-10 -mx-gutter min-w-0 bg-dust px-gutter py-1 md:top-26.5 lg:col-span-8 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:px-0"} />
           <aside id="rezervuoti" aria-labelledby="service-booking-title" className={cn(
             "min-w-0 scroll-mt-32 border border-line bg-foam lg:sticky lg:top-32 lg:col-span-4 lg:col-start-9 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-9rem)]",
             BOOKING_FLASH_CLASS,
@@ -183,6 +188,7 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
             </Section>}
             <Section flat={white} id="kainos">{white && stayTypes ? <StayTypeCards stayTypes={stayTypes} /> : <ServicePricing slug={slug} sauna={sauna} quads={quads} stayTypes={stayTypes} />}</Section>
             {white ? null : <Section flat={white} id="galerija"><ServicePhotoMosaic photos={gallery} label={`${copy.label}: galerija`} /></Section>}
+            {hasMasters ? <Section flat={white} id="pirtininkai"><SaunaMasters masters={masters} /></Section> : null}
             {schedule === false ? null : <Section flat={white} id="tvarkarastis">{schedule ?? (booking ? <CalendarSchedule wake={wake} note={copy.availabilityNote} ctaLabel={slug === "vandenlentes" ? "Pirkti plaukimą" : undefined} /> : <InquirySchedule wake={wake} note={copy.availabilityNote} />)}</Section>}
             {/* Only real reviews from our own visitors (owner); no reviews yet, no section and no tab. */}
             {ownReviews ? <Section flat={white} id="atsiliepimai"><OwnReviews data={ownReviews} /></Section> : null}
