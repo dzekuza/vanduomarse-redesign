@@ -3,7 +3,9 @@ tags: [meta, status]
 updated: 2026-12-18
 ---
 
-**Latest (2026-12-18): /admin/pamokos for vandenlenčių pamokos (ADR-0197).**
+**Latest (2026-12-18): /admin/pamokos for vandenlenčių pamokos, bookable on /vandenlentes (ADR-0197).**
+
+- **Added:** "Pamokos" type in the /vandenlentes panel with a sign-up dialog (ticket the team confirms, or free registration); checked on localhost up to the open dialog, nothing submitted. Next: show the instructor publicly; same type on /rezervacija.
 
 - **Done:** new page under Vandenlentės: create, edit, duplicate and publish lessons (`akademija` events) with an instruktorius; instructors managed in their own tab; migration `20261218154931` applied live; `tsc`, lint, 458 tests pass. Uncommitted.
 - **Update:** "Naujas instruktorius" now creates a staff login (owner-only, role Instruktorius by default) linked via `lesson_instructors.user_id`; migration `20261218161021` applied; uncommitted on top of PR 225.

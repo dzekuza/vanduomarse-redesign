@@ -1,3 +1,9 @@
+## 2026-12-18: Pamokos bookable on /vandenlentes
+
+- **Changed:** third type "Pamokos" in the wake panel (`useWakeBooking({ lessons })`, `WakeBookingChoices`, `WakeBookingSummary`), new `LessonBookingDialog`; review fixes on PR 225 (no optimistic instructor save/delete, zero capacity, Pirtininkas role with `apyrankes` can manage lessons, lessons saved without a space, docs matrix).
+- **Status:** `tsc`, eslint, 458 tests pass; checked on localhost: type, lesson card, dialog open, no console errors. No ticket submitted (would write live data).
+- **Next:** owner books a test lesson; show the instructor on the public lesson card (needs a public read policy); same type on /rezervacija.
+
 ## 2026-12-18: Instructors get logins
 
 - **Changed:** `createLessonInstructor` (owner-only; `createStaff` + linked record), `InstructorDialog` (create with name, e-mail, role and the one-time password; edit), "Be paskyros" badge, `lesson_instructors.user_id` (migration `20261218161021`, applied) (ADR-0197 update).
