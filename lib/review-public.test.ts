@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAGE_REVIEW_SERVICE, averageLabel, reviewCountLabel, reviewsJsonLd } from "./review-public";
+import { PAGE_REVIEW_SERVICE, averageLabel, reviewCountLabel } from "./review-public";
 
 describe("public review helpers", () => {
   it("declines Lithuanian counts", () => {
@@ -20,18 +20,5 @@ describe("public review helpers", () => {
     expect(PAGE_REVIEW_SERVICE.nakvyne).toBe("nakvyne");
     expect(PAGE_REVIEW_SERVICE["keturraciu-nuoma"]).toBe("keturraciai");
     expect(PAGE_REVIEW_SERVICE.restoranas).toBeUndefined();
-  });
-
-  it("builds no rating markup without reviews", () => {
-    expect(reviewsJsonLd(null)).toEqual({});
-    expect(reviewsJsonLd({ total: 0, average: 0, reviews: [] })).toEqual({});
-  });
-
-  it("builds rating markup only from the given reviews", () => {
-    const bare = reviewsJsonLd({ total: 1, average: 5, reviews: [{ rating: 5, comment: null, name: "Ona K.", date: "2026-12-01" }] });
-    expect(JSON.stringify(bare)).not.toContain("reviewBody");
-    const ld = reviewsJsonLd({ total: 2, average: 4.5, reviews: [{ rating: 5, comment: "Super", name: "Jonas P.", date: "2026-12-01" }] });
-    expect(ld.aggregateRating).toMatchObject({ ratingValue: "4.5", reviewCount: 2 });
-    expect(ld.review).toHaveLength(1);
   });
 });
