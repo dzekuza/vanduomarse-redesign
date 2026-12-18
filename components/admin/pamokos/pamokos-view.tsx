@@ -2,7 +2,6 @@
 
 import { PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { AdminPage } from "../admin-page";
 import { AdminSection } from "../admin-section";
 import { AdminTabsList } from "../admin-toolbar";
 import { useAdmin } from "../admin-store";
@@ -15,15 +14,15 @@ import type { LessonInstructor } from "@/lib/lessons";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 
-/** Vandenlenčių pamokos: upcoming lessons (events of category akademija), past ones to duplicate, and their instructors. */
-export function PamokosView() {
+/** Pamokos tab of /admin/wake: vandenlenčių pamokos: upcoming lessons (events of category akademija), past ones to duplicate, and their instructors. */
+export function PamokosPanel() {
   const { lessonInstructors } = useAdmin();
   const [tab, setTab] = useState("pamokos");
   const [lesson, setLesson] = useState<{ event?: ManagedEvent; template?: ManagedEvent } | null>(null);
   const [instructor, setInstructor] = useState<{ instructor?: LessonInstructor } | null>(null);
 
   return (
-    <AdminPage title="Pamokos" description="Vandenlenčių pamokos: data, laikas, instruktorius, vietos ir kaina. Paskelbtos pamokos rodomos Marso akademijos puslapyje.">
+    <>
       {/* Like /admin/pirtis: the lessons take two columns from xl, the instructors sit in their own card beside them. */}
       <div className="grid gap-6 xl:grid-cols-3 xl:items-start">
       <div className="min-w-0 xl:col-span-2">
@@ -69,6 +68,6 @@ export function PamokosView() {
           onOpenChange={(o) => !o && setLesson(null)}
         />
       ) : null}
-    </AdminPage>
+    </>
   );
 }

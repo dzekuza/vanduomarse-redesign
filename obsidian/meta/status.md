@@ -3,7 +3,13 @@ tags: [meta, status]
 updated: 2026-12-18
 ---
 
-**Latest (2026-12-18): /admin/pamokos for vandenlenčių pamokos, bookable on /vandenlentes (ADR-0197).**
+**Latest (2026-12-18): /admin/wake merges Vandenlentės, Pamokos and Skenavimas into one tabbed page (ADR-0198).**
+
+- **Done:** sidebar "Wake" is one link; old routes redirect; tabs follow permissions; `tsc`, eslint, tests pass; checked in the browser on desktop and 375 px.
+- **Next:** commit and push; the rider page `/admin/apyrankes/[id]` does not highlight Wake in the sidebar.
+- **Blockers:** none. Not checked: a role with only `instruktorius`.
+
+**Earlier (2026-12-18): /admin/pamokos for vandenlenčių pamokos, bookable on /vandenlentes (ADR-0197).**
 
 - **Added:** "Pamokos" type in the /vandenlentes panel with a sign-up dialog (ticket the team confirms, or free registration); checked on localhost up to the open dialog, nothing submitted. Next: show the instructor publicly; same type on /rezervacija.
 

@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
-import { InstruktoriusView } from "@/components/admin/instruktorius/instruktorius-view";
-import { requirePermission } from "@/lib/admin/guard";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Apyrankių skenavimas" };
-
-export default async function AdminInstruktoriusPage() {
-  await requirePermission("instruktorius");
-  return <InstruktoriusView />;
+/** Merged into the Wake page (`/admin/wake`); kept so old links still work. */
+export default function AdminInstruktoriusPage() {
+  redirect("/admin/wake?skiltis=skenavimas");
 }

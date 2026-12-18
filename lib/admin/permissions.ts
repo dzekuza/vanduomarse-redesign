@@ -16,9 +16,9 @@ export const PERMISSIONS = [
   { id: "renginiai", label: "Renginiai", href: "/admin/renginiai", hint: "Renginių ir žygių kūrimas, paskelbimas ir bilietai." },
   { id: "pirtis", label: "Pirtis", href: "/admin/pirtis", hint: "Pirties seansai, kainos, taisyklės ir priedai." },
   { id: "kainos", label: "Kainodara", href: "/admin/kainos", hint: "Visas kainų sąrašas." },
-  { id: "apyrankes", label: "Apyrankės", href: "/admin/apyrankes", hint: "Apyrankių skenavimas, planų pardavimas ir katalogas." },
+  { id: "apyrankes", label: "Apyrankės", href: "/admin/wake", hint: "Apyrankių skenavimas, planų pardavimas ir katalogas." },
   { id: "klientai", label: "Klientai", href: "/admin/klientai", hint: "Klientų sąrašas ir profiliai: kontaktai, apyrankės, rezervacijų ir pirkimų istorija, dokumentai, komentarai." },
-  { id: "instruktorius", label: "Apyrankių skenavimas", href: "/admin/instruktorius", hint: "Apyrankės skenavimas vandenyje: naudotojo kortelė ir dabartinės sesijos trukmė. Mato naudotojus, planus ir apyrankes (tik peržiūra)." },
+  { id: "instruktorius", label: "Apyrankių skenavimas", href: "/admin/wake?skiltis=skenavimas", hint: "Apyrankės skenavimas vandenyje: naudotojo kortelė ir dabartinės sesijos trukmė. Mato naudotojus, planus ir apyrankes (tik peržiūra)." },
 ] as const;
 
 export type PermissionId = (typeof PERMISSIONS)[number]["id"];

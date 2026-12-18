@@ -1,3 +1,9 @@
+## 2026-12-18: Wake page
+
+- **Changed:** new `/admin/wake` with tabs; three views became panels; redirects; nav, permission hrefs, email and payment links point to it.
+- **Status:** `tsc`, eslint, tests pass; browser-checked. On `feat/create-pirtininkas`, uncommitted.
+- **Next:** commit; check the instruktorius-only role.
+
 ## 2026-12-18: Naujas pirtininkas
 
 - **Changed:** `NewMasterDialog` + button in `MastersCard` (replaces the Darbuotojai link).

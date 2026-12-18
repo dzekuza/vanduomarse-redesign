@@ -12,11 +12,9 @@ import {
   NotePencilIcon,
   GiftIcon,
   PaperPlaneTiltIcon,
-  LifebuoyIcon,
   MotorcycleIcon,
   PercentIcon,
   StarIcon,
-  ChalkboardTeacherIcon,
   PersonSimpleSnowboardIcon,
   TagIcon,
   TentIcon,
@@ -72,8 +70,8 @@ export const isDomain = (entry: AdminNavEntry): entry is AdminNavDomain => "chil
 /**
  * Mostly plain links: Kalendorius (all bookings and events), then each
  * resource's own page. Cabins and camper pitches are managed by the owner at
- * Namukai (`/admin/namukai`, ADR-0058). The Wake dropdown holds Vandenlentės (the wristband page, `/admin/apyrankes`),
- * Pamokos (`/admin/pamokos`) and Apyrankių skenavimas (`/admin/instruktorius`).
+ * Namukai (`/admin/namukai`, ADR-0058). Wake (`/admin/wake`) is one page with Vandenlentės, Pamokos and Skenavimas tabs;
+ * the old `/admin/apyrankes`, `/admin/pamokos` and `/admin/instruktorius` redirect there.
  */
 export const ADMIN_NAV: AdminNavEntry[] = [
   { href: "/admin", label: "Apžvalga", icon: ChartPieSliceIcon, group: "apzvalga", permission: "apzvalga", badge: "pendingAll", primary: true },
@@ -86,17 +84,7 @@ export const ADMIN_NAV: AdminNavEntry[] = [
   { href: "/admin/namukai", label: "Namukai", icon: BedIcon, group: "pardavimai", permission: "owner" },
   { href: "/admin/keturraciai", label: "Keturračiai", icon: MotorcycleIcon, group: "pardavimai", permission: "keturraciai", badge: "pendingQuads" },
   { href: "/admin/erdves", label: "Erdvės", icon: TentIcon, group: "pardavimai", permission: "rezervacijos" },
-  {
-    id: "wake",
-    label: "Wake",
-    icon: PersonSimpleSnowboardIcon,
-    group: "pardavimai",
-    children: [
-    { href: "/admin/apyrankes", label: "Vandenlentės", icon: PersonSimpleSnowboardIcon, group: "pardavimai", permission: "apyrankes" },
-    { href: "/admin/pamokos", label: "Pamokos", icon: ChalkboardTeacherIcon, group: "pardavimai", permission: "apyrankes" },
-    { href: "/admin/instruktorius", label: "Apyrankių skenavimas", icon: LifebuoyIcon, group: "pardavimai", permission: "instruktorius" },
-    ],
-  },
+  { href: "/admin/wake", label: "Wake", icon: PersonSimpleSnowboardIcon, group: "pardavimai", permission: "apyrankes", alsoFor: ["instruktorius"] },
   { href: "/admin/renginiai", label: "Renginiai", icon: ConfettiIcon, group: "turinys", permission: "renginiai", badge: "pendingEvents" },
   { href: PAGE_CONTENT_HREF, label: "Puslapiai", icon: NotePencilIcon, group: "turinys", permission: "owner" },
   { href: "/admin/profilis", label: "Mano profilis", icon: UserCircleIcon, group: "nustatymai", permission: "pirtis" },

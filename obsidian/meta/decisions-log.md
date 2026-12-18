@@ -10,6 +10,12 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0198 — Wake is one admin page with tabs
+
+- **Decision:** `/admin/wake` holds Vandenlentės, Pamokos and Skenavimas as tabs (section in `?skiltis=`); the sidebar has one "Wake" link instead of a dropdown. Old routes redirect.
+- **Why:** three sibling pages for one activity meant extra clicks and a dropdown; a role with only the scanning permission still lands on the same page and sees just its tab.
+- **Trade-off:** Vandenlentės has its own inner tabs (nested tabs; both wrap on phones).
+
 ## ADR-0197 — Pamokos: lessons are `akademija` events with an instructor
 
 - 2026-12-18 **Decision:** /admin/pamokos (sidebar under Vandenlentės, permission `apyrankes`) creates vandenlenčių pamokos the way /admin/pirtis creates sessions: a lesson is an `events` row of category `akademija` (title, date, time, length, price, places, visibility), made in the shared `EventDialog` locked to that category. Its instructor is a row of the new `lesson_instructors` table (`events.instructor_id`, set null on delete, only for `akademija`), managed in the "Instruktoriai" tab. Tabs: Pamokos, Istorija (duplicate), Instruktoriai.

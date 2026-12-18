@@ -14,8 +14,16 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 
 type Editing = { plan?: RidePlan; category: RidePlanCategory } | null;
 
-/** The plan catalogue sold in /admin/apyrankes, grouped by the till's category tabs. */
-export function PlansTab() {
+interface PlansTabProps {
+  categories: readonly RidePlanCategory[];
+  title: string;
+  description: string;
+  /** Shown when a section has no plans. */
+  emptyText: string;
+}
+
+/** The plan catalogue, one slice of it: Bilietai ir abonementai (Plaukimas + Abonementai) or Įranga. */
+export function PlansTab({ categories, title, description, emptyText }: PlansTabProps) {
   const { ridePlans, saveRidePlan, deleteRidePlan } = useAdmin();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<RidePlan | null>(null);
@@ -31,21 +39,25 @@ export function PlansTab() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Planai</CardTitle>
-        <CardDescription>Katalogas, iš kurio pasirenkama skiltyje „Pardavimas“. Išjungtas planas dingsta iš sąrašo, bet esamiems naudotojams lieka.</CardDescription>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <PlanGroupTabs counts={counts}>
+        <PlanGroupTabs
+          counts={counts}
+          flat
+          only={categories}
+          actions={(category) => (
+            <Button size="sm" className="min-h-11" onClick={() => setEditing({ category })}>
+              <PlusIcon size={18} /> {category === "Įranga" ? "Pridėti įrangą" : "Naujas planas"}
+            </Button>
+          )}
+        >
           {(category) => {
             const plans = byCategory.get(category) ?? [];
             return (
               <>
-              <div className="mb-3 flex justify-end">
-                <Button size="sm" className="min-h-11" onClick={() => setEditing({ category })}>
-                  <PlusIcon size={18} /> Naujas planas
-                </Button>
-              </div>
-              {plans.length === 0 ? <p className="py-3 text-sm text-muted-foreground">Šioje kategorijoje planų nėra.</p> : null}
+              {plans.length === 0 ? <p className="py-3 text-sm text-muted-foreground">{emptyText}</p> : null}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {plans.map((p) => (
                   <PlanCard key={p.id} plan={p} onSave={saveRidePlan} onEdit={() => setEditing({ plan: p, category })} onDelete={() => setDeleting(p)} />

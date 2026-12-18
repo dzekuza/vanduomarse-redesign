@@ -6,7 +6,6 @@ import { useAdmin } from "../admin-store";
 import { PlanBadge } from "../apyrankes/plan-badge";
 import { RiderAvatar } from "../apyrankes/rider-avatar";
 import { ScanTarget } from "../apyrankes/scan-target";
-import { AdminPage } from "../admin-page";
 import { ActiveSessionRow } from "./active-session-row";
 import { useElapsed } from "@/hooks/use-elapsed";
 import type { Rider, RiderSession } from "@/lib/admin/types";
@@ -26,7 +25,7 @@ function ScanResultCard({ result, onDone }: { result: ScanResult; onDone: () => 
           <WarningCircleIcon size={36} className="text-muted-foreground" />
         </div>
         <p className="text-sm font-bold">Nežinoma apyrankė</p>
-        <p className="text-sm text-muted-foreground">Apyrankė nepriskirta jokiam naudotojui. Priskirkite ją Apyrankių skiltyje „Pardavimas“.</p>
+        <p className="text-sm text-muted-foreground">Apyrankė nepriskirta jokiam naudotojui. Priskirkite ją skiltyje Vandenlentės → Klientai.</p>
         <p className="font-mono text-xs text-muted-foreground">apyrankė {result.unknownCard}</p>
         <RetryButton onClick={onDone} />
       </div>
@@ -71,11 +70,11 @@ function RetryButton({ onClick }: { onClick: () => void }) {
 }
 
 /**
- * Instructor's own screen: scan a rider's bracelet to check them in or out of
+ * Skenavimas tab of /admin/wake (instructor's own screen): scan a rider's bracelet to check them in or out of
  * the water (the same bracelet toggles both), and see who's currently out and
- * for how long. A narrow slice of /admin/apyrankes for staff who only need this.
+ * for how long. A narrow slice of the Wake page for staff who only need this.
  */
-export function InstruktoriusView() {
+export function ScanPanel() {
   const { riders, riderSessions, scanRiderSession } = useAdmin();
   const [result, setResult] = useState<ScanResult | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -102,8 +101,7 @@ export function InstruktoriusView() {
   }
 
   return (
-    <AdminPage title="Apyrankių skenavimas" description="Apyrankės skenavimas vandenyje: atvykimas, išvykimas ir dabartinės sesijos trukmė.">
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6">
         <Card>
           <CardContent className="pt-6">
             {result ? (
@@ -128,7 +126,6 @@ export function InstruktoriusView() {
             )}
           </CardContent>
         </Card>
-      </div>
-    </AdminPage>
+    </div>
   );
 }

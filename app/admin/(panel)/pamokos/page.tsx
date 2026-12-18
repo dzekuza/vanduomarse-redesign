@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
-import { PamokosView } from "@/components/admin/pamokos/pamokos-view";
-import { requirePermission } from "@/lib/admin/guard";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Pamokos" };
-
-export default async function AdminPamokosPage() {
-  await requirePermission("apyrankes");
-  return <PamokosView />;
+/** Merged into the Wake page (`/admin/wake`); kept so old links still work. */
+export default function AdminPamokosPage() {
+  redirect("/admin/wake?skiltis=pamokos");
 }
