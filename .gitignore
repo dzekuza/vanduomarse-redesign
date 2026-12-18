@@ -58,3 +58,6 @@ mobile/expo-env.d.ts
 /.codex/
 /.claude/worktrees/
 /*.png
+
+# ShipStudio metadata
+.shipstudio/
