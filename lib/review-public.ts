@@ -36,21 +36,3 @@ export function reviewCountLabel(count: number): string {
 
 /** "4,8" */
 export const averageLabel = (average: number) => average.toFixed(1).replace(".", ",");
-
-/**
- * schema.org rating of a Service page. Only built from the approved reviews shown on that page, so every value
- * on it is real and visible; nothing is returned without at least one review.
- */
-export function reviewsJsonLd(data: PublicReviews | null): Record<string, unknown> {
-  if (!data || data.total < 1 || data.reviews.length < 1) return {};
-  return {
-    aggregateRating: { "@type": "AggregateRating", ratingValue: data.average.toFixed(1), reviewCount: data.total, bestRating: 5, worstRating: 1 },
-    review: data.reviews.map((r) => ({
-      "@type": "Review",
-      author: { "@type": "Person", name: r.name },
-      datePublished: r.date,
-      ...(r.comment ? { reviewBody: r.comment } : {}),
-      reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
-    })),
-  };
-}

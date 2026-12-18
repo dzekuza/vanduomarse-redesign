@@ -1,3 +1,9 @@
+## 2026-12-18: Service JSON-LD without ratings
+
+- **Changed:** removed `aggregateRating` / `review` from the Service JSON-LD (Search Console flagged `/pirtis`: invalid object type). Reviews stay visible on the pages. `tsc`, eslint and 460 tests pass.
+- **Status:** PR open on `fix/service-jsonld-no-rating`; not yet deployed or rechecked in Search Console.
+- **Next:** merge, then re-inspect `/pirtis` in Search Console.
+
 ## 2026-12-18: IndexNow key file
 
 - **Changed:** added `public/9c5b519775ee409fa6f238e4659cb815.txt` (OpenSEO IndexNow key) so Bing can verify the site. Submitted URLs after deploy.
