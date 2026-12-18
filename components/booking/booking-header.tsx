@@ -15,6 +15,8 @@ interface BookingHeaderProps {
   intro?: string | string[];
   /** Extra classes for the intro paragraphs, e.g. a max width narrower than a wide title above them. */
   introClassName?: string;
+  /** Render the title as a styled `div` instead of the page `h1`: for a loading placeholder streamed next to the real header. */
+  placeholder?: boolean;
 }
 
 export function BookingBreadcrumb({ crumb }: { crumb: string }) {
@@ -27,17 +29,18 @@ export function BookingBreadcrumb({ crumb }: { crumb: string }) {
   );
 }
 
-export function BookingTitle({ title: [first, second], className }: Pick<BookingHeaderProps, "title"> & { className?: string }) {
+export function BookingTitle({ title: [first, second], className, placeholder }: Pick<BookingHeaderProps, "title" | "placeholder"> & { className?: string }) {
+  const Tag = placeholder ? "div" : "h1";
   return (
-    <h1 className={cn("text-total font-bold tracking-tighter uppercase sm:text-title", className)}>
+    <Tag className={cn("text-total font-bold tracking-tighter uppercase sm:text-title", className)}>
       {first}
       {second ? <><br />{typeof second === "string" ? <span className="text-rust">{second}</span> : second}</> : null}
-    </h1>
+    </Tag>
   );
 }
 
 /** Light page header for public booking pages: breadcrumb, kicker, title and intro. */
-export function BookingHeader({ crumb, kicker, tagline, title, intro, introClassName }: BookingHeaderProps) {
+export function BookingHeader({ crumb, kicker, tagline, title, intro, introClassName, placeholder }: BookingHeaderProps) {
   return (
     <header className="space-y-6">
       <BookingBreadcrumb crumb={crumb} />
@@ -50,7 +53,7 @@ export function BookingHeader({ crumb, kicker, tagline, title, intro, introClass
           {tagline ? <p className="max-sm:hidden">{tagline}</p> : null}
         </div>
       ) : null}
-      <BookingTitle title={title} />
+      <BookingTitle title={title} placeholder={placeholder} />
       {[intro ?? []].flat().map((paragraph) => (
         <p key={paragraph} className={cn("text-xs leading-loose text-copy md:text-sm", introClassName)}>
           {paragraph}

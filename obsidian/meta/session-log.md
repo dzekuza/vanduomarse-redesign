@@ -1,3 +1,9 @@
+## 2026-12-18: SEO agent and plan
+
+- **Changed:** new global agent `seo-scheduled-runner` for scheduled weekly/monthly SEO runs; Vanduo Marse added to the SEO project map; `SEO-CONTEXT.md` in the repo; 5 plan tasks on seo.gvozdovic. Audit read: only the double H1 on `/rezervacija` is open.
+- **Status:** `SEO-CONTEXT.md` and vault notes uncommitted; the agent was not run and no schedule exists yet.
+- **Next:** create the schedule; fix the `/rezervacija` H1.
+
 ## 2026-12-18: Article rich text editor
 
 - **Changed:** Tiptap editor for the article body, HTML sanitiser, `.article-body` styles, public page renders HTML; migration for the body limit. Branch `feat/article-rich-editor`.
