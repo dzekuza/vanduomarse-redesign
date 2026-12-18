@@ -11,11 +11,18 @@ import { breadcrumbSchema } from "@/lib/structured-data";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = pageMetadata({
-  title: "Straipsniai",
-  description: "Vanduo Marse straipsniai: patarimai apie pirtį, vandenlentes, nakvynę ir renginius Kauno rajone.",
-  path: "/straipsniai",
-});
+/** With no published article the page is only a heading and a note: thin content, so it stays out of search until the first article. */
+export async function generateMetadata(): Promise<Metadata> {
+  const articles = await getPublishedArticles();
+  return {
+    ...pageMetadata({
+      title: "Straipsniai",
+      description: "Vanduo Marse straipsniai: patarimai apie pirtį, vandenlentes, nakvynę ir renginius Kauno rajone.",
+      path: "/straipsniai",
+    }),
+    ...(articles.length === 0 ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 export default async function ArticlesPage() {
   const articles = await getPublishedArticles();
