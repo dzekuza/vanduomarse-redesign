@@ -3,7 +3,13 @@ tags: [meta, status]
 updated: 2026-12-18
 ---
 
-**Latest (2026-12-18): the Pirtininkas calendar is the standard calendar (ADR-0191).**
+**Latest (2026-12-18): owners can enter a staff account from /admin/darbuotojai (ADR-0193).**
+
+- **Done:** "Atidaryti kaip" button, banner with return, owner-only server actions; `tsc`, lint, 447 tests pass. Uncommitted.
+- **Next:** the owner tries it signed in (enter, act, return).
+- **Blockers:** none. Not checked: end to end in the browser; no database audit trail.
+
+**Also (2026-12-18): the Pirtininkas calendar is the standard calendar (ADR-0191).**
 
 - **Done:** same month / week / day screen as owners, sauna sessions and busy bookings only; `tsc`, lint, tests pass. Uncommitted.
 - **Next:** owner looks at it signed in as a Pirtininkas.

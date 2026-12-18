@@ -10,6 +10,12 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0193 — Owners can enter a staff member's account (impersonation)
+
+- **Context:** the owner wants to see and test the dashboard exactly as a Pirtininkas or any other staff member does.
+- **Decision:** /admin/darbuotojai rows (not yourself, not switched off, not another owner) have "Atidaryti kaip". The server action `startImpersonation` (owner only) parks the owner's tokens in the httpOnly, sameSite=strict cookie `vm-impersonator` (4 h), makes a one-time magic-link token with the service key (nothing is e-mailed) and signs the browser in as that person with `verifyOtp`. A rust banner on every admin page shows "Peržiūrite kaip …" with "Grįžti į savo paskyrą", which restores the owner through `setSession` and drops the cookie. Both steps do a full page load, because the admin store is seeded once per load. Starts and stops are written to the server log only.
+- **Consequences:** while inside, actions are done as that person with their permissions and their RLS; there is no database audit trail (add one if needed); an expired owner session sends the owner to the login page; the user's own sign-in link and password are untouched.
+
 ## ADR-0192 — A Pirtininkas can switch off SMS and e-mail about their own sessions
 
 - **Context:** ADR-0183 tells the creator of a sauna session about each booking on it by SMS, e-mail and bell, with no way to opt out. The existing owner topics (`pirtis`) cover all sauna bookings, not one person's.

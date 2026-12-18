@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useAdmin } from "../admin-store";
 import { StaffAvatar } from "../staff-avatar";
+import { EnterAsButton } from "./enter-as-button";
 import { CredentialsPanel } from "./credentials-panel";
 import { StaffProfileDialog } from "./staff-profile-dialog";
 import { findStaffRecipient, recipientSummary } from "./staff-notifications";
@@ -61,6 +62,7 @@ export function StaffList() {
                   <Badge variant={recipient?.active ? "default" : "outline"}>{recipientSummary(recipient)}</Badge>
                 </div>
               </div>
+              {self || !m.active || roles.find((r) => r.id === m.roleId)?.isOwner ? null : <EnterAsButton userId={m.userId} name={m.name} />}
               <Button variant="outline" className="min-h-11" onClick={() => setProfileId(m.userId)} aria-label={`Profilis: ${m.name}`}>
                 Profilis
               </Button>

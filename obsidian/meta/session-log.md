@@ -1,3 +1,9 @@
+## 2026-12-18: owner impersonation
+
+- **Changed:** `impersonation-actions.ts`, `lib/admin/impersonation.ts` (+ test), `EnterAsButton`, `ImpersonationBanner`, panel layout (ADR-0193).
+- **Status:** `tsc`, eslint, 447 tests pass; not run end to end; uncommitted.
+- **Next:** owner tries it; commit and push.
+
 ## 2026-12-18: Pirtininkas calendar = standard calendar
 
 - **Changed:** `CalendarView` restricted mode, `DayActionsProvider`, `saunaBusyEntries`; removed `PirtisCalendar`, `PirtisDayColumn`, `useDayStrip`, day-strip lib (ADR-0191).
