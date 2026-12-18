@@ -1,3 +1,9 @@
+## 2026-12-18: Wake sidebar dropdown, lesson relabel fix
+
+- **Changed:** `ADMIN_NAV` has a "Wake" domain (Vandenlentės, Pamokos, Apyrankių skenavimas); `saveEvent` checks the stored category before the lesson exemption.
+- **Status:** `tsc`, eslint pass; sidebar checked on localhost. Tests not re-run after this edit.
+- **Next:** none.
+
 ## 2026-12-18: Pamokos bookable on /vandenlentes
 
 - **Changed:** third type "Pamokos" in the wake panel (`useWakeBooking({ lessons })`, `WakeBookingChoices`, `WakeBookingSummary`), new `LessonBookingDialog`; review fixes on PR 225 (no optimistic instructor save/delete, zero capacity, Pirtininkas role with `apyrankes` can manage lessons, lessons saved without a space, docs matrix).

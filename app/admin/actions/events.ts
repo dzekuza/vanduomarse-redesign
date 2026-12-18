@@ -74,7 +74,13 @@ export async function saveEvent(event: ManagedEvent): Promise<ActionResult> {
   const parsed = eventInput.safeParse(event);
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
   const e = parsed.data;
-  if (isPirtininkas(ctx) && !managesLessons(ctx, e.category)) {
+  // The lesson exemption needs both the new and the stored category to be a lesson, so a client cannot relabel a sauna session.
+  let storedCategory: string | undefined;
+  if (isPirtininkas(ctx)) {
+    const { data } = await ctx.supabase.from("events").select("category").eq("id", e.id).maybeSingle();
+    storedCategory = data?.category;
+  }
+  if (isPirtininkas(ctx) && !(managesLessons(ctx, e.category) && (!storedCategory || managesLessons(ctx, storedCategory)))) {
     // A Pirtininkas only creates sauna sessions led by themselves, and edits only those.
     const master = await ownSaunaMasterId(ctx);
     if (e.category !== "pirtis") return fail("Galite kurti tik pirties seansus.", "forbidden");
