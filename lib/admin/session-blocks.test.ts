@@ -78,13 +78,14 @@ describe("a session in several saunas", () => {
     // 2 h minimum: 12:00 would end in the hour before the session (13:00), so 11:00 is the last; the next start after the session and its hour is 17:00.
     expect(free("malkine")).toEqual([10, 11, 17, 18, 19, 20]);
     expect(free("pirtis-marse")).toEqual(free("malkine"));
-    expect(free("kubilas")).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+    // The saunas are used one at a time (ADR-0196): a session in either closes the third one as well.
+    expect(free("kubilas")).toEqual(free("malkine"));
   });
 
-  it("limits the staff chooser's free starts in both saunas", () => {
+  it("limits the staff chooser's free starts in every sauna", () => {
     const source: BookingOptionsSource = { ...data([session()]), stayTypes: [], externalBlocks: [] };
     const out = bookingOptionsOn("2026-12-12", source);
-    expect(out.saunas.map((o) => [o.sauna.id, o.freeStarts])).toEqual([["malkine", 6], ["pirtis-marse", 6], ["kubilas", 11]]);
+    expect(out.saunas.map((o) => [o.sauna.id, o.freeStarts])).toEqual([["malkine", 6], ["pirtis-marse", 6], ["kubilas", 6]]);
   });
 });
 

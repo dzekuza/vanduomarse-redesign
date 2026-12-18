@@ -13,16 +13,19 @@ export function saunaSlice(bookings: Booking[], blocks: Block[], saunaId: string
 }
 
 /**
- * One sauna's bookings and closed hours for the availability helpers below, with the hours its public sessions keep it
- * closed added as closed hours (ADR-0151). `days` limits the session hours to the days asked about.
+ * What keeps one sauna from being booked, for the availability helpers below. The saunas are used one at a time
+ * (ADR-0196): the bookings of every sauna count, and so do the hours the public sessions of any sauna keep closed
+ * (ADR-0151), added as closed hours; only staff-closed hours are that sauna's own. `days` limits the session hours
+ * to the days asked about.
  */
 export function saunaAvailability(
   data: { bookings: Booking[]; blocks: Block[]; events: readonly ManagedEvent[]; programs: readonly SaunaProgram[]; saunas: readonly Pick<Sauna, "id" | "name">[] },
   saunaId: string,
   days?: readonly string[],
 ) {
-  const slice = saunaSlice(data.bookings, data.blocks, saunaId);
-  return { bookings: slice.bookings, blocks: [...slice.blocks, ...sessionBlocks(data.events, data.programs, data.saunas, saunaId, days)] };
+  const own = saunaSlice(data.bookings, data.blocks, saunaId);
+  const sessions = data.saunas.flatMap((s) => sessionBlocks(data.events, data.programs, data.saunas, s.id, days));
+  return { bookings: data.bookings.filter((b) => b.kind === "pirtis"), blocks: [...own.blocks, ...sessions.map((block) => ({ ...block, saunaId }))] };
 }
 
 /** The sauna booking covering `hour` on `day`, if any. */

@@ -3,7 +3,13 @@ tags: [meta, status]
 updated: 2026-12-18
 ---
 
-**Latest (2026-12-18): /pirtis shows a Pirtininkai section with reviews (ADR-0195).**
+**Latest (2026-12-18): the saunas are used one at a time (ADR-0196).**
+
+- **Done:** a booking or session in either sauna closes both; migration `20261218140000` applied live and checked with rolled-back SQL; admin availability, agent, public grid and the staff form follow; `tsc`, lint, 458 tests pass. Uncommitted.
+- **Next:** staff resolve the clashes already in the data (22 Dec PM-1098 / PM-1110, 23 Dec PM-1108 / PM-1109); sauna name on calendar cards; commit and push.
+- **Blockers:** none. Not checked: in the browser (needs staff sign-in), the public /pirtis grid.
+
+**Also (2026-12-18): /pirtis shows a Pirtininkai section with reviews (ADR-0195).**
 
 - **Done:** section after Galerija, dialog with description and approved reviews; migration `20261218125601` applied; checked on localhost with real data; `tsc`, lint pass. Uncommitted.
 - **Next:** the owner uploads photos for pirtininkai without one; commit and push.

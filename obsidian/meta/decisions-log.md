@@ -10,6 +10,13 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0196 — The saunas are used one at a time
+
+- **Date:** 2026-12-18 · **Status:** migration `20261218140000_one_sauna_at_a_time.sql` applied live 2026-12-18 (project ref checked).
+- **Context:** the panoramic electric and the wood-fired sauna share one attendant, so only one can run at a time. The overlap rules were per sauna, so both could be booked for the same hour (22 Dec: PM-1110 17:00-20:00 and PM-1098 18:00-21:00, which the calendar showed as two bare "Pirtis" cards).
+- **Decision:** a private booking or published session in either sauna closes both for private bookings. Database: trigger `bookings_one_sauna_at_a_time` (`private.enforce_one_sauna_at_a_time`, error 23P01, hint `sauna_other`; takes an all-saunas advisory lock per day), `enforce_session_clear` and `guard_sauna_session` no longer filter by sauna, and `sauna_taken()` gives every sauna the booked and session hours of all of them (its own staff-closed hours stay per sauna). A trigger rather than a wider exclusion constraint, because two live bookings already overlap across saunas (22 and 23 Dec) and a constraint would be refused; those rows stay, only new bookings and changes to a slot or status are checked. The per-sauna constraint stays. Client: `saunaAvailability` (`lib/admin/occupancy.ts`), the AI agent's `takenSaunaHours` and `saunaTaken` in `lib/reservation.ts` use the same rule. The staff booking form picks one sauna (`SaunaMultiPicker` `single`, no "Visos pirtys"); the session dialog still offers several saunas.
+- **Consequences:** staff can no longer book both saunas for one group (PM-1108 / PM-1109 style); `create_staff_sauna_bookings` and the group code in `new-booking-dialog.tsx` stay but are unreachable and will fail on the trigger. An event inquiry accepted with two saunas at the same start hour is refused by the same trigger. Two sessions in different saunas are still allowed. Not done: sauna names on the calendar cards (two same-time cards still read "Pirtis").
+
 ## ADR-0195 — "Pirtininkai" section on /pirtis
 
 - **Context:** customers could see a pirtininkas only inside a session's popup; the page had no place to meet them or read what guests said.

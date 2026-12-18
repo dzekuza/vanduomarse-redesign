@@ -1,3 +1,9 @@
+## 2026-12-18: Saunas used one at a time
+
+- **Changed:** migration `20261218140000_one_sauna_at_a_time.sql` (applied live, rolled-back SQL check passed: overlap blocked across saunas with hint `sauna_other`, adjacent and after-cancel allowed, `sauna_taken` shared), `lib/admin/occupancy.ts`, `lib/admin/agent/tools.ts`, `lib/reservation.ts`, `SaunaMultiPicker` `single`, booking form, error hints, tests (ADR-0196).
+- **Status:** `tsc`, eslint, 458 tests pass; uncommitted. Not checked in the browser (needs staff sign-in). The check consumed a few booking references (PM-1111 onwards) without leaving rows.
+- **Next:** resolve the two existing clashes (22 Dec PM-1098 / PM-1110, 23 Dec PM-1108 / PM-1109); show the sauna name on calendar cards; tell benukas.
+
 ## 2026-12-18: Pirtininkai section on /pirtis
 
 - **Changed:** `SaunaMasters`, `SaunaMasterCard`, `getMasterReviews`, `ServicePage` section, migration `20261218125601` (ADR-0195).

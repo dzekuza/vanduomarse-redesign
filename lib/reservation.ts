@@ -25,7 +25,7 @@ import {
   type Sauna,
   dateLineLabel,
 } from "@/lib/sauna";
-import { LEGACY_SESSION_SAUNA_ID, SESSION_BUFFER_MINUTES, SESSION_LEAD_MINUTES, sessionBlockedHours, type SaunaEventData } from "@/lib/sauna-events";
+import { SESSION_BUFFER_MINUTES, SESSION_LEAD_MINUTES, sessionBlockedHours, type SaunaEventData } from "@/lib/sauna-events";
 import type { SaunaMaster } from "@/lib/sauna-masters";
 import { durationLabel, programRateLine, sessionPartyPrice, type SaunaProgram } from "@/lib/sauna-programs";
 import { upsellMax, upsellSummary, upsellTotal, type Upsell } from "@/lib/sauna-upsells";
@@ -216,15 +216,15 @@ function sessionMinutes(event: SaunaEventData, program?: SaunaProgram | null): n
 }
 
 /**
- * Hours of one sauna that are taken on `day`: bookings and closed hours from `sauna_taken`, plus the public sessions held
- * in it (all of a multi-sauna session's saunas, ADR-0151), which occupy it even when every ticket is sold and for
+ * Hours of one sauna that are taken on `day`: bookings and closed hours from `sauna_taken` (a booking or session in either
+ * sauna takes both, ADR-0196), plus the public sessions of any sauna, which occupy it even when every ticket is sold and for
  * `SESSION_BUFFER_MINUTES` after and `SESSION_LEAD_MINUTES` before (ADR-0162). `sauna_taken` already lists those hours; the events are added again in case the
  * availability RPC lags behind (an older database).
  */
 function saunaTaken(data: SaunaPageData, saunaId: string, day: string): number[] {
   const taken = data.takenBySauna[saunaId]?.[day] ?? [];
   const sessionHours = data.events
-    .filter((event) => (event.saunaIds.length ? event.saunaIds : [LEGACY_SESSION_SAUNA_ID]).includes(saunaId))
+    // A session in either sauna keeps both closed: the saunas are used one at a time.
     .flatMap((event) => sessionBlockedHours(
       { date: event.date, time: event.time, minutes: sessionMinutes(event, data.programs.find((program) => program.id === event.programId)) },
       day,

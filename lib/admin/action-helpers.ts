@@ -25,6 +25,7 @@ export function dbError(e: DbError) {
     const byHint: Record<string, string> = {
       sauna_blocked: "Šis pirties laikas uždarytas.",
       sauna_booked: "Šis pirties laikas jau užimtas.",
+      sauna_other: "Tuo metu jau rezervuota kita pirtis. Pirtys naudojamos po vieną: pasirinkite kitą laiką.",
       sauna_session: "Pirties seansas ir privati pirties rezervacija persidengia: pasirinkite kitą laiką arba pirtį.",
       session_overlap: "Tuo metu pirtyje vyksta seansas (ir valandą po jo pirtis ruošiama).",
       stay_full: "Visi šio tipo nameliai tomis naktimis užimti.",

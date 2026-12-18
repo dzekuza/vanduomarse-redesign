@@ -179,17 +179,17 @@ export interface ToolExecutionResult {
   actionLinks?: Array<{ label: string; href: string }>;
 }
 
-/** Hours of one sauna on a day that cannot start a session: booked, closed by staff, or inside the turnaround around a booking. */
+/** Hours of one sauna on a day that cannot start a session: a booking or session in either sauna (they are used one at a time), closed by staff, or inside the turnaround around a booking. */
 function takenSaunaHours(bookings: Booking[], blocks: Block[], sauna: Sauna, date: string, events: readonly ManagedEvent[], programs: readonly SaunaProgram[], saunas: readonly Sauna[]): number[] {
   const turnaround = sauna.rates.turnaroundHours;
   const booked = bookings
-    .filter((b) => b.kind === "pirtis" && b.saunaId === sauna.id && b.date === date && b.status !== "atsaukta")
+    .filter((b) => b.kind === "pirtis" && b.date === date && b.status !== "atsaukta")
     .flatMap((b) => {
       const start = b.startHour ?? 0;
       return Array.from({ length: (b.hours ?? 0) + 2 * turnaround }, (_, i) => start - turnaround + i);
     });
-  // Published public sessions occupy every sauna they are held in (and the hour after), even when every ticket is sold.
-  const sessions = sessionBlocks(events, programs, saunas, sauna.id, [date]).map((b) => b.hour);
+  // Published public sessions occupy the saunas (and the hour after), even when every ticket is sold; one in either sauna closes both.
+  const sessions = saunas.flatMap((s) => sessionBlocks(events, programs, saunas, s.id, [date])).map((b) => b.hour);
   return [...booked, ...sessions, ...blocks.filter((bl) => bl.saunaId === sauna.id && bl.date === date).map((bl) => bl.hour)];
 }
 
