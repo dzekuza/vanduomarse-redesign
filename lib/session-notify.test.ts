@@ -15,7 +15,7 @@ vi.mock("@/lib/supabase/admin", () => ({
 
 const { notifySessionCreator } = await import("@/lib/session-notify");
 
-const staff = { user_id: "u1", email: "p@example.com", phone: "+37061234567", active: true, staff_roles: { is_owner: false, permissions: ["pirtis"] } };
+const staff = { user_id: "u1", email: "p@example.com", phone: "+37061234567", active: true, notify_own_sessions: true, staff_roles: { is_owner: false, permissions: ["pirtis"] } };
 const ticket = (creator: object | null) => ({
   reference: "PR-1",
   customer_name: "Jonas",
@@ -34,6 +34,14 @@ describe("notifySessionCreator", () => {
     expect(sendSms.mock.calls[0][0]).toBe("+37061234567");
     for (const part of ["Vakaro seansas", "2026-12-12 18:00", "Jonas", "+37060000000"]) expect(sms).toContain(part);
     expect(sendEmail.mock.calls[0][0].to).toBe("p@example.com");
+    expect(record.mock.calls[0][0].staffId).toBe("u1");
+  });
+
+  it("sends no SMS or e-mail but still rings the bell when the creator switched them off", async () => {
+    tickets = [ticket({ ...staff, notify_own_sessions: false })];
+    expect(await notifySessionCreator(["PR-1"], "nauja")).toBe(true);
+    expect(sendSms).not.toHaveBeenCalled();
+    expect(sendEmail).not.toHaveBeenCalled();
     expect(record.mock.calls[0][0].staffId).toBe("u1");
   });
 

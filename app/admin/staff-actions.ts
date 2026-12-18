@@ -6,6 +6,7 @@ import { z } from "zod";
 import { dbError, done, fail, staffClient, type ActionResult } from "@/lib/admin/action-helpers";
 import { PERMISSION_IDS } from "@/lib/admin/permissions";
 import { toE164 } from "@/lib/sms/twilio";
+import { ownProfileSchema, type OwnProfileInput } from "@/lib/own-profile";
 import { staffProfileSchema, type StaffProfileInput } from "@/lib/staff-profile";
 import { STAFF_PHOTO_BUCKET } from "@/lib/staff-photo";
 import { createAdminClient, MissingServiceKeyError } from "@/lib/supabase/admin";
@@ -268,6 +269,56 @@ export async function removeStaffPhoto(id: string): Promise<ActionResult> {
   const { error } = await ctx.supabase.from("staff").update({ photo_path: null }).eq("user_id", id);
   if (error) return dbError(error);
   await dropUnusedPhoto(ctx.supabase, member.photo_path);
+  revalidateSaunaPages();
+  return done(null);
+}
+
+/* ---------------- own profile (ADR-0190) ---------------- */
+
+/** A Pirtininkas edits their own name, description, SMS number and visibility; the database function touches only their own row. */
+export async function saveOwnProfile(input: OwnProfileInput): Promise<ActionResult> {
+  const ctx = await staffClient("pirtis");
+  if (!ctx.ok) return ctx.error;
+  const parsed = ownProfileSchema.safeParse(input);
+  if (!parsed.success) return fail("Patikrinkite profilio laukus.", "invalid");
+  const v = parsed.data;
+  const phone = v.phone ? toE164(v.phone) : null;
+  if (v.phone && !phone) return fail("Patikrinkite telefono numerį.", "invalid");
+  const { error } = await ctx.supabase.rpc("save_own_profile", { p_name: v.name, p_bio: v.bio, p_phone: phone ?? "", p_listed: v.listed, p_notify: v.notify });
+  if (error) return dbError(error);
+  revalidateSaunaPages();
+  return done(null);
+}
+
+/** Replaces the signed-in person's own photo (form field `file`). */
+export async function uploadOwnPhoto(form: FormData): Promise<ActionResult> {
+  const ctx = await staffClient("pirtis");
+  if (!ctx.ok) return ctx.error;
+  const file = form.get("file");
+  if (!(file instanceof File)) return fail("Netinkamos reikšmės.", "invalid");
+  const ext = PHOTO_TYPES[file.type];
+  if (!ext) return fail("Tinka JPG, PNG, WebP arba AVIF nuotraukos.", "invalid");
+  if (file.size > 3 * 1024 * 1024) return fail("Nuotrauka per didelė (daugiausia 3 MB).", "invalid");
+  const { supabase } = ctx;
+  const path = `${crypto.randomUUID()}.${ext}`;
+  const { error: uploadError } = await supabase.storage.from(STAFF_PHOTO_BUCKET).upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+  if (uploadError) return fail("Nepavyko įkelti nuotraukos. Bandykite dar kartą.", "storage");
+  const { data: old, error } = await supabase.rpc("set_own_photo", { p_path: path });
+  if (error) {
+    await supabase.storage.from(STAFF_PHOTO_BUCKET).remove([path]);
+    return dbError(error);
+  }
+  if (old) await dropUnusedPhoto(supabase, old);
+  revalidateSaunaPages();
+  return done(null);
+}
+
+export async function removeOwnPhoto(): Promise<ActionResult> {
+  const ctx = await staffClient("pirtis");
+  if (!ctx.ok) return ctx.error;
+  const { data: old, error } = await ctx.supabase.rpc("set_own_photo", { p_path: null });
+  if (error) return dbError(error);
+  if (old) await dropUnusedPhoto(ctx.supabase, old);
   revalidateSaunaPages();
   return done(null);
 }

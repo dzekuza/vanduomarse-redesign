@@ -10,8 +10,9 @@ import { resizeImage } from "@/lib/image-resize";
 import { Button } from "@/components/ui/button";
 
 /** Profile photo of a staff member; upload and removal save immediately. */
-export function StaffPhotoField({ member }: { member: StaffMember }) {
-  const { uploadStaffPhoto, removeStaffPhoto } = useAdmin();
+/** `own` is the signed-in person editing their own photo (a Pirtininkas), which uses the narrow own-photo actions. */
+export function StaffPhotoField({ member, own = false }: { member: StaffMember; own?: boolean }) {
+  const { uploadStaffPhoto, removeStaffPhoto, uploadOwnPhoto, removeOwnPhoto } = useAdmin();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
@@ -32,12 +33,12 @@ export function StaffPhotoField({ member }: { member: StaffMember }) {
     await run(async () => {
       const form = new FormData();
       form.append("file", await resizeImage(file, 800));
-      await uploadStaffPhoto(member.userId, form);
+      await (own ? uploadOwnPhoto(form) : uploadStaffPhoto(member.userId, form));
     });
     if (input.current) input.current.value = "";
   }
 
-  const remove = () => run(() => removeStaffPhoto(member.userId));
+  const remove = () => run(() => (own ? removeOwnPhoto() : removeStaffPhoto(member.userId)));
 
   return (
     <div className="flex flex-wrap items-center gap-3">

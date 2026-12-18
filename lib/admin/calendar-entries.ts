@@ -8,6 +8,7 @@ import type {
   AdminData,
   BookingStatus,
   Customer,
+  SaunaBusySlot,
   TourTicket,
 } from "@/lib/admin/types";
 import type { EventCategory } from "@/lib/park-events";
@@ -219,6 +220,25 @@ export function calendarEntries({
   return entries.toSorted((a, b) =>
     `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`),
   );
+}
+
+/** A Pirtininkas sees private sauna bookings only as busy hours, with no customer (ADR-0186). */
+export function saunaBusyEntries(slots: readonly SaunaBusySlot[]): CalendarEntry[] {
+  return slots
+    .filter((b) => b.status !== "atsaukta")
+    .map((b) => ({
+      key: `busy:${b.id}`,
+      id: b.id,
+      kind: "pirtis" as const,
+      date: b.date,
+      endDate: b.date,
+      time: hhmm(b.startHour),
+      title: "Privatus užsakymas",
+      detail: `${hhmm(b.startHour)}-${hhmm(b.startHour + b.hours)}`,
+      customer: { name: "", email: "", phone: "" },
+      status: b.status,
+      reference: "",
+    }));
 }
 
 /** Entries that touch `day` (a stay counts on every night it covers). */

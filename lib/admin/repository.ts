@@ -5,7 +5,7 @@ import type { ServerSupabase } from "@/lib/supabase/server";
 import { toBlock, toBooking, toManagedEventPreset, toSpaceBooking, toSpace, toCoupon, toExternalBlock, toExternalCalendar, toCouponProduct, toDiscountCode, toInquiry, toManagedEvent, toNotificationRecipient, toPaymentInfo, toPriceItem, toQuadTourAccessory, toSaunaMaster, toQuadTourRoute, toPlanPass, toPurchase, toQuadRental, toQuadSettings, toQuadType, toReview, toStayType, toRider, toRiderCard, toRiderComment, toRiderDocument, toRiderSession, toRiderWaiver, toRidePlan, toSauna, toSaunaProgram, toStaffMember, toStaffNotification, toStaffRole, toTourTicket, toUpsell } from "./mappers";
 import { withPhotoUrl } from "@/lib/staff-photo";
 import { supabaseEnv } from "@/lib/supabase/env";
-import type { AdminData, SaunaBusySlot, SiteSettings } from "./types";
+import type { AdminData, OwnReview, SaunaBusySlot, SiteSettings } from "./types";
 
 /**
  * Who is signed in, their staff row (everyone can read their own) and what their
@@ -144,6 +144,17 @@ async function readSaunaMasterLinks(supabase: ServerSupabase, me: StaffAccess): 
 
 /** A Pirtininkas sees only their own pirtininkas record, not the other pirtininkai. Every sauna session stays loaded: the calendar shows when each sauna is taken, and the sauna page narrows the lists to their own. */
 export const isPirtininkasAccess = (me: StaffAccess) => !me.isOwner && hasSaunaCalendarOnly(me);
+
+/** The signed-in pirtininkas's own answered reviews (first names only); empty without a linked record. */
+async function readOwnReviews(supabase: ServerSupabase, me: StaffAccess): Promise<OwnReview[]> {
+  if (!hasPermission(me, "pirtis")) return [];
+  const { data, error } = await supabase.rpc("my_sauna_reviews");
+  if (error) {
+    console.error("Admin data: own reviews", error.message);
+    return [];
+  }
+  return data.map((r) => ({ id: r.id, visitDate: r.visit_date, rating: r.rating, comment: r.comment, customer: r.customer, sessionTitle: r.session_title }));
+}
 
 /** Review requests and answers (newest 500), for staff with the `klientai` page; empty before the reviews migration. */
 async function readReviews(supabase: ServerSupabase, me: StaffAccess) {
@@ -315,6 +326,7 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
 
   return {
     saunaBusy: await readSaunaBusy(supabase, me),
+    ownReviews: await readOwnReviews(supabase, me),
     bookings: bookings.data!.map((r) => ({ ...toBooking(r), payment: paymentOf(r.payment_id) })),
     blocks: blocks.data!.map(toBlock),
     spaceBookings: await readSpaceBookings(supabase),
@@ -344,8 +356,8 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
     eventTickets: eventTickets.data!.map((r) => ({ ...toTourTicket(r), payment: paymentOf(r.payment_id) })),
     me,
     roles: roles.data!.map(toStaffRole),
-    // RLS already hides other people's rows from non-owners; this keeps the payload explicit.
-    staff: me.isOwner ? staff.data!.map((r) => withPhotoUrl(toStaffMember(r), supabaseEnv().url)) : [],
+    // Everyone else reads only their own row (RLS), which the profile page needs.
+    staff: staff.data!.map((r) => withPhotoUrl(toStaffMember(r), supabaseEnv().url)),
     notificationRecipients: await readNotificationRecipients(supabase, me),
     ...(await readNotifications(supabase, me)),
     siteSettings: await readSiteSettings(supabase, me),

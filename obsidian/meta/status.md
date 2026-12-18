@@ -3,7 +3,19 @@ tags: [meta, status]
 updated: 2026-12-18
 ---
 
-**Latest (2026-12-18): a Pirtininkas sees only their own sessions on /admin/pirtis.**
+**Latest (2026-12-18): the Pirtininkas calendar is the standard calendar (ADR-0191).**
+
+- **Done:** same month / week / day screen as owners, sauna sessions and busy bookings only; `tsc`, lint, tests pass. Uncommitted.
+- **Next:** owner looks at it signed in as a Pirtininkas.
+- **Blockers:** none. Not checked: in the browser (needs staff sign-in).
+
+**Also (2026-12-18): /admin/profilis lets a Pirtininkas manage their own profile and see their reviews (ADR-0190).**
+
+- **Done:** page, own photo/name/bio/phone/visibility, session counts, own reviews; migration `20261218122305` applied; `tsc`, lint, 441 tests pass. Uncommitted.
+- **Next:** the owner tries it as a Pirtininkas with a linked record; say commit/push.
+- **Blockers:** none. Not checked: in the browser signed in, photo upload end to end.
+
+**Also (2026-12-18): a Pirtininkas sees only their own sessions on /admin/pirtis.**
 
 - **Done:** "Mano seansai" (own sessions, no settings, no other pirtininkai); server actions and the database (migration `20261218121912`, applied, ADR-0189) refuse sauna settings and other people's sessions; `tsc`, lint, tests pass. Code uncommitted.
 - **Next:** try it signed in as a Pirtininkas; the migration file needs committing with the code.

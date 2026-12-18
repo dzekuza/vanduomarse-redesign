@@ -18,6 +18,7 @@ import type { AdminData, Booking, BookingStatus, InquiryStatus, ManagedEvent, Pr
 import type { CouponProduct } from "@/lib/coupons";
 import type { PageContentOverride } from "@/lib/page-content";
 import type { DiscountCodeInput } from "@/lib/discount-code-schema";
+import type { OwnProfileInput } from "@/lib/own-profile";
 import type { NotificationRecipientInput } from "@/lib/notification-recipient-schema";
 import type { StayType } from "@/lib/cabin";
 import type { ManagedSpace } from "@/lib/space-booking";
@@ -708,7 +709,7 @@ function useAdminReducer(initial: AdminData) {
         if ("data" in result) {
           dispatch({
             type: "staff/add",
-            member: { userId: result.data.userId, name: input.displayName, bio: "", email: input.email.toLowerCase(), roleId: input.roleId, active: true, createdAt: new Date().toISOString() },
+            member: { userId: result.data.userId, name: input.displayName, bio: "", email: input.email.toLowerCase(), roleId: input.roleId, active: true, notifyOwnSessions: true, createdAt: new Date().toISOString() },
           });
         }
         return result;
@@ -728,6 +729,9 @@ function useAdminReducer(initial: AdminData) {
       },
       /** Not optimistic: the database decides what the pirtininkas record looks like; the layout re-renders with it. */
       saveStaffProfile: (input: StaffProfileInput) => report(staffActions.saveStaffProfile(input)),
+      saveOwnProfile: (input: OwnProfileInput) => report(staffActions.saveOwnProfile(input)),
+      uploadOwnPhoto: (form: FormData) => report(staffActions.uploadOwnPhoto(form)),
+      removeOwnPhoto: () => report(staffActions.removeOwnPhoto()),
       uploadStaffPhoto: (userId: string, form: FormData) => report(staffActions.uploadStaffPhoto(userId, form)),
       removeStaffPhoto: (userId: string) => report(staffActions.removeStaffPhoto(userId)),
       saveRole: (role: StaffRole) => {

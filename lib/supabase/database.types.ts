@@ -2824,6 +2824,7 @@ export type Database = {
           phone: string | null
           active: boolean
           bio: string
+          notify_own_sessions: boolean
           created_at: string
           display_name: string
           email: string
@@ -2833,6 +2834,7 @@ export type Database = {
         }
         Insert: {
           phone?: string | null
+          notify_own_sessions?: boolean
           active?: boolean
           bio?: string
           created_at?: string
@@ -3157,6 +3159,10 @@ export type Database = {
         Args: { p_hash: string; p_limit: number; p_source: string }
         Returns: boolean
       }
+      my_sauna_reviews: {
+        Args: never
+        Returns: { comment: string | null; customer: string; id: string; rating: number; session_title: string; submitted_at: string; visit_date: string }[]
+      }
       public_review_summary: {
         Args: { p_service: string }
         Returns: { average: number; total: number }[]
@@ -3164,6 +3170,14 @@ export type Database = {
       public_reviews: {
         Args: { p_limit?: number; p_service: string }
         Returns: { comment: string | null; name: string; rating: number; visit_date: string }[]
+      }
+      save_own_profile: {
+        Args: { p_bio: string; p_listed?: boolean; p_name: string; p_notify?: boolean; p_phone: string }
+        Returns: undefined
+      }
+      set_own_photo: {
+        Args: { p_path: string | null }
+        Returns: string
       }
       save_staff_profile: {
         Args: {

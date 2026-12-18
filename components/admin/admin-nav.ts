@@ -19,6 +19,7 @@ import {
   PersonSimpleSnowboardIcon,
   TagIcon,
   TentIcon,
+  UserCircleIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react";
 import { hasPermission, NOTIFICATIONS_HREF, PAGE_CONTENT_HREF, SITE_SETTINGS_HREF, STAFF_HREF, SUBSCRIBERS_HREF, type PermissionId, type StaffAccess } from "@/lib/admin/permissions";
@@ -89,6 +90,7 @@ export const ADMIN_NAV: AdminNavEntry[] = [
   { href: "/admin/instruktorius", label: "Apyrankių skenavimas", icon: LifebuoyIcon, group: "pardavimai", permission: "instruktorius" },
   { href: "/admin/renginiai", label: "Renginiai", icon: ConfettiIcon, group: "turinys", permission: "renginiai", badge: "pendingEvents" },
   { href: PAGE_CONTENT_HREF, label: "Puslapiai", icon: NotePencilIcon, group: "turinys", permission: "owner" },
+  { href: "/admin/profilis", label: "Mano profilis", icon: UserCircleIcon, group: "nustatymai", permission: "pirtis" },
   { href: "/admin/kainos", label: "Kainodara", icon: TagIcon, group: "nustatymai", permission: "kainos" },
   { href: "/admin/kuponai", label: "Kuponai", icon: GiftIcon, group: "nustatymai", permission: "kuponai", badge: "pendingCoupons" },
   { href: "/admin/nuolaidos", label: "Nuolaidos", icon: PercentIcon, group: "nustatymai", permission: "nuolaidos" },

@@ -1,3 +1,15 @@
+## 2026-12-18: Pirtininkas calendar = standard calendar
+
+- **Changed:** `CalendarView` restricted mode, `DayActionsProvider`, `saunaBusyEntries`; removed `PirtisCalendar`, `PirtisDayColumn`, `useDayStrip`, day-strip lib (ADR-0191).
+- **Status:** `tsc`, eslint, tests pass; not checked signed in; uncommitted.
+- **Next:** owner tries it; commit and push.
+
+## 2026-12-18: Mano profilis for a Pirtininkas
+
+- **Changed:** new `/admin/profilis` (`components/admin/profile/*`), own-profile actions in `staff-actions.ts`, `lib/own-profile.ts` (+ test), `ownReviews` in `AdminData`, nav item; migration `20261218122305_pirtininkas_own_profile.sql` applied live (ADR-0190).
+- **Status:** `tsc`, eslint, 441 tests pass; database functions checked in a rolled-back transaction; page not checked signed in; uncommitted.
+- **Next:** owner tries it; commit and push.
+
 ## 2026-12-18: Pirtininkas sees only their own sessions
 
 - **Changed:** `usePirtininkas` hook, `SaunaView` / `ProgramsCard` / lists / `EventDialog` narrowed; `saunaCatalogClient`, `isPirtininkas`, `ownSaunaMasterId` in `action-helpers.ts`; `events.ts` ownership checks; repository loads only their master row.

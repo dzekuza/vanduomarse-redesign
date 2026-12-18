@@ -9,7 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
  * Tells the staff member who created a sauna session about a booking on it: SMS, e-mail and their own bell row
- * (ADR-0183). Owners are left out (they are already told through /admin/pranesimai), as is anyone no longer active or
+ * (ADR-0183), unless they switched SMS and e-mail off on /admin/profilis (ADR-0192; the bell row stays). Owners are left out (they are already told through /admin/pranesimai), as is anyone no longer active or
  * without the `pirtis` permission. Never throws.
  */
 
@@ -29,7 +29,7 @@ export async function notifySessionCreator(references: string[], news: SessionNe
     const admin = createAdminClient();
     const { data: tickets, error } = await admin
       .from("event_tickets")
-      .select("reference, customer_name, customer_phone, people, events!inner(title, date, start_time, category, event_creators(staff(user_id, email, phone, active, staff_roles(is_owner, permissions))))")
+      .select("reference, customer_name, customer_phone, people, events!inner(title, date, start_time, category, event_creators(staff(user_id, email, phone, active, notify_own_sessions, staff_roles(is_owner, permissions))))")
       .in("reference", references)
       .eq("events.category", "pirtis");
     if (error) {
@@ -45,13 +45,13 @@ export async function notifySessionCreator(references: string[], news: SessionNe
         const guest = [t.customer_name, t.customer_phone, `${t.people} asm.`].filter(Boolean).join(", ");
         const heading = HEADING[news];
         const results = await Promise.all([
-          sendSms(staff.phone, ascii(`Vanduo Marse: ${heading}. ${session}. ${guest}`)),
-          sendEmail({
+          staff.notify_own_sessions ? sendSms(staff.phone, ascii(`Vanduo Marse: ${heading}. ${session}. ${guest}`)) : Promise.resolve(false),
+          staff.notify_own_sessions ? sendEmail({
             to: staff.email,
             subject: `${heading}: ${session}`,
             text: [heading, session, guest, `${SITE_URL}/admin/pirtis`].join("\n\n"),
             html: brandedEmailHtml({ kicker: "Seansas", paragraphs: [`${heading}:`, { strong: session }, guest], button: { label: "Atidaryti admin", href: `${SITE_URL}/admin/pirtis` } }),
-          }),
+          }) : Promise.resolve(false),
           recordStaffNotification({ kind: KIND[news], permissions: ["pirtis"], staffId: staff.user_id, title: heading, body: `${session}\n${guest}`, reference: t.reference, href: "/admin/pirtis" }),
         ]);
         return results.some(Boolean);

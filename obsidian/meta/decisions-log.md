@@ -10,6 +10,24 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0192 — A Pirtininkas can switch off SMS and e-mail about their own sessions
+
+- **Context:** ADR-0183 tells the creator of a sauna session about each booking on it by SMS, e-mail and bell, with no way to opt out. The existing owner topics (`pirtis`) cover all sauna bookings, not one person's.
+- **Decision:** `staff.notify_own_sessions` (default true), set on /admin/profilis through `save_own_profile(p_notify)`; `notifySessionCreator` skips SMS and e-mail when it is off and still writes the bell row. Owners keep using /admin/pranesimai.
+- **Consequences:** it covers bookings on sessions the person created, not private bookings (a private booking does not record a pirtininkas).
+
+## ADR-0191 — A Pirtininkas uses the standard calendar
+
+- **Context:** ADR-0188 gave a Pirtininkas an hourly sideways strip of days, which looked unlike the calendar everyone else uses.
+- **Decision:** `/admin/kalendorius` renders `CalendarView` for every role. For a Pirtininkas it holds sauna sessions plus private bookings as anonymous busy entries (`saunaBusyEntries`), hides type filters and the space button, adds "Naujas seansas", limits the day menu to a new session (`DayActionsProvider`) and opens only their own sessions. `PirtisCalendar`, `PirtisDayColumn`, `useDayStrip` and `lib/admin/day-strip.ts` are removed; this supersedes the strip layout of ADR-0188 (the right-click / long-press start of a session stays, now on days).
+- **Consequences:** no hour-level grid for a Pirtininkas any more; the sauna page keeps session details.
+
+## ADR-0190 — Mano profilis: a Pirtininkas edits their own profile and reads their own reviews
+
+- **Context:** profiles, photos and reviews were owner-only (`save_staff_profile`, staff-photos policies) or `klientai`-only, so a Pirtininkas could not keep their own name, description, photo or phone up to date and never saw what customers said.
+- **Decision:** new page `/admin/profilis` ("Mano profilis", permission `pirtis`, so owners see it too). The form edits only the caller's own row through `public.save_own_profile` (name, description, SMS number, and `sauna_masters.active` of their linked record) and `public.set_own_photo`; storage policies let `pirtis` staff upload photos and delete only photos no profile or master record uses (`private.photo_in_use`). Reviews come from `public.my_sauna_reviews()`: answered reviews of tickets sold for sessions led by the caller's pirtininkas record, first name only, no contact details. Price and shortest session stay read-only (the owner sets them). Migration `20261218122305_pirtininkas_own_profile.sql`, applied live.
+- **Consequences:** reviews of private sauna bookings are not included: a booking does not record which pirtininkas was chosen. Reviews need a linked pirtininkas record, so a Pirtininkas the owner has not linked sees the page without sessions or reviews and a note.
+
 ## ADR-0189 — A Pirtininkas runs their own sessions and changes no sauna settings
 
 - **Context:** a role with the `pirtis` page and no booking access (a Pirtininkas, ADR-0186) could open the whole sauna page: saunas, rates, extras, programs, every pirtininkas, every session.

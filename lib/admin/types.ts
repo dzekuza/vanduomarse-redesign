@@ -226,6 +226,8 @@ export interface StaffMember {
   phone?: string;
   photoPath?: string;
   photoUrl?: string;
+  /** SMS and e-mail about bookings on the sessions this person created (a pirtininkas chooses; bell rows always stay). */
+  notifyOwnSessions: boolean;
   email: string;
   roleId: string;
   active: boolean;
@@ -592,6 +594,18 @@ export interface AdminData {
   riderWaivers: RiderWaiver[];
   /** Readable with the Apyrankės page permission only (empty otherwise). */
   planPasses: PlanPass[];
+  /** Reviews of the signed-in pirtininkas's own sessions; empty for anyone without a linked pirtininkas record. */
+  ownReviews: OwnReview[];
+}
+
+/** An answered review of a ticket sold for one of the signed-in pirtininkas's own sessions: first name only (ADR-0190). */
+export interface OwnReview {
+  id: string;
+  visitDate: string;
+  rating: number;
+  comment: string | null;
+  customer: string;
+  sessionTitle: string;
 }
 
 /** One review request and, once the customer answered, the rating and comment (ADR-0165). */
