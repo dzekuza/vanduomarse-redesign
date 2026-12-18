@@ -1,13 +1,12 @@
 "use client";
 
-import { ArrowSquareOutIcon, PlusIcon } from "@phosphor-icons/react";
+import { PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { AdminPage } from "../admin-page";
+import { ArticleCard } from "./article-card";
 import { ArticleEditor } from "./article-editor";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { formatArticleDate, type Article } from "@/lib/articles";
+import type { Article } from "@/lib/articles";
 
 /** `/admin/straipsniai`: owners write, publish and remove articles shown at /straipsniai. */
 export function ArticlesView({ articles }: { articles: Article[] }) {
@@ -36,33 +35,10 @@ export function ArticlesView({ articles }: { articles: Article[] }) {
       {articles.length === 0 ? (
         <p className="text-sm text-muted-foreground">Straipsnių dar nėra.</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {articles.map((article) => (
             <li key={article.id}>
-              <Card>
-                <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{article.title}</p>
-                    <p className="text-sm text-muted-foreground">
-                      /straipsniai/{article.slug}
-                      {article.publishedAt ? ` · ${formatArticleDate(article.publishedAt)}` : ""}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={article.published ? "default" : "secondary"}>{article.published ? "Paskelbtas" : "Juodraštis"}</Badge>
-                    {article.published ? (
-                      <Button variant="outline" className="min-h-11" asChild>
-                        <a href={`/straipsniai/${article.slug}`} target="_blank" rel="noreferrer">
-                          <ArrowSquareOutIcon size={18} /> Atidaryti
-                        </a>
-                      </Button>
-                    ) : null}
-                    <Button variant="outline" className="min-h-11" onClick={() => setEditing(article.id)}>
-                      Redaguoti
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+              <ArticleCard article={article} onEdit={() => setEditing(article.id)} />
             </li>
           ))}
         </ul>

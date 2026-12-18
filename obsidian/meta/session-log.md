@@ -1,3 +1,9 @@
+## 2026-12-18: Articles admin grid
+
+- **Changed:** `/admin/straipsniai` list replaced by a 4-column card grid with cover previews (`ArticleCard`). Checked in the browser at 1500 px: 4 columns, covers and placeholders render. Four SEO drafts inserted as unpublished articles earlier.
+- **Status:** uncommitted on `feat/articles-admin-grid`; `tsc` and eslint clean; phone width not checked.
+- **Next:** commit, push and merge when asked; add covers to the drafts.
+
 ## 2026-12-18: SEO agent and plan
 
 - **Changed:** new global agent `seo-scheduled-runner` for scheduled weekly/monthly SEO runs; Vanduo Marse added to the SEO project map; `SEO-CONTEXT.md` in the repo; 5 plan tasks on seo.gvozdovic. Audit read: only the double H1 on `/rezervacija` is open.
