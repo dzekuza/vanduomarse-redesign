@@ -24,6 +24,7 @@ export const NAV_LINKS: readonly NavLink[] = [
   { href: "/renginiai", label: "Renginiai" },
   { href: "/skaiciuokle", label: "Šventės skaičiuoklė" },
   { href: "/kuponai", label: "Dovanų kuponai" },
+  { href: "/straipsniai", label: "Straipsniai" },
 ];
 
 /** Customer account: an icon button beside the "Rezervuok" CTA instead of a text link. */

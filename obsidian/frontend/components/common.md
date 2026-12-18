@@ -295,3 +295,4 @@ feature components in `components/<feature>/`. Admin screens build on
 - `components/admin/articles/article-editor.tsx` — RHF + Zod form (`articleInputSchema`): texts, cover upload, publish switch, delete. Saves through `app/admin/article-actions.ts`, then `router.refresh()`.
 - `lib/articles.ts` — `Article`, `toArticle`, `articleInputSchema`, `slugify`, `articleParagraphs`, `articleSummary`, `formatArticleDate`. Public reads in `lib/data/articles.ts`.
 - Public pages: `app/straipsniai/page.tsx` (card list) and `app/straipsniai/[slug]/page.tsx` (article, `Article` JSON-LD).
+- `components/landing/landing-articles.tsx` — `LandingArticles` (`#straipsniai`, last home-page section): newest 3 published articles as cards plus "Visi straipsniai"; renders nothing without articles. Header/menu use `NAV_LINKS`, footer `FooterLinks` (Informacija).

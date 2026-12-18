@@ -1,4 +1,6 @@
-**Latest (2026-12-18): articles (blog) added: /admin/straipsniai and public /straipsniai (ADR-0199).**
+**Latest (2026-12-18): articles are linked from header, menu, footer and the home page (last section `#straipsniai`); uncommitted on `feat/articles-links`.**
+
+**Earlier (2026-12-18): articles (blog) added: /admin/straipsniai and public /straipsniai (ADR-0199).**
 
 - **Done:** table `articles` applied live; owner editor (texts, cover, publish switch, delete); public list and article pages with Article JSON-LD and sitemap; `tsc`, eslint, tests pass; public pages checked with a temporary row.
 - **Next:** try the editor signed in; add a footer/menu link when the first article exists; commit and push.
