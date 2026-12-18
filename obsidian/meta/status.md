@@ -1,4 +1,11 @@
-**Latest (2026-12-18): the article body has a rich text editor (Tiptap, HTML sanitised; ADR-0200); uncommitted on `feat/article-rich-editor`. Image upload and YouTube insert not clicked through.**
+**Latest (2026-12-18): `/rezervacija` double H1 fixed (uncommitted; one H1 in local raw HTML, tsc and eslint clean; not yet checked on the live site). Earlier today: SEO agent and plan set up. New global agent `seo-scheduled-runner`; `SEO-CONTEXT.md` in the repo root; 5 plan tasks for client `vanduomarse` on seo.gvozdovic. Articles work (PRs 226-229) is merged to `main`.**
+
+- **Done:** audit e86cb3e6 read (no critical issues); `/straipsniai` noindex shipped in PR 229; SEO notes and tasks created.
+- **In progress:** nothing running. `SEO-CONTEXT.md` and these vault notes are uncommitted on `fix/articles-noindex` (already merged).
+- **Next:** create the weekly schedule for `seo-scheduled-runner`; fix the double H1 on `/rezervacija`; publish the first article; re-run the audit with Lighthouse.
+- **Blockers:** none. Not checked: the agent has not been run; the quads path (`/keturraciai` vs `/keturraciu-nuoma`) is unconfirmed.
+
+**Earlier (2026-12-18): the article body has a rich text editor (Tiptap, HTML sanitised; ADR-0200); uncommitted on `feat/article-rich-editor`. Image upload and YouTube insert not clicked through.**
 
 **Earlier (2026-12-18): articles are linked from header, menu, footer and the home page (last section `#straipsniai`); uncommitted on `feat/articles-links`.**
 
