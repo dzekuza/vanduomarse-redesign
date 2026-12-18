@@ -30,7 +30,7 @@ export function SaunaMasterCard({ master, reviews }: SaunaMasterCardProps) {
   return (
     <li className="flex min-w-0 flex-col gap-4 border border-line bg-card p-4 sm:p-5">
       <div className="flex items-center gap-4">
-        {master.photoUrl ? <PersonPhoto url={master.photoUrl} alt={master.name} className="size-20" /> : <span aria-hidden className="size-20 shrink-0 bg-muted" />}
+        {master.photoUrl ? <PersonPhoto url={master.photoUrl} alt={master.name} className="size-20" /> : <span aria-hidden className="flex size-20 shrink-0 items-center justify-center bg-muted font-display text-heading">{master.name.charAt(0)}</span>}
         <div className="min-w-0 space-y-1.5">
           <h3 className="text-item font-bold wrap-anywhere">{master.name}</h3>
           {rating}

@@ -1,3 +1,15 @@
+## 2026-12-18: Articles (blog)
+
+- **Changed:** `articles` table + `/admin/straipsniai` (owner) + public `/straipsniai`, `/straipsniai/[slug]`, sitemap entries, nav item.
+- **Status:** `tsc`, eslint, 3 new tests pass; public pages checked with a real row (deleted after). Admin screen not opened signed in. Uncommitted.
+- **Next:** try the admin editor signed in; link Straipsniai in the footer/menu once articles exist; commit and push.
+
+## 2026-12-18: Pirtis test page styled like the cabin page
+
+- **Changed:** `/rezervacija/pirtis-kalendorius` gets the cabin calendar in a date popover, radius on Pirtys / Pirtininkai / Atsiliepimai / session cards, summary aside fixes.
+- **Status:** `tsc`, eslint, tests pass; browser-checked on desktop; uncommitted. Dev server needed a forced CSS rebuild after `globals.css` edits.
+- **Next:** phone width, more select-style controls, commit and push.
+
 ## 2026-12-18: Wake tabs reshaped
 
 - **Changed:** Klientai and Bilietai tabs removed; Pamokos is Plaukimas (Grupinės treniruotės, Instruktoriai, Bilietai ir abonementai card); Įranga texts; Skenavimas is a dialog button.

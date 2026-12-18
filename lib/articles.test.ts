@@ -1,0 +1,17 @@
+import { describe, expect, it } from "vitest";
+import { articleParagraphs, articleSummary, slugify } from "./articles";
+
+describe("articles", () => {
+  it("makes slugs without Lithuanian diacritics", () => {
+    expect(slugify("Pirties ritualai žiemą!")).toBe("pirties-ritualai-ziema");
+    expect(slugify("  Šventė — Ūkanotą rytą  ")).toBe("svente-ukanota-ryta");
+  });
+  it("splits paragraphs on blank lines", () => {
+    expect(articleParagraphs("Vienas\nvis dar vienas\n\n\nDu\n\n")).toEqual(["Vienas\nvis dar vienas", "Du"]);
+  });
+  it("falls back to the body start for the summary", () => {
+    expect(articleSummary({ excerpt: "", body: "Trumpas tekstas" })).toBe("Trumpas tekstas");
+    expect(articleSummary({ excerpt: "Santrauka", body: "x" })).toBe("Santrauka");
+    expect(articleSummary({ excerpt: "", body: "a".repeat(200) }).endsWith("…")).toBe(true);
+  });
+});

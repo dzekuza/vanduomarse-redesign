@@ -20,11 +20,11 @@ import { LessonBookingDialog } from "./lesson-booking-dialog";
 import { ServiceBookingHelp } from "./service-booking-help";
 import { WakeCheckoutDialog } from "./wake-checkout-dialog";
 
-// The season pass comes first and is chosen on arrival (owner); "Plaukimas" second; "Pamokos" (scheduled lessons, ADR-0197) last, only when some are published.
+// "Pamokos" (scheduled lessons, ADR-0197) come first, only when some are published; then the season pass (chosen on arrival when there is no lesson, owner) and "Plaukimas". The type tiles carry no prices: they show on the offers below.
 const TYPES = [
+  { id: "lesson", label: "Pamokos" },
   { id: "season", label: "WAKE abonementas" },
   { id: "ride", label: "Plaukimas" },
-  { id: "lesson", label: "Pamokos" },
 ] as const;
 
 type WakeType = (typeof TYPES)[number]["id"];
@@ -66,7 +66,7 @@ export function useWakeBooking(products?: WakeOffer[], { autoSelect = false, les
   };
 }
 
-export function WakeBookingChoices({ type, setType, offers, offerType, options, product, lessons, lesson: chosen, lessonDay, setLessonDay, selectProduct }: ReturnType<typeof useWakeBooking>) {
+export function WakeBookingChoices({ type, setType, offerType, options, product, lessons, lesson: chosen, lessonDay, setLessonDay, selectProduct }: ReturnType<typeof useWakeBooking>) {
   const season = offerType === "season";
   const OfferIcon = season ? TicketIcon : WavesIcon;
   const lessonDays = type === "lesson" ? nextDays(todayKey(), RESERVATION_DAYS) : [];
@@ -79,31 +79,20 @@ export function WakeBookingChoices({ type, setType, offers, offerType, options, 
         legend={<><SquaresFourIcon size={18} aria-hidden /> Tipas</>}
         // Side by side only where "abonementas" fits whole in a tile; the narrow desktop panel (1024 px) stacks them.
         gridClassName="grid grid-cols-1 gap-2 @2xs:grid-cols-2"
-        items={TYPES.filter(({ id }) => id !== "lesson" || lessons.length > 0).map(({ id, label }) => {
-          const prices = id === "lesson"
-            ? lessons.flatMap(({ price }) => (price === null ? [] : [price]))
-            : offers[id].map(({ value }) => value);
-          const active = id === type;
-          const lowest = prices.length ? Math.min(...prices) : undefined;
-          const from = prices.some((price) => price !== lowest);
-          return {
-            key: id,
-            node: (
-              <FilterChip active={active} onClick={() => setType(id)} className={`h-full w-full ${BOOKING_CHOICE_CLASS}`}>
-                <span className="font-bold">{label}</span>
-                {lowest !== undefined ? (
-                  <span className={active ? "text-dust/80" : "text-copy"}>{from ? "nuo " : ""}{formatEuro(lowest)}</span>
-                ) : null}
-              </FilterChip>
-            ),
-          };
-        })}
+        items={TYPES.filter(({ id }) => id !== "lesson" || lessons.length > 0).map(({ id, label }) => ({
+          key: id,
+          node: (
+            <FilterChip active={id === type} onClick={() => setType(id)} className={`h-full w-full ${BOOKING_CHOICE_CLASS}`}>
+              <span className="font-bold">{label}</span>
+            </FilterChip>
+          ),
+        }))}
       />
       {type === "lesson" ? (
         // The same month calendar as the sauna: days with a lesson are open, the rest are not offered.
         <BookingDatePicker
           wide={false}
-          initialView="calendar"
+          calendarOnly
           disabled={false}
           days={lessonDays}
           selected={lessonDay ? parseDay(lessonDay) : null}

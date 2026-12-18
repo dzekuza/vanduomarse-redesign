@@ -133,6 +133,12 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 - **Decision:** add `lenis` and a `SmoothScroll` component rendered by that page alone; `allowNestedScroll` keeps dialogs and popovers native, reduced motion turns it off.
 - **Consequences:** one new dependency; site-wide rollout is a separate choice.
 
+## ADR-0199 — Articles are an owner-only blog with plain-text bodies
+
+- **Decision:** `articles` table (slug, title, excerpt, body, cover, published, published_at); owners manage it at `/admin/straipsniai`, anyone reads published rows (RLS: `published and published_at <= now()`). Body is plain text, a blank line is a new paragraph; no Markdown/HTML so nothing needs sanitising. Covers go in the `page-photos` bucket under `straipsniai/`.
+- **Deviation:** the admin screen gets its rows from a Server Component and calls server actions directly (then `router.refresh()`), not through `useAdmin()`: articles are owner-only, a single list, and need no live updates, so growing the global store was not worth it.
+- **Next:** rich text or Markdown if the owner asks; a link in the footer/menu once there are articles.
+
 ## ADR-0182 — Pirtis staff manage sauna sessions
 
 - **Date:** 2026-12-10 · **Status:** migration `20261210160000_pirtis_sauna_sessions.sql` applied live; app change live since 2026-12-10 (PR #217)
