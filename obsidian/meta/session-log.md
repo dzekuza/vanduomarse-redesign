@@ -1,3 +1,10 @@
+## 2026-12-18: Article editor cover sidebar
+
+- **Changed:** `ArticleEditor` now has a right sidebar (publish switch + cover upload block). Checked in the browser at 1500 px; `tsc` and eslint clean. Upload itself not clicked (writes storage); phone width not checked.
+- **Status:** uncommitted on `feat/article-cover-sidebar`.
+- **Also:** the open article is in the URL (`?straipsnis=`), so the nav link and back button return to the list (checked in the browser).
+- **Next:** commit and merge when asked.
+
 ## 2026-12-18: Articles admin grid
 
 - **Changed:** `/admin/straipsniai` list replaced by a 4-column card grid with cover previews (`ArticleCard`). Checked in the browser at 1500 px: 4 columns, covers and placeholders render. Four SEO drafts inserted as unpublished articles earlier.

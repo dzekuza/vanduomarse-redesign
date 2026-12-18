@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { UploadSimpleIcon } from "@phosphor-icons/react";
+import { ImageIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -78,6 +78,8 @@ export function ArticleEditor({ article, onClose }: { article?: Article; onClose
 
   return (
     <form onSubmit={save} className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
+        <div className="lg:col-span-2">
       <Card>
         <CardHeader>
           <CardTitle>Tekstas</CardTitle>
@@ -98,35 +100,8 @@ export function ArticleEditor({ article, onClose }: { article?: Article; onClose
           </FormField>
         </CardContent>
       </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Viršelis</CardTitle>
-          <CardDescription>Nuotrauka sąraše ir straipsnio viršuje. Sumažinama automatiškai.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {coverUrl ? (
-            <div className="relative aspect-video w-full max-w-sm bg-muted">
-              <Image src={coverUrl} alt={coverAlt || "Viršelis"} fill sizes="24rem" className="object-cover" />
-            </div>
-          ) : null}
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => input.current?.click()}>
-              <UploadSimpleIcon size={18} /> {coverUrl ? "Pakeisti" : "Įkelti"}
-            </Button>
-            {coverUrl ? (
-              <Button type="button" variant="ghost" className="min-h-11" onClick={() => setValue("coverUrl", null, { shouldDirty: true })}>
-                Pašalinti
-              </Button>
-            ) : null}
-            <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={(e) => upload(e.target.files?.[0])} />
-          </div>
-          <FormField id="coverAlt" label="Nuotraukos aprašymas (alt)" error={errors.coverAlt?.message}>
-            <Input id="coverAlt" className="min-h-11" placeholder="Ką rodo nuotrauka" {...register("coverAlt")} />
-          </FormField>
-        </CardContent>
-      </Card>
-
+        </div>
+        <aside className="space-y-6 lg:sticky lg:top-6">
       <Card>
         <CardContent className="flex items-center justify-between gap-4">
           <div>
@@ -136,6 +111,48 @@ export function ArticleEditor({ article, onClose }: { article?: Article; onClose
           <Controller control={control} name="published" render={({ field }) => <Switch checked={field.value} onCheckedChange={field.onChange} aria-label="Paskelbti" />} />
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Viršelis</CardTitle>
+          <CardDescription>Nuotrauka sąraše ir straipsnio viršuje. Sumažinama automatiškai.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {coverUrl ? (
+            <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
+              <Image src={coverUrl} alt={coverAlt || "Viršelis"} fill sizes="(min-width: 1024px) 24rem, 100vw" className="object-cover" />
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => input.current?.click()}
+              className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-muted text-sm text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+            >
+              <ImageIcon size={32} aria-hidden />
+              {busy ? "Keliama…" : "Įkelti viršelio nuotrauką"}
+            </button>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {coverUrl ? (
+              <>
+                <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => input.current?.click()}>
+                  <UploadSimpleIcon size={18} /> Pakeisti
+                </Button>
+                <Button type="button" variant="ghost" className="min-h-11" onClick={() => setValue("coverUrl", null, { shouldDirty: true })}>
+                  Pašalinti
+                </Button>
+              </>
+            ) : null}
+            <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={(e) => upload(e.target.files?.[0])} />
+          </div>
+          <FormField id="coverAlt" label="Nuotraukos aprašymas (alt)" error={errors.coverAlt?.message}>
+            <Input id="coverAlt" className="min-h-11" placeholder="Ką rodo nuotrauka" {...register("coverAlt")} />
+          </FormField>
+        </CardContent>
+      </Card>
+        </aside>
+      </div>
 
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 border-t bg-background py-3">
         {article ? (

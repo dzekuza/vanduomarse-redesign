@@ -6,9 +6,10 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Straipsniai" };
 
-export default async function AdminArticlesPage() {
+export default async function AdminArticlesPage({ searchParams }: PageProps<"/admin/straipsniai">) {
   await requirePermission("owner");
+  const { straipsnis } = await searchParams;
   const supabase = await createClient();
   const { data } = await supabase.from("articles").select("*").order("created_at", { ascending: false });
-  return <ArticlesView articles={(data ?? []).map(toArticle)} />;
+  return <ArticlesView articles={(data ?? []).map(toArticle)} editing={typeof straipsnis === "string" ? straipsnis : null} />;
 }
