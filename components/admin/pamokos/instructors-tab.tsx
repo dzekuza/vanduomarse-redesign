@@ -3,6 +3,7 @@
 import { DotsThreeIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { AdminSection } from "../admin-section";
 import { useAdmin } from "../admin-store";
 import { InstructorDialog } from "./instructor-dialog";
 import type { LessonInstructor } from "@/lib/lessons";
@@ -11,14 +12,19 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-/** "Instruktoriai": who can lead a pamoka, with how many lessons each has. The parent owns the "Naujas instruktorius" button state. */
+/** The "Instruktoriai" card: who can lead a pamoka, with how many lessons each has. The parent owns the dialog state. */
 export function InstructorsTab({ editing, onEditingChange }: { editing: { instructor?: LessonInstructor } | null; onEditingChange: (value: { instructor?: LessonInstructor } | null) => void }) {
-  const { lessonInstructors, events, deleteLessonInstructor } = useAdmin();
+  const { lessonInstructors, events, me, deleteLessonInstructor } = useAdmin();
   const [deleting, setDeleting] = useState<LessonInstructor | null>(null);
   const lessons = (id: string) => events.filter((e) => e.instructorId === id).length;
 
   return (
-    <>
+    <AdminSection
+      framed
+      title="Instruktoriai"
+      description={me.isOwner ? "Naujas instruktorius gauna prisijungimą ir atsiranda skiltyje Darbuotojai." : "Naują instruktorių su prisijungimu sukuria savininkas."}
+      action={me.isOwner ? <Button className="min-h-11" onClick={() => onEditingChange({})}>Naujas instruktorius</Button> : undefined}
+    >
       <div className="divide-y">
         {lessonInstructors.length === 0 ? <p className="py-3 text-sm text-muted-foreground">Instruktorių dar nėra.</p> : null}
         {lessonInstructors.map((i) => (
@@ -72,6 +78,6 @@ export function InstructorsTab({ editing, onEditingChange }: { editing: { instru
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
+    </AdminSection>
   );
 }

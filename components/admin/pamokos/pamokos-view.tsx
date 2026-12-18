@@ -17,29 +17,27 @@ import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 
 /** Vandenlenčių pamokos: upcoming lessons (events of category akademija), past ones to duplicate, and their instructors. */
 export function PamokosView() {
-  const { lessonInstructors, me } = useAdmin();
+  const { lessonInstructors } = useAdmin();
   const [tab, setTab] = useState("pamokos");
   const [lesson, setLesson] = useState<{ event?: ManagedEvent; template?: ManagedEvent } | null>(null);
   const [instructor, setInstructor] = useState<{ instructor?: LessonInstructor } | null>(null);
-  const newLabel = tab === "instruktoriai" ? "Naujas instruktorius" : "Nauja pamoka";
 
   return (
     <AdminPage title="Pamokos" description="Vandenlenčių pamokos: data, laikas, instruktorius, vietos ir kaina. Paskelbtos pamokos rodomos Marso akademijos puslapyje.">
+      {/* Like /admin/pirtis: the lessons take two columns from xl, the instructors sit in their own card beside them. */}
+      <div className="grid gap-6 xl:grid-cols-3 xl:items-start">
+      <div className="min-w-0 xl:col-span-2">
       <AdminSection framed hideHeading title="Pamokos">
         <Tabs value={tab} onValueChange={setTab}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <AdminTabsList>
               <TabsTrigger value="pamokos" className="min-h-11 px-4">Pamokos</TabsTrigger>
               <TabsTrigger value="istorija" className="min-h-11 px-4">Istorija</TabsTrigger>
-              <TabsTrigger value="instruktoriai" className="min-h-11 px-4">Instruktoriai</TabsTrigger>
             </AdminTabsList>
-            {/* A new instructor gets a login, which only owners create. */}
-            {tab === "instruktoriai" && !me.isOwner ? null : (
-              <Button onClick={() => (tab === "instruktoriai" ? setInstructor({}) : setLesson({}))}>
-                <PlusIcon size={18} /> <span className="hidden sm:inline">{newLabel}</span>
-                <span className="sr-only sm:hidden">{newLabel}</span>
-              </Button>
-            )}
+            <Button onClick={() => setLesson({})}>
+              <PlusIcon size={18} /> <span className="hidden sm:inline">Nauja pamoka</span>
+              <span className="sr-only sm:hidden">Nauja pamoka</span>
+            </Button>
           </div>
           <TabsContent value="pamokos" className="mt-4">
             <CategoryEventsList
@@ -53,12 +51,13 @@ export function PamokosView() {
           <TabsContent value="istorija" className="mt-4">
             <LessonHistory onDuplicate={(template) => setLesson({ template })} />
           </TabsContent>
-          <TabsContent value="instruktoriai" className="mt-4">
-            {me.isOwner ? null : <p className="mb-3 text-sm text-muted-foreground">Naują instruktorių su prisijungimu sukuria savininkas.</p>}
-            <InstructorsTab editing={instructor} onEditingChange={setInstructor} />
-          </TabsContent>
         </Tabs>
       </AdminSection>
+      </div>
+      <div className="min-w-0">
+        <InstructorsTab editing={instructor} onEditingChange={setInstructor} />
+      </div>
+      </div>
 
       {lesson ? (
         <EventDialog
