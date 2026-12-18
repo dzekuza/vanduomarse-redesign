@@ -9,7 +9,7 @@
 - **Done:** audit e86cb3e6 read (no critical issues); `/straipsniai` noindex shipped in PR 229; SEO notes and tasks created.
 - **In progress:** nothing running. `SEO-CONTEXT.md` and these vault notes are uncommitted on `fix/articles-noindex` (already merged).
 - **Next:** create the weekly schedule for `seo-scheduled-runner`; fix the double H1 on `/rezervacija`; publish the first article; re-run the audit with Lighthouse.
-- **Blockers:** none. Not checked: the agent has not been run; the quads path (`/keturraciai` vs `/keturraciu-nuoma`) is unconfirmed.
+- **Blockers:** none. The quads money page is `/keturraciu-nuoma` (`/keturraciai` is a noindex preview); the weekly agent ran once on 2026-12-18 with status ok.
 
 **Earlier (2026-12-18): the article body has a rich text editor (Tiptap, HTML sanitised; ADR-0200); uncommitted on `feat/article-rich-editor`. Image upload and YouTube insert not clicked through.**
 
