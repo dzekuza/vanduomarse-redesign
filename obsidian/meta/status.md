@@ -1,4 +1,6 @@
-**Latest (2026-12-18): `/admin/straipsniai` is a card grid with cover previews (`ArticleCard`); uncommitted on `feat/articles-admin-grid`. Four SEO drafts sit in `articles` unpublished.**
+**Latest (2026-12-18): the article editor has a right sidebar with the publish switch and cover upload; uncommitted on `feat/article-cover-sidebar`. Upload and phone width not checked.**
+
+**Earlier:** **Latest (2026-12-18): `/admin/straipsniai` is a card grid with cover previews (`ArticleCard`); uncommitted on `feat/articles-admin-grid`. Four SEO drafts sit in `articles` unpublished.**
 
 - **Next:** commit and merge; add covers to the drafts; phone width unchecked.
 

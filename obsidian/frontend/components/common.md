@@ -292,8 +292,8 @@ feature components in `components/<feature>/`. Admin screens build on
 ## Articles (ADR-0199)
 
 - `components/admin/articles/articles-view.tsx` — `/admin/straipsniai` list (title, slug, date, Paskelbtas/Juodraštis badge) that switches to the editor; props `articles: Article[]`.
-- `components/admin/articles/article-card.tsx` — `ArticleCard`, one tile of the `/admin/straipsniai` grid: 16:9 cover (`next/image`, placeholder icon if none), status badge, date and slug, 2-line title, 3-line summary, Redaguoti (and Atidaryti when published). `ArticlesView` lays them out in `grid sm:2 lg:3 xl:4`.
-- `components/admin/articles/article-editor.tsx` — RHF + Zod form (`articleInputSchema`): texts, cover upload, publish switch, delete. Saves through `app/admin/article-actions.ts`, then `router.refresh()`.
+- `components/admin/articles/article-card.tsx` — `ArticleCard`, one tile of the `/admin/straipsniai` grid: 16:9 cover (`next/image`, placeholder icon if none), status badge, date and slug, 2-line title, 3-line summary, Redaguoti (and Atidaryti when published). `ArticlesView` takes `editing` from `?straipsnis=` (id or `new`); cards and the new button are links. It lays the cards out in `grid sm:2 lg:3 xl:4`.
+- `components/admin/articles/article-editor.tsx` — RHF + Zod form (`articleInputSchema`): text card on the left; right sticky sidebar (from `lg`) with the publish switch and cover block (preview or dashed upload area, alt); delete in the bottom bar. Saves through `app/admin/article-actions.ts`, then `router.refresh()`.
 - `lib/articles.ts` — `Article`, `toArticle`, `articleInputSchema`, `slugify`, `articleParagraphs`, `articleSummary`, `formatArticleDate`. Public reads in `lib/data/articles.ts`.
 - Public pages: `app/straipsniai/page.tsx` (card list) and `app/straipsniai/[slug]/page.tsx` (article, `Article` JSON-LD).
 - `components/landing/landing-articles.tsx` — `LandingArticles` (`#straipsniai`, last home-page section): newest 3 published articles as cards plus "Visi straipsniai"; renders nothing without articles. Header/menu use `NAV_LINKS`, footer `FooterLinks` (Informacija).
