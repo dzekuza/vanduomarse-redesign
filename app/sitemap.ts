@@ -33,7 +33,8 @@ async function pageRows(): Promise<{ edited: Map<string, Date>; hidden: Set<stri
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [{ edited, hidden }, articles] = await Promise.all([pageRows(), getPublishedArticles()]);
   const articleEntries = articles.map((a) => ({ url: `${SITE_URL}/straipsniai/${a.slug}`, lastModified: new Date(a.updatedAt), priority: 0.6 }));
-  const pages = PAGES.filter(({ path }) => !hidden.has(path.slice(1))).map(({ path, priority }) => ({
+  // /straipsniai is noindex until the first article is published, so it stays out of the sitemap too.
+  const pages = PAGES.filter(({ path }) => !hidden.has(path.slice(1)) && (path !== "/straipsniai" || articles.length > 0)).map(({ path, priority }) => ({
     url: `${SITE_URL}${path}`,
     // Only a real date: pages edited in /admin/puslapiai. Others carry none rather than an invented one.
     lastModified: edited.get(path.slice(1)),
