@@ -15,6 +15,8 @@ import { LandingNight } from "@/components/landing/landing-night";
 import { LandingPlace } from "@/components/landing/landing-place";
 import { LandingProvider } from "@/components/landing/landing-provider";
 import { LandingTicker } from "@/components/landing/landing-ticker";
+import { LandingArticles } from "@/components/landing/landing-articles";
+import { getPublishedArticles } from "@/lib/data/articles";
 
 export const metadata: Metadata = pageMetadata({
   title: "Vanduo Marse | Pirtis, keturračiai, vandenlentės prie Kauno",
@@ -27,7 +29,8 @@ export const metadata: Metadata = pageMetadata({
 /** The home page is cached and refreshes every 5 minutes. */
 export const revalidate = 300;
 
-export default function Home() {
+export default async function Home() {
+  const articles = (await getPublishedArticles()).slice(0, 3);
   return (
     <LandingProvider>
       <JsonLd data={localBusinessSchema()} />
@@ -47,6 +50,7 @@ export default function Home() {
         <LandingMoments />
         <LandingFaq />
         <LandingPlace />
+        <LandingArticles articles={articles} />
       </main>
       <SiteFooter />
     </LandingProvider>

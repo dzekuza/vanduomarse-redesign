@@ -1,3 +1,9 @@
+## 2026-12-18: Articles linked from the site
+
+- **Changed:** header/menu link, footer link, last home-page section `#straipsniai`. On branch `feat/articles-links` (from main after PR 226).
+- **Status:** `tsc`, eslint pass; DOM-checked with a temporary article (deleted); not seen as a screenshot. Uncommitted.
+- **Next:** commit, PR.
+
 ## 2026-12-18: Articles (blog)
 
 - **Changed:** `articles` table + `/admin/straipsniai` (owner) + public `/straipsniai`, `/straipsniai/[slug]`, sitemap entries, nav item.
