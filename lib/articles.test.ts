@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { articleParagraphs, articleSummary, slugify } from "./articles";
+import { articleParagraphs, articleSummary, htmlToParagraphs, isHtmlBody, slugify } from "./articles";
 
 describe("articles", () => {
   it("makes slugs without Lithuanian diacritics", () => {
@@ -8,6 +8,13 @@ describe("articles", () => {
   });
   it("splits paragraphs on blank lines", () => {
     expect(articleParagraphs("Vienas\nvis dar vienas\n\n\nDu\n\n")).toEqual(["Vienas\nvis dar vienas", "Du"]);
+  });
+  it("reads text out of editor HTML", () => {
+    const html = "<h2>Antraštė</h2><p>Pirma <strong>dalis</strong> &amp; kita.</p><ul><li>Vienas</li></ul>";
+    expect(isHtmlBody(html)).toBe(true);
+    expect(isHtmlBody("Paprastas tekstas")).toBe(false);
+    expect(htmlToParagraphs(html)).toEqual(["Antraštė", "Pirma dalis & kita.", "Vienas"]);
+    expect(articleSummary({ excerpt: "", body: html })).toBe("Antraštė");
   });
   it("falls back to the body start for the summary", () => {
     expect(articleSummary({ excerpt: "", body: "Trumpas tekstas" })).toBe("Trumpas tekstas");

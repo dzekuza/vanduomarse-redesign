@@ -1,3 +1,9 @@
+## 2026-12-18: Article rich text editor
+
+- **Changed:** Tiptap editor for the article body, HTML sanitiser, `.article-body` styles, public page renders HTML; migration for the body limit. Branch `feat/article-rich-editor`.
+- **Status:** `tsc`, eslint, tests pass; created, saved and viewed an article in the real admin, and checked the sanitiser with hostile HTML (test row deleted). Image upload and YouTube insert not clicked through. Uncommitted.
+- **Next:** try image and YouTube in the editor; commit and PR.
+
 ## 2026-12-18: Articles linked from the site
 
 - **Changed:** header/menu link, footer link, last home-page section `#straipsniai`. On branch `feat/articles-links` (from main after PR 226).

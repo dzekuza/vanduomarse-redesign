@@ -474,3 +474,4 @@ Migration `20261119210000_event_presets.sql`, APPLIED 2026-11-19. `event_presets
 | `20261214095445_hidden_sessions_respect_private_bookings.sql` | APPLIED 2026-12-14 (Supabase MCP, project ref checked) | ADR-0185. `events_published_sauna_slot` and its function also check hidden and private sauna sessions against private bookings; publishing re-checks. |
 | `20261210140000_cancelled_by_customer_reset.sql` | APPLIED 2026-12-10 | Trigger: the flag clears when a request leaves `atsaukta` |
 | `20261218173107_articles.sql` | APPLIED | `articles` (slug unique, title, excerpt, body, cover_url/alt, published, published_at): anyone SELECTs published rows (`published_at <= now()`), owners everything (`private.is_owner()`), anon read-only. Covers in `page-photos/straipsniai/`. Types added by hand. ADR-0199 |
+| `20261218181846_articles_body_html.sql` | APPLIED | `articles.body` limit raised to 200 000 characters: it now holds sanitised HTML from the editor. ADR-0200 |

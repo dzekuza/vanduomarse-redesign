@@ -17,7 +17,7 @@ export function ArticlesView({ articles }: { articles: Article[] }) {
 
   if (editing && (editing === "new" || current)) {
     return (
-      <AdminPage title={current ? "Redaguoti straipsnį" : "Naujas straipsnis"} description="Tekste tuščia eilutė pradeda naują pastraipą.">
+      <AdminPage title={current ? "Redaguoti straipsnį" : "Naujas straipsnis"} description="Tekstą formatuokite įrankių juosta: antraštės, sąrašai, nuorodos, nuotraukos, vaizdo įrašai.">
         <ArticleEditor key={editing} article={current} onClose={() => setEditing(null)} />
       </AdminPage>
     );

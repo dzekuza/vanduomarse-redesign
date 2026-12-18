@@ -1,4 +1,6 @@
-**Latest (2026-12-18): articles are linked from header, menu, footer and the home page (last section `#straipsniai`); uncommitted on `feat/articles-links`.**
+**Latest (2026-12-18): the article body has a rich text editor (Tiptap, HTML sanitised; ADR-0200); uncommitted on `feat/article-rich-editor`. Image upload and YouTube insert not clicked through.**
+
+**Earlier (2026-12-18): articles are linked from header, menu, footer and the home page (last section `#straipsniai`); uncommitted on `feat/articles-links`.**
 
 **Earlier (2026-12-18): articles (blog) added: /admin/straipsniai and public /straipsniai (ADR-0199).**
 

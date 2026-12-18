@@ -7,8 +7,9 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { ArticleBodyEditor } from "./article-body-editor";
 import { FormField } from "../form-field";
-import { deleteArticle, saveArticle, uploadArticleCover } from "@/app/admin/article-actions";
+import { deleteArticle, saveArticle, uploadArticleImage } from "@/app/admin/article-actions";
 import { articleInputSchema, slugify, type Article, type ArticleInput } from "@/lib/articles";
 import { resizeImage } from "@/lib/image-resize";
 import { Button } from "@/components/ui/button";
@@ -68,7 +69,7 @@ export function ArticleEditor({ article, onClose }: { article?: Article; onClose
     setBusy(true);
     const form = new FormData();
     form.append("file", await resizeImage(file));
-    const result = await uploadArticleCover(form);
+    const result = await uploadArticleImage(form);
     setBusy(false);
     if (input.current) input.current.value = "";
     if ("error" in result) return toast.error(result.error.message);
@@ -92,8 +93,8 @@ export function ArticleEditor({ article, onClose }: { article?: Article; onClose
           <FormField id="excerpt" label="Santrauka (neprivaloma)" error={errors.excerpt?.message} hint="Iki 300 simbolių. Rodoma sąraše ir paieškoje.">
             <Textarea id="excerpt" className="min-h-16" {...register("excerpt")} />
           </FormField>
-          <FormField id="body" label="Straipsnis" error={errors.body?.message} hint="Tuščia eilutė pradeda naują pastraipą.">
-            <Textarea id="body" className="min-h-64" {...register("body")} />
+          <FormField id="body" label="Straipsnis" error={errors.body?.message} hint="Naudokite įrankių juostą: antraštės, sąrašai, nuorodos, nuotraukos ir YouTube vaizdo įrašai.">
+            <Controller control={control} name="body" render={({ field }) => <ArticleBodyEditor id="body" value={field.value} onChange={field.onChange} />} />
           </FormField>
         </CardContent>
       </Card>

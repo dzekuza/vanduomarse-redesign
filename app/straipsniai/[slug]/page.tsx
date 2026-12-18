@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { BookingBreadcrumb } from "@/components/booking/booking-header";
 import { BookingPage } from "@/components/booking/booking-page";
 import { JsonLd } from "@/components/json-ld";
-import { articleParagraphs, articleSummary, formatArticleDate } from "@/lib/articles";
+import { sanitizeArticleHtml } from "@/lib/article-html";
+import { articleParagraphs, articleSummary, formatArticleDate, isHtmlBody } from "@/lib/articles";
 import { getPublishedArticle } from "@/lib/data/articles";
 import { BRAND, metaDescription, pageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
@@ -52,13 +53,17 @@ export default async function ArticlePage({ params }: PageProps<"/straipsniai/[s
               <Image src={article.coverUrl} alt={article.coverAlt} fill priority sizes="(min-width: 768px) 48rem, 100vw" className="object-cover" />
             </div>
           ) : null}
-          <div className="space-y-5 text-sm leading-loose text-copy">
-            {articleParagraphs(article.body).map((paragraph, i) => (
-              <p key={i} className="whitespace-pre-line">
-                {paragraph}
-              </p>
-            ))}
-          </div>
+          {isHtmlBody(article.body) ? (
+            <div className="article-body" dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.body) }} />
+          ) : (
+            <div className="article-body">
+              {articleParagraphs(article.body).map((paragraph, i) => (
+                <p key={i} className="whitespace-pre-line">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          )}
           <Link href="/straipsniai" className="inline-block text-sm hover:text-rust">
             ← Visi straipsniai
           </Link>
