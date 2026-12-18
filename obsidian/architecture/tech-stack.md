@@ -34,6 +34,8 @@ added, removed, or majorly upgraded — and add a [[changelog]] entry.
 | react-hook-form | ^7.90.0 | Admin forms |
 | zod | ^4.6.7 | Form and (later) API validation |
 | @hookform/resolvers | ^5.9.2 | Zod ↔ RHF bridge |
+| @tiptap/react, @tiptap/pm, @tiptap/starter-kit, @tiptap/extension-image, @tiptap/extension-youtube | ^3.35.2 | Rich text editor for articles (`ArticleBodyEditor`, ADR-0200) |
+| sanitize-html (+ @types) | ^2.19.0 | Cleans article HTML on save and render (`lib/article-html.ts`) |
 | @supabase/supabase-js | ^2.118.0 | Database client; typed with `lib/supabase/database.types.ts` |
 | stripe | ^23.1.0 | Server-side Stripe client (`lib/stripe.ts`): hosted Checkout Sessions and webhook signature check for `/rezervacija` payments (ADR-0026) |
 | @stripe/stripe-terminal-react-native (`mobile/`) | 6.0.0 | Stripe Terminal SDK for Tap to Pay on iPhone in the staff app (ADR-0167); native module, dev/store build only, not Expo Go |

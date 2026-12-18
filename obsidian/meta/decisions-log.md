@@ -133,6 +133,12 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 - **Decision:** add `lenis` and a `SmoothScroll` component rendered by that page alone; `allowNestedScroll` keeps dialogs and popovers native, reduced motion turns it off.
 - **Consequences:** one new dependency; site-wide rollout is a separate choice.
 
+## ADR-0200 — Article bodies are sanitised HTML from a Tiptap editor
+
+- **Decision:** the article editor is Tiptap (StarterKit + Image + YouTube, no collaboration). The body is stored as HTML in `articles.body`. `sanitizeArticleHtml` (sanitize-html, server only) runs on save and again before render: allowed tags only, links over http(s)/mailto/tel with `rel="noopener noreferrer"`, images only from our `page-photos` bucket, iframes only YouTube (privacy mode), no scripts or inline styles. Replaces ADR-0199's plain-text body; plain-text rows still render.
+- **Why:** owners asked for lists, bold, images and video; Tiptap is headless, so the toolbar uses our own buttons and tokens. Sanitising on both ends keeps stored HTML safe even if a row is written outside the editor.
+- **Not included:** uploaded video files (the bucket only allows images), tables, text colours. Add when asked.
+
 ## ADR-0199 — Articles are an owner-only blog with plain-text bodies
 
 - **Decision:** `articles` table (slug, title, excerpt, body, cover, published, published_at); owners manage it at `/admin/straipsniai`, anyone reads published rows (RLS: `published and published_at <= now()`). Body is plain text, a blank line is a new paragraph; no Markdown/HTML so nothing needs sanitising. Covers go in the `page-photos` bucket under `straipsniai/`.

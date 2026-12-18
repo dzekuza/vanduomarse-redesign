@@ -751,3 +751,42 @@ body:has(.rounded-preview) {
     border-radius: calc(var(--tile-radius) * 0.25);
   }
 }
+
+/*
+  Article text (ADR-0200): the rich text from /admin/straipsniai, shown on /straipsniai/[slug] and inside the editor.
+  Element selectors only, because the HTML comes from the editor and carries no classes.
+*/
+.article-body {
+  @apply space-y-5 text-sm leading-loose text-copy;
+
+  h2 {
+    @apply mt-10 text-lg font-bold text-ink;
+  }
+  h3 {
+    @apply mt-8 text-base font-bold text-ink;
+  }
+  ul {
+    @apply list-disc space-y-2 pl-6;
+  }
+  ol {
+    @apply list-decimal space-y-2 pl-6;
+  }
+  blockquote {
+    @apply border-l-2 border-rust pl-5 italic;
+  }
+  a {
+    @apply text-rust underline underline-offset-4;
+  }
+  img {
+    @apply h-auto max-w-full;
+  }
+  hr {
+    @apply border-line;
+  }
+  div[data-youtube-video] {
+    @apply aspect-video w-full;
+  }
+  iframe {
+    @apply size-full;
+  }
+}

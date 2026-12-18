@@ -39,7 +39,7 @@ export const articleInputSchema = z.object({
   title: text(160).min(1, "Įveskite pavadinimą"),
   slug: text(80).regex(/^([a-z0-9]+(-[a-z0-9]+)*)?$/, "Tik mažosios raidės be diakritikų, skaičiai ir brūkšneliai"),
   excerpt: text(300),
-  body: text(50000),
+  body: text(200000),
   coverUrl: text(600).nullable(),
   coverAlt: text(200),
   published: z.boolean(),
@@ -69,10 +69,28 @@ export const articleParagraphs = (body: string): string[] =>
     .map((p) => p.trim())
     .filter(Boolean);
 
+/** Bodies from the editor are HTML; older plain-text bodies do not start with a tag. */
+export const isHtmlBody = (body: string): boolean => /^\s*</.test(body);
+
+const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&nbsp;": " " };
+
+/** Text of an HTML body, one paragraph per block element. Input is already sanitised, so a tag strip is enough. */
+export function htmlToParagraphs(html: string): string[] {
+  return html
+    .replace(/<(iframe|img|hr)[^>]*>/gi, "\n\n")
+    .replace(/<\/(p|h[1-6]|li|blockquote|div|ul|ol)>/gi, "\n\n")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (m) => ENTITIES[m] ?? m)
+    .split(/\n{2,}/)
+    .map((p) => p.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
 /** Excerpt, or the start of the body when the owner left it empty. */
 export function articleSummary({ excerpt, body }: Pick<Article, "excerpt" | "body">): string {
   if (excerpt) return excerpt;
-  const first = articleParagraphs(body)[0] ?? "";
+  const first = (isHtmlBody(body) ? htmlToParagraphs(body) : articleParagraphs(body))[0] ?? "";
   return first.length > 160 ? `${first.slice(0, 157).trimEnd()}…` : first;
 }
 

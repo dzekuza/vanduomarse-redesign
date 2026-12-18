@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { dbError, done, fail, staffClient, type ActionResult } from "@/lib/admin/action-helpers";
+import { sanitizeArticleHtml } from "@/lib/article-html";
 import { ARTICLE_COVER_FOLDER, articleInputSchema, slugify, toArticle, type Article } from "@/lib/articles";
 import { PAGE_PHOTO_BUCKET, pagePhotoPath, pagePhotoUrl } from "@/lib/page-content";
 import { supabaseEnv } from "@/lib/supabase/env";
@@ -38,7 +39,7 @@ export async function saveArticle(input: unknown): Promise<ActionResult<Article>
   if (v.id && !existing) return fail("Straipsnis nerastas.", "not_found");
   const publishedAt = v.published ? (existing?.published_at ?? new Date().toISOString()) : (existing?.published_at ?? null);
 
-  const row = { slug, title: v.title, excerpt: v.excerpt, body: v.body, cover_url: v.coverUrl, cover_alt: v.coverAlt, published: v.published, published_at: publishedAt };
+  const row = { slug, title: v.title, excerpt: v.excerpt, body: sanitizeArticleHtml(v.body), cover_url: v.coverUrl, cover_alt: v.coverAlt, published: v.published, published_at: publishedAt };
   const query = v.id ? supabase.from("articles").update(row).eq("id", v.id) : supabase.from("articles").insert(row);
   const { data, error } = await query.select("*").single();
   if (error) return error.code === "23505" ? fail("Straipsnis su tokia nuoroda jau yra.", "duplicate") : dbError(error);
@@ -64,8 +65,8 @@ export async function deleteArticle(id: string): Promise<ActionResult<null>> {
   return done(null);
 }
 
-/** Uploads a cover and returns its public URL; it is attached when the article is saved. */
-export async function uploadArticleCover(form: FormData): Promise<ActionResult<{ src: string }>> {
+/** Uploads an image (cover or in-text) and returns its public URL; a cover is attached when the article is saved. */
+export async function uploadArticleImage(form: FormData): Promise<ActionResult<{ src: string }>> {
   const ctx = await staffClient("owner");
   if (!ctx.ok) return ctx.error;
   const file = form.get("file");
