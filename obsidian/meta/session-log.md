@@ -1,3 +1,9 @@
+## 2026-12-18: Dažnumas for new sauna sessions
+
+- **Changed:** `lib/session-repeat.ts` (+ test), `RepeatField`, `EventDialog` loop, schema fields (ADR-0194).
+- **Status:** `tsc`, eslint, 454 tests pass; not checked in the browser; uncommitted.
+- **Next:** owner tries it; commit and push.
+
 ## 2026-12-18: owner impersonation
 
 - **Changed:** `impersonation-actions.ts`, `lib/admin/impersonation.ts` (+ test), `EnterAsButton`, `ImpersonationBanner`, panel layout (ADR-0193).

@@ -3,7 +3,13 @@ tags: [meta, status]
 updated: 2026-12-18
 ---
 
-**Latest (2026-12-18): owners can enter a staff account from /admin/darbuotojai (ADR-0193).**
+**Latest (2026-12-18): new sauna sessions can repeat (Dažnumas, ADR-0194).**
+
+- **Done:** select, until-date or picked days, one save per copy; `tsc`, lint, 454 tests pass. Uncommitted.
+- **Next:** the owner creates a repeating session in /admin/pirtis.
+- **Blockers:** none. Not checked: in the browser (needs staff sign-in).
+
+**Also (2026-12-18): owners can enter a staff account from /admin/darbuotojai (ADR-0193).**
 
 - **Done:** "Atidaryti kaip" button, banner with return, owner-only server actions; `tsc`, lint, 447 tests pass. Uncommitted.
 - **Next:** the owner tries it signed in (enter, act, return).

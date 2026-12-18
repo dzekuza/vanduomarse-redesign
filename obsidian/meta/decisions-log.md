@@ -10,6 +10,12 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0194 — "Dažnumas": a new sauna session can repeat
+
+- **Context:** staff created every weekly or daily session by hand or by duplicating.
+- **Decision:** the new-session dialog (not editing) has a "Dažnumas" select: Nekartoti, Kasdien, Kas savaitę (with "Kartoti iki") or Pasirinkti datas (days ticked in a calendar). Logic in `lib/session-repeat.ts` (`repeatDays`, at most 60 extra copies). On save the session is created, then one `saveEvent` per extra day with a new id, so every copy goes through the same checks (own-session rules for a Pirtininkas, sauna overlap). Days that fail (for example a taken hour) are listed in a toast and do not stop the others.
+- **Consequences:** copies are independent sessions; there is no series to edit or delete together. Several saves run one after another, so a long series takes a moment.
+
 ## ADR-0193 — Owners can enter a staff member's account (impersonation)
 
 - **Context:** the owner wants to see and test the dashboard exactly as a Pirtininkas or any other staff member does.

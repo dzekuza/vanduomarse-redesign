@@ -8,11 +8,14 @@ import { useAdmin } from "../admin-store";
 import { eventSchema, type EventFormValues } from "./event-schema";
 import { EventSpaceSelect } from "./event-space-select";
 import { EventVisibilityField } from "./event-visibility-field";
+import { RepeatField } from "./repeat-field";
 import { SaunaMultiPicker } from "../sauna/sauna-multi-picker";
 import { EVENT_CATEGORIES, type EventCategory } from "@/lib/park-events";
 import type { ManagedEvent } from "@/lib/admin/types";
 import { eventWindow, spaceTakenBy } from "@/lib/space-booking";
 import { dateKey, type Sauna } from "@/lib/sauna";
+import { repeatDays, type RepeatMode } from "@/lib/session-repeat";
+import { formatDay } from "@/lib/admin/format";
 import { minutesUntilClose, placeAttendantSuffix, saunaSessionLabel, saunaSessionShareHref, sessionSaunaIds } from "@/lib/sauna-events";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -73,6 +76,9 @@ function toValues(saunas: readonly Sauna[], e?: ManagedEvent, presetCategory?: E
     spaceId: e ? (e.spaceId ?? "") : presetSpaceId,
     // Duplicating or editing keeps the saunas; an old row without them is read from its place name.
     saunaIds: sessionSaunas,
+    repeat: "none",
+    repeatUntil: "",
+    repeatDates: [],
   };
 }
 
@@ -129,11 +135,11 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
     const linkOnly = v.visibility === "link" && v.category === "pirtis";
     // Only a session with places can be booked from its link (the public readers skip one without a limit).
     if (linkOnly && v.capacity === "") return setError("capacity", { message: "Seansui su nuoroda nurodykite vietų skaičių." });
-    const result = await saveEvent({
+    const build = (id: string, date: string): ManagedEvent => ({
       id,
       title: v.title,
       category: v.category as EventCategory,
-      date: v.date,
+      date,
       time: v.time,
       durationMinutes: sessionFullDay ? (fullDayMinutes ?? undefined) : v.category === "pirtis" || space ? (v.durationMinutes ? Number(v.durationMinutes) : undefined) : source?.durationMinutes,
       // A chosen master replaces the old "Pirtis · name" text suffix, which the public page reads as the host.
@@ -159,8 +165,22 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
       saunaIds: v.category === "pirtis" ? v.saunaIds : [],
       spaceId: space,
     });
+    // "Dažnumas": a new sauna session is also created on each repeat day, one save per day.
+    const extraDays = !event && v.category === "pirtis" ? repeatDays({ start: v.date, mode: v.repeat as RepeatMode, until: v.repeatUntil, picked: v.repeatDates }) : [];
+    const result = await saveEvent(build(id, v.date));
     if ("error" in result) {
       setError("root", { message: result.error.message });
+      return;
+    }
+    if (extraDays.length > 0) {
+      const failed: string[] = [];
+      for (const day of extraDays) {
+        const copy = await saveEvent(build(crypto.randomUUID(), day));
+        if ("error" in copy) failed.push(`${formatDay(day)} (${copy.error.message})`);
+      }
+      if (failed.length > 0) toast.error(`Sukurta ${extraDays.length + 1 - failed.length} iš ${extraDays.length + 1} seansų. Nepavyko: ${failed.join("; ")}`);
+      else toast.success(`Sukurta ${extraDays.length + 1} seansų`);
+      onOpenChange(false);
       return;
     }
     const message = copy ? (event ? copy.updated : copy.created) : event ? "Renginys atnaujintas" : "Renginys sukurtas";
@@ -317,6 +337,7 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
           )}
           {field("date", "Data", <Controller control={control} name="date" render={({ field: f }) => <DatePicker id="date" value={f.value} onChange={f.onChange} invalid={!!err.date} />} />)}
           {field("time", "Laikas", <Input id="time" type="time" aria-invalid={!!err.time} {...register("time")} />)}
+          {category === "pirtis" && !event ? <RepeatField control={control} errors={err} /> : null}
           {category === "pirtis" ? (
             <div className="space-y-2">
               {field(

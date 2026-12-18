@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EVENT_CATEGORIES } from "@/lib/park-events";
+import { MAX_REPEATS, repeatDays, type RepeatMode } from "@/lib/session-repeat";
 
 const optionalAmount = z
   .string()
@@ -37,6 +38,12 @@ export const eventSchema = z.object({
   spaceId: z.string(),
   /** A sauna session's saunas (ADR-0151); ignored for other categories. */
   saunaIds: z.array(z.string()),
+  /** "Dažnumas" of a new sauna session (only used when creating): see `lib/session-repeat.ts`. */
+  repeat: z.enum(["none", "daily", "weekly", "dates"]),
+  /** Last day of a daily / weekly repeat, or "". */
+  repeatUntil: z.string(),
+  /** Days picked for "Pasirinkti datas". */
+  repeatDates: z.array(z.string()),
 }).refine(
   ({ category, place }) => category === "pirtis" || place.length >= 2,
   { path: ["place"], message: "Nurodykite vietą." },
@@ -55,6 +62,15 @@ export const eventSchema = z.object({
   // A program sets the price and hides the sale field, so a leftover sale value is ignored then (the dialog does not save it).
   ({ price, salePrice, programId }) => programId !== "" || salePrice === "" || (price !== "" && Number(salePrice) < Number(price)),
   { path: ["salePrice"], message: "Akcijos kaina turi būti mažesnė už kainą." },
+).refine(
+  ({ category, repeat, repeatUntil, date }) => category !== "pirtis" || (repeat !== "daily" && repeat !== "weekly") || (repeatUntil > date),
+  { path: ["repeatUntil"], message: "Pasirinkite dieną po seanso datos." },
+).refine(
+  ({ category, repeat, repeatDates, date }) => category !== "pirtis" || repeat !== "dates" || repeatDays({ start: date, mode: repeat as RepeatMode, until: "", picked: repeatDates }).length > 0,
+  { path: ["repeatDates"], message: "Pažymėkite bent vieną dieną kalendoriuje." },
+).refine(
+  ({ category, repeat, repeatUntil, repeatDates, date }) => category !== "pirtis" || repeatDays({ start: date, mode: repeat as RepeatMode, until: repeatUntil, picked: repeatDates }).length <= MAX_REPEATS,
+  { path: ["repeat"], message: `Vienu kartu galima sukurti ne daugiau kaip ${MAX_REPEATS} papildomų seansų.` },
 );
 
 export type EventFormValues = z.infer<typeof eventSchema>;
