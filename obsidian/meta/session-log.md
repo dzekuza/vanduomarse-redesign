@@ -1,3 +1,16 @@
+## 2026-12-18: Pirtininkas sees only their own sessions
+
+- **Changed:** `usePirtininkas` hook, `SaunaView` / `ProgramsCard` / lists / `EventDialog` narrowed; `saunaCatalogClient`, `isPirtininkas`, `ownSaunaMasterId` in `action-helpers.ts`; `events.ts` ownership checks; repository loads only their master row.
+- **Status:** `tsc`, eslint, tests pass; not checked signed in as a Pirtininkas. Not committed.
+- **Then:** RLS migration `20261218121912_pirtininkas_rls.sql` applied to the live database (project mwngljhcvqkvncwbmgeo) and checked in a rolled-back transaction; ADR-0189.
+- **Next:** the owner tries it as a Pirtininkas; commit the code and migration.
+
+## 2026-12-18: notification topics from the staff list
+
+- **Changed:** `StaffList` has a "Pranešimai" button and summary badge per person; `RecipientDialog` accepts `defaults`; new `components/admin/staff/staff-notifications.tsx` (`findStaffRecipient`, `recipientSummary`).
+- **Status:** `tsc` and eslint pass; not checked in the browser (needs owner sign-in), not committed.
+- **Next:** the owner tries it on /admin/darbuotojai.
+
 ## 2026-12-17: all saunas in the Pirtininkas calendar
 
 - **Changed:** `PirtisCalendar` shows every active sauna by default, a lane each (`PirtisDayColumn` `lanes`); `SaunaSelect` got `allLabel`; `useDayStrip(layout)` keeps the date when columns change width.

@@ -9,7 +9,7 @@ import { MAX_SAUNA_PHOTOS, SAUNA_PHOTO_BUCKET, slugify } from "@/lib/sauna";
 import type { SaunaProgram } from "@/lib/sauna-programs";
 import type { SaunaMaster } from "@/lib/sauna-masters";
 import { type Upsell } from "@/lib/sauna-upsells";
-import { dbError, done, fail, saunaIdSchema, staffClient, type ActionResult } from "@/lib/admin/action-helpers";
+import { dbError, done, fail, saunaCatalogClient, saunaIdSchema, type ActionResult } from "@/lib/admin/action-helpers";
 
 /* ---------------- saunas & upsells ---------------- */
 
@@ -21,7 +21,7 @@ const saunaRevalidate = () => {
 
 /** Create (`id` null) or update a sauna and the extras it offers; returns its id. */
 export async function saveSauna(id: string | null, input: SaunaValues): Promise<ActionResult<{ id: string }>> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await saunaCatalogClient();
   if (!ctx.ok) return ctx.error;
   const parsed = saunaSchema.safeParse(input);
   if (!parsed.success || (id !== null && !saunaIdSchema.safeParse(id).success)) return fail("Netinkamos reikšmės.", "invalid");
@@ -62,7 +62,7 @@ export async function saveSauna(id: string | null, input: SaunaValues): Promise<
 
 
 export async function setSaunaActive(id: string, active: boolean): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await saunaCatalogClient();
   if (!ctx.ok) return ctx.error;
   if (!saunaIdSchema.safeParse(id).success) return fail("Netinkamos reikšmės.", "invalid");
   const { error } = await ctx.supabase.from("saunas").update({ active, coming_soon: false }).eq("id", id);
@@ -72,7 +72,7 @@ export async function setSaunaActive(id: string, active: boolean): Promise<Actio
 
 /** Display order: `ids` from first to last. */
 export async function reorderSaunas(ids: string[]): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await saunaCatalogClient();
   if (!ctx.ok) return ctx.error;
   if (!z.array(saunaIdSchema).max(50).safeParse(ids).success) return fail("Netinkamos reikšmės.", "invalid");
   for (const [i, id] of ids.entries()) {
@@ -85,7 +85,7 @@ export async function reorderSaunas(ids: string[]): Promise<ActionResult> {
 
 /** Only saunas without bookings; closed hours, extra links and photos go with it. */
 export async function deleteSauna(id: string): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await saunaCatalogClient();
   if (!ctx.ok) return ctx.error;
   if (!saunaIdSchema.safeParse(id).success) return fail("Netinkamos reikšmės.", "invalid");
   const { data, error } = await ctx.supabase.from("saunas").delete().eq("id", id).select("photos").maybeSingle();
@@ -100,7 +100,7 @@ const PHOTO_TYPES: Record<string, string> = { "image/webp": "webp", "image/jpeg"
 
 /** Uploads one photo (form field `file`) and adds it after the sauna's other photos. */
 export async function uploadSaunaPhoto(saunaId: string, form: FormData): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await saunaCatalogClient();
   if (!ctx.ok) return ctx.error;
   const file = form.get("file");
   if (!saunaIdSchema.safeParse(saunaId).success || !(file instanceof File)) return fail("Netinkamos reikšmės.", "invalid");
@@ -126,7 +126,7 @@ export async function uploadSaunaPhoto(saunaId: string, form: FormData): Promise
 }
 
 export async function removeSaunaPhoto(saunaId: string, path: string): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await saunaCatalogClient();
   if (!ctx.ok) return ctx.error;
   if (!saunaIdSchema.safeParse(saunaId).success) return fail("Netinkamos reikšmės.", "invalid");
   const { supabase } = ctx;
@@ -141,7 +141,7 @@ export async function removeSaunaPhoto(saunaId: string, path: string): Promise<A
 
 /** New photo order; must be the same photos the sauna already has. */
 export async function reorderSaunaPhotos(saunaId: string, paths: string[]): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await saunaCatalogClient();
   if (!ctx.ok) return ctx.error;
   if (!saunaIdSchema.safeParse(saunaId).success) return fail("Netinkamos reikšmės.", "invalid");
   const { supabase } = ctx;
@@ -166,7 +166,7 @@ const upsellInput = z.object({
 });
 
 export async function saveUpsell(upsell: Upsell): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await saunaCatalogClient();
   if (!ctx.ok) return ctx.error;
   const parsed = upsellInput.safeParse(upsell);
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
@@ -190,7 +190,7 @@ const masterInput = z.object({
 
 /** Edits an existing pirtininkas record; new ones come from staff profiles (ADR-0174). A linked record keeps the profile's name, description and photo. */
 export async function saveSaunaMaster(master: SaunaMaster): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await saunaCatalogClient();
   if (!ctx.ok) return ctx.error;
   const parsed = masterInput.safeParse(master);
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
@@ -208,7 +208,7 @@ export async function saveSaunaMaster(master: SaunaMaster): Promise<ActionResult
 }
 
 export async function deleteSaunaMaster(id: string): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await saunaCatalogClient();
   if (!ctx.ok) return ctx.error;
   const { error } = await ctx.supabase.from("sauna_masters").delete().eq("id", id);
   if (error?.code === "23503") return fail("Šis pirtininkas susietas su darbuotoju: jo ištrinti negalima, tik nerodyti.", "in_use");
@@ -217,7 +217,7 @@ export async function deleteSaunaMaster(id: string): Promise<ActionResult> {
 }
 
 export async function deleteUpsell(id: string): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await saunaCatalogClient();
   if (!ctx.ok) return ctx.error;
   const { error } = await ctx.supabase.from("sauna_upsells").delete().eq("id", id);
   saunaRevalidate();
@@ -245,7 +245,7 @@ const programInput = z
   .refine((p) => (p.pricing === "family") === (p.childPrice !== null));
 
 export async function saveProgram(program: SaunaProgram): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await saunaCatalogClient();
   if (!ctx.ok) return ctx.error;
   const parsed = programInput.safeParse(program);
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
@@ -270,7 +270,7 @@ export async function saveProgram(program: SaunaProgram): Promise<ActionResult> 
 }
 
 export async function deleteProgram(id: string): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await saunaCatalogClient();
   if (!ctx.ok) return ctx.error;
   const { error } = await ctx.supabase.from("sauna_programs").delete().eq("id", id);
   saunaRevalidate();

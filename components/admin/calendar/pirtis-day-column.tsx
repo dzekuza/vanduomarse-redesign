@@ -8,9 +8,8 @@ import { cn } from "@/lib/utils";
 
 const CELL = "h-11 overflow-hidden border-r border-b px-2 py-1";
 
-/** One sauna needs a narrow day column; several side by side need a wide one. */
-const ONE_SAUNA_WIDTH = "w-[calc((100cqw-4rem)/2)] @xl:w-[calc((100cqw-4rem)/4)] @2xl:w-[calc((100cqw-4rem)/7)]";
-const ALL_SAUNAS_WIDTH = "w-[calc(100cqw-4rem)] @xl:w-[calc((100cqw-4rem)/2)] @4xl:w-[calc((100cqw-4rem)/3)]";
+/** Every sauna lane has the width of a single-sauna day column; a day with several lanes is as wide as they add up. */
+const LANE_WIDTH = "w-[calc((100cqw-4rem)/2)] @xl:w-[calc((100cqw-4rem)/4)] @2xl:w-[calc((100cqw-4rem)/7)]";
 
 interface PirtisDayColumnProps {
   day: string;
@@ -66,13 +65,13 @@ function HourCell({ day, hour, sauna, saunas, events, programs, saunaBusy }: Cel
 export function PirtisDayColumn({ hours, lanes, ...props }: PirtisDayColumnProps) {
   const split = lanes.length > 1;
   return (
-    <div data-column className={cn("shrink-0 snap-start", split ? ALL_SAUNAS_WIDTH : ONE_SAUNA_WIDTH)}>
-      <div data-day={props.day} className={cn("overflow-hidden border-r bg-muted px-2 py-2 leading-tight", split ? "h-8 truncate" : "h-16 border-b")}>
+    <div data-column className={"shrink-0 snap-start"}>
+      <div data-day={props.day} className={cn("w-0 min-w-full overflow-hidden border-r bg-muted px-2 py-2 leading-tight", split ? "h-8 truncate" : "h-16 border-b")}>
         {formatDay(props.day)}
       </div>
       <div className="flex">
         {lanes.map((sauna) => (
-          <div key={sauna.id} className="min-w-0 flex-1">
+          <div key={sauna.id} className={cn("shrink-0", LANE_WIDTH)}>
             {split ? <div className="h-8 truncate border-r border-b bg-muted px-2 py-1 text-muted-foreground">{sauna.name}</div> : null}
             {hours.map((hour) => (
               <HourCell key={hour} {...props} sauna={sauna} hour={hour} />

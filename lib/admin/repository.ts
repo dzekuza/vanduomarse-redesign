@@ -142,6 +142,9 @@ async function readSaunaMasterLinks(supabase: ServerSupabase, me: StaffAccess): 
   return Object.fromEntries(data.map((l) => [l.master_id, l.user_id]));
 }
 
+/** A Pirtininkas sees only their own pirtininkas record, not the other pirtininkai. Every sauna session stays loaded: the calendar shows when each sauna is taken, and the sauna page narrows the lists to their own. */
+export const isPirtininkasAccess = (me: StaffAccess) => !me.isOwner && hasSaunaCalendarOnly(me);
+
 /** Review requests and answers (newest 500), for staff with the `klientai` page; empty before the reviews migration. */
 async function readReviews(supabase: ServerSupabase, me: StaffAccess) {
   if (!hasPermission(me, "klientai")) return [];
@@ -308,6 +311,8 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
   }));
   const paymentOf = (id: string | null | undefined) => (id ? paymentById.get(id) : undefined);
 
+  const ownMasterIds = isPirtininkasAccess(me) ? Object.entries(saunaMasterLinks).filter(([, userId]) => userId === me.userId).map(([masterId]) => masterId) : null;
+
   return {
     saunaBusy: await readSaunaBusy(supabase, me),
     bookings: bookings.data!.map((r) => ({ ...toBooking(r), payment: paymentOf(r.payment_id) })),
@@ -321,8 +326,8 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
     saunas: saunas.data!.map((r) => toSauna(r, r.sauna_upsell_links, supabaseEnv().url)),
     upsells: upsells.data!.map(toUpsell),
     // Optional context like payments: a database without the masters migration just has none.
-    saunaMasters: (saunaMasters.data ?? []).map((r) => withPhotoUrl(toSaunaMaster(r), supabaseEnv().url)),
-    saunaMasterLinks,
+    saunaMasters: (saunaMasters.data ?? []).filter((r) => !ownMasterIds || ownMasterIds.includes(r.id)).map((r) => withPhotoUrl(toSaunaMaster(r), supabaseEnv().url)),
+    saunaMasterLinks: ownMasterIds ? Object.fromEntries(Object.entries(saunaMasterLinks).filter(([masterId]) => ownMasterIds.includes(masterId))) : saunaMasterLinks,
     programs: programs.data!.map(toSaunaProgram),
     coupons: coupons.data!.map(toCoupon),
     couponProducts: couponProducts.data!.map(toCouponProduct),

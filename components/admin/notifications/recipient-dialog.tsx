@@ -15,19 +15,21 @@ import { TopicFields } from "./topic-fields";
 
 interface RecipientDialogProps {
   recipient?: NotificationRecipient;
+  /** Prefill for a new recipient (e.g. a staff member's own name and contacts). */
+  defaults?: { name?: string; phone?: string; email?: string };
   onOpenChange: (open: boolean) => void;
 }
 
 /** Add or edit a recipient (phone and/or e-mail) and its topics. "Visi pranešimai" covers every other topic, so picking it clears them. Remounted per recipient (key). */
-export function RecipientDialog({ recipient, onOpenChange }: RecipientDialogProps) {
+export function RecipientDialog({ recipient, defaults, onOpenChange }: RecipientDialogProps) {
   const { saveNotificationRecipient } = useAdmin();
   const { register, control, handleSubmit, formState, setError } = useForm<NotificationRecipientInput>({
     resolver: zodResolver(notificationRecipientInput),
     defaultValues: {
       id: recipient?.id ?? null,
-      name: recipient?.name ?? "",
-      phone: recipient?.phone ?? "",
-      email: recipient?.email ?? "",
+      name: recipient?.name ?? defaults?.name ?? "",
+      phone: recipient?.phone ?? defaults?.phone ?? "",
+      email: recipient?.email ?? defaults?.email ?? "",
       topics: recipient?.topics ?? ["visi"],
       active: recipient?.active ?? true,
     },

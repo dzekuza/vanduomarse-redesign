@@ -1,6 +1,6 @@
 ---
 tags: [meta, decision]
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Decisions Log (ADRs)
@@ -9,6 +9,12 @@ Architecture Decision Records. Each entry captures a choice, its context, and it
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
+
+## ADR-0189 — A Pirtininkas runs their own sessions and changes no sauna settings
+
+- **Context:** a role with the `pirtis` page and no booking access (a Pirtininkas, ADR-0186) could open the whole sauna page: saunas, rates, extras, programs, every pirtininkas, every session.
+- **Decision:** such a person sees "Mano seansai" only: sessions led by their own pirtininkas record (linked in `sauna_master_staff`), created with that record fixed. Sauna settings are owner and `pirtis`-with-booking only. The app enforces it (`usePirtininkas`, `saunaCatalogClient`, `ownSessionProblem`) and so does the database: `private.is_pirtininkas()` (same rule as `hasSaunaCalendarOnly`), `private.manages_saunas()` on the write policies of saunas, upsells, upsell links, programs, masters, `sauna_settings` and the `sauna-photos` bucket, and `private.may_edit_sauna_session(master_id)` on the `pirtis` events policies. Migration `20261218121912_pirtininkas_rls.sql`, applied live and checked in a rolled-back transaction as a Pirtininkas and an owner.
+- **Consequences:** a Pirtininkas without a linked pirtininkas record cannot create sessions until the owner fills in their profile. Reads are unchanged: the calendar still shows every sauna's sessions and private bookings (no names) so they can see occupancy.
 
 ## ADR-0188 — The Pirtininkas calendar is a sideways-scrolled strip of days
 

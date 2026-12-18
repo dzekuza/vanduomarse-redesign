@@ -1,9 +1,21 @@
 ---
 tags: [meta, status]
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
-**Latest (2026-12-17): the Pirtininkas calendar shows all saunas at once (ADR-0188 update).**
+**Latest (2026-12-18): a Pirtininkas sees only their own sessions on /admin/pirtis.**
+
+- **Done:** "Mano seansai" (own sessions, no settings, no other pirtininkai); server actions and the database (migration `20261218121912`, applied, ADR-0189) refuse sauna settings and other people's sessions; `tsc`, lint, tests pass. Code uncommitted.
+- **Next:** try it signed in as a Pirtininkas; the migration file needs committing with the code.
+- **Blockers:** none. Not checked: signed in as a Pirtininkas.
+
+**Also (2026-12-18): notification topics are set from the staff list.**
+
+- **Done:** /admin/darbuotojai rows show what each person is told about and a "Pranešimai" button opens the recipient dialog prefilled from the staff member (matched by e-mail, else phone); `tsc`, lint pass. Uncommitted.
+- **Next:** the owner tries it signed in; say commit/push.
+- **Blockers:** none. Not checked: in the browser (needs staff sign-in), saving.
+
+**Also (2026-12-17): the Pirtininkas calendar shows all saunas at once (ADR-0188 update).**
 
 - **Done:** "Visos pirtys" is the default, a lane per sauna in each day; checked at 375 / 768 px with sample data; tests, `tsc`, lint pass. Pushed to main 2026-12-17.
 - **Next:** once deployed, the owner looks at it signed in as a Pirtininkas.

@@ -7,7 +7,7 @@ import { applyStaffDiscountCode } from "@/lib/admin/discount-code";
 import type { DiscountService } from "@/lib/discount-codes";
 import { toTourTicket } from "@/lib/admin/mappers";
 import type { ManagedEvent, PriceItem, TourTicket } from "@/lib/admin/types";
-import { dbError, done, fail, removeFailedRequest, staffClient, type ActionResult } from "@/lib/admin/action-helpers";
+import { dbError, done, fail, isPirtininkas, ownSaunaMasterId, removeFailedRequest, staffClient, type ActionResult } from "@/lib/admin/action-helpers";
 import { describeRequest } from "@/lib/sms/notify";
 import { notifySessionCreator } from "@/lib/session-notify";
 import { requestStaffPayment, staffPaymentProblem } from "@/lib/staff-payment";
@@ -52,12 +52,34 @@ const eventInput = z.object({
  */
 const EVENT_STAFF = ["renginiai", "keturraciai", "pirtis"] as const;
 
+type StaffOk = Extract<Awaited<ReturnType<typeof staffClient>>, { ok: true }>;
+
+/** A Pirtininkas may change only the sauna sessions led by their own pirtininkas record; anyone else passes. */
+async function ownSessionProblem(ctx: StaffOk, id: string) {
+  if (!isPirtininkas(ctx)) return null;
+  const master = await ownSaunaMasterId(ctx);
+  const { data } = await ctx.supabase.from("events").select("category, sauna_master_id").eq("id", id).maybeSingle();
+  return data && data.category === "pirtis" && master && data.sauna_master_id === master ? null : fail("Galite keisti tik savo seansus.", "forbidden");
+}
+
 export async function saveEvent(event: ManagedEvent): Promise<ActionResult> {
   const ctx = await staffClient(EVENT_STAFF);
   if (!ctx.ok) return ctx.error;
   const parsed = eventInput.safeParse(event);
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
   const e = parsed.data;
+  if (isPirtininkas(ctx)) {
+    // A Pirtininkas only creates sauna sessions led by themselves, and edits only those.
+    const master = await ownSaunaMasterId(ctx);
+    if (e.category !== "pirtis") return fail("Galite kurti tik pirties seansus.", "forbidden");
+    if (!master) return fail("Pirmiausia užpildykite savo pirtininko profilį (paprašykite savininko).", "forbidden");
+    const { data: existing } = await ctx.supabase.from("events").select("id").eq("id", e.id).maybeSingle();
+    if (existing) {
+      const problem = await ownSessionProblem(ctx, e.id);
+      if (problem) return problem;
+    }
+    e.saunaMasterId = master;
+  }
   const { error } = await ctx.supabase.from("events").upsert({
     id: e.id,
     title: e.title,
@@ -90,6 +112,8 @@ export async function deleteEvent(id: string): Promise<ActionResult> {
   const ctx = await staffClient(EVENT_STAFF);
   if (!ctx.ok) return ctx.error;
   if (!z.uuid().safeParse(id).success) return fail("Netinkamos reikšmės.", "invalid");
+  const problem = await ownSessionProblem(ctx, id);
+  if (problem) return problem;
   const { error } = await ctx.supabase.from("events").delete().eq("id", id);
   if (error?.code === "23503") return fail("Renginiui jau parduota bilietų, todėl jį galima tik paslėpti.", "in_use");
   return error ? dbError(error) : done(null);
@@ -99,6 +123,8 @@ export async function setEventPublished(id: string, published: boolean): Promise
   const ctx = await staffClient(EVENT_STAFF);
   if (!ctx.ok) return ctx.error;
   if (!z.uuid().safeParse(id).success) return fail("Netinkamos reikšmės.", "invalid");
+  const problem = await ownSessionProblem(ctx, id);
+  if (problem) return problem;
   const { error } = await ctx.supabase.from("events").update({ published }).eq("id", id);
   return error ? dbError(error) : done(null);
 }
@@ -112,6 +138,8 @@ export async function setEventHeld(id: string, held: number): Promise<ActionResu
   if (!ctx.ok) return ctx.error;
   const parsed = z.object({ id: z.uuid(), held: z.number().int().min(0).max(10_000) }).safeParse({ id, held });
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
+  const problem = await ownSessionProblem(ctx, id);
+  if (problem) return problem;
   const { data: event, error: readError } = await ctx.supabase.from("events").select("capacity, sold").eq("id", id).maybeSingle();
   if (readError) return dbError(readError);
   if (!event) return fail("Renginys nerastas.", "invalid");

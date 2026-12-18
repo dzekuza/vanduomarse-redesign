@@ -10,6 +10,7 @@ import { ProgramDialog } from "./program-dialog";
 import { ProgramTile } from "./program-tile";
 import { SaunaSessionHistory } from "./sauna-session-history";
 import { SaunaSessionsList } from "./sauna-sessions-list";
+import { usePirtininkas } from "./use-pirtininkas";
 import type { ManagedEvent } from "@/lib/admin/types";
 import type { SaunaProgram } from "@/lib/sauna-programs";
 import { AdminTabsList } from "../admin-toolbar";
@@ -22,6 +23,7 @@ type Editing = { program?: SaunaProgram } | null;
 /** Pirties seansai (skirtukas „Seansai“), praėję seansai dubliavimui („Istorija“) ir programos („Programos“). */
 export function ProgramsCard() {
   const { programs, events, saveProgram, deleteProgram } = useAdmin();
+  const { restricted } = usePirtininkas();
   const [tab, setTab] = useState("seansai");
   const [editing, setEditing] = useState<Editing>(null);
   const [sessionEditing, setSessionEditing] = useState<{ event?: ManagedEvent; template?: ManagedEvent } | null>(null);
@@ -40,7 +42,7 @@ export function ProgramsCard() {
             <AdminTabsList>
               <TabsTrigger value="seansai" className="min-h-11 px-4">Seansai</TabsTrigger>
               <TabsTrigger value="istorija" className="min-h-11 px-4">Istorija</TabsTrigger>
-              <TabsTrigger value="programos" className="min-h-11 px-4">Programos</TabsTrigger>
+              {restricted ? null : <TabsTrigger value="programos" className="min-h-11 px-4">Programos</TabsTrigger>}
             </AdminTabsList>
             {tab === "programos" ? (
               <Button onClick={() => setEditing({})}>

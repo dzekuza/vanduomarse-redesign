@@ -1,7 +1,7 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { isPermissionId, type PermissionId } from "@/lib/admin/permissions";
+import { hasSaunaCalendarOnly, isPermissionId, type PermissionId } from "@/lib/admin/permissions";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -57,7 +57,7 @@ export function dbError(e: DbError) {
 export type Need = PermissionId | readonly PermissionId[] | "owner" | "any";
 
 export type StaffContext =
-  | { ok: true; supabase: Awaited<ReturnType<typeof createClient>>; userId: string; isOwner: boolean }
+  | { ok: true; supabase: Awaited<ReturnType<typeof createClient>>; userId: string; isOwner: boolean; permissions: PermissionId[] }
   | { ok: false; error: ReturnType<typeof fail> };
 
 /**
@@ -79,7 +79,23 @@ export async function staffClient(need: Need): Promise<StaffContext> {
   const allowed = need === "any" || isOwner || (need !== "owner" && wanted.some((p) => granted.includes(p)));
   if (!allowed) return { ok: false, error: fail("Neturite teisės šiam veiksmui.", "forbidden") };
 
-  return { ok: true, supabase, userId: auth.user.id, isOwner };
+  return { ok: true, supabase, userId: auth.user.id, isOwner, permissions: granted };
+}
+
+/** A Pirtininkas: the sauna page without booking access (ADR-0186). They run their own sessions only and change no sauna settings. */
+export const isPirtininkas = (ctx: Extract<StaffContext, { ok: true }>) => !ctx.isOwner && hasSaunaCalendarOnly(ctx);
+
+/** The sauna settings (saunas, rates, photos, extras, programs, pirtininkai): `pirtis` staff, but not a Pirtininkas. */
+export async function saunaCatalogClient(): Promise<StaffContext> {
+  const ctx = await staffClient("pirtis");
+  if (ctx.ok && isPirtininkas(ctx)) return { ok: false, error: fail("Pirties nustatymus keičia tik savininkas.", "forbidden") };
+  return ctx;
+}
+
+/** The pirtininkas record linked to this account, or null before the owner links one (a filled-in profile). */
+export async function ownSaunaMasterId(ctx: Extract<StaffContext, { ok: true }>): Promise<string | null> {
+  const { data } = await ctx.supabase.from("sauna_master_staff").select("master_id").eq("user_id", ctx.userId).maybeSingle();
+  return data?.master_id ?? null;
 }
 
 export function done<T>(data: T): { data: T } {
