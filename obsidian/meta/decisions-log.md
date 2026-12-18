@@ -10,6 +10,15 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0197 — Pamokos: lessons are `akademija` events with an instructor
+
+- 2026-12-18 **Decision:** /admin/pamokos (sidebar under Vandenlentės, permission `apyrankes`) creates vandenlenčių pamokos the way /admin/pirtis creates sessions: a lesson is an `events` row of category `akademija` (title, date, time, length, price, places, visibility), made in the shared `EventDialog` locked to that category. Its instructor is a row of the new `lesson_instructors` table (`events.instructor_id`, set null on delete, only for `akademija`), managed in the "Instruktoriai" tab. Tabs: Pamokos, Istorija (duplicate), Instruktoriai.
+- **Why:** `akademija` events already feed the public Marso akademija page, so published lessons show there with no new public code. A separate lessons table would have duplicated tickets, capacity and publish logic.
+- **Update (2026-12-18):** "Naujas instruktorius" creates a staff login too: `createLessonInstructor` (owner-only) calls `createStaff` (temporary password, shown once, role defaults to "Instruktorius") and inserts the record with `lesson_instructors.user_id` (unique, → `staff`, set null on delete; migration `20261218161021`, applied). Non-owners cannot add instructors (logins stay owner-only) but can still edit them. Records made before this (e.g. "Testas") have no login and show "Be paskyros".
+- **Consequences:** `apyrankes` staff get read/write on `akademija` events (no event space) via RLS; `renginiai` still manages them too. The public page does not show the instructor yet.
+
+---
+
 ## ADR-0196 — The saunas are used one at a time
 
 - **Date:** 2026-12-18 · **Status:** migration `20261218140000_one_sauna_at_a_time.sql` applied live 2026-12-18 (project ref checked).

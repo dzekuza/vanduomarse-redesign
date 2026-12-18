@@ -228,6 +228,7 @@ export async function fetchMobileAdminData(me: StaffAccess): Promise<AdminData> 
     upsells: (upsells.data ?? []).map(toUpsell),
     saunaMasters: (saunaMasters.data ?? []).map(toSaunaMaster),
     saunaMasterLinks: {},
+    lessonInstructors: [],
     programs: (programs.data ?? []).map(toSaunaProgram),
     coupons: (coupons.data ?? []).map(toCoupon),
     couponProducts: (couponProducts.data ?? []).map(toCouponProduct),

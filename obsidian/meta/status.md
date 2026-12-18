@@ -3,7 +3,16 @@ tags: [meta, status]
 updated: 2026-12-18
 ---
 
-**Latest (2026-12-18): the saunas are used one at a time (ADR-0196).**
+**Latest (2026-12-18): /admin/pamokos for vandenlenčių pamokos, bookable on /vandenlentes (ADR-0197).**
+
+- **Added:** "Pamokos" type in the /vandenlentes panel with a sign-up dialog (ticket the team confirms, or free registration); checked on localhost up to the open dialog, nothing submitted. Next: show the instructor publicly; same type on /rezervacija.
+
+- **Done:** new page under Vandenlentės: create, edit, duplicate and publish lessons (`akademija` events) with an instruktorius; instructors managed in their own tab; migration `20261218154931` applied live; `tsc`, lint, 458 tests pass. Uncommitted.
+- **Update:** "Naujas instruktorius" now creates a staff login (owner-only, role Instruktorius by default) linked via `lesson_instructors.user_id`; migration `20261218161021` applied; uncommitted on top of PR 225.
+- **Next:** try it signed in; show the instructor on the public Marso akademija page; commit and push.
+- **Blockers:** none. Not checked: in the browser (needs staff sign-in), writes as `apyrankes`-only staff.
+
+**Also (2026-12-18): the saunas are used one at a time (ADR-0196).**
 
 - **Done:** a booking or session in either sauna closes both; migration `20261218140000` applied live and checked with rolled-back SQL; admin availability, agent, public grid and the staff form follow; `tsc`, lint, 458 tests pass. Uncommitted.
 - **Next:** staff resolve the clashes already in the data (22 Dec PM-1098 / PM-1110, 23 Dec PM-1108 / PM-1109); sauna name on calendar cards; commit and push.

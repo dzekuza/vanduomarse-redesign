@@ -8,6 +8,7 @@ import { DEFAULT_QUAD_TOUR_MAX_UNITS, type QuadSettings, type QuadTourAccessory,
 import type { Tables } from "@/lib/supabase/database.types";
 import { saunaPhotoUrl, type PriceTable, type Sauna, type SaunaRates } from "@/lib/sauna";
 import type { SaunaProgram } from "@/lib/sauna-programs";
+import type { LessonInstructor } from "@/lib/lessons";
 import type { SaunaMaster } from "@/lib/sauna-masters";
 import type { Upsell } from "@/lib/sauna-upsells";
 import { isNotificationTopic } from "@/lib/notification-topics";
@@ -183,6 +184,7 @@ export function toManagedEvent(r: Tables<"events">): ManagedEvent {
     description: r.description ?? "",
     programId: r.program_id ?? undefined,
     saunaMasterId: r.sauna_master_id ?? undefined,
+    instructorId: r.instructor_id ?? undefined,
     saunaIds: r.category === "pirtis" ? (r.sauna_ids ?? []) : undefined,
     tourRouteId: r.tour_route_id ?? undefined,
     spaceId: r.space_id ?? undefined,
@@ -269,6 +271,10 @@ export function toUpsell(r: Tables<"sauna_upsells">): Upsell {
 
 export function toSaunaMaster(r: Tables<"sauna_masters">): SaunaMaster {
   return { id: r.id, name: r.name, description: r.description, photoPath: r.photo_path ?? undefined, price: r.price, minHours: r.min_hours, active: r.active, sortOrder: r.sort_order };
+}
+
+export function toLessonInstructor(r: Tables<"lesson_instructors">): LessonInstructor {
+  return { id: r.id, name: r.name, active: r.active, sortOrder: r.sort_order, userId: r.user_id ?? undefined };
 }
 
 export function toSaunaProgram(r: Tables<"sauna_programs">): SaunaProgram {

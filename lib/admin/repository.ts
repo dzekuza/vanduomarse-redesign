@@ -2,7 +2,7 @@ import "server-only";
 import { pageContentSchema, type PageContentOverride } from "@/lib/page-content";
 import { hasPermission, hasSaunaCalendarOnly, isPermissionId, type StaffAccess } from "@/lib/admin/permissions";
 import type { ServerSupabase } from "@/lib/supabase/server";
-import { toBlock, toBooking, toManagedEventPreset, toSpaceBooking, toSpace, toCoupon, toExternalBlock, toExternalCalendar, toCouponProduct, toDiscountCode, toInquiry, toManagedEvent, toNotificationRecipient, toPaymentInfo, toPriceItem, toQuadTourAccessory, toSaunaMaster, toQuadTourRoute, toPlanPass, toPurchase, toQuadRental, toQuadSettings, toQuadType, toReview, toStayType, toRider, toRiderCard, toRiderComment, toRiderDocument, toRiderSession, toRiderWaiver, toRidePlan, toSauna, toSaunaProgram, toStaffMember, toStaffNotification, toStaffRole, toTourTicket, toUpsell } from "./mappers";
+import { toBlock, toBooking, toManagedEventPreset, toSpaceBooking, toSpace, toCoupon, toExternalBlock, toExternalCalendar, toCouponProduct, toDiscountCode, toInquiry, toLessonInstructor, toManagedEvent, toNotificationRecipient, toPaymentInfo, toPriceItem, toQuadTourAccessory, toSaunaMaster, toQuadTourRoute, toPlanPass, toPurchase, toQuadRental, toQuadSettings, toQuadType, toReview, toStayType, toRider, toRiderCard, toRiderComment, toRiderDocument, toRiderSession, toRiderWaiver, toRidePlan, toSauna, toSaunaProgram, toStaffMember, toStaffNotification, toStaffRole, toTourTicket, toUpsell } from "./mappers";
 import { withPhotoUrl } from "@/lib/staff-photo";
 import { supabaseEnv } from "@/lib/supabase/env";
 import type { AdminData, OwnReview, SaunaBusySlot, SiteSettings } from "./types";
@@ -257,7 +257,7 @@ async function readEventPresets(supabase: ServerSupabase) {
 
 /** All dashboard data, read as the signed-in staff user. Throws if any query fails. */
 export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): Promise<AdminData> {
-  const [bookings, blocks, inquiries, events, prices, saunas, upsells, programs, coupons, couponProducts, stayTypes, quadTypes, quadSettings, quadRentals, tourTickets, eventTickets, roles, staff, payments, discountCodes, ridePlans, riders, riderCards, riderSessions, purchases, riderComments, riderDocuments, riderWaivers, quadTourRoutes, quadTourAccessories, saunaMasters, planPassesWaiting, planPassesDone, saunaMasterLinks] = await Promise.all([
+  const [bookings, blocks, inquiries, events, prices, saunas, upsells, programs, coupons, couponProducts, stayTypes, quadTypes, quadSettings, quadRentals, tourTickets, eventTickets, roles, staff, payments, discountCodes, ridePlans, riders, riderCards, riderSessions, purchases, riderComments, riderDocuments, riderWaivers, quadTourRoutes, quadTourAccessories, saunaMasters, lessonInstructors, planPassesWaiting, planPassesDone, saunaMasterLinks] = await Promise.all([
     supabase.from("bookings").select("*, booking_extras(name, unit, quantity)").order("date").order("start_hour"),
     supabase.from("sauna_blocks").select("*").order("date").order("hour"),
     supabase.from("inquiries").select("*, inquiry_notes(text, created_at)").order("created_at", { ascending: false }),
@@ -303,6 +303,7 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
     supabase.from("quad_tour_routes").select("*").order("sort_order").order("id"),
     supabase.from("quad_tour_accessories").select("*").order("sort_order").order("id"),
     supabase.from("sauna_masters").select("*").order("sort_order").order("created_at"),
+    supabase.from("lesson_instructors").select("*").order("sort_order").order("created_at"),
     // Every paid or part-paid, unattached pass (staff look these up by code, and send part-paid ones their balance link), then
     // the latest attached or cancelled ones for the history filters; unpaid passes are never needed. Two bounded queries, so
     // the 1000-row API limit cannot hide a code.
@@ -340,6 +341,8 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
     // Optional context like payments: a database without the masters migration just has none.
     saunaMasters: (saunaMasters.data ?? []).filter((r) => !ownMasterIds || ownMasterIds.includes(r.id)).map((r) => withPhotoUrl(toSaunaMaster(r), supabaseEnv().url)),
     saunaMasterLinks: ownMasterIds ? Object.fromEntries(Object.entries(saunaMasterLinks).filter(([masterId]) => ownMasterIds.includes(masterId))) : saunaMasterLinks,
+    // Optional context: a database without the instructors migration just has none.
+    lessonInstructors: (lessonInstructors.data ?? []).map(toLessonInstructor),
     programs: programs.data!.map(toSaunaProgram),
     coupons: coupons.data!.map(toCoupon),
     couponProducts: couponProducts.data!.map(toCouponProduct),

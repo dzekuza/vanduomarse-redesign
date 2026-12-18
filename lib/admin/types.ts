@@ -13,6 +13,7 @@ import type { StayType } from "@/lib/cabin";
 import type { QuadSettings, QuadTourAccessory, QuadTourRoute, QuadType } from "@/lib/quads";
 import type { Sauna } from "@/lib/sauna";
 import type { SaunaProgram } from "@/lib/sauna-programs";
+import type { LessonInstructor } from "@/lib/lessons";
 import type { SaunaMaster } from "@/lib/sauna-masters";
 import type { Upsell } from "@/lib/sauna-upsells";
 
@@ -182,6 +183,8 @@ export interface ManagedEvent {
   programId?: string;
   /** Sauna master (pirtininkas, `sauna_masters.id`) leading a public sauna session; unset = "Be pirtininko". */
   saunaMasterId?: string;
+  /** Instructor (`lesson_instructors.id`) leading a lesson (category akademija); unset = "Be instruktoriaus". */
+  instructorId?: string;
   /**
    * Saunas a sauna session uses (`events.sauna_ids`, ADR-0151); each is closed to private bookings while it runs. Unset
    * or empty on an old row: read through `sessionSaunaIds`, which falls back to the sauna its place names.
@@ -539,6 +542,8 @@ export interface AdminData {
   upsells: Upsell[];
   /** All sauna masters (pirtininkai) incl. hidden ones, in display order. */
   saunaMasters: SaunaMaster[];
+  /** All lesson instructors (instruktoriai) incl. switched-off ones, in display order. */
+  lessonInstructors: LessonInstructor[];
   /** Pirtininkas id to the staff account it belongs to; readable with the `pirtis` permission. Unlinked records are missing. */
   saunaMasterLinks: Record<string, string>;
   /** All sauna programs incl. hidden ones, in display order. */

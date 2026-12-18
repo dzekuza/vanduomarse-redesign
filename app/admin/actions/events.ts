@@ -34,6 +34,8 @@ const eventInput = z.object({
   unlisted: z.boolean().optional(),
   programId: z.string().regex(/^[a-z0-9-]+$/).max(60).optional(),
   saunaMasterId: z.string().min(1).max(60).optional(),
+  /** The instructor leading a lesson (category akademija). */
+  instructorId: z.string().regex(/^[a-z0-9-]+$/).max(60).optional(),
   /** A sauna session's saunas (ADR-0151); the database checks they exist and fills them from `place` when empty. */
   saunaIds: z.array(z.string().regex(/^[a-z0-9-]+$/).max(60)).max(20).optional(),
   spaceId: z.string().regex(/^[a-z0-9-]+$/).max(60).optional(),
@@ -48,17 +50,21 @@ const eventInput = z.object({
 
 /**
  * Events are managed with `renginiai`; staff with only `keturraciai` manage the guided per-person tours and staff with
- * only `pirtis` the sauna sessions (RLS limits each to its category).
+ * only `pirtis` the sauna sessions, and staff with only `apyrankes` the lessons (pamokos, category akademija); RLS limits each to its category.
  */
-const EVENT_STAFF = ["renginiai", "keturraciai", "pirtis"] as const;
+const EVENT_STAFF = ["renginiai", "keturraciai", "pirtis", "apyrankes"] as const;
 
 type StaffOk = Extract<Awaited<ReturnType<typeof staffClient>>, { ok: true }>;
+
+/** A role with `apyrankes` that is also sauna-only (a Pirtininkas) still manages lessons: the own-sessions limit covers sauna sessions only. */
+const managesLessons = (ctx: StaffOk, category: string | null | undefined) => category === "akademija" && ctx.permissions.includes("apyrankes");
 
 /** A Pirtininkas may change only the sauna sessions led by their own pirtininkas record; anyone else passes. */
 async function ownSessionProblem(ctx: StaffOk, id: string) {
   if (!isPirtininkas(ctx)) return null;
   const master = await ownSaunaMasterId(ctx);
   const { data } = await ctx.supabase.from("events").select("category, sauna_master_id").eq("id", id).maybeSingle();
+  if (managesLessons(ctx, data?.category)) return null;
   return data && data.category === "pirtis" && master && data.sauna_master_id === master ? null : fail("Galite keisti tik savo seansus.", "forbidden");
 }
 
@@ -68,7 +74,13 @@ export async function saveEvent(event: ManagedEvent): Promise<ActionResult> {
   const parsed = eventInput.safeParse(event);
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
   const e = parsed.data;
+  // The lesson exemption needs both the new and the stored category to be a lesson, so a client cannot relabel a sauna session.
+  let storedCategory: string | undefined;
   if (isPirtininkas(ctx)) {
+    const { data } = await ctx.supabase.from("events").select("category").eq("id", e.id).maybeSingle();
+    storedCategory = data?.category;
+  }
+  if (isPirtininkas(ctx) && !(managesLessons(ctx, e.category) && (!storedCategory || managesLessons(ctx, storedCategory)))) {
     // A Pirtininkas only creates sauna sessions led by themselves, and edits only those.
     const master = await ownSaunaMasterId(ctx);
     if (e.category !== "pirtis") return fail("Galite kurti tik pirties seansus.", "forbidden");
@@ -100,6 +112,8 @@ export async function saveEvent(event: ManagedEvent): Promise<ActionResult> {
     program_id: e.programId ?? null,
     // Only a sauna session has a master; any other category clears it.
     sauna_master_id: e.category === "pirtis" ? (e.saunaMasterId ?? null) : null,
+    // Only a lesson has an instructor; any other category clears it.
+    instructor_id: e.category === "akademija" ? (e.instructorId ?? null) : null,
     // Only a sauna session uses saunas; the database empties them for any other category. Omitted = left as they are.
     ...(e.saunaIds === undefined ? {} : { sauna_ids: e.category === "pirtis" ? e.saunaIds : [] }),
     // The database refuses a space already hired or used by another event then (23P01 space_taken).

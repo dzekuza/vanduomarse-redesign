@@ -73,6 +73,7 @@ function toValues(saunas: readonly Sauna[], e?: ManagedEvent, presetCategory?: E
     visibility: e?.calendarPrivate ? "private" : e?.published ? (e.unlisted && e.category === "pirtis" ? "link" : "public") : "draft",
     programId: e?.programId ?? "",
     saunaMasterId: e?.saunaMasterId ?? "",
+    instructorId: e?.instructorId ?? "",
     spaceId: e ? (e.spaceId ?? "") : presetSpaceId,
     // Duplicating or editing keeps the saunas; an old row without them is read from its place name.
     saunaIds: sessionSaunas,
@@ -85,17 +86,20 @@ function toValues(saunas: readonly Sauna[], e?: ManagedEvent, presetCategory?: E
 /** Wording when the dialog is opened for one kind of event (a sauna session, a quad tour) instead of a generic event. */
 const KIND_COPY: Partial<Record<EventCategory, { nom: string; acc: string; created: string; updated: string }>> = {
   pirtis: { nom: "seansas", acc: "seansą", created: "Seansas sukurtas", updated: "Seansas atnaujintas" },
+  akademija: { nom: "pamoka", acc: "pamoką", created: "Pamoka sukurta", updated: "Pamoka atnaujinta" },
 };
 
 /** Create or edit an event. Remounted per event (key) so defaults reset. */
 export function EventDialog({ open, onOpenChange, event, template, presetCategory, presetDate, presetTime, presetSaunaId, presetSpaceId }: EventDialogProps) {
   // A copy of a past event (e.g. from the sauna session history) starts without a date, so a new one is picked.
   const source = event ?? (template && template.date < dateKey(new Date()) ? { ...template, date: "" } : template);
-  const { saveEvent, programs, saunas, saunaMasters, spaces, spaceBookings, events } = useAdmin();
+  const { saveEvent, programs, saunas, saunaMasters, lessonInstructors, spaces, spaceBookings, events } = useAdmin();
   const { restricted: pirtininkas, masterId: ownMasterId } = usePirtininkas();
   const sessionDialog = presetCategory === "pirtis";
+  // A lesson (pamoka) is an event of category akademija created from /admin/pamokos: it has an instructor and a length, never a space.
+  const lessonDialog = presetCategory === "akademija";
   const presetSpace = spaces.find((s) => s.id === presetSpaceId);
-  const defaultPlace = sessionDialog ? "" : presetSpace?.label;
+  const defaultPlace = sessionDialog ? "" : lessonDialog ? "Vanduo Marse" : presetSpace?.label;
   const { register, control, handleSubmit, setError, setValue, formState } = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
     // A Pirtininkas always leads their own sessions, so the field is fixed to them.
@@ -110,6 +114,9 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
   const saunaMasterId = useWatch({ control, name: "saunaMasterId" });
   // Active masters, plus the session's own one if it has since been switched off, so editing never drops it silently.
   const masterChoices = saunaMasters.filter((m) => m.active || m.id === saunaMasterId);
+  const instructorId = useWatch({ control, name: "instructorId" });
+  // Active instructors, plus the lesson's own one if they have since been switched off.
+  const instructorChoices = lessonInstructors.filter((i) => i.active || i.id === instructorId);
   const spaceId = useWatch({ control, name: "spaceId" });
   // Active spaces, plus the event's own one if it has since been switched off.
   const spaceChoices = spaces.filter((s) => s.active || s.id === spaceId);
@@ -123,7 +130,8 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
   const err = formState.errors;
 
   const submit = handleSubmit(async (v) => {
-    const space = v.category !== "pirtis" && v.spaceId ? v.spaceId : undefined;
+    // A lesson never books an event space (the `apyrankes` policy requires none), so an old one is freed on save.
+    const space = v.category !== "pirtis" && !lessonDialog && v.spaceId ? v.spaceId : undefined;
     if (space) {
       const taken = spaceTakenBy([space], eventWindow(v.date, v.time, Number(v.durationMinutes)), spaceBookings, events, spaces, event?.id);
       if (taken) return setError("spaceId", { message: `Erdvė šiuo laiku užimta: ${taken}.` });
@@ -141,7 +149,7 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
       category: v.category as EventCategory,
       date,
       time: v.time,
-      durationMinutes: sessionFullDay ? (fullDayMinutes ?? undefined) : v.category === "pirtis" || space ? (v.durationMinutes ? Number(v.durationMinutes) : undefined) : source?.durationMinutes,
+      durationMinutes: sessionFullDay ? (fullDayMinutes ?? undefined) : v.category === "pirtis" || v.category === "akademija" || space ? (v.durationMinutes ? Number(v.durationMinutes) : undefined) : source?.durationMinutes,
       // A chosen master replaces the old "Pirtis · name" text suffix, which the public page reads as the host.
       place: v.category === "pirtis"
         ? saunaSessionLabel(
@@ -162,6 +170,7 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
       calendarPrivate: v.visibility === "private" || source?.calendarPrivate ? v.visibility === "private" : undefined,
       programId: v.category === "pirtis" && program ? program.id : undefined,
       saunaMasterId: v.category === "pirtis" && v.saunaMasterId ? v.saunaMasterId : undefined,
+      instructorId: v.category === "akademija" && v.instructorId ? v.instructorId : undefined,
       saunaIds: v.category === "pirtis" ? v.saunaIds : [],
       spaceId: space,
     });
@@ -287,7 +296,33 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
                 masterChoices.length ? undefined : "Pirtininkų dar nėra: savininkas turi priskirti darbuotojui pirtininkų rolę ir užpildyti jo profilį (Darbuotojai).",
               )
             : null}
-          {category !== "pirtis" && spaceChoices.length
+          {category === "akademija"
+            ? field(
+                "instructorId",
+                "Instruktorius",
+                <Controller
+                  control={control}
+                  name="instructorId"
+                  render={({ field: f }) => (
+                    <Select value={f.value || "none"} onValueChange={(v) => f.onChange(v === "none" ? "" : v)}>
+                      <SelectTrigger id="instructorId" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">Be instruktoriaus</SelectItem>
+                        {instructorChoices.map((i) => (
+                          <SelectItem key={i.id} value={i.id}>
+                            {i.active ? i.name : `${i.name} (išjungtas)`}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />,
+                instructorChoices.length ? undefined : "Instruktorių dar nėra: pridėkite juos skirtuke „Instruktoriai“.",
+              )
+            : null}
+          {category !== "pirtis" && !lessonDialog && spaceChoices.length
             ? field(
                 "spaceId",
                 "Erdvė",
@@ -368,11 +403,11 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
                 </Label>
               )} />
             </div>
-          ) : inSpace ? field(
+          ) : inSpace || category === "akademija" ? field(
             "durationMinutes",
             "Trukmė (min.)",
-            <Input id="durationMinutes" inputMode="numeric" placeholder="180" aria-describedby="durationMinutes-hint" aria-invalid={!!err.durationMinutes} {...register("durationMinutes")} />,
-            "Tiek laiko erdvė bus užimta.",
+            <Input id="durationMinutes" inputMode="numeric" placeholder={category === "akademija" ? "60" : "180"} aria-describedby="durationMinutes-hint" aria-invalid={!!err.durationMinutes} {...register("durationMinutes")} />,
+            category === "akademija" ? "Pamokos trukmė minutėmis. Nebūtina." : "Tiek laiko erdvė bus užimta.",
           ) : null}
           {field("price", "Kaina, €", <Input id="price" inputMode="decimal" placeholder={program ? `Pagal programą: ${program.price} €` : "Nemokamai"} disabled={!!program} aria-invalid={!!err.price} {...register("price")} />)}
           {program

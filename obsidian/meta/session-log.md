@@ -1,3 +1,27 @@
+## 2026-12-18: Wake sidebar dropdown, lesson relabel fix
+
+- **Changed:** `ADMIN_NAV` has a "Wake" domain (Vandenlentės, Pamokos, Apyrankių skenavimas); `saveEvent` checks the stored category before the lesson exemption.
+- **Status:** `tsc`, eslint pass; sidebar checked on localhost. Tests not re-run after this edit.
+- **Next:** none.
+
+## 2026-12-18: Pamokos bookable on /vandenlentes
+
+- **Changed:** third type "Pamokos" in the wake panel (`useWakeBooking({ lessons })`, `WakeBookingChoices`, `WakeBookingSummary`), new `LessonBookingDialog`; review fixes on PR 225 (no optimistic instructor save/delete, zero capacity, Pirtininkas role with `apyrankes` can manage lessons, lessons saved without a space, docs matrix).
+- **Status:** `tsc`, eslint, 458 tests pass; checked on localhost: type, lesson card, dialog open, no console errors. No ticket submitted (would write live data).
+- **Next:** owner books a test lesson; show the instructor on the public lesson card (needs a public read policy); same type on /rezervacija.
+
+## 2026-12-18: Instructors get logins
+
+- **Changed:** `createLessonInstructor` (owner-only; `createStaff` + linked record), `InstructorDialog` (create with name, e-mail, role and the one-time password; edit), "Be paskyros" badge, `lesson_instructors.user_id` (migration `20261218161021`, applied) (ADR-0197 update).
+- **Status:** `tsc`, eslint, 458 tests pass; uncommitted. Not run end to end (needs an owner sign-in, and it creates a real login).
+- **Next:** owner creates one instructor and signs in as them; commit and push to PR 225.
+
+## 2026-12-18: Pamokos page
+
+- **Changed:** /admin/pamokos with tabs Pamokos / Istorija / Instruktoriai (`components/admin/pamokos/`), `EventDialog` handles `akademija` (instructor, length, no space), `lesson_instructors` + `events.instructor_id` + `apyrankes` RLS on `akademija` events (migration `20261218154931`, applied live, ref `mwngljhcvqkvncwbmgeo` checked; columns, RLS and 8 policies read back), store/actions/mapper/repository, nav item (ADR-0197).
+- **Status:** `tsc`, eslint, 458 tests pass; uncommitted. Not checked in the browser (needs staff sign-in); no rolled-back insert test as `apyrankes` staff yet.
+- **Next:** try it signed in (create instructor, create lesson, see it on Marso akademija); show the instructor on the public page; commit and push.
+
 ## 2026-12-18: Saunas used one at a time
 
 - **Changed:** migration `20261218140000_one_sauna_at_a_time.sql` (applied live, rolled-back SQL check passed: overlap blocked across saunas with hint `sauna_other`, adjacent and after-cancel allowed, `sauna_taken` shared), `lib/admin/occupancy.ts`, `lib/admin/agent/tools.ts`, `lib/reservation.ts`, `SaunaMultiPicker` `single`, booking form, error hints, tests (ADR-0196).
