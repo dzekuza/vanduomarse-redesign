@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 /**
  * Owner-only "enter as": the owner's own session is parked in an httpOnly cookie and the browser is signed in as the
  * chosen staff member through a one-time link made with the service key (nothing is e-mailed). `stopImpersonation`
- * restores the owner. Everything the owner then does is done as that person, with that person's page permissions (ADR-0193).
+ * restores the owner, but only while the browser is still signed in as that person, and the parked session lasts one hour. Everything the owner then does is done as that person, with that person's page permissions (ADR-0193).
  */
 
 const userId = z.uuid();
@@ -42,7 +42,7 @@ export async function startImpersonation(id: string): Promise<ActionResult> {
   }
 
   // Park the owner's session first; if signing in as the target fails it is dropped again.
-  jar.set(IMPERSONATOR_COOKIE, serializeSavedSession({ accessToken: current.session.access_token, refreshToken: current.session.refresh_token }), {
+  jar.set(IMPERSONATOR_COOKIE, serializeSavedSession({ accessToken: current.session.access_token, refreshToken: current.session.refresh_token, targetId: id }), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
@@ -64,6 +64,12 @@ export async function stopImpersonation(): Promise<ActionResult> {
   jar.delete(IMPERSONATOR_COOKIE);
   const supabase = await createClient();
   if (!saved) return fail("Nėra ko atkurti. Prisijunkite iš naujo.", "unauthorized");
+  // The parked session comes back only while this browser is still signed in as the person that was entered.
+  const { data: now } = await supabase.auth.getUser();
+  if (now.user?.id !== saved.targetId) {
+    await supabase.auth.signOut();
+    return fail("Sesija pasikeitė. Prisijunkite iš naujo.", "unauthorized");
+  }
   const { error } = await supabase.auth.setSession({ access_token: saved.accessToken, refresh_token: saved.refreshToken });
   if (error) {
     await supabase.auth.signOut();
