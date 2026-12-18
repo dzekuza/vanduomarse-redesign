@@ -6,12 +6,15 @@ import { BookingPrice } from "@/components/booking/booking-price";
 import { ChoiceStep } from "@/components/booking/choice-step";
 import { Cta } from "@/components/cta";
 import { BOOKING_CHOICE_CLASS, FilterChip } from "@/components/events/filter-chip";
+import { BookingDatePicker } from "@/components/reservation/booking-date-picker";
+import { bookingDayAvailability } from "@/components/reservation/booking-day-availability";
 import { BookingDetailCard } from "@/components/reservation/booking-detail-card";
 import { PLAN_PRIMARY_CLASS } from "@/components/reservation/plan-actions";
 import type { Contact } from "@/lib/contacts";
 import { parseDay } from "@/lib/admin/format";
 import type { ParkEventData } from "@/lib/park-events";
-import { dateLineLabel } from "@/lib/sauna";
+import { RESERVATION_DAYS } from "@/lib/reservation";
+import { dateKey, dateLineLabel, nextDays, todayKey } from "@/lib/sauna";
 import { formatEuro, isWakeSeasonPass, type WakeOffer } from "@/lib/coupons";
 import { LessonBookingDialog } from "./lesson-booking-dialog";
 import { ServiceBookingHelp } from "./service-booking-help";
@@ -31,6 +34,9 @@ export function useWakeBooking(products?: WakeOffer[], { autoSelect = false, les
   const hasSeason = (products ?? []).some(isWakeSeasonPass);
   const [type, setType] = useState<WakeType | null>(hasSeason ? "season" : autoSelect ? "ride" : null);
   const [selected, setSelected] = useState<Partial<Record<WakeType, string>>>({});
+  // The calendar day of the lessons list; until one is picked, the day of the nearest lesson.
+  const [pickedDay, setLessonDay] = useState<string | null>(null);
+  const lessonDay = pickedDay ?? lessons[0]?.date ?? null;
   const offers: Record<OfferType, WakeOffer[]> = { ride: [], season: [] };
   for (const product of products ?? []) {
     offers[isWakeSeasonPass(product) ? "season" : "ride"].push(product);
@@ -52,15 +58,19 @@ export function useWakeBooking(products?: WakeOffer[], { autoSelect = false, les
     product,
     lessons,
     lesson,
+    lessonDay,
+    setLessonDay,
     selectProduct: (id: string) => {
       if (type) setSelected((current) => ({ ...current, [type]: id }));
     },
   };
 }
 
-export function WakeBookingChoices({ type, setType, offers, offerType, options, product, lessons, lesson: chosen, selectProduct }: ReturnType<typeof useWakeBooking>) {
+export function WakeBookingChoices({ type, setType, offers, offerType, options, product, lessons, lesson: chosen, lessonDay, setLessonDay, selectProduct }: ReturnType<typeof useWakeBooking>) {
   const season = offerType === "season";
   const OfferIcon = season ? TicketIcon : WavesIcon;
+  const lessonDays = type === "lesson" ? nextDays(todayKey(), RESERVATION_DAYS) : [];
+  const dayLessons = lessons.filter(({ date }) => date === lessonDay);
 
   return (
     <div className="space-y-5">
@@ -90,10 +100,26 @@ export function WakeBookingChoices({ type, setType, offers, offerType, options, 
         })}
       />
       {type === "lesson" ? (
+        // The same month calendar as the sauna: days with a lesson are open, the rest are not offered.
+        <BookingDatePicker
+          wide={false}
+          initialView="calendar"
+          disabled={false}
+          days={lessonDays}
+          selected={lessonDay ? parseDay(lessonDay) : null}
+          onSelect={(day) => setLessonDay(dateKey(day))}
+          dayDetails={(day) => {
+            const open = lessons.some(({ date, spotsLeft }) => date === dateKey(day) && spotsLeft !== 0);
+            return bookingDayAvailability(open, false);
+          }}
+        />
+      ) : null}
+      {type === "lesson" && dayLessons.length === 0 ? <p role="status" className="text-sm text-copy">Šią dieną pamokų nėra. Pasirink kitą datą.</p> : null}
+      {type === "lesson" && dayLessons.length > 0 ? (
         <ChoiceStep
-          legend={<><ChalkboardTeacherIcon size={18} aria-hidden /> Artimiausios pamokos</>}
+          legend={<><ChalkboardTeacherIcon size={18} aria-hidden /> {lessonDay ? "Pamokos šią dieną" : "Pamokos"}</>}
           gridClassName="grid gap-3 lg:@md:grid-cols-3"
-          items={lessons.map((lesson) => ({
+          items={dayLessons.map((lesson) => ({
             key: lesson.key,
             node: (
               <BookingDetailCard

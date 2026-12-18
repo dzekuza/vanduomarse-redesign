@@ -254,12 +254,3 @@ export function monthGrid(anchor: Date): { day: string; inMonth: boolean }[] {
     return { day: dateKey(d), inMonth: d.getMonth() === anchor.getMonth() };
   });
 }
-
-/** The Monday-first week (7 day keys) containing `day`. */
-export function weekDays(day: string): string[] {
-  const d = parseDay(day);
-  const offset = (d.getDay() + 6) % 7;
-  return Array.from({ length: 7 }, (_, i) =>
-    dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - offset + i)),
-  );
-}

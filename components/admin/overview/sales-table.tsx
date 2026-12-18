@@ -15,7 +15,6 @@ import {
   filterSales,
   SALE_CATEGORIES,
   saleBadgeLabel,
-  salesRevenue,
   salesToCsv,
   sortSales,
   type Sale,
@@ -118,8 +117,6 @@ export function SalesTable({ all, filters }: SalesTableProps) {
     () => sortSales(filterSales(all, filters), sort),
     [all, filters, sort],
   );
-  const withCoupons = filters.category === "kuponai";
-  const revenue = salesRevenue(rows, withCoupons);
 
   return (
     <>
@@ -147,18 +144,6 @@ export function SalesTable({ all, filters }: SalesTableProps) {
           </CardAction>
         </CardHeader>
         <CardContent className="px-3 sm:px-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2">
-            <p className="text-sm text-muted-foreground">
-              Rodoma pardavimų: {rows.length}
-            </p>
-            <p className="text-sm">
-              Suma{withCoupons ? "" : " (be kuponų)"}:{" "}
-              <span className="font-display text-figure font-bold tabular-nums">
-                {formatEur(revenue)}
-              </span>
-            </p>
-          </div>
-
           <Table>
             <TableHeader className="[&_th]:px-2 sm:[&_th]:px-3">
               <TableRow>
