@@ -31,7 +31,7 @@ export function InstructorsTab({ editing, onEditingChange }: { editing: { instru
           <div key={i.id} className="flex items-center gap-3 py-3 first:pt-0">
             <div className="min-w-0 flex-1">
               <p className={`text-sm font-medium break-words ${i.active ? "" : "text-muted-foreground line-through"}`}>{i.name}</p>
-              <p className="text-xs text-muted-foreground">Pamokų: {lessons(i.id)}</p>
+              <p className="text-xs text-muted-foreground">Treniruočių: {lessons(i.id)}</p>
               {i.active ? null : <Badge variant="outline">Paslėptas</Badge>} {i.userId ? null : <Badge variant="outline">Be paskyros</Badge>}
             </div>
             <DropdownMenu>
@@ -57,7 +57,7 @@ export function InstructorsTab({ editing, onEditingChange }: { editing: { instru
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>Ištrinti „{deleting?.name}“?</DialogTitle>
-            <DialogDescription>Jo pamokos liks be instruktoriaus. Jei norite tik laikinai nerodyti, verčiau paslėpkite.</DialogDescription>
+            <DialogDescription>Jo grupinės treniruotės liks be instruktoriaus. Jei norite tik laikinai nerodyti, verčiau paslėpkite.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleting(null)}>

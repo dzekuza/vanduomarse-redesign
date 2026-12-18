@@ -9,6 +9,7 @@ import { CategoryEventsList } from "../events/category-events-list";
 import { EventDialog } from "../events/event-dialog";
 import { InstructorsTab } from "./instructors-tab";
 import { LessonHistory } from "./lesson-history";
+import { PlansCard } from "./plans-card";
 import type { ManagedEvent } from "@/lib/admin/types";
 import type { LessonInstructor } from "@/lib/lessons";
 import { Button } from "@/components/ui/button";
@@ -26,22 +27,22 @@ export function PamokosPanel() {
       {/* Like /admin/pirtis: the lessons take two columns from xl, the instructors sit in their own card beside them. */}
       <div className="grid gap-6 xl:grid-cols-3 xl:items-start">
       <div className="min-w-0 xl:col-span-2">
-      <AdminSection framed hideHeading title="Pamokos">
+      <AdminSection framed hideHeading title="Grupinės treniruotės">
         <Tabs value={tab} onValueChange={setTab}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <AdminTabsList>
-              <TabsTrigger value="pamokos" className="min-h-11 px-4">Pamokos</TabsTrigger>
+              <TabsTrigger value="pamokos" className="min-h-11 px-4">Grupinės treniruotės</TabsTrigger>
               <TabsTrigger value="istorija" className="min-h-11 px-4">Istorija</TabsTrigger>
             </AdminTabsList>
             <Button onClick={() => setLesson({})}>
-              <PlusIcon size={18} /> <span className="hidden sm:inline">Nauja pamoka</span>
-              <span className="sr-only sm:hidden">Nauja pamoka</span>
+              <PlusIcon size={18} /> <span className="hidden sm:inline">Nauja grupinė treniruotė</span>
+              <span className="sr-only sm:hidden">Nauja grupinė treniruotė</span>
             </Button>
           </div>
           <TabsContent value="pamokos" className="mt-4">
             <CategoryEventsList
               category="akademija"
-              emptyText="Būsimų pamokų nėra."
+              emptyText="Būsimų grupinių treniruočių nėra."
               extra={(e) => lessonInstructors.find((i) => i.id === e.instructorId)?.name ?? "Be instruktoriaus"}
               onEdit={(event) => setLesson({ event })}
               onDuplicate={(template) => setLesson({ template })}
@@ -53,8 +54,9 @@ export function PamokosPanel() {
         </Tabs>
       </AdminSection>
       </div>
-      <div className="min-w-0">
+      <div className="grid min-w-0 gap-6 md:grid-cols-2 md:items-start xl:grid-cols-1">
         <InstructorsTab editing={instructor} onEditingChange={setInstructor} />
+        <PlansCard />
       </div>
       </div>
 

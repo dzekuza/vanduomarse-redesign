@@ -41,12 +41,12 @@ export function LessonHistory({ onDuplicate }: { onDuplicate: (event: ManagedEve
             setShown(PAGE);
           }}
           placeholder="Ieškoti pagal pavadinimą"
-          aria-label="Ieškoti praėjusių pamokų"
+          aria-label="Ieškoti praėjusių treniruočių"
           className="min-h-11 pl-9"
         />
       </div>
       <div className="divide-y">
-        {past.length === 0 ? <p className="py-3 text-sm text-muted-foreground">{needle ? "Nieko nerasta." : "Praėjusių pamokų dar nėra."}</p> : null}
+        {past.length === 0 ? <p className="py-3 text-sm text-muted-foreground">{needle ? "Nieko nerasta." : "Praėjusių treniruočių dar nėra."}</p> : null}
         {past.slice(0, shown).map((e) => (
           <div key={e.id} className="flex items-center gap-3 py-3 first:pt-0">
             <div className="min-w-0 flex-1">

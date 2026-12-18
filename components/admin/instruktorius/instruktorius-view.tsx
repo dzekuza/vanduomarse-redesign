@@ -25,7 +25,7 @@ function ScanResultCard({ result, onDone }: { result: ScanResult; onDone: () => 
           <WarningCircleIcon size={36} className="text-muted-foreground" />
         </div>
         <p className="text-sm font-bold">Nežinoma apyrankė</p>
-        <p className="text-sm text-muted-foreground">Apyrankė nepriskirta jokiam naudotojui. Priskirkite ją skiltyje Vandenlentės → Klientai.</p>
+        <p className="text-sm text-muted-foreground">Apyrankė nepriskirta jokiam naudotojui. Priskirkite ją skiltyje Wake → Klientai.</p>
         <p className="font-mono text-xs text-muted-foreground">apyrankė {result.unknownCard}</p>
         <RetryButton onClick={onDone} />
       </div>

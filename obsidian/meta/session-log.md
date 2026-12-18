@@ -1,3 +1,9 @@
+## 2026-12-18: Wake tabs reshaped
+
+- **Changed:** Klientai and Bilietai tabs removed; Pamokos is Plaukimas (Grupinės treniruotės, Instruktoriai, Bilietai ir abonementai card); Įranga texts; Skenavimas is a dialog button.
+- **Status:** `tsc`, eslint, tests pass; browser-checked.
+- **Next:** home for unregistered pass buyers; scan-only role check.
+
 ## 2026-12-18: Wake page
 
 - **Changed:** new `/admin/wake` with tabs; three views became panels; redirects; nav, permission hrefs, email and payment links point to it.

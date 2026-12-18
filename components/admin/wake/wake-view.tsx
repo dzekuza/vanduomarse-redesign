@@ -1,67 +1,63 @@
 "use client";
 
+import { BarcodeIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AdminPage } from "../admin-page";
 import { useAdmin } from "../admin-store";
 import { AdminTabsList } from "../admin-toolbar";
-import { CustomersTab } from "../apyrankes/customers-tab";
 import { PlansTab } from "../apyrankes/plans-tab";
 import { ScanPanel } from "../instruktorius/instruktorius-view";
 import { PamokosPanel } from "../pamokos/pamokos-view";
 import type { RidePlanCategory } from "@/lib/admin/types";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 
-const TICKET_CATEGORIES: readonly RidePlanCategory[] = [
-  "Plaukimas",
-  "Abonementai",
-];
 const EQUIPMENT_CATEGORIES: readonly RidePlanCategory[] = ["Įranga"];
 
-export const WAKE_SECTIONS = [
-  "klientai",
-  "bilietai",
-  "pamokos",
-  "skenavimas",
-  "iranga",
-] as const;
+export const WAKE_SECTIONS = ["plaukimas", "iranga"] as const;
 export type WakeSection = (typeof WAKE_SECTIONS)[number];
 
 const SECTION_COPY: Record<WakeSection, string> = {
-  klientai: "Wake klientai: pirkėjai, abonementai ir pamokų dalyviai.",
-  pamokos:
-    "Pamokos: data, laikas, instruktorius, vietos ir kaina. Paskelbtos pamokos rodomos Marso akademijos puslapyje.",
-  skenavimas:
-    "Apyrankės skenavimas vandenyje: atvykimas, išvykimas ir dabartinės sesijos trukmė.",
-  bilietai:
-    "Bilietų ir abonementų katalogas: kainos ir kas rodoma pasirenkant planą.",
+  plaukimas:
+    "Plaukimas: grupinės treniruotės, instruktoriai, bilietai ir abonementai. Paskelbtos treniruotės rodomos Marso akademijos puslapyje.",
   iranga: "Įrangos planų katalogas: kainos ir kas rodoma pasirenkant planą.",
 };
 
 interface WakeViewProps {
-  /** Role may open Vandenlentės and Pamokos (permission `apyrankes`). */
+  /** Role may open Plaukimas and Įranga (permission `apyrankes`). */
   canManage: boolean;
-  /** Role may open Skenavimas (permission `instruktorius`). */
+  /** Role may open the Skenavimas dialog (permission `instruktorius`). */
   canScan: boolean;
 }
 
 /**
- * Wake: Klientai, Bilietai ir abonementai, Pamokos, Skenavimas and Įranga on one page. The section lives in `?skiltis=`
- * so a tab is linkable and survives a reload. Tabs a role cannot open are hidden.
+ * Wake: Plaukimas and Įranga tabs on one page, plus a Skenavimas button that opens the bracelet scan in a dialog.
+ * The tab lives in `?skiltis=` so it is linkable and survives a reload; `?skiltis=skenavimas` opens the dialog.
+ * Tabs a role cannot open are hidden.
  */
 export function WakeView({ canManage, canScan }: WakeViewProps) {
-  const { riderSessions, planPasses } = useAdmin();
+  const { riderSessions } = useAdmin();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
 
-  const allowed = WAKE_SECTIONS.filter((s) =>
-    s === "skenavimas" ? canScan : canManage,
+  const [scanOpen, setScanOpen] = useState(
+    params.get("skiltis") === "skenavimas" || !canManage,
   );
   const requested = params.get("skiltis");
-  const section = (allowed as readonly string[]).includes(requested ?? "")
+  const section: WakeSection = (WAKE_SECTIONS as readonly string[]).includes(
+    requested ?? "",
+  )
     ? (requested as WakeSection)
-    : allowed[0];
-  const waiting = planPasses.filter((p) => p.status === "apmoketa").length;
+    : "plaukimas";
   const inWater = riderSessions.filter((s) => s.endedAt === null).length;
 
   function select(next: string) {
@@ -69,58 +65,31 @@ export function WakeView({ canManage, canScan }: WakeViewProps) {
   }
 
   return (
-    <AdminPage title="Wake" description={SECTION_COPY[section]}>
+    <AdminPage title="Wake" description={canManage ? SECTION_COPY[section] : "Apyrankės skenavimas vandenyje."}>
       <Tabs value={section} onValueChange={select}>
-        <AdminTabsList>
-          {canManage ? (
-            <TabsTrigger value="klientai" className="min-h-11 px-4">
-              {waiting > 0 ? `Klientai (${waiting})` : "Klientai"}
-            </TabsTrigger>
-          ) : null}
-          {canManage ? (
-            <TabsTrigger value="bilietai" className="min-h-11 px-4">
-              Bilietai ir abonementai
-            </TabsTrigger>
-          ) : null}
-          {canManage ? (
-            <TabsTrigger value="pamokos" className="min-h-11 px-4">
-              Pamokos
-            </TabsTrigger>
-          ) : null}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <AdminTabsList>
+            {canManage ? (
+              <TabsTrigger value="plaukimas" className="min-h-11 px-4">
+                Plaukimas
+              </TabsTrigger>
+            ) : null}
+            {canManage ? (
+              <TabsTrigger value="iranga" className="min-h-11 px-4">
+                Įranga
+              </TabsTrigger>
+            ) : null}
+          </AdminTabsList>
           {canScan ? (
-            <TabsTrigger value="skenavimas" className="min-h-11 px-4">
+            <Button className="min-h-11" onClick={() => setScanOpen(true)}>
+              <BarcodeIcon size={18} />{" "}
               {inWater > 0 ? `Skenavimas (${inWater})` : "Skenavimas"}
-            </TabsTrigger>
+            </Button>
           ) : null}
-          {canManage ? (
-            <TabsTrigger value="iranga" className="min-h-11 px-4">
-              Įranga
-            </TabsTrigger>
-          ) : null}
-        </AdminTabsList>
+        </div>
         {canManage ? (
-          <TabsContent value="klientai" className="mt-6">
-            <CustomersTab />
-          </TabsContent>
-        ) : null}
-        {canManage ? (
-          <TabsContent value="bilietai" className="mt-6">
-            <PlansTab
-              categories={TICKET_CATEGORIES}
-              title="Bilietai ir abonementai"
-              description="Bilietų ir abonementų katalogas. Išjungtas planas dingsta iš sąrašo, bet esamiems naudotojams lieka."
-              emptyText="Šioje kategorijoje planų nėra."
-            />
-          </TabsContent>
-        ) : null}
-        {canManage ? (
-          <TabsContent value="pamokos" className="mt-6">
+          <TabsContent value="plaukimas" className="mt-6">
             <PamokosPanel />
-          </TabsContent>
-        ) : null}
-        {canScan ? (
-          <TabsContent value="skenavimas" className="mt-6">
-            <ScanPanel />
           </TabsContent>
         ) : null}
         {canManage ? (
@@ -134,6 +103,20 @@ export function WakeView({ canManage, canScan }: WakeViewProps) {
           </TabsContent>
         ) : null}
       </Tabs>
+      {canScan ? (
+        <Dialog open={scanOpen} onOpenChange={setScanOpen}>
+          <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Skenavimas</DialogTitle>
+              <DialogDescription>
+                Apyrankės skenavimas vandenyje: atvykimas, išvykimas ir
+                dabartinės sesijos trukmė.
+              </DialogDescription>
+            </DialogHeader>
+            <ScanPanel />
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </AdminPage>
   );
 }

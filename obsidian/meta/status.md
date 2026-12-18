@@ -3,7 +3,13 @@ tags: [meta, status]
 updated: 2026-12-18
 ---
 
-**Latest (2026-12-18): /admin/wake merges Vandenlentės, Pamokos and Skenavimas into one tabbed page (ADR-0198).**
+**Latest (2026-12-18): /admin/wake is Plaukimas + Įranga tabs and a Skenavimas dialog (ADR-0198).**
+
+- **Done:** Plaukimas holds Grupinės treniruotės, Instruktoriai and a Bilietai ir abonementai card; Įranga is the equipment catalogue; Skenavimas opens from a button. Klientai live only on /admin/klientai. `tsc`, eslint, tests pass; browser-checked.
+- **Next:** unregistered online pass buyers (attach / balance) have no admin screen now; check a scan-only role.
+- **Blockers:** none.
+
+**Earlier (2026-12-18): /admin/wake merges Vandenlentės, Pamokos and Skenavimas into one tabbed page (ADR-0198).**
 
 - **Done:** sidebar "Wake" is one link; old routes redirect; tabs follow permissions; `tsc`, eslint, tests pass; checked in the browser on desktop and 375 px.
 - **Next:** commit and push; the rider page `/admin/apyrankes/[id]` does not highlight Wake in the sidebar.

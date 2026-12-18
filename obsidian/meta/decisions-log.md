@@ -10,7 +10,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
-## ADR-0198 — Wake is one admin page with tabs
+## ADR-0198 — Wake is one admin page with tabs (final: Plaukimas, Įranga, Skenavimas dialog)
 
 - **Decision:** `/admin/wake` holds Vandenlentės, Pamokos and Skenavimas as tabs (section in `?skiltis=`); the sidebar has one "Wake" link instead of a dropdown. Old routes redirect.
 - **Why:** three sibling pages for one activity meant extra clicks and a dropdown; a role with only the scanning permission still lands on the same page and sees just its tab.

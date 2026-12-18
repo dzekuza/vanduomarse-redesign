@@ -5,5 +5,5 @@ export default async function AdminApyrankesPage({ searchParams }: PageProps<"/a
   const tab = (await searchParams).tab;
   // The Naudotojai tab moved to Klientai (ADR-0042).
   if (tab === "nariai") redirect("/admin/klientai");
-  redirect(tab === "planai" ? "/admin/wake?skiltis=bilietai" : "/admin/wake?skiltis=klientai");
+  redirect(tab === "planai" ? "/admin/wake?skiltis=plaukimas" : "/admin/wake?skiltis=plaukimas");
 }

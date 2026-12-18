@@ -84,9 +84,9 @@ function toValues(saunas: readonly Sauna[], e?: ManagedEvent, presetCategory?: E
 }
 
 /** Wording when the dialog is opened for one kind of event (a sauna session, a quad tour) instead of a generic event. */
-const KIND_COPY: Partial<Record<EventCategory, { nom: string; acc: string; created: string; updated: string }>> = {
+const KIND_COPY: Partial<Record<EventCategory, { nom: string; acc: string; created: string; updated: string; fresh?: string }>> = {
   pirtis: { nom: "seansas", acc: "seansą", created: "Seansas sukurtas", updated: "Seansas atnaujintas" },
-  akademija: { nom: "pamoka", acc: "pamoką", created: "Pamoka sukurta", updated: "Pamoka atnaujinta" },
+  akademija: { nom: "grupinė treniruotė", acc: "grupinę treniruotę", created: "Grupinė treniruotė sukurta", updated: "Grupinė treniruotė atnaujinta", fresh: "Nauja" },
 };
 
 /** Create or edit an event. Remounted per event (key) so defaults reset. */
@@ -216,7 +216,7 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{event ? `Redaguoti ${copy?.acc ?? "renginį"}` : `Naujas ${copy?.nom ?? "renginys"}`}</DialogTitle>
+          <DialogTitle>{event ? `Redaguoti ${copy?.acc ?? "renginį"}` : `${copy?.fresh ?? "Naujas"} ${copy?.nom ?? "renginys"}`}</DialogTitle>
           <DialogDescription>Kainą ar vietų skaičių palikite tuščią, jei įėjimas nemokamas ar vietų neribojame.</DialogDescription>
         </DialogHeader>
         <form id="event-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
@@ -407,7 +407,7 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
             "durationMinutes",
             "Trukmė (min.)",
             <Input id="durationMinutes" inputMode="numeric" placeholder={category === "akademija" ? "60" : "180"} aria-describedby="durationMinutes-hint" aria-invalid={!!err.durationMinutes} {...register("durationMinutes")} />,
-            category === "akademija" ? "Pamokos trukmė minutėmis. Nebūtina." : "Tiek laiko erdvė bus užimta.",
+            category === "akademija" ? "Treniruotės trukmė minutėmis. Nebūtina." : "Tiek laiko erdvė bus užimta.",
           ) : null}
           {field("price", "Kaina, €", <Input id="price" inputMode="decimal" placeholder={program ? `Pagal programą: ${program.price} €` : "Nemokamai"} disabled={!!program} aria-invalid={!!err.price} {...register("price")} />)}
           {program
