@@ -25,6 +25,7 @@ import type { ManagedSpace } from "@/lib/space-booking";
 import type { QuadSettings, QuadTourAccessory, QuadTourRoute, QuadType } from "@/lib/quads";
 import type { SaunaValues } from "./sauna/sauna-schema";
 import type { SaunaProgram } from "@/lib/sauna-programs";
+import type { LessonInstructor } from "@/lib/lessons";
 import type { SaunaMaster } from "@/lib/sauna-masters";
 import type { StaffProfileInput } from "@/lib/staff-profile";
 import type { Upsell } from "@/lib/sauna-upsells";
@@ -58,6 +59,8 @@ type Action =
   | { type: "upsell/delete"; id: string }
   | { type: "master/upsert"; master: SaunaMaster }
   | { type: "master/delete"; id: string }
+  | { type: "instructor/upsert"; instructor: LessonInstructor }
+  | { type: "instructor/delete"; id: string }
   | { type: "program/upsert"; program: SaunaProgram }
   | { type: "program/delete"; id: string }
   | { type: "coupon/cancel"; id: string }
@@ -194,6 +197,18 @@ function reducer(state: AdminData, action: Action): AdminData {
     }
     case "master/delete":
       return { ...state, saunaMasters: state.saunaMasters.filter((m) => m.id !== action.id) };
+    case "instructor/upsert": {
+      const exists = state.lessonInstructors.some((i) => i.id === action.instructor.id);
+      const lessonInstructors = exists ? state.lessonInstructors.map((i) => (i.id === action.instructor.id ? action.instructor : i)) : [...state.lessonInstructors, action.instructor];
+      return { ...state, lessonInstructors: lessonInstructors.toSorted((a, b) => a.sortOrder - b.sortOrder) };
+    }
+    case "instructor/delete":
+      return {
+        ...state,
+        lessonInstructors: state.lessonInstructors.filter((i) => i.id !== action.id),
+        // The database leaves their lessons without an instructor.
+        events: state.events.map((e) => (e.instructorId === action.id ? { ...e, instructorId: undefined } : e)),
+      };
     case "program/upsert": {
       const exists = state.programs.some((p) => p.id === action.program.id);
       const programs = exists ? state.programs.map((p) => (p.id === action.program.id ? action.program : p)) : [...state.programs, action.program];
@@ -497,6 +512,14 @@ function useAdminReducer(initial: AdminData) {
         const result = await report(actions.deleteSaunaMaster(id));
         if (!("error" in result)) dispatch({ type: "master/delete", id });
         return result;
+      },
+      saveLessonInstructor: (instructor: LessonInstructor) => {
+        dispatch({ type: "instructor/upsert", instructor });
+        return report(actions.saveLessonInstructor(instructor));
+      },
+      deleteLessonInstructor: (id: string) => {
+        dispatch({ type: "instructor/delete", id });
+        return report(actions.deleteLessonInstructor(id));
       },
       saveProgram: (program: SaunaProgram) => {
         dispatch({ type: "program/upsert", program });

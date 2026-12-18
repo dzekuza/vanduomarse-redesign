@@ -34,6 +34,8 @@ const eventInput = z.object({
   unlisted: z.boolean().optional(),
   programId: z.string().regex(/^[a-z0-9-]+$/).max(60).optional(),
   saunaMasterId: z.string().min(1).max(60).optional(),
+  /** The instructor leading a lesson (category akademija). */
+  instructorId: z.string().regex(/^[a-z0-9-]+$/).max(60).optional(),
   /** A sauna session's saunas (ADR-0151); the database checks they exist and fills them from `place` when empty. */
   saunaIds: z.array(z.string().regex(/^[a-z0-9-]+$/).max(60)).max(20).optional(),
   spaceId: z.string().regex(/^[a-z0-9-]+$/).max(60).optional(),
@@ -48,9 +50,9 @@ const eventInput = z.object({
 
 /**
  * Events are managed with `renginiai`; staff with only `keturraciai` manage the guided per-person tours and staff with
- * only `pirtis` the sauna sessions (RLS limits each to its category).
+ * only `pirtis` the sauna sessions, and staff with only `apyrankes` the lessons (pamokos, category akademija); RLS limits each to its category.
  */
-const EVENT_STAFF = ["renginiai", "keturraciai", "pirtis"] as const;
+const EVENT_STAFF = ["renginiai", "keturraciai", "pirtis", "apyrankes"] as const;
 
 type StaffOk = Extract<Awaited<ReturnType<typeof staffClient>>, { ok: true }>;
 
@@ -100,6 +102,8 @@ export async function saveEvent(event: ManagedEvent): Promise<ActionResult> {
     program_id: e.programId ?? null,
     // Only a sauna session has a master; any other category clears it.
     sauna_master_id: e.category === "pirtis" ? (e.saunaMasterId ?? null) : null,
+    // Only a lesson has an instructor; any other category clears it.
+    instructor_id: e.category === "akademija" ? (e.instructorId ?? null) : null,
     // Only a sauna session uses saunas; the database empties them for any other category. Omitted = left as they are.
     ...(e.saunaIds === undefined ? {} : { sauna_ids: e.category === "pirtis" ? e.saunaIds : [] }),
     // The database refuses a space already hired or used by another event then (23P01 space_taken).

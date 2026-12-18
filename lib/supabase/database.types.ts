@@ -693,6 +693,7 @@ export type Database = {
           duration_minutes: number | null
           held: number
           id: string
+          instructor_id: string | null
           place: string
           price: number | null
           program_id: string | null
@@ -720,6 +721,7 @@ export type Database = {
           duration_minutes?: number | null
           held?: number
           id?: string
+          instructor_id?: string | null
           place: string
           price?: number | null
           program_id?: string | null
@@ -747,6 +749,7 @@ export type Database = {
           duration_minutes?: number | null
           held?: number
           id?: string
+          instructor_id?: string | null
           place?: string
           price?: number | null
           program_id?: string | null
@@ -769,6 +772,13 @@ export type Database = {
             columns: ["program_id"]
             isOneToOne: false
             referencedRelation: "sauna_programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "lesson_instructors"
             referencedColumns: ["id"]
           },
           {
@@ -1035,6 +1045,33 @@ export type Database = {
           enabled?: boolean
           id?: boolean
           point_value_eur?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      lesson_instructors: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id: string
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          sort_order?: number
           updated_at?: string
         }
         Relationships: []
@@ -4188,6 +4225,7 @@ export type Database = {
           duration_minutes: number | null
           held: number
           id: string
+          instructor_id: string | null
           place: string
           price: number | null
           program_id: string | null

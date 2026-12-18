@@ -34,6 +34,8 @@ export const eventSchema = z.object({
   programId: z.string(),
   /** Sauna master id for a sauna session, or "" for "Be pirtininko". */
   saunaMasterId: z.string(),
+  /** Instructor of a lesson (category akademija), or "" for none. */
+  instructorId: z.string(),
   /** Event space the event books, or "" for none (ADR-0136). */
   spaceId: z.string(),
   /** A sauna session's saunas (ADR-0151); ignored for other categories. */
@@ -54,6 +56,10 @@ export const eventSchema = z.object({
   // An event in a space books it until it ends, so its length is required.
   ({ spaceId, durationMinutes }) => spaceId === "" || (/^\d+$/.test(durationMinutes) && eventDurationMinutes.safeParse(Number(durationMinutes)).success),
   { path: ["durationMinutes"], message: "Įveskite trukmę minutėmis: tiek laiko erdvė bus užimta." },
+).refine(
+  // A lesson's length is optional, but a typed one must be a whole number of minutes.
+  ({ category, durationMinutes }) => category !== "akademija" || durationMinutes === "" || (/^\d+$/.test(durationMinutes) && eventDurationMinutes.safeParse(Number(durationMinutes)).success),
+  { path: ["durationMinutes"], message: "Įveskite teigiamą sveiką minučių skaičių arba palikite tuščią." },
 ).refine(
   ({ category, durationMinutes, fullDay }) => category !== "pirtis" || fullDay || durationMinutes === "" ||
     (/^\d+$/.test(durationMinutes) && eventDurationMinutes.safeParse(Number(durationMinutes)).success),

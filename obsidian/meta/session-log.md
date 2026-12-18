@@ -1,3 +1,9 @@
+## 2026-12-18: Pamokos page
+
+- **Changed:** /admin/pamokos with tabs Pamokos / Istorija / Instruktoriai (`components/admin/pamokos/`), `EventDialog` handles `akademija` (instructor, length, no space), `lesson_instructors` + `events.instructor_id` + `apyrankes` RLS on `akademija` events (migration `20261218154931`, applied live, ref `mwngljhcvqkvncwbmgeo` checked; columns, RLS and 8 policies read back), store/actions/mapper/repository, nav item (ADR-0197).
+- **Status:** `tsc`, eslint, 458 tests pass; uncommitted. Not checked in the browser (needs staff sign-in); no rolled-back insert test as `apyrankes` staff yet.
+- **Next:** try it signed in (create instructor, create lesson, see it on Marso akademija); show the instructor on the public page; commit and push.
+
 ## 2026-12-18: Saunas used one at a time
 
 - **Changed:** migration `20261218140000_one_sauna_at_a_time.sql` (applied live, rolled-back SQL check passed: overlap blocked across saunas with hint `sauna_other`, adjacent and after-cancel allowed, `sauna_taken` shared), `lib/admin/occupancy.ts`, `lib/admin/agent/tools.ts`, `lib/reservation.ts`, `SaunaMultiPicker` `single`, booking form, error hints, tests (ADR-0196).
