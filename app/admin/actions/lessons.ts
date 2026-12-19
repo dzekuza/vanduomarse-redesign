@@ -12,6 +12,8 @@ const instructorInput = z.object({
   name: z.string().trim().min(2).max(60),
   active: z.boolean(),
   sortOrder: z.number().int().min(0).max(32000),
+  /** The staff login linked to the record; only an owner's value is stored. */
+  userId: z.uuid().optional(),
 });
 
 const newInstructorInput = z.object({
@@ -56,7 +58,7 @@ export async function saveLessonInstructor(instructor: LessonInstructor): Promis
   const parsed = instructorInput.safeParse(instructor);
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
   const i = parsed.data;
-  const { error } = await ctx.supabase.from("lesson_instructors").upsert({ id: i.id, name: i.name, active: i.active, sort_order: i.sortOrder });
+  const { error } = await ctx.supabase.from("lesson_instructors").upsert({ id: i.id, name: i.name, active: i.active, sort_order: i.sortOrder, ...(ctx.isOwner ? { user_id: i.userId ?? null } : {}) });
   revalidatePath("/admin/pamokos");
   return error ? dbError(error) : done(null);
 }
