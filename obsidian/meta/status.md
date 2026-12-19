@@ -1,4 +1,6 @@
-**Latest (2026-12-19): the Instruktorius has their own screen on `/admin/wake` (scan, own lessons, history); on `feat/instructor-dashboard`, migration applied. Not clicked through as an instructor.**
+**Latest (2026-12-19): owners can link an existing login to an instructor record (Wake → Instruktoriai → edit); PR open on `fix/instructor-account-link`, not clicked through.**
+
+**Earlier:** **Latest (2026-12-19): the Instruktorius has their own screen on `/admin/wake` (scan, own lessons, history); on `feat/instructor-dashboard`, migration applied. Not clicked through as an instructor.**
 
 - **Next:** create an instructor login and check it; then merge.
 
