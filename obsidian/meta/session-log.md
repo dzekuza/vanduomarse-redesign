@@ -1,3 +1,9 @@
+## 2026-12-19: Instructor reviews on the profile
+
+- **Changed:** `my_lesson_reviews()` + card on "Mano profilis" for linked instructors; one rolled-back-free smoke call (no user returns 0 rows). `tsc`, eslint, 463 tests pass.
+- **Status:** PR open on `feat/instructor-reviews`, migration applied; not seen signed in, and no lesson review exists yet to display.
+- **Next:** merge; link the login; a review appears after a customer answers the request for a lesson ticket.
+
 ## 2026-12-19: Repeating group lessons
 
 - **Changed:** the "Dažnumas" field now shows for new lessons too (`repeats()`), toast says "treniruočių"; same logic as sauna sessions (`lib/session-repeat.ts`). `tsc`, eslint, 463 tests pass.

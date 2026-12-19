@@ -145,15 +145,24 @@ async function readSaunaMasterLinks(supabase: ServerSupabase, me: StaffAccess): 
 /** A Pirtininkas sees only their own pirtininkas record, not the other pirtininkai. Every sauna session stays loaded: the calendar shows when each sauna is taken, and the sauna page narrows the lists to their own. */
 export const isPirtininkasAccess = (me: StaffAccess) => !me.isOwner && hasSaunaCalendarOnly(me);
 
-/** The signed-in pirtininkas's own answered reviews (first names only); empty without a linked record. */
+/** The signed-in pirtininkas's and instruktorius's own answered reviews (first names only), newest first; empty without a linked record. */
 async function readOwnReviews(supabase: ServerSupabase, me: StaffAccess): Promise<OwnReview[]> {
-  if (!hasPermission(me, "pirtis")) return [];
-  const { data, error } = await supabase.rpc("my_sauna_reviews");
-  if (error) {
-    console.error("Admin data: own reviews", error.message);
-    return [];
+  const [sauna, lessons] = await Promise.all([
+    hasPermission(me, "pirtis") ? supabase.rpc("my_sauna_reviews") : null,
+    hasPermission(me, "instruktorius") ? supabase.rpc("my_lesson_reviews") : null,
+  ]);
+  const rows: { review: OwnReview; submittedAt: string }[] = [];
+  for (const result of [sauna, lessons]) {
+    if (!result) continue;
+    if (result.error) {
+      console.error("Admin data: own reviews", result.error.message);
+      continue;
+    }
+    for (const r of result.data) {
+      rows.push({ submittedAt: r.submitted_at, review: { id: r.id, visitDate: r.visit_date, rating: r.rating, comment: r.comment, customer: r.customer, sessionTitle: r.session_title } });
+    }
   }
-  return data.map((r) => ({ id: r.id, visitDate: r.visit_date, rating: r.rating, comment: r.comment, customer: r.customer, sessionTitle: r.session_title }));
+  return rows.sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)).map((row) => row.review);
 }
 
 /** Review requests and answers (newest 500), for staff with the `klientai` page; empty before the reviews migration. */
