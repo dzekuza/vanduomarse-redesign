@@ -33,6 +33,7 @@ import {
 import { parseDay } from "@/lib/admin/format";
 import { hasPermission } from "@/lib/admin/permissions";
 import type { ManagedEvent } from "@/lib/admin/types";
+import { useInstructor } from "../instruktorius/use-instructor";
 import { usePirtininkas } from "../sauna/use-pirtininkas";
 import { dateKey } from "@/lib/sauna";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,8 @@ const monthLabel = new Intl.DateTimeFormat("lt-LT", {
 
 /** A Pirtininkas starts sauna sessions only. */
 const PIRTIS_ACTIONS: readonly DayAction[] = ["seansas"];
+/** An Instruktorius starts group lessons only. */
+const INSTRUCTOR_ACTIONS: readonly DayAction[] = ["treniruote"];
 const ALL_ACTIONS: readonly DayAction[] = [
   "booking",
   "erdves",
@@ -64,10 +67,13 @@ const DESCRIPTION =
 const PIRTIS_DESCRIPTION =
   "Pirties seansai ir privatūs užsakymai. Naują seansą pridėkite mygtuku arba paspaudę dieną dešiniuoju pelės klavišu (telefone palaikykite pirštą); atidaryti galite tik savo seansus.";
 
+const INSTRUCTOR_DESCRIPTION =
+  "Jūsų grupinės treniruotės. Naują treniruotę pridėkite mygtuku arba paspaudę dieną dešiniuoju pelės klavišu (telefone palaikykite pirštą).";
+
 /**
  * Events and bookings of every type, as a month. The selected day drives the agenda under the grid.
  * A Pirtininkas gets the same screen with sauna sessions and private bookings only (no customers, ADR-0186) and
- * can open and edit only their own sessions.
+ * can open and edit only their own sessions. An Instruktorius gets it with their own group lessons only (ADR-0203).
  */
 export function CalendarView() {
   const {
@@ -82,7 +88,9 @@ export function CalendarView() {
     spaces,
     saunaBusy,
   } = useAdmin();
-  const { restricted, mine } = usePirtininkas();
+  const { restricted: pirtininkas, mine } = usePirtininkas();
+  const { restricted: instructor, instructorId, mine: ownLesson } = useInstructor();
+  const restricted = pirtininkas || instructor;
   const today = dateKey(new Date());
   const [selected, setSelected] = useState(today);
   const cursor = parseDay(selected);
@@ -96,7 +104,18 @@ export function CalendarView() {
   const [ticketEventId, setTicketEventId] = useState<string | null>(null);
 
   const all = useMemo(() => {
-    if (restricted)
+    if (instructor)
+      return calendarEntries({
+        bookings: [],
+        stayTypes,
+        quadRentals: [],
+        quadTypes,
+        events: events.filter((e) => e.category === "akademija" && ownLesson(e)),
+        externalBlocks: [],
+        spaceBookings: [],
+        spaces,
+      });
+    if (pirtininkas)
       return [
         ...calendarEntries({
           bookings: [],
@@ -120,8 +139,11 @@ export function CalendarView() {
       spaceBookings,
       spaces,
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ownLesson is rebuilt each render from instructorId
   }, [
-    restricted,
+    pirtininkas,
+    instructor,
+    instructorId,
     bookings,
     stayTypes,
     quadRentals,
@@ -146,14 +168,15 @@ export function CalendarView() {
   const label = monthLabel.format(cursor);
   const create = (action: DayAction, day: string) => {
     setSelected(day);
-    setCreating({ action: restricted ? "seansas" : action, day });
+    setCreating({ action: instructor ? "treniruote" : pirtininkas ? "seansas" : action, day });
   };
   // Someone else's session, or a private booking, shows as busy time but opens nothing.
   const open = (entry: CalendarEntry) => {
     const event = entry.event
       ? events.find((e) => e.id === entry.id)
       : undefined;
-    if (restricted && (!event || !mine(event))) return;
+    if (pirtininkas && (!event || !mine(event))) return;
+    if (instructor && (!event || !ownLesson(event))) return;
     setOpenEntry(entry);
   };
   const toggle = (kind: CalendarKind) =>
@@ -166,9 +189,9 @@ export function CalendarView() {
   return (
     <AdminPage
       title="Kalendorius"
-      description={restricted ? PIRTIS_DESCRIPTION : DESCRIPTION}
+      description={instructor ? INSTRUCTOR_DESCRIPTION : pirtininkas ? PIRTIS_DESCRIPTION : DESCRIPTION}
     >
-      <DayActionsProvider value={restricted ? PIRTIS_ACTIONS : ALL_ACTIONS}>
+      <DayActionsProvider value={instructor ? INSTRUCTOR_ACTIONS : pirtininkas ? PIRTIS_ACTIONS : ALL_ACTIONS}>
         <AdminToolbar>
           <AdminToolbarGroup>
             <Button
@@ -199,7 +222,7 @@ export function CalendarView() {
             >
               Šiandien
             </Button>
-            {restricted ? (
+            {pirtininkas ? (
               <Button
                 className="min-h-11"
                 onClick={() =>
@@ -207,6 +230,17 @@ export function CalendarView() {
                 }
               >
                 <PlusIcon /> Naujas seansas
+              </Button>
+            ) : null}
+            {instructor ? (
+              <Button
+                className="min-h-11"
+                disabled={!instructorId}
+                onClick={() =>
+                  setCreating({ action: "treniruote", day: selected })
+                }
+              >
+                <PlusIcon /> Nauja treniruotė
               </Button>
             ) : null}
             {!restricted && hasPermission(me, "rezervacijos") ? (
@@ -279,6 +313,7 @@ export function CalendarView() {
             setOpenEntry(null);
             setTicketEventId(event.id);
           }}
+          showBookings={!instructor}
         />
         {ticketEventId ? (
           <NewBookingDialog
@@ -339,7 +374,11 @@ export function CalendarView() {
             key={`${creating.action}-${creating.day}`}
             open
             presetCategory={
-              creating.action === "seansas" ? "pirtis" : undefined
+              creating.action === "seansas"
+                ? "pirtis"
+                : creating.action === "treniruote"
+                  ? "akademija"
+                  : undefined
             }
             presetDate={creating.day}
             onOpenChange={(o) => !o && setCreating(null)}

@@ -1,11 +1,11 @@
 "use client";
 
-import { BuildingsIcon, CalendarBlankIcon, CalendarPlusIcon, FireIcon, PlusIcon } from "@phosphor-icons/react";
+import { BuildingsIcon, CalendarBlankIcon, CalendarPlusIcon, FireIcon, PersonSimpleSnowboardIcon, PlusIcon } from "@phosphor-icons/react";
 import { createContext, useContext, type ReactNode } from "react";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@/components/ui/context-menu";
 
 /** What the day menu can start on a given day. */
-export type DayAction = "booking" | "erdves" | "seansas" | "renginys";
+export type DayAction = "booking" | "erdves" | "seansas" | "renginys" | "treniruote";
 
 const ALL_ACTIONS: readonly DayAction[] = ["booking", "erdves", "seansas", "renginys"];
 
@@ -42,6 +42,11 @@ export function DayMenu({ day, onSelect, onCreate, children }: DayMenuProps) {
         {allowed.includes("seansas") ? (
           <ContextMenuItem onSelect={() => onCreate("seansas", day)}>
             <FireIcon /> Naujas pirties seansas
+          </ContextMenuItem>
+        ) : null}
+        {allowed.includes("treniruote") ? (
+          <ContextMenuItem onSelect={() => onCreate("treniruote", day)}>
+            <PersonSimpleSnowboardIcon /> Nauja grupinė treniruotė
           </ContextMenuItem>
         ) : null}
         {allowed.includes("renginys") ? (

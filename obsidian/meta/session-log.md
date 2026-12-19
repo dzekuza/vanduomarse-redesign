@@ -1,3 +1,9 @@
+## 2026-12-19: Instruktorius calendar
+
+- **Changed:** `/admin/kalendorius` for an instructor-only role: own lessons only, new-lesson button and day menu, lesson sheet without bookings. `tsc` (ignoring missing generated Next types in the worktree), eslint and tests pass.
+- **Status:** PR open on `feat/instructor-calendar`; not checked in a browser as an instructor (login not linked yet).
+- **Next:** merge, link the login, open Kalendorius.
+
 ## 2026-12-19: Instructor edit dialog scroll
 
 - **Changed:** `EditInstructor` dialog scrolls within 90% of the screen height; the footer overlapped the last row after the "Paskyra" select.

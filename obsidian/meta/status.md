@@ -1,4 +1,6 @@
-**Latest (2026-12-19): the instructor edit dialog now scrolls (footer covered the last row); PR open on `fix/instructor-dialog-scroll`, not checked in a browser. The instructor login is still not linked to a record.**
+**Latest (2026-12-19): an Instruktorius gets the calendar with their own lessons; PR open on `feat/instructor-calendar`, not clicked through.**
+
+**Earlier:** **Latest (2026-12-19): the instructor edit dialog now scrolls (footer covered the last row); PR open on `fix/instructor-dialog-scroll`, not checked in a browser. The instructor login is still not linked to a record.**
 
 **Earlier:** **Latest (2026-12-19): an Instruktorius gets "Mano profilis" (photo, details, lesson stats); PR open on `feat/instructor-profile`, migration applied, not clicked through.**
 
