@@ -7,6 +7,7 @@ import { AdminPage } from "../admin-page";
 import { useAdmin } from "../admin-store";
 import { AdminTabsList } from "../admin-toolbar";
 import { PlansTab } from "../apyrankes/plans-tab";
+import { InstructorDashboard } from "../instruktorius/instructor-dashboard";
 import { ScanPanel } from "../instruktorius/instruktorius-view";
 import { PamokosPanel } from "../pamokos/pamokos-view";
 import type { RidePlanCategory } from "@/lib/admin/types";
@@ -49,6 +50,7 @@ export function WakeView({ canManage, canScan }: WakeViewProps) {
   const pathname = usePathname();
   const params = useSearchParams();
 
+  const instructorOnly = canScan && !canManage;
   const [scanOpen, setScanOpen] = useState(
     params.get("skiltis") === "skenavimas" || !canManage,
   );
@@ -63,6 +65,9 @@ export function WakeView({ canManage, canScan }: WakeViewProps) {
   function select(next: string) {
     router.replace(`${pathname}?skiltis=${next}`, { scroll: false });
   }
+
+  // An Instruktorius gets their own screen (scan, own lessons, history), like a Pirtininkas on /admin/pirtis.
+  if (instructorOnly) return <InstructorDashboard />;
 
   return (
     <AdminPage title="Wake" description={canManage ? SECTION_COPY[section] : "Apyrankės skenavimas vandenyje."}>

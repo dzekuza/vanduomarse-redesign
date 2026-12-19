@@ -1,5 +1,6 @@
 "use client";
 
+import { useInstructor } from "../instruktorius/use-instructor";
 import { usePirtininkas } from "../sauna/use-pirtininkas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -95,6 +96,7 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
   const source = event ?? (template && template.date < dateKey(new Date()) ? { ...template, date: "" } : template);
   const { saveEvent, programs, saunas, saunaMasters, lessonInstructors, spaces, spaceBookings, events } = useAdmin();
   const { restricted: pirtininkas, masterId: ownMasterId } = usePirtininkas();
+  const { restricted: instructorOnly, instructorId: ownInstructorId } = useInstructor();
   const sessionDialog = presetCategory === "pirtis";
   // A lesson (pamoka) is an event of category akademija created from /admin/pamokos: it has an instructor and a length, never a space.
   const lessonDialog = presetCategory === "akademija";
@@ -103,7 +105,7 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
   const { register, control, handleSubmit, setError, setValue, formState } = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
     // A Pirtininkas always leads their own sessions, so the field is fixed to them.
-    defaultValues: { ...toValues(saunas, source, presetCategory, presetDate, defaultPlace, presetSpaceId, presetTime, presetSaunaId), ...(pirtininkas && ownMasterId ? { saunaMasterId: ownMasterId } : {}) },
+    defaultValues: { ...toValues(saunas, source, presetCategory, presetDate, defaultPlace, presetSpaceId, presetTime, presetSaunaId), ...(pirtininkas && ownMasterId ? { saunaMasterId: ownMasterId } : {}), ...(instructorOnly && ownInstructorId ? { instructorId: ownInstructorId } : {}) },
   });
   const lockCategory = !!presetCategory;
   const copy = presetCategory ? KIND_COPY[presetCategory] : undefined;
@@ -296,7 +298,7 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
                 masterChoices.length ? undefined : "Pirtininkų dar nėra: savininkas turi priskirti darbuotojui pirtininkų rolę ir užpildyti jo profilį (Darbuotojai).",
               )
             : null}
-          {category === "akademija"
+          {category === "akademija" && !instructorOnly
             ? field(
                 "instructorId",
                 "Instruktorius",

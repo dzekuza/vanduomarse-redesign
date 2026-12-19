@@ -1,7 +1,7 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { hasSaunaCalendarOnly, isPermissionId, type PermissionId } from "@/lib/admin/permissions";
+import { hasSaunaCalendarOnly, isInstructorOnly, isPermissionId, type PermissionId } from "@/lib/admin/permissions";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -85,6 +85,15 @@ export async function staffClient(need: Need): Promise<StaffContext> {
 
 /** A Pirtininkas: the sauna page without booking access (ADR-0186). They run their own sessions only and change no sauna settings. */
 export const isPirtininkas = (ctx: Extract<StaffContext, { ok: true }>) => !ctx.isOwner && hasSaunaCalendarOnly(ctx);
+
+/** An Instruktorius: scanning plus their own group lessons, nothing else (ADR-0202). */
+export const isInstructor = (ctx: Extract<StaffContext, { ok: true }>) => isInstructorOnly(ctx);
+
+/** The lesson instructor record linked to this account, or null before the owner links one. */
+export async function ownInstructorId(ctx: Extract<StaffContext, { ok: true }>): Promise<string | null> {
+  const { data } = await ctx.supabase.from("lesson_instructors").select("id").eq("user_id", ctx.userId).maybeSingle();
+  return data?.id ?? null;
+}
 
 /** The sauna settings (saunas, rates, photos, extras, programs, pirtininkai): `pirtis` staff, but not a Pirtininkas. */
 export async function saunaCatalogClient(): Promise<StaffContext> {

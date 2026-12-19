@@ -10,6 +10,13 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0202 — An Instruktorius runs their own group lessons (own dashboard on /admin/wake)
+
+- **Decision:** a role with the `instruktorius` permission and no `apyrankes`, `renginiai`, `keturraciai` or `pirtis` (`isInstructorOnly`, `lib/admin/permissions.ts`) sees `InstructorDashboard` on `/admin/wake` instead of an empty page with a scan popup: tabs Skenavimas, Treniruotės, Istorija (`?skiltis=`). They create, edit, duplicate, publish and delete only lessons (events of category `akademija`) led by the instructor record linked to their login (`lesson_instructors.user_id`). No new permission id.
+- **Why:** the Pirtininkas already has a "Mano seansai" screen (ADR-0186/0189); instructors had only the scan dialog.
+- **How:** server actions (`saveEvent`, `deleteEvent`, `setEventPublished`, `setEventHeld`) accept `instruktorius`, force the own instructor and no space, and refuse other lessons. Migration `20261219011801_instruktorius_own_lessons.sql` (applied) adds `private.own_instructor_id()` and additive RLS on `events` (akademija, own instructor, no space) and on the own `lesson_instructors` row. Tested in a rolled-back transaction: sees only their own lesson, cannot insert or change another instructor's.
+- **Consequences:** an instructor whose record has no login (e.g. "Testas") sees a note to ask the owner and cannot create lessons. Tickets, bookings and the calendar stay out of reach. Not checked: the screen signed in as an instructor (no instructor login exists yet).
+
 ## ADR-0198 — Wake is one admin page with tabs (final: Plaukimas, Įranga, Skenavimas dialog)
 
 - **Decision:** `/admin/wake` holds Vandenlentės, Pamokos and Skenavimas as tabs (section in `?skiltis=`); the sidebar has one "Wake" link instead of a dropdown. Old routes redirect.
