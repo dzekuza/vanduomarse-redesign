@@ -2,8 +2,10 @@
 
 import { AdminPage } from "../admin-page";
 import { useAdmin } from "../admin-store";
+import { useInstructor } from "../instruktorius/use-instructor";
 import { usePirtininkas } from "../sauna/use-pirtininkas";
 import { OwnProfileForm } from "./own-profile-form";
+import { OwnLessonStats } from "./own-lesson-stats";
 import { OwnReviewsCard } from "./own-reviews-card";
 import { OwnSessionStats } from "./own-session-stats";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,6 +14,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 export function OwnProfileView() {
   const { me, staff, saunaMasters, roles } = useAdmin();
   const { masterId } = usePirtininkas();
+  const { instructorId } = useInstructor();
+  const hasSauna = me.isOwner || me.permissions.includes("pirtis");
   const member = staff.find((m) => m.userId === me.userId);
   const master = saunaMasters.find((m) => m.id === masterId);
   const needsRecord = !master && (roles.find((r) => r.id === me.roleId)?.isSaunaMaster ?? false);
@@ -25,7 +29,7 @@ export function OwnProfileView() {
   }
 
   return (
-    <AdminPage title="Mano profilis" description="Jūsų duomenys, nuotrauka ir aprašymas, seansų suvestinė ir klientų atsiliepimai apie jūsų seansus.">
+    <AdminPage title="Mano profilis" description={hasSauna ? "Jūsų duomenys, nuotrauka ir aprašymas, seansų suvestinė ir klientų atsiliepimai apie jūsų seansus." : "Jūsų duomenys, nuotrauka ir aprašymas bei treniruočių suvestinė."}>
       {needsRecord ? (
         <p className="max-w-2xl border border-dashed p-4 text-sm text-muted-foreground">
           Pirtininko profilis dar nesukurtas: paprašykite savininko jį susieti su jūsų paskyra (Darbuotojai). Kol to nėra, negalite kurti seansų ir nematysite atsiliepimų.
@@ -33,7 +37,7 @@ export function OwnProfileView() {
       ) : null}
       <div className="grid gap-6 xl:grid-cols-3 xl:items-start">
         <div className="min-w-0 xl:col-span-2">
-          <OwnProfileForm member={member} master={master} />
+          <OwnProfileForm member={member} master={master} hasSauna={hasSauna} />
         </div>
         <div className="grid min-w-0 gap-6 md:grid-cols-2 md:items-start xl:grid-cols-1">
           <Card>
@@ -51,6 +55,7 @@ export function OwnProfileView() {
             </CardContent>
           </Card>
           {master ? <OwnSessionStats masterId={master.id} /> : null}
+          {instructorId ? <OwnLessonStats instructorId={instructorId} /> : null}
         </div>
       </div>
       {master ? <OwnReviewsCard /> : null}

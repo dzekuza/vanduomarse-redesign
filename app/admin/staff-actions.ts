@@ -275,9 +275,9 @@ export async function removeStaffPhoto(id: string): Promise<ActionResult> {
 
 /* ---------------- own profile (ADR-0190) ---------------- */
 
-/** A Pirtininkas edits their own name, description, SMS number and visibility; the database function touches only their own row. */
+/** A Pirtininkas or Instruktorius edits their own name, description, SMS number and visibility; the database function touches only their own row. */
 export async function saveOwnProfile(input: OwnProfileInput): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await staffClient(["pirtis", "instruktorius"]);
   if (!ctx.ok) return ctx.error;
   const parsed = ownProfileSchema.safeParse(input);
   if (!parsed.success) return fail("Patikrinkite profilio laukus.", "invalid");
@@ -292,7 +292,7 @@ export async function saveOwnProfile(input: OwnProfileInput): Promise<ActionResu
 
 /** Replaces the signed-in person's own photo (form field `file`). */
 export async function uploadOwnPhoto(form: FormData): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await staffClient(["pirtis", "instruktorius"]);
   if (!ctx.ok) return ctx.error;
   const file = form.get("file");
   if (!(file instanceof File)) return fail("Netinkamos reikšmės.", "invalid");
@@ -314,7 +314,7 @@ export async function uploadOwnPhoto(form: FormData): Promise<ActionResult> {
 }
 
 export async function removeOwnPhoto(): Promise<ActionResult> {
-  const ctx = await staffClient("pirtis");
+  const ctx = await staffClient(["pirtis", "instruktorius"]);
   if (!ctx.ok) return ctx.error;
   const { data: old, error } = await ctx.supabase.rpc("set_own_photo", { p_path: null });
   if (error) return dbError(error);

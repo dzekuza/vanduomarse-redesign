@@ -20,10 +20,12 @@ interface OwnProfileFormProps {
   member: StaffMember;
   /** The signed-in person's pirtininkas record, if the owner has linked one. */
   master?: SaunaMaster;
+  /** False for an Instruktorius: the sauna wording and the session SMS switch are left out. */
+  hasSauna?: boolean;
 }
 
 /** The signed-in person's own profile: photo, name, description, SMS number, and whether customers see them as a pirtininkas. Price and shortest session stay with the owner. */
-export function OwnProfileForm({ member, master }: OwnProfileFormProps) {
+export function OwnProfileForm({ member, master, hasSauna = true }: OwnProfileFormProps) {
   const { saveOwnProfile } = useAdmin();
   const { register, control, handleSubmit, formState } = useForm<OwnProfileInput>({
     resolver: zodResolver(ownProfileSchema),
@@ -41,7 +43,7 @@ export function OwnProfileForm({ member, master }: OwnProfileFormProps) {
     <Card>
       <CardHeader>
         <CardTitle>Profilis</CardTitle>
-        <CardDescription>Vardas, nuotrauka ir aprašymas rodomi klientams pirties puslapiuose. El. paštas nerodomas.</CardDescription>
+        <CardDescription>{hasSauna ? "Vardas, nuotrauka ir aprašymas rodomi klientams pirties puslapiuose. El. paštas nerodomas." : "Vardas, nuotrauka ir aprašymas. El. paštas klientams nerodomas."}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <StaffPhotoField member={member} own />
@@ -60,8 +62,9 @@ export function OwnProfileForm({ member, master }: OwnProfileFormProps) {
             <Label htmlFor="op-phone">Telefonas</Label>
             <Input id="op-phone" type="tel" autoComplete="off" className="min-h-11" aria-invalid={!!err.phone} aria-describedby="op-phone-hint" {...register("phone")} />
             {err.phone ? <p className="text-xs text-destructive">{err.phone.message}</p> : null}
-            <p id="op-phone-hint" className="text-xs text-muted-foreground">SMS apie registracijas į jūsų sukurtus pirties seansus. Klientams nerodomas.</p>
+            <p id="op-phone-hint" className="text-xs text-muted-foreground">{hasSauna ? "SMS apie registracijas į jūsų sukurtus pirties seansus. Klientams nerodomas." : "Kontaktinis numeris personalui. Klientams nerodomas."}</p>
           </div>
+          {hasSauna ? (
           <Controller
             control={control}
             name="notify"
@@ -75,6 +78,7 @@ export function OwnProfileForm({ member, master }: OwnProfileFormProps) {
               </label>
             )}
           />
+          ) : null}
           {master ? (
             <div className="space-y-3 border-t pt-4">
               <Controller
