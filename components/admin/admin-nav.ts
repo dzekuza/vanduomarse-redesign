@@ -89,7 +89,7 @@ export const ADMIN_NAV: AdminNavEntry[] = [
   { href: "/admin/renginiai", label: "Renginiai", icon: ConfettiIcon, group: "turinys", permission: "renginiai", badge: "pendingEvents" },
   { href: PAGE_CONTENT_HREF, label: "Puslapiai", icon: NotePencilIcon, group: "turinys", permission: "owner" },
   { href: "/admin/straipsniai", label: "Straipsniai", icon: NewspaperIcon, group: "turinys", permission: "owner" },
-  { href: "/admin/profilis", label: "Mano profilis", icon: UserCircleIcon, group: "nustatymai", permission: "pirtis" },
+  { href: "/admin/profilis", label: "Mano profilis", icon: UserCircleIcon, group: "nustatymai", permission: "pirtis", alsoFor: ["instruktorius"] },
   { href: "/admin/kainos", label: "Kainodara", icon: TagIcon, group: "nustatymai", permission: "kainos" },
   { href: "/admin/kuponai", label: "Kuponai", icon: GiftIcon, group: "nustatymai", permission: "kuponai", badge: "pendingCoupons" },
   { href: "/admin/nuolaidos", label: "Nuolaidos", icon: PercentIcon, group: "nustatymai", permission: "nuolaidos" },

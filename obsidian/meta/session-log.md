@@ -1,3 +1,9 @@
+## 2026-12-19: Mano profilis for an Instruktorius
+
+- **Changed:** the profile page, nav item, own-profile actions and the two own-profile DB functions plus staff-photos policies accept `instruktorius`; new `OwnLessonStats` card; sauna-only parts hidden for instructors. Migration `20261219014337` applied. `tsc` (ignoring missing generated Next types in the worktree) and eslint clean.
+- **Status:** PR open on `feat/instructor-profile`; not clicked through as an instructor.
+- **Next:** merge, sign in as the instructor, open Mano profilis, upload a photo.
+
 ## 2026-12-19: Link an existing login to an instructor
 
 - **Changed:** the instructor edit dialog has an owner-only "Paskyra" select; `saveLessonInstructor` writes `user_id` for owners. Cause: the two Instruktorius logins (Rysard Gvo, ben) had no instructor record, so the dashboard showed "profilis dar nesusietas". `tsc` and eslint clean.
