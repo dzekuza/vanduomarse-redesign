@@ -1,3 +1,9 @@
+## 2026-12-19: Instructor edit dialog scroll
+
+- **Changed:** `EditInstructor` dialog scrolls within 90% of the screen height; the footer overlapped the last row after the "Paskyra" select.
+- **Status:** PR open on `fix/instructor-dialog-scroll`; not checked in a browser (needs an owner login).
+- **Next:** merge, reopen Wake → Instruktoriai → edit and link the login.
+
 ## 2026-12-19: Mano profilis for an Instruktorius
 
 - **Changed:** the profile page, nav item, own-profile actions and the two own-profile DB functions plus staff-photos policies accept `instruktorius`; new `OwnLessonStats` card; sauna-only parts hidden for instructors. Migration `20261219014337` applied. `tsc` (ignoring missing generated Next types in the worktree) and eslint clean.
