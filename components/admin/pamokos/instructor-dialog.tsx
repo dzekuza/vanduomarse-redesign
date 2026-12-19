@@ -57,7 +57,7 @@ function EditInstructor({ instructor, onOpenChange }: { instructor: LessonInstru
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>Redaguoti instruktorių</DialogTitle>
           <DialogDescription>Prisijungimo duomenis keičia savininkas skiltyje Darbuotojai.</DialogDescription>
