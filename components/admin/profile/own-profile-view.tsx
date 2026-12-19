@@ -29,7 +29,7 @@ export function OwnProfileView() {
   }
 
   return (
-    <AdminPage title="Mano profilis" description={hasSauna ? "Jūsų duomenys, nuotrauka ir aprašymas, seansų suvestinė ir klientų atsiliepimai apie jūsų seansus." : "Jūsų duomenys, nuotrauka ir aprašymas bei treniruočių suvestinė."}>
+    <AdminPage title="Mano profilis" description={hasSauna ? "Jūsų duomenys, nuotrauka ir aprašymas, seansų suvestinė ir klientų atsiliepimai apie jūsų seansus." : "Jūsų duomenys, nuotrauka ir aprašymas, treniruočių suvestinė ir klientų atsiliepimai apie jūsų treniruotes."}>
       {needsRecord ? (
         <p className="max-w-2xl border border-dashed p-4 text-sm text-muted-foreground">
           Pirtininko profilis dar nesukurtas: paprašykite savininko jį susieti su jūsų paskyra (Darbuotojai). Kol to nėra, negalite kurti seansų ir nematysite atsiliepimų.
@@ -58,7 +58,7 @@ export function OwnProfileView() {
           {instructorId ? <OwnLessonStats instructorId={instructorId} /> : null}
         </div>
       </div>
-      {master ? <OwnReviewsCard /> : null}
+      {master || instructorId ? <OwnReviewsCard noun={hasSauna ? "seansus" : "treniruotes"} /> : null}
     </AdminPage>
   );
 }

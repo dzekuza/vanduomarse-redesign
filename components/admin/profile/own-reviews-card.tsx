@@ -5,8 +5,8 @@ import { StarsDisplay } from "@/components/review/stars-display";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDay } from "@/lib/admin/format";
 
-/** Answered reviews of the tickets sold for the signed-in pirtininkas's own sessions, with the average (first names only). */
-export function OwnReviewsCard() {
+/** Answered reviews of the tickets sold for the signed-in pirtininkas's own sessions or instruktorius's own lessons, with the average (first names only). */
+export function OwnReviewsCard({ noun = "seansus" }: { /** What the reviews are about, accusative plural: "seansus" or "treniruotes". */ noun?: string }) {
   const { ownReviews } = useAdmin();
   const average = ownReviews.length ? ownReviews.reduce((sum, r) => sum + r.rating, 0) / ownReviews.length : null;
   return (
@@ -14,7 +14,7 @@ export function OwnReviewsCard() {
       <CardHeader>
         <CardTitle>Mano atsiliepimai</CardTitle>
         <CardDescription>
-          {average === null ? "Atsiliepimų apie jūsų seansus dar nėra." : <>{ownReviews.length} atsiliepimai · vidurkis <strong className="text-foreground">{average.toFixed(1).replace(".", ",")}</strong> / 5</>}
+          {average === null ? `Atsiliepimų apie jūsų ${noun} dar nėra.` : <>{ownReviews.length} atsiliepimai · vidurkis <strong className="text-foreground">{average.toFixed(1).replace(".", ",")}</strong> / 5</>}
         </CardDescription>
       </CardHeader>
       {ownReviews.length ? (

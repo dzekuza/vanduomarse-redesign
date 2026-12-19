@@ -1,4 +1,6 @@
-**Latest (2026-12-19): new group lessons can repeat (Dažnumas) like sauna sessions; PR open on `feat/lesson-repeat`, not clicked through.**
+**Latest (2026-12-19): instructors see their lesson reviews on "Mano profilis"; PR open on `feat/instructor-reviews`, migration applied, not checked signed in.**
+
+**Earlier:** **Latest (2026-12-19): new group lessons can repeat (Dažnumas) like sauna sessions; PR open on `feat/lesson-repeat`, not clicked through.**
 
 **Earlier:** **Latest (2026-12-19): an Instruktorius gets the calendar with their own lessons; PR open on `feat/instructor-calendar`, not clicked through.**
 

@@ -3249,6 +3249,10 @@ export type Database = {
         Args: { p_hash: string; p_limit: number; p_source: string }
         Returns: boolean
       }
+      my_lesson_reviews: {
+        Args: never
+        Returns: { comment: string | null; customer: string; id: string; rating: number; session_title: string; submitted_at: string; visit_date: string }[]
+      }
       my_sauna_reviews: {
         Args: never
         Returns: { comment: string | null; customer: string; id: string; rating: number; session_title: string; submitted_at: string; visit_date: string }[]

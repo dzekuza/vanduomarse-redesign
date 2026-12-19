@@ -603,7 +603,7 @@ export interface AdminData {
   ownReviews: OwnReview[];
 }
 
-/** An answered review of a ticket sold for one of the signed-in pirtininkas's own sessions: first name only (ADR-0190). */
+/** An answered review of a ticket sold for one of the signed-in pirtininkas's own sessions or instruktorius's own lessons: first name only (ADR-0190). */
 export interface OwnReview {
   id: string;
   visitDate: string;
