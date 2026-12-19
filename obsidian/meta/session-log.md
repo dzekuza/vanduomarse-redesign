@@ -1,3 +1,9 @@
+## 2026-12-19: Instruktorius dashboard
+
+- **Changed:** `/admin/wake` for an instructor-only role is "Mano treniruotės" (scan, own lessons, history), like the Pirtininkas screen; own-lesson checks in `app/admin/actions/events.ts`; migration `20261219011801` applied (RLS tested in a rolled-back transaction). `tsc`, eslint, 469 tests pass.
+- **Status:** on `feat/instructor-dashboard`; not checked in a browser as an instructor (no instructor login with a linked record).
+- **Next:** create an instructor with "Naujas instruktorius", sign in (or impersonate) and click through; phone width.
+
 ## 2026-12-18: Service JSON-LD without ratings
 
 - **Changed:** removed `aggregateRating` / `review` from the Service JSON-LD (Search Console flagged `/pirtis`: invalid object type). Reviews stay visible on the pages. `tsc`, eslint and 460 tests pass.

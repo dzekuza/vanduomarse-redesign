@@ -7,7 +7,7 @@ import { applyStaffDiscountCode } from "@/lib/admin/discount-code";
 import type { DiscountService } from "@/lib/discount-codes";
 import { toTourTicket } from "@/lib/admin/mappers";
 import type { ManagedEvent, PriceItem, TourTicket } from "@/lib/admin/types";
-import { dbError, done, fail, isPirtininkas, ownSaunaMasterId, removeFailedRequest, staffClient, type ActionResult } from "@/lib/admin/action-helpers";
+import { dbError, done, fail, isInstructor, isPirtininkas, ownInstructorId, ownSaunaMasterId, removeFailedRequest, staffClient, type ActionResult } from "@/lib/admin/action-helpers";
 import { describeRequest } from "@/lib/sms/notify";
 import { notifySessionCreator } from "@/lib/session-notify";
 import { requestStaffPayment, staffPaymentProblem } from "@/lib/staff-payment";
@@ -52,7 +52,7 @@ const eventInput = z.object({
  * Events are managed with `renginiai`; staff with only `keturraciai` manage the guided per-person tours and staff with
  * only `pirtis` the sauna sessions, and staff with only `apyrankes` the lessons (pamokos, category akademija); RLS limits each to its category.
  */
-const EVENT_STAFF = ["renginiai", "keturraciai", "pirtis", "apyrankes"] as const;
+const EVENT_STAFF = ["renginiai", "keturraciai", "pirtis", "apyrankes", "instruktorius"] as const;
 
 type StaffOk = Extract<Awaited<ReturnType<typeof staffClient>>, { ok: true }>;
 
@@ -61,6 +61,12 @@ const managesLessons = (ctx: StaffOk, category: string | null | undefined) => ca
 
 /** A Pirtininkas may change only the sauna sessions led by their own pirtininkas record; anyone else passes. */
 async function ownSessionProblem(ctx: StaffOk, id: string) {
+  if (isInstructor(ctx)) {
+    // An Instruktorius may change only lessons led by their own instructor record.
+    const own = await ownInstructorId(ctx);
+    const { data } = await ctx.supabase.from("events").select("category, instructor_id").eq("id", id).maybeSingle();
+    return data && data.category === "akademija" && own && data.instructor_id === own ? null : fail("Galite keisti tik savo treniruotes.", "forbidden");
+  }
   if (!isPirtininkas(ctx)) return null;
   const master = await ownSaunaMasterId(ctx);
   const { data } = await ctx.supabase.from("events").select("category, sauna_master_id").eq("id", id).maybeSingle();
@@ -74,6 +80,19 @@ export async function saveEvent(event: ManagedEvent): Promise<ActionResult> {
   const parsed = eventInput.safeParse(event);
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
   const e = parsed.data;
+  if (isInstructor(ctx)) {
+    // An Instruktorius only creates lessons led by themselves, never in a space, and edits only those.
+    const own = await ownInstructorId(ctx);
+    if (e.category !== "akademija") return fail("Galite kurti tik grupines treniruotes.", "forbidden");
+    if (!own) return fail("Jūsų instruktoriaus profilis dar nesusietas (paprašykite savininko).", "forbidden");
+    const { data: existing } = await ctx.supabase.from("events").select("id").eq("id", e.id).maybeSingle();
+    if (existing) {
+      const problem = await ownSessionProblem(ctx, e.id);
+      if (problem) return problem;
+    }
+    e.instructorId = own;
+    e.spaceId = undefined;
+  }
   // The lesson exemption needs both the new and the stored category to be a lesson, so a client cannot relabel a sauna session.
   let storedCategory: string | undefined;
   if (isPirtininkas(ctx)) {

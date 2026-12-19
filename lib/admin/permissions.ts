@@ -18,7 +18,7 @@ export const PERMISSIONS = [
   { id: "kainos", label: "Kainodara", href: "/admin/kainos", hint: "Visas kainų sąrašas." },
   { id: "apyrankes", label: "Apyrankės", href: "/admin/wake", hint: "Apyrankių skenavimas, planų pardavimas ir katalogas." },
   { id: "klientai", label: "Klientai", href: "/admin/klientai", hint: "Klientų sąrašas ir profiliai: kontaktai, apyrankės, rezervacijų ir pirkimų istorija, dokumentai, komentarai." },
-  { id: "instruktorius", label: "Apyrankių skenavimas", href: "/admin/wake?skiltis=skenavimas", hint: "Apyrankės skenavimas vandenyje: naudotojo kortelė ir dabartinės sesijos trukmė. Mato naudotojus, planus ir apyrankes (tik peržiūra)." },
+  { id: "instruktorius", label: "Apyrankių skenavimas", href: "/admin/wake?skiltis=skenavimas", hint: "Apyrankės skenavimas vandenyje: naudotojo kortelė ir dabartinės sesijos trukmė. Mato naudotojus, planus ir apyrankes (tik peržiūra). Be Wake valdymo skilties ir pirties roles gauna ir savo grupines treniruotes: kuria, keičia ir dubliuoja tik jas." },
 ] as const;
 
 export type PermissionId = (typeof PERMISSIONS)[number]["id"];
@@ -69,6 +69,10 @@ export const hasBookingCalendar = (access: Grants) => hasAnyPermission(access, [
 
 /** The Pirtininkas: sauna page but no booking access, so the Kalendorius page shows sessions and private sauna bookings only (ADR-0186). */
 export const hasSaunaCalendarOnly = (access: Grants) => hasPermission(access, "pirtis") && !hasBookingCalendar(access);
+
+/** The Instruktorius: bracelet scanning without lesson management (`apyrankes`) or any other event page. They run their own group lessons only (ADR-0202). */
+export const isInstructorOnly = (access: Grants) =>
+  !access.isOwner && access.permissions.includes("instruktorius") && !hasAnyPermission(access, ["apyrankes", "renginiai", "keturraciai", "pirtis"]);
 
 /** First page a person may open, or null when their role has none. A Pirtininkas lands on the calendar, not on the sauna settings. */
 export function firstAllowedHref(access: Grants): string | null {

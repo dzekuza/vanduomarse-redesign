@@ -1,4 +1,8 @@
-**Latest (2026-12-18): the agency SEO audit is stored in OpenSEO, 8 new seo.gvozdovic tasks and `SEO-CONTEXT.md`; uncommitted on `main`. Needs owner answers on prices (site vs Breezit) and events-first positioning.**
+**Latest (2026-12-19): the Instruktorius has their own screen on `/admin/wake` (scan, own lessons, history); on `feat/instructor-dashboard`, migration applied. Not clicked through as an instructor.**
+
+- **Next:** create an instructor login and check it; then merge.
+
+**Earlier:** **Latest (2026-12-18): the agency SEO audit is stored in OpenSEO, 8 new seo.gvozdovic tasks and `SEO-CONTEXT.md`; uncommitted on `main`. Needs owner answers on prices (site vs Breezit) and events-first positioning.**
 
 - **Next:** commit the notes; owner decisions; then event page content.
 
