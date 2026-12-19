@@ -18,6 +18,7 @@ import { Switch } from "@/components/ui/switch";
 const editSchema = z.object({
   name: z.string().trim().min(2, "Įveskite vardą.").max(60, "Daugiausia 60 simbolių."),
   active: z.boolean(),
+  userId: z.string(),
 });
 type EditValues = z.infer<typeof editSchema>;
 
@@ -34,15 +35,21 @@ export function InstructorDialog({ instructor, onOpenChange }: { instructor?: Le
 }
 
 function EditInstructor({ instructor, onOpenChange }: { instructor: LessonInstructor; onOpenChange: (open: boolean) => void }) {
-  const { saveLessonInstructor } = useAdmin();
+  const { saveLessonInstructor, me, staff, roles, lessonInstructors } = useAdmin();
   const { register, control, handleSubmit, formState } = useForm<EditValues>({
     resolver: zodResolver(editSchema),
-    defaultValues: { name: instructor.name, active: instructor.active },
+    defaultValues: { name: instructor.name, active: instructor.active, userId: instructor.userId ?? "" },
+  });
+  // Owners link a login: scanning-role accounts that no other instructor record uses (plus the current one).
+  const accounts = staff.filter((m) => {
+    const role = roles.find((r) => r.id === m.roleId);
+    const taken = lessonInstructors.some((i) => i.userId === m.userId && i.id !== instructor.id);
+    return !taken && (m.userId === instructor.userId || (role && !role.isOwner && role.permissions.includes("instruktorius")));
   });
   const err = formState.errors;
 
   const submit = handleSubmit(async (v) => {
-    const result = await saveLessonInstructor({ ...instructor, name: v.name, active: v.active });
+    const result = await saveLessonInstructor({ ...instructor, name: v.name, active: v.active, userId: v.userId || undefined });
     if ("error" in result) return;
     toast.success("Instruktorius atnaujintas");
     onOpenChange(false);
@@ -61,6 +68,31 @@ function EditInstructor({ instructor, onOpenChange }: { instructor: LessonInstru
             <Input id="instructor-name" aria-invalid={!!err.name} className="min-h-11" {...register("name")} />
             {err.name ? <p className="text-xs text-destructive">{err.name.message}</p> : null}
           </div>
+          {me.isOwner ? (
+            <div className="space-y-1.5">
+              <Label htmlFor="instructor-account">Paskyra</Label>
+              <Controller
+                control={control}
+                name="userId"
+                render={({ field: f }) => (
+                  <Select value={f.value || "none"} onValueChange={(v) => f.onChange(v === "none" ? "" : v)}>
+                    <SelectTrigger id="instructor-account" className="min-h-11 w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Be paskyros</SelectItem>
+                      {accounts.map((m) => (
+                        <SelectItem key={m.userId} value={m.userId}>
+                          {m.name} ({m.email})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              <p className="text-xs text-muted-foreground">Susietas instruktorius mato savo treniruotes ir gali jas kurti.</p>
+            </div>
+          ) : null}
           <Controller
             control={control}
             name="active"

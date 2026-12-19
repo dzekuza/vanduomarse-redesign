@@ -1,3 +1,9 @@
+## 2026-12-19: Link an existing login to an instructor
+
+- **Changed:** the instructor edit dialog has an owner-only "Paskyra" select; `saveLessonInstructor` writes `user_id` for owners. Cause: the two Instruktorius logins (Rysard Gvo, ben) had no instructor record, so the dashboard showed "profilis dar nesusietas". `tsc` and eslint clean.
+- **Status:** PR open on `fix/instructor-account-link`; not clicked through.
+- **Next:** merge, link the login to an instructor (edit "Testas" or make a new one), check the dashboard signed in.
+
 ## 2026-12-19: Instruktorius dashboard
 
 - **Changed:** `/admin/wake` for an instructor-only role is "Mano treniruotės" (scan, own lessons, history), like the Pirtininkas screen; own-lesson checks in `app/admin/actions/events.ts`; migration `20261219011801` applied (RLS tested in a rolled-back transaction). `tsc`, eslint, 469 tests pass.
