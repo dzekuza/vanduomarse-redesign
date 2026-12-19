@@ -50,7 +50,7 @@ export const eventSchema = z.object({
   ({ category, place }) => category === "pirtis" || place.length >= 2,
   { path: ["place"], message: "Nurodykite vietą." },
 ).refine(
-  ({ category, saunaIds }) => category !== "pirtis" || saunaIds.length > 0,
+  ({ category, saunaIds }) => !repeats(category) || saunaIds.length > 0,
   { path: ["saunaIds"], message: "Pasirinkite bent vieną pirtį." },
 ).refine(
   // An event in a space books it until it ends, so its length is required.
@@ -61,7 +61,7 @@ export const eventSchema = z.object({
   ({ category, durationMinutes }) => category !== "akademija" || durationMinutes === "" || (/^\d+$/.test(durationMinutes) && eventDurationMinutes.safeParse(Number(durationMinutes)).success),
   { path: ["durationMinutes"], message: "Įveskite teigiamą sveiką minučių skaičių arba palikite tuščią." },
 ).refine(
-  ({ category, durationMinutes, fullDay }) => category !== "pirtis" || fullDay || durationMinutes === "" ||
+  ({ category, durationMinutes, fullDay }) => !repeats(category) || fullDay || durationMinutes === "" ||
     (/^\d+$/.test(durationMinutes) && eventDurationMinutes.safeParse(Number(durationMinutes)).success),
   { path: ["durationMinutes"], message: "Įveskite teigiamą sveiką minučių skaičių arba palikite tuščią." },
 ).refine(
@@ -69,14 +69,17 @@ export const eventSchema = z.object({
   ({ price, salePrice, programId }) => programId !== "" || salePrice === "" || (price !== "" && Number(salePrice) < Number(price)),
   { path: ["salePrice"], message: "Akcijos kaina turi būti mažesnė už kainą." },
 ).refine(
-  ({ category, repeat, repeatUntil, date }) => category !== "pirtis" || (repeat !== "daily" && repeat !== "weekly") || (repeatUntil > date),
-  { path: ["repeatUntil"], message: "Pasirinkite dieną po seanso datos." },
+  ({ category, repeat, repeatUntil, date }) => !repeats(category) || (repeat !== "daily" && repeat !== "weekly") || (repeatUntil > date),
+  { path: ["repeatUntil"], message: "Pasirinkite dieną po pirmos datos." },
 ).refine(
-  ({ category, repeat, repeatDates, date }) => category !== "pirtis" || repeat !== "dates" || repeatDays({ start: date, mode: repeat as RepeatMode, until: "", picked: repeatDates }).length > 0,
+  ({ category, repeat, repeatDates, date }) => !repeats(category) || repeat !== "dates" || repeatDays({ start: date, mode: repeat as RepeatMode, until: "", picked: repeatDates }).length > 0,
   { path: ["repeatDates"], message: "Pažymėkite bent vieną dieną kalendoriuje." },
 ).refine(
-  ({ category, repeat, repeatUntil, repeatDates, date }) => category !== "pirtis" || repeatDays({ start: date, mode: repeat as RepeatMode, until: repeatUntil, picked: repeatDates }).length <= MAX_REPEATS,
-  { path: ["repeat"], message: `Vienu kartu galima sukurti ne daugiau kaip ${MAX_REPEATS} papildomų seansų.` },
+  ({ category, repeat, repeatUntil, repeatDates, date }) => !repeats(category) || repeatDays({ start: date, mode: repeat as RepeatMode, until: repeatUntil, picked: repeatDates }).length <= MAX_REPEATS,
+  { path: ["repeat"], message: `Vienu kartu galima sukurti ne daugiau kaip ${MAX_REPEATS} papildomų pasikartojimų.` },
 );
+
+/** Only new sauna sessions and group lessons can repeat ("Dažnumas"). */
+export const repeats = (category: string) => category === "pirtis" || category === "akademija";
 
 export type EventFormValues = z.infer<typeof eventSchema>;

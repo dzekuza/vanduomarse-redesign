@@ -1,3 +1,9 @@
+## 2026-12-19: Repeating group lessons
+
+- **Changed:** the "Dažnumas" field now shows for new lessons too (`repeats()`), toast says "treniruočių"; same logic as sauna sessions (`lib/session-repeat.ts`). `tsc`, eslint, 463 tests pass.
+- **Status:** PR open on `feat/lesson-repeat`; not clicked through in a browser.
+- **Next:** merge, create a weekly lesson as an instructor.
+
 ## 2026-12-19: Instruktorius calendar
 
 - **Changed:** `/admin/kalendorius` for an instructor-only role: own lessons only, new-lesson button and day menu, lesson sheet without bookings. `tsc` (ignoring missing generated Next types in the worktree), eslint and tests pass.
