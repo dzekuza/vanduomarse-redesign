@@ -14,7 +14,7 @@ interface RepeatFieldProps {
   errors: FieldErrors<EventFormValues>;
 }
 
-/** "Dažnumas" of a new sauna session: one copy per day, per week until a date, or on days picked in a calendar. */
+/** "Dažnumas" of a new sauna session or group lesson: one copy per day, per week until a date, or on days picked in a calendar. */
 export function RepeatField({ control, errors }: RepeatFieldProps) {
   const [date, mode, until, picked] = useWatch({ control, name: ["date", "repeat", "repeatUntil", "repeatDates"] });
   const extra = repeatDays({ start: date, mode: mode as RepeatMode, until, picked });
@@ -81,9 +81,9 @@ export function RepeatField({ control, errors }: RepeatFieldProps) {
       {mode !== "none" ? (
         <p className="text-xs text-muted-foreground">
           {extra.length === 0
-            ? "Kol kas bus sukurtas tik šis seansas."
+            ? "Kol kas bus sukurtas tik šis įrašas."
             : extra.length > MAX_REPEATS
-              ? `Per daug: vienu kartu galima sukurti ne daugiau kaip ${MAX_REPEATS} papildomų seansų.`
+              ? `Per daug: vienu kartu galima sukurti ne daugiau kaip ${MAX_REPEATS} papildomų pasikartojimų.`
               : `Bus sukurta dar ${extra.length}: ${extra.slice(0, 4).map(formatDay).join("; ")}${extra.length > 4 ? "…" : ""}`}
         </p>
       ) : null}

@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { useAdmin } from "../admin-store";
-import { eventSchema, type EventFormValues } from "./event-schema";
+import { eventSchema, repeats, type EventFormValues } from "./event-schema";
 import { EventSpaceSelect } from "./event-space-select";
 import { EventVisibilityField } from "./event-visibility-field";
 import { RepeatField } from "./repeat-field";
@@ -176,8 +176,9 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
       saunaIds: v.category === "pirtis" ? v.saunaIds : [],
       spaceId: space,
     });
-    // "Dažnumas": a new sauna session is also created on each repeat day, one save per day.
-    const extraDays = !event && v.category === "pirtis" ? repeatDays({ start: v.date, mode: v.repeat as RepeatMode, until: v.repeatUntil, picked: v.repeatDates }) : [];
+    // "Dažnumas": a new sauna session or group lesson is also created on each repeat day, one save per day.
+    const extraDays = !event && repeats(v.category) ? repeatDays({ start: v.date, mode: v.repeat as RepeatMode, until: v.repeatUntil, picked: v.repeatDates }) : [];
+    const unit = v.category === "akademija" ? "treniruočių" : "seansų";
     const result = await saveEvent(build(id, v.date));
     if ("error" in result) {
       setError("root", { message: result.error.message });
@@ -189,8 +190,8 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
         const copy = await saveEvent(build(crypto.randomUUID(), day));
         if ("error" in copy) failed.push(`${formatDay(day)} (${copy.error.message})`);
       }
-      if (failed.length > 0) toast.error(`Sukurta ${extraDays.length + 1 - failed.length} iš ${extraDays.length + 1} seansų. Nepavyko: ${failed.join("; ")}`);
-      else toast.success(`Sukurta ${extraDays.length + 1} seansų`);
+      if (failed.length > 0) toast.error(`Sukurta ${extraDays.length + 1 - failed.length} iš ${extraDays.length + 1} ${unit}. Nepavyko: ${failed.join("; ")}`);
+      else toast.success(`Sukurta ${extraDays.length + 1} ${unit}`);
       onOpenChange(false);
       return;
     }
@@ -374,7 +375,7 @@ export function EventDialog({ open, onOpenChange, event, template, presetCategor
           )}
           {field("date", "Data", <Controller control={control} name="date" render={({ field: f }) => <DatePicker id="date" value={f.value} onChange={f.onChange} invalid={!!err.date} />} />)}
           {field("time", "Laikas", <Input id="time" type="time" aria-invalid={!!err.time} {...register("time")} />)}
-          {category === "pirtis" && !event ? <RepeatField control={control} errors={err} /> : null}
+          {repeats(category) && !event ? <RepeatField control={control} errors={err} /> : null}
           {category === "pirtis" ? (
             <div className="space-y-2">
               {field(
