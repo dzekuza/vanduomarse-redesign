@@ -80,7 +80,7 @@ export const ADMIN_NAV: AdminNavEntry[] = [
   { href: SUBSCRIBERS_HREF, label: "Prenumeratoriai", icon: PaperPlaneTiltIcon, group: "apzvalga", permission: "owner" },
   { href: "/admin/atsiliepimai", label: "Atsiliepimai", icon: StarIcon, group: "apzvalga", permission: "klientai" },
   { href: "/admin/uzklausos", label: "Užklausos", icon: EnvelopeSimpleIcon, group: "apzvalga", permission: "uzklausos", badge: "newInquiries" },
-  { href: "/admin/kalendorius", label: "Kalendorius", icon: CalendarBlankIcon, group: "apzvalga", permission: "rezervacijos", alsoFor: ["pirtis"], badge: "pendingBookings", primary: true },
+  { href: "/admin/kalendorius", label: "Kalendorius", icon: CalendarBlankIcon, group: "apzvalga", permission: "rezervacijos", alsoFor: ["pirtis", "instruktorius"], badge: "pendingBookings", primary: true },
   { href: "/admin/pirtis", label: "Pirtis", icon: FireIcon, group: "pardavimai", permission: "pirtis" },
   { href: "/admin/namukai", label: "Namukai", icon: BedIcon, group: "pardavimai", permission: "owner" },
   { href: "/admin/keturraciai", label: "Keturračiai", icon: MotorcycleIcon, group: "pardavimai", permission: "keturraciai", badge: "pendingQuads" },

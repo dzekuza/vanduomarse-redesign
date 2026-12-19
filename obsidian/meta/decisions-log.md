@@ -10,6 +10,12 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0203 — The Instruktorius has the calendar, limited to their own lessons
+
+- **Decision:** `CalendarView` has an instructor mode (`useInstructor().restricted`), parallel to the Pirtininkas one (ADR-0186/0191): only `akademija` events they lead, no bookings, quad rentals, external blocks or sauna busy hours; day actions limited to a new lesson. Lesson sheets hide the booking list and "Pridėti rezervaciją", because an instructor cannot read or add tickets.
+- **Why:** the owner wants the same calendar a Pirtininkas has. Data was already limited by RLS (ADR-0202); the mode only shapes the screen.
+- **Consequences:** no migration. Seats taken still show on the lesson (`sold`), but not who booked.
+
 ## ADR-0202 — An Instruktorius runs their own group lessons (own dashboard on /admin/wake)
 
 - **Decision:** a role with the `instruktorius` permission and no `apyrankes`, `renginiai`, `keturraciai` or `pirtis` (`isInstructorOnly`, `lib/admin/permissions.ts`) sees `InstructorDashboard` on `/admin/wake` instead of an empty page with a scan popup: tabs Skenavimas, Treniruotės, Istorija (`?skiltis=`). They create, edit, duplicate, publish and delete only lessons (events of category `akademija`) led by the instructor record linked to their login (`lesson_instructors.user_id`). No new permission id.
