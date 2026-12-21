@@ -1,4 +1,8 @@
-**Latest (2026-12-19): instructors see their lesson reviews on "Mano profilis"; PR open on `feat/instructor-reviews`, migration applied, not checked signed in.**
+**Latest (2026-12-21): the event pages carry a capacity and price answer built from the calculator sheet; PR open on `feat/event-page-answers`, checked locally only.**
+
+- **Next:** merge; re-inspect `/pirtis` in Search Console (its review error is already fixed in the live markup); mobile load time.
+
+**Earlier:** **Latest (2026-12-19): instructors see their lesson reviews on "Mano profilis"; PR open on `feat/instructor-reviews`, migration applied, not checked signed in.**
 
 **Earlier:** **Latest (2026-12-19): new group lessons can repeat (Dažnumas) like sauna sessions; PR open on `feat/lesson-repeat`, not clicked through.**
 
