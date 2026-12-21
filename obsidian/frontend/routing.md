@@ -60,6 +60,7 @@ Every new route: add a row below, set `title` and `description` ([[seo-metadata]
 | `/admin/puslapiai` | `PageContentView` (`components/admin/page-content/`): owner-only editor for the public service pages, page chosen with `?puslapis=<slug>`; `requirePermission("owner")` (ADR-0083) | built, not browser-checked |
 | `/admin/svetaine` | `SiteSettingsView` (`components/admin/site-settings/`): switch for the public "coming soon" gate; owner-only: `requirePermission("owner")` (ADR-0068) | built, not browser-checked (needs the migration applied) |
 | `/admin/pranesimai` | `NotificationsView` (`components/admin/notifications/`): staff SMS recipients, each with topics; owner-only: `requirePermission("owner")` (ADR-0056) | built, not browser-checked |
+| `/admin/analitika` | `AnalyticsView` (`components/admin/analytics/`): owner-only reporting, range chosen with `?dienos=7\|28\|90`; a server component that reads Google Analytics 4 and Search Console through `lib/analytics/` (ADR-0204). `requirePermission("owner")`; each source shows a setup hint until its env vars exist | built, UI browser-checked with sample data at 375 px; not run against live Google yet (needs the service account) |
 | `/admin/prisijungti` | `AuthCard` + `LoginForm` (outside the panel group) | stable |
 
 
