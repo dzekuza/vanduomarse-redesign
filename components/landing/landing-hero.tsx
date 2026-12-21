@@ -11,7 +11,7 @@ import { HeroBookingLink } from "./hero-booking-link";
 const ENTER = "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-700 motion-safe:ease-out-strong motion-safe:fill-mode-both";
 const ACTIVITIES_LINK = "group/cta min-h-11 items-center gap-2 border-b border-current py-2.5 text-xs font-bold tracking-normal transition-opacity duration-150 active:opacity-70";
 
-/** Dark hero: grid, cut photo, the "Užsuk į Marsą" headline and the planner sticker. */
+/** Dark hero: grid, cut photo with the park clip looping over it, the "Užsuk į Marsą" headline and the planner sticker. */
 export function LandingHero() {
   const activitiesArrow = <ArrowDownIcon aria-hidden className="size-6 transition-transform motion-safe:group-hover/cta:translate-y-1" />;
 
@@ -39,6 +39,11 @@ export function LandingHero() {
       <div className="relative mt-7 flex min-h-94 flex-col justify-end md:contents">
         <div className="absolute inset-0 md:inset-auto md:right-0 w-full overflow-hidden bg-lake-soft clip-hero-narrow md:top-35 md:bottom-24 md:w-3/4 md:clip-hero-wide lg:w-2/3">
           <Image src="/landing/wake.webp" alt="Vandenlentininkas šuolyje virš Marso vandens" fill loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 67vw, 100vw" className="object-cover object-center saturate-80 motion-safe:animate-in motion-safe:zoom-in-105 motion-safe:duration-1000 motion-safe:ease-out-strong" />
+          {/* The park clip loops over the photo: the photo shows until the first frame arrives, and stays for reduced motion. */}
+          <video aria-hidden autoPlay muted loop playsInline preload="auto" className="absolute inset-0 size-full object-cover object-center motion-safe:animate-in motion-safe:fade-in motion-safe:duration-1000 motion-reduce:hidden">
+            <source src="/landing/video/hero-loop.webm" type="video/webm" />
+            <source src="/landing/video/hero-loop.mp4" type="video/mp4" />
+          </video>
           <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink/85 to-transparent to-70% md:bg-linear-to-r md:from-ink/80 md:via-ink/10 md:to-transparent" />
         </div>
 

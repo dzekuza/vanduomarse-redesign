@@ -1,0 +1,243 @@
+/*
+ * Vanduo Marse look for the Sirvoy booking engine (form 988844e5a21c2744).
+ * Paste into Sirvoy → Web tools → Booking engines → ⋮ → Edit → Custom CSS.
+ * Values mirror the .theme-reservation tokens in app/globals.css.
+ *
+ * The Termina files below are NOT published on the site yet. Until they are
+ * (public/brand/fonts/ with Access-Control-Allow-Origin), Sirvoy falls back to
+ * a system font.
+ */
+@font-face { font-family: "VM Termina"; font-weight: 400; font-display: swap; src: url("https://vanduomarse.lt/brand/fonts/Termina-Regular.otf"); }
+@font-face { font-family: "VM Termina"; font-weight: 600; font-display: swap; src: url("https://vanduomarse.lt/brand/fonts/Termina-SemiBold.otf"); }
+@font-face { font-family: "VM Termina"; font-weight: 700; font-display: swap; src: url("https://vanduomarse.lt/brand/fonts/Termina-Bold.otf"); }
+
+/* Type and page */
+html, body { background: transparent !important; }
+body, button, input, select, textarea, .ui-datepicker {
+  font-family: "VM Termina", system-ui, sans-serif !important;
+  color: #382e38;
+}
+h1, h2, h3, h4, .title, .subtitle, .label, strong { color: #382e38 !important; }
+a { color: #382e38; }
+
+/* Rounded corners, matching the .rounded-preview trial on the site (2026-12-14). */
+*, *::before, *::after { border-radius: 0 !important; }
+.card, .card-item__images, .card-item__images img, .notification, .ui-datepicker { border-radius: 1rem !important; }
+.input, .textarea, .select select, .button, .image img { border-radius: 0.75rem !important; }
+.tag { border-radius: 999px !important; }
+.search-form__check-in .input { border-radius: 0.75rem 0 0 0.75rem !important; }
+.search-form__check-out .input { border-radius: 0 0.75rem 0.75rem 0 !important; }
+
+/* Cards: white, like the booking dialog they sit in */
+.box, .card, .notification, .message, .modal-card-head, .modal-card-body, .modal-card-foot {
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+}
+/* The page's booking panel already draws a border around the form. */
+.box { border: 0; }
+.card { border: 1px solid rgba(56, 46, 56, 0.18); }
+
+/* Fields */
+.input, .textarea, .select select, .search-form .field.has-addons {
+  box-shadow: none !important;
+}
+.input, .textarea, .select select {
+  min-height: 3.25rem;
+  background-color: #fbf3ef !important;
+  border-color: rgba(56, 46, 56, 0.18) !important;
+  color: #382e38 !important;
+}
+.input:focus, .textarea:focus, .select select:focus { border-color: #382e38 !important; }
+.label.sirvoy-flexible-text, .sirvoy-has-floating-label .label { color: #6e626d !important; font-size: 0.7rem; }
+.select:not(.is-multiple):not(.is-loading)::after { border-color: #382e38 !important; }
+.icon, .help { color: #6e626d !important; }
+.select:not(.is-multiple) { height: auto; }
+.control.has-icons-left .icon.is-left { height: 3.25rem !important; }
+
+/* Buttons */
+.button {
+  min-height: 3.25rem;
+  border-color: rgba(56, 46, 56, 0.18);
+  font-weight: 600;
+  box-shadow: none !important;
+}
+.button.is-success, .button.is-primary, .button.is-link, .button.is-info {
+  background-color: #ed5257 !important;
+  border-color: #ed5257 !important;
+  color: #382e38 !important;
+}
+.button.is-success:hover, .button.is-primary:hover, .button.is-link:hover, .button.is-info:hover {
+  background-color: #382e38 !important;
+  border-color: #382e38 !important;
+  color: #fbf3ef !important;
+}
+.button.is-success .sft-text, .button.is-primary .sft-text { color: inherit; }
+.sirvoy-expandable-block-toggle { background-color: transparent !important; color: #382e38 !important; }
+.sirvoy-expandable-block-toggle:hover { background-color: #f1d8ce !important; }
+
+/* Date picker */
+.ui-datepicker {
+  background: #fffaf7 !important;
+  border: 1px solid #382e38 !important;
+}
+.ui-datepicker-header, .ui-widget-header { background: #382e38 !important; border: 0 !important; }
+.ui-datepicker-title, .ui-datepicker-title span, .ui-datepicker-prev, .ui-datepicker-next { color: #fbf3ef !important; }
+.ui-datepicker td .ui-state-default {
+  background: transparent !important;
+  border: 0 !important;
+  color: #382e38 !important;
+  text-align: center;
+}
+.ui-datepicker td a.ui-state-default:hover { background: #f1d8ce !important; }
+.ui-datepicker td .ui-state-active { background: #ed5257 !important; font-weight: 700; }
+
+/* The wide brand font would clip "Rodyti visa" on a desktop row. */
+.search-form__categories select { padding-left: 0.6rem !important; padding-right: 2rem !important; font-size: 0.85rem; }
+
+/* The site is Lithuanian only. */
+.language-switcher { display: none !important; }
+
+/* Search results: room and extra cards */
+.tag { background-color: #f7e7e0 !important; color: #382e38 !important; }
+.page-results__card-item.card { padding-bottom: 0 !important; }
+.card-item__content.card-content { padding: 1rem !important; }
+.card-item__content h3 { margin-bottom: 0.75rem !important; }
+
+/* "Pasirinkti" rows, option boxes, read-only amounts and the totals */
+.card-item__options { border-color: rgba(56, 46, 56, 0.18) !important; }
+.button.js-link-show-booking, .button.js-link-show-extra, .button.js-link-clear-extra {
+  background-color: #f7e7e0 !important;
+  border: 1px solid rgba(56, 46, 56, 0.18) !important;
+  color: #382e38 !important;
+}
+.button.js-link-show-booking:hover, .button.js-link-show-extra:hover, .button.js-link-clear-extra:hover {
+  background-color: #f1d8ce !important;
+}
+.button.is-static { background-color: #f7e7e0 !important; border-color: rgba(56, 46, 56, 0.18) !important; }
+.item__price-amount, .item__price-amount span { background-color: transparent !important; }
+.select__price, .price__amount { color: #382e38 !important; }
+.is-divider { border-top: 1px solid rgba(56, 46, 56, 0.18) !important; }
+.is-divider span { background-color: #ffffff !important; color: #382e38 !important; }
+
+.help.is-danger { color: #b5451b !important; }
+
+/* Guest details: the price table fits a narrow panel */
+.page-details__specification, .page-details__table, .page-details__table tr { background-color: transparent !important; }
+.page-details__table { width: 100%; font-size: 0.8rem; color: #382e38; }
+.page-details__table th, .page-details__table td { color: #382e38 !important; border-color: rgba(56, 46, 56, 0.18) !important; }
+@media (max-width: 640px) {
+  .page-details__specification.section { padding-left: 1rem !important; padding-right: 1rem !important; }
+  .page-details__table { font-size: 0.68rem; }
+  .page-details__table th, .page-details__table td { padding: 0.4rem 0.15rem !important; white-space: normal !important; }
+  .page-details__table thead th { text-transform: none; }
+}
+.button.book-details__back-button { background-color: transparent !important; border-color: #382e38 !important; color: #382e38 !important; }
+.button.book-details__back-button:hover { background-color: #f1d8ce !important; }
+
+/* Availability calendar: free nights in the site's teal, taken ones in blush */
+.availability-box__calendar-table { background-color: transparent !important; color: #382e38; }
+.calendar-table__item--unit-type { background-color: #f7e7e0 !important; }
+.item__date { background-color: #2f545b !important; }
+.item__date[class*="unavailable"] { background-color: #f1d8ce !important; }
+.color-legend__status--available .status__color { background-color: #2f545b !important; }
+.color-legend__status--unavailable .status__color { background-color: #f1d8ce !important; }
+.js-avail-cal-back, .js-avail-cal-forward { background-color: transparent !important; color: #382e38 !important; }
+
+.copyright, .copyright a { color: #6e626d !important; }
+
+/* ---- Room picker layout: compact cards for our dialog ---- */
+.box { padding-top: 0.25rem !important; }
+
+/* Search fields two by two */
+.field-body:has(> .search-form__check-in-out) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.field-body:has(> .search-form__check-in-out) > * { margin: 0 !important; min-width: 0; }
+.field-body:has(> .search-form__check-in-out) > .search-form__check-in-out,
+.field-body:has(> .search-form__check-in-out) > :last-child { grid-column: 1 / -1; }
+/* Our own date picker already shows availability, so Sirvoy's calendar stays only until rooms are listed. */
+body:has(.page-results__card-item) .availability-box { display: none !important; }
+.page-results__card-items.section { padding: 1rem 1.25rem !important; }
+
+/* Small photo left, name and details right, the choose button across the card */
+.page-results__card-item.card {
+  display: grid !important;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: start;
+  margin: 0 0 0.75rem !important;
+  padding: 0.75rem !important;
+}
+.card-item__images.card-image { grid-column: 1; grid-row: 1; width: 6rem !important; min-width: 0; margin: 0 !important; padding: 0 !important; }
+.card-item__images .image { padding-top: 100% !important; }
+.card-item__images .image img { height: 100% !important; width: 100% !important; object-fit: cover; }
+.card-item__images > .icon { top: auto !important; bottom: 0.25rem; left: 0.25rem !important; transform: scale(0.75); }
+.card-item__content.card-content { display: contents !important; }
+.card-item__description { grid-column: 2; grid-row: 1; min-width: 0; }
+.card-item__description h3 { font-size: 1rem !important; margin-bottom: 0.4rem !important; }
+.card-item__amenities.tags { gap: 0.25rem; margin-bottom: 0.25rem !important; flex-wrap: wrap; }
+.card-item__amenities .tags, .card-item__amenities .tag { margin: 0 !important; }
+.card-item__amenities .tag { height: 1.5rem; padding: 0 0.45rem; font-size: 0.65rem; }
+.sirvoy-long-text__content { font-size: 0.75rem; margin-bottom: 0 !important; color: #6e626d !important; }
+.card-item__select, .card-item__options { grid-column: 1 / -1; margin-top: 0.75rem; min-width: 0; }
+.button.js-link-show-booking, .button.js-link-show-extra, .button.js-link-clear-extra { min-height: 3rem; }
+/* Our page already asked for dates, type and guests: once rooms are listed, skip Sirvoy's search form. */
+body:has(.page-results__card-item) .search-form { display: none !important; }
+
+/* The name and details column ends right above the button */
+.card-item__description, .card-item__description > :last-child, .sirvoy-long-text { margin: 0 !important; padding-bottom: 0 !important; }
+
+/* Room choice after "Pasirinkti": no box in a box; label and price on one line, selects under it */
+.card-item__options { border: 0 !important; border-top: 1px solid rgba(56, 46, 56, 0.18) !important; padding: 0.75rem 0 0 !important; }
+.options__item-amount .control, .options__item-amount .select, .options__item-amount select { width: 100% !important; }
+.options__item-amount.field, .options__item.field { margin-bottom: 0.75rem !important; }
+.options__items > .options__item:last-of-type { margin-bottom: 0 !important; }
+.options__item > .field.has-addons:not(.is-hidden) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.options__item > .field.has-addons > * { margin: 0 !important; min-width: 0; }
+.options__item .item__title { grid-column: 1; grid-row: 1; }
+.options__item .item__price-amount { grid-column: 2; grid-row: 1; display: flex !important; align-items: center; justify-content: flex-end; height: 1.5rem !important; min-height: 0 !important; width: auto !important; padding: 0 !important; border: 0 !important; font-size: 1.05rem; font-weight: 700; line-height: 1.5rem; text-align: right; }
+.options__item .item__title, .options__item .item__title .button.is-static { line-height: 1.5rem; }
+.options__item .item__price-amount * { border: 0 !important; margin: 0 !important; padding: 0 !important; min-height: 0; height: auto; line-height: inherit; }
+.options__item .item__unit, .options__item .item__guest-amount { grid-column: 1 / -1; width: 100%; }
+.options__item .item__title .button.is-static {
+  min-height: 0;
+  height: auto;
+  justify-content: flex-start;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  font-size: 0.9rem;
+}
+
+/* Phones: price stays on one line */
+.select__price { display: flex !important; flex-wrap: nowrap !important; align-items: baseline; justify-content: flex-end; gap: 0.25rem; white-space: nowrap; }
+@media (max-width: 480px) {
+  .options__item select { font-size: 0.75rem; padding-left: 0.6rem !important; }
+  .button.js-link-show-booking, .button.js-link-show-extra { font-size: 0.75rem; gap: 0.5rem; padding-left: 0.6rem !important; padding-right: 0.6rem !important; }
+}
+
+/* Summary under the rooms: what is picked, the total on one line, then a full-width button */
+.page-results__summary.section { padding: 1rem 1.25rem 1.25rem !important; border-top: 1px solid rgba(56, 46, 56, 0.18) !important; }
+.page-results__summary > .columns, .summary__selection > .columns { display: flex !important; flex-direction: column; align-items: stretch; gap: 0.75rem; }
+.summary__selection > .columns { gap: 0.25rem; }
+.page-results__summary .columns { margin: 0 !important; }
+.page-results__summary, .page-results__summary * { text-align: left !important; }
+.page-results__summary .columns, .page-results__summary .column { width: 100% !important; max-width: none !important; }
+.page-results__summary .column { flex: none !important; margin: 0 !important; padding: 0 !important; }
+.page-results__summary .summary__total > .columns > .column { width: auto !important; }
+.page-results__summary .summary__total-amount { margin-left: auto !important; text-align: right !important; }
+.summary__selection-label { font-size: 0.75rem !important; font-weight: 400 !important; line-height: 1.25rem; color: #6e626d !important; }
+.summary__selection-label * { color: inherit !important; }
+.summary__selection-label .sft-text, .summary__selection-label > span, .summary__total-label > span, .summary__total-label .sft-text { display: inline; }
+.summary__selection-details p { margin: 0 !important; }
+.summary__total > .columns { display: flex !important; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(56, 46, 56, 0.18); }
+.summary__total-amount { font-size: 1.35rem; font-weight: 700; white-space: nowrap; }
+.page-results__navigation .button { width: 100% !important; justify-content: center; margin: 0 !important; }
+.page-results__navigation .button * { text-align: center !important; }
+@media (max-width: 480px) {
+  .summary__total-label { font-size: 0.8rem; }
+  .page-results__summary .summary__total-amount { font-size: 1.1rem; }
+}

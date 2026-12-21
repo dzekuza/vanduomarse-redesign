@@ -29,7 +29,7 @@ const paragraphHtml = (p: EmailParagraph) =>
 const buttonHtml = ({ label, href }: EmailButton) =>
   `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:12px 0 8px;"><tr><td style="background:${INK};"><a href="${escapeHtml(href)}" style="display:inline-block;padding:14px 24px;font:700 14px ${FONT};color:${PAPER};text-decoration:none;">${escapeHtml(label)}</a></td></tr></table>`;
 
-export function brandedEmailHtml({ subject = "Vanduo Marse", paragraphs, button }: { subject?: string; paragraphs: EmailParagraph[]; button?: EmailButton }): string {
+export function brandedEmailHtml({ subject = "Vanduo Marse", kicker = "Rezervacija", paragraphs, button }: { subject?: string; kicker?: string; paragraphs: EmailParagraph[]; button?: EmailButton }): string {
   const logo = `${SITE_URL}/brand/logo-email.png`;
   return `<!doctype html>
 <html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only;}</style><title>${escapeHtml(subject)}</title></head>
@@ -39,7 +39,7 @@ export function brandedEmailHtml({ subject = "Vanduo Marse", paragraphs, button 
   <tr><td style="background:${INK};padding:24px 32px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
       <td><img src="${escapeHtml(logo)}" alt="Vanduo Marse" height="44" style="display:block;height:44px;width:auto;border:0;"></td>
-      <td align="right" style="font:700 11px ${FONT};letter-spacing:1px;text-transform:uppercase;color:${CORAL};">Rezervacija</td>
+      <td align="right" style="font:700 11px ${FONT};letter-spacing:1px;text-transform:uppercase;color:${CORAL};">${escapeHtml(kicker)}</td>
     </tr></table>
   </td></tr>
   <tr><td style="padding:32px 32px 16px;font-family:${FONT};color:${INK};">

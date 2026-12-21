@@ -1,7 +1,6 @@
 ---
 tags: [meta, decision]
-updated: 2026-11-29
-updated: 2026-11-28
+updated: 2026-12-18
 ---
 
 # Decisions Log (ADRs)
@@ -11,13 +10,414 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
-## ADR-0153 — Admin analytics reads Google Analytics and Search Console server-side through one service account
+## ADR-0204 — Admin analytics reads Google Analytics and Search Console server-side through one service account
 
 - **Status:** Accepted (built; not yet run against live Google data).
 - **Date:** 2026-12-21
 - **Context:** the owner wants an analytics page in /admin with Google Analytics, Search Console "and other" sources. GA4 already runs on the public site behind the cookie banner (ADR-0085), but only for visitors who accepted it, and nothing could be read back into the admin. The admin rules say screens read Supabase data through `useAdmin()`; this data is not in Supabase.
 - **Decision:** `/admin/analitika` is an owner-only server component (`requirePermission("owner")`), so it needs no new `staff_roles` permission or migration. `lib/analytics/` calls the GA4 Data API (`batchRunReports`) and the Search Console `searchAnalytics.query` with `fetch`, authenticated by one Google service account whose JWT is signed with `node:crypto` (no SDK, like the Meta and Omnisend integrations). Read-only scopes; answers are cached for 15 minutes with `next.revalidate`. Every source returns a `SourceResult` (`ok` / `not-configured` / `error`), so a missing or failing source shows its setup hint or error and the others still render. The window is 7, 28 or 90 days (`?dienos=`) and every figure is compared with the window right before it; Search Console's window ends two days earlier because its data lags. The chart is a small SVG, no chart library.
 - **Consequences:** works with no env vars (each block says what to add). GA numbers undercount real traffic because only consenting visitors are measured; the page says so. Adding another source (Meta Ads, Omnisend, Stripe revenue) means one more `lib/analytics/<source>.ts` returning `SourceResult` and one more section; the Meta Pixel and Omnisend need their own read tokens and were left out. Because the page is owner-only and external, it bypasses `useAdmin()` on purpose.
+## ADR-0203 — The Instruktorius has the calendar, limited to their own lessons
+
+- **Decision:** `CalendarView` has an instructor mode (`useInstructor().restricted`), parallel to the Pirtininkas one (ADR-0186/0191): only `akademija` events they lead, no bookings, quad rentals, external blocks or sauna busy hours; day actions limited to a new lesson. Lesson sheets hide the booking list and "Pridėti rezervaciją", because an instructor cannot read or add tickets.
+- **Why:** the owner wants the same calendar a Pirtininkas has. Data was already limited by RLS (ADR-0202); the mode only shapes the screen.
+- **Consequences:** no migration. Seats taken still show on the lesson (`sold`), but not who booked.
+
+## ADR-0202 — An Instruktorius runs their own group lessons (own dashboard on /admin/wake)
+
+- **Decision:** a role with the `instruktorius` permission and no `apyrankes`, `renginiai`, `keturraciai` or `pirtis` (`isInstructorOnly`, `lib/admin/permissions.ts`) sees `InstructorDashboard` on `/admin/wake` instead of an empty page with a scan popup: tabs Skenavimas, Treniruotės, Istorija (`?skiltis=`). They create, edit, duplicate, publish and delete only lessons (events of category `akademija`) led by the instructor record linked to their login (`lesson_instructors.user_id`). No new permission id.
+- **Why:** the Pirtininkas already has a "Mano seansai" screen (ADR-0186/0189); instructors had only the scan dialog.
+- **How:** server actions (`saveEvent`, `deleteEvent`, `setEventPublished`, `setEventHeld`) accept `instruktorius`, force the own instructor and no space, and refuse other lessons. Migration `20261219011801_instruktorius_own_lessons.sql` (applied) adds `private.own_instructor_id()` and additive RLS on `events` (akademija, own instructor, no space) and on the own `lesson_instructors` row. Tested in a rolled-back transaction: sees only their own lesson, cannot insert or change another instructor's.
+- **Consequences:** an instructor whose record has no login (e.g. "Testas") sees a note to ask the owner and cannot create lessons. Tickets, bookings and the calendar stay out of reach. Not checked: the screen signed in as an instructor (no instructor login exists yet).
+
+## ADR-0198 — Wake is one admin page with tabs (final: Plaukimas, Įranga, Skenavimas dialog)
+
+- **Decision:** `/admin/wake` holds Vandenlentės, Pamokos and Skenavimas as tabs (section in `?skiltis=`); the sidebar has one "Wake" link instead of a dropdown. Old routes redirect.
+- **Why:** three sibling pages for one activity meant extra clicks and a dropdown; a role with only the scanning permission still lands on the same page and sees just its tab.
+- **Trade-off:** Vandenlentės has its own inner tabs (nested tabs; both wrap on phones).
+
+## ADR-0197 — Pamokos: lessons are `akademija` events with an instructor
+
+- 2026-12-18 **Decision:** /admin/pamokos (sidebar under Vandenlentės, permission `apyrankes`) creates vandenlenčių pamokos the way /admin/pirtis creates sessions: a lesson is an `events` row of category `akademija` (title, date, time, length, price, places, visibility), made in the shared `EventDialog` locked to that category. Its instructor is a row of the new `lesson_instructors` table (`events.instructor_id`, set null on delete, only for `akademija`), managed in the "Instruktoriai" tab. Tabs: Pamokos, Istorija (duplicate), Instruktoriai.
+- **Why:** `akademija` events already feed the public Marso akademija page, so published lessons show there with no new public code. A separate lessons table would have duplicated tickets, capacity and publish logic.
+- **Update (2026-12-18):** "Naujas instruktorius" creates a staff login too: `createLessonInstructor` (owner-only) calls `createStaff` (temporary password, shown once, role defaults to "Instruktorius") and inserts the record with `lesson_instructors.user_id` (unique, → `staff`, set null on delete; migration `20261218161021`, applied). Non-owners cannot add instructors (logins stay owner-only) but can still edit them. Records made before this (e.g. "Testas") have no login and show "Be paskyros".
+- **Consequences:** `apyrankes` staff get read/write on `akademija` events (no event space) via RLS; `renginiai` still manages them too. The public page does not show the instructor yet.
+
+---
+
+## ADR-0196 — The saunas are used one at a time
+
+- **Date:** 2026-12-18 · **Status:** migration `20261218140000_one_sauna_at_a_time.sql` applied live 2026-12-18 (project ref checked).
+- **Context:** the panoramic electric and the wood-fired sauna share one attendant, so only one can run at a time. The overlap rules were per sauna, so both could be booked for the same hour (22 Dec: PM-1110 17:00-20:00 and PM-1098 18:00-21:00, which the calendar showed as two bare "Pirtis" cards).
+- **Decision:** a private booking or published session in either sauna closes both for private bookings. Database: trigger `bookings_one_sauna_at_a_time` (`private.enforce_one_sauna_at_a_time`, error 23P01, hint `sauna_other`; takes an all-saunas advisory lock per day), `enforce_session_clear` and `guard_sauna_session` no longer filter by sauna, and `sauna_taken()` gives every sauna the booked and session hours of all of them (its own staff-closed hours stay per sauna). A trigger rather than a wider exclusion constraint, because two live bookings already overlap across saunas (22 and 23 Dec) and a constraint would be refused; those rows stay, only new bookings and changes to a slot or status are checked. The per-sauna constraint stays. Client: `saunaAvailability` (`lib/admin/occupancy.ts`), the AI agent's `takenSaunaHours` and `saunaTaken` in `lib/reservation.ts` use the same rule. The staff booking form picks one sauna (`SaunaMultiPicker` `single`, no "Visos pirtys"); the session dialog still offers several saunas.
+- **Consequences:** staff can no longer book both saunas for one group (PM-1108 / PM-1109 style); `create_staff_sauna_bookings` and the group code in `new-booking-dialog.tsx` stay but are unreachable and will fail on the trigger. An event inquiry accepted with two saunas at the same start hour is refused by the same trigger. Two sessions in different saunas are still allowed. Not done: sauna names on the calendar cards (two same-time cards still read "Pirtis").
+
+## ADR-0195 — "Pirtininkai" section on /pirtis
+
+- **Context:** customers could see a pirtininkas only inside a session's popup; the page had no place to meet them or read what guests said.
+- **Decision:** after "Galerija" on /pirtis a "Pirtininkai" section (and tab) lists every listed (`active`) pirtininkas: photo, name, rating and a short description, with "Rodyti daugiau" opening a dialog with the full description and their reviews. Reviews come from `public.public_sauna_master_reviews()` (anon-safe): the same staff approval as the page reviews (`show_on_site`, 4 stars or more, ADR-0166), only tickets of sauna sessions that pirtininkas led, first name and initial, newest 20 with total and average over all approved. Migration `20261218125601`, applied.
+- **Consequences:** private bookings and reviews without a session link are not counted for a pirtininkas; the name shown is the profile name (name and surname as typed); a pirtininkas with no photo shows a plain square.
+
+## ADR-0194 — "Dažnumas": a new sauna session can repeat
+
+- **Context:** staff created every weekly or daily session by hand or by duplicating.
+- **Decision:** the new-session dialog (not editing) has a "Dažnumas" select: Nekartoti, Kasdien, Kas savaitę (with "Kartoti iki") or Pasirinkti datas (days ticked in a calendar). Logic in `lib/session-repeat.ts` (`repeatDays`, at most 60 extra copies). On save the session is created, then one `saveEvent` per extra day with a new id, so every copy goes through the same checks (own-session rules for a Pirtininkas, sauna overlap). Days that fail (for example a taken hour) are listed in a toast and do not stop the others.
+- **Consequences:** copies are independent sessions; there is no series to edit or delete together. Several saves run one after another, so a long series takes a moment.
+
+## ADR-0193 — Owners can enter a staff member's account (impersonation)
+
+- **Context:** the owner wants to see and test the dashboard exactly as a Pirtininkas or any other staff member does.
+- **Decision:** /admin/darbuotojai rows (not yourself, not switched off, not another owner) have "Atidaryti kaip". The server action `startImpersonation` (owner only) parks the owner's tokens and the entered person's id in the httpOnly, sameSite=strict cookie `vm-impersonator` (1 h), makes a one-time magic-link token with the service key (nothing is e-mailed) and signs the browser in as that person with `verifyOtp`. A rust banner on every admin page shows "Peržiūrite kaip …" with "Grįžti į savo paskyrą", which restores the owner through `setSession` and drops the cookie, only while the browser is still signed in as the entered person (otherwise it signs out); signing out also drops the cookie. Both steps do a full page load, because the admin store is seeded once per load. Starts and stops are written to the server log only.
+- **Consequences:** while inside, actions are done as that person with their permissions and their RLS; there is no database audit trail (add one if needed); an expired owner session sends the owner to the login page; the user's own sign-in link and password are untouched.
+
+## ADR-0192 — A Pirtininkas can switch off SMS and e-mail about their own sessions
+
+- **Context:** ADR-0183 tells the creator of a sauna session about each booking on it by SMS, e-mail and bell, with no way to opt out. The existing owner topics (`pirtis`) cover all sauna bookings, not one person's.
+- **Decision:** `staff.notify_own_sessions` (default true), set on /admin/profilis through `save_own_profile(p_notify)`; `notifySessionCreator` skips SMS and e-mail when it is off and still writes the bell row. Owners keep using /admin/pranesimai.
+- **Consequences:** it covers bookings on sessions the person created, not private bookings (a private booking does not record a pirtininkas).
+
+## ADR-0191 — A Pirtininkas uses the standard calendar
+
+- **Context:** ADR-0188 gave a Pirtininkas an hourly sideways strip of days, which looked unlike the calendar everyone else uses.
+- **Decision:** `/admin/kalendorius` renders `CalendarView` for every role. For a Pirtininkas it holds sauna sessions plus private bookings as anonymous busy entries (`saunaBusyEntries`), hides type filters and the space button, adds "Naujas seansas", limits the day menu to a new session (`DayActionsProvider`) and opens only their own sessions. `PirtisCalendar`, `PirtisDayColumn`, `useDayStrip` and `lib/admin/day-strip.ts` are removed; this supersedes the strip layout of ADR-0188 (the right-click / long-press start of a session stays, now on days).
+- **Consequences:** no hour-level grid for a Pirtininkas any more; the sauna page keeps session details.
+
+## ADR-0190 — Mano profilis: a Pirtininkas edits their own profile and reads their own reviews
+
+- **Context:** profiles, photos and reviews were owner-only (`save_staff_profile`, staff-photos policies) or `klientai`-only, so a Pirtininkas could not keep their own name, description, photo or phone up to date and never saw what customers said.
+- **Decision:** new page `/admin/profilis` ("Mano profilis", permission `pirtis`, so owners see it too). The form edits only the caller's own row through `public.save_own_profile` (name, description, SMS number, and `sauna_masters.active` of their linked record) and `public.set_own_photo`; storage policies let `pirtis` staff upload photos and delete only photos no profile or master record uses (`private.photo_in_use`). Reviews come from `public.my_sauna_reviews()`: answered reviews of tickets sold for sessions led by the caller's pirtininkas record, first name only, no contact details. Price and shortest session stay read-only (the owner sets them). Migration `20261218122305_pirtininkas_own_profile.sql`, applied live.
+- **Consequences:** reviews of private sauna bookings are not included: a booking does not record which pirtininkas was chosen. Reviews need a linked pirtininkas record, so a Pirtininkas the owner has not linked sees the page without sessions or reviews and a note.
+
+## ADR-0189 — A Pirtininkas runs their own sessions and changes no sauna settings
+
+- **Context:** a role with the `pirtis` page and no booking access (a Pirtininkas, ADR-0186) could open the whole sauna page: saunas, rates, extras, programs, every pirtininkas, every session.
+- **Decision:** such a person sees "Mano seansai" only: sessions led by their own pirtininkas record (linked in `sauna_master_staff`), created with that record fixed. Sauna settings are owner and `pirtis`-with-booking only. The app enforces it (`usePirtininkas`, `saunaCatalogClient`, `ownSessionProblem`) and so does the database: `private.is_pirtininkas()` (same rule as `hasSaunaCalendarOnly`), `private.manages_saunas()` on the write policies of saunas, upsells, upsell links, programs, masters, `sauna_settings` and the `sauna-photos` bucket, and `private.may_edit_sauna_session(master_id)` on the `pirtis` events policies. Migration `20261218121912_pirtininkas_rls.sql`, applied live and checked in a rolled-back transaction as a Pirtininkas and an owner.
+- **Consequences:** a Pirtininkas without a linked pirtininkas record cannot create sessions until the owner fills in their profile. Reads are unchanged: the calendar still shows every sauna's sessions and private bookings (no names) so they can see occupancy.
+
+## ADR-0188 — The Pirtininkas calendar is a sideways-scrolled strip of days
+
+- **Date:** 2026-12-17 · **Status:** pushed to main 2026-12-17
+- **Context:** the calendar drew one week (one day on phones), so it could only be moved with the arrows, and a session could only be created on Pirtys. The owner wants to scroll sideways and add from a cell.
+- **Decision:** a native horizontal scroller with fixed-width day columns and sticky hour labels (2 days on phones, 4 or 7 by container width); `useDayStrip` renders 4 weeks back and 8 ahead and adds 4 weeks near either end. One `ContextMenu` around the grid reads the cell's `data-day` / `data-hour` (right-click, long-press on touch); "Naujas seansas" in the toolbar is the visible way. Both open `EventDialog` with the day, time and shown sauna prefilled (`presetTime`, `presetSaunaId`). On a privately booked hour the menu item is disabled (ADR-0185).
+- **Update (same day, owner):** all saunas show by default ("Visos pirtys"), each day split into a lane per active sauna, so day columns are wider (1, 2 or 3 per screen); picking one sauna gives the narrow columns. A cell carries its sauna (`data-sauna`), which the menu and dialog use.
+- **Consequences:** columns added while scrolling stay rendered until the page is left. Private bookings older than a week are still not shown (ADR-0186).
+
+---
+
+## ADR-0187 — Removing a discount code hides it
+
+- **Date:** 2026-12-17 · **Status:** migration `20261217100000_discount_codes_removable.sql` applied live; app change pushed to main 2026-12-17
+- **Context:** the owner could not remove old codes. Any code with a live use was refused (ADR-0036), which was 6 of the 7 live codes, and a hard delete would unlink past requests (`on delete set null`).
+- **Decision:** `discount_codes.deleted_at`. "Ištrinti" switches the code off and stamps it, used or not. The list, the staff booking path and `private.apply_discount_code` skip removed rows. The unique index on `code` covers live rows only, so the same text can be created again.
+- **Consequences:** past requests keep `discount_code`, `discount_amount` and the link. A code created again with the same text starts with zero uses. There is no restore button.
+
+---
+
+## ADR-0186 — The Pirtininkas calendar reads a customer-free function
+
+- **Date:** 2026-12-15 · **Status:** migration `20261215100000_pirtis_calendar_bookings.sql` applied live
+- **Context:** the owner wants a Pirtininkas (role with only `pirtis`) to see sauna availability in a calendar: sauna sessions and private bookings, nothing else. Bookings hold customer contact data and need `rezervacijos` to read.
+- **Decision:** no new policy on `bookings`. `public.pirtis_calendar_bookings()` (security definer, `pirtis` only, authenticated) returns id, sauna, date, start hour, hours and status of live private sauna bookings from a week ago on. Sessions are already readable (ADR-0182). `/admin/kalendorius` shows `PirtisCalendar` to a role with `pirtis` and no `rezervacijos` / `uzimtumas` (`hasSaunaCalendarOnly`), and `firstAllowedHref` sends such a role there instead of to Pirtys.
+- **Consequences:** the Pirtininkas sees when the sauna is taken, never who by or for how much. Staff closures (`sauna_blocks`) and the pre-session buffer are not shown. Roles with booking access keep the full calendar.
+
+## ADR-0186 — Söhne through a plain `@font-face`, preview page only
+
+- **Context:** the owner wants Söhne Buch for text and h2-h5 on the calendar preview; popovers and dropdowns render in a portal outside the page wrapper, so a `next/font` variable set on the page never reached them.
+- **Decision:** `@font-face "Sohne"` in `app/globals.css` with the file in `public/fonts/`; only the preview's trial block asks for it, so other pages never download it. Body copy 16 px, small print 14 px.
+- **Consequences:** only the regular weight exists, so bold is synthesized until Söhne bold files are added; the file's licence must cover web use.
+
+## ADR-0185 — Hidden sauna sessions cannot overlap private bookings
+
+- **Date:** 2026-12-14 · **Status:** migration `20261214095445_hidden_sessions_respect_private_bookings.sql` applied live 2026-12-14.
+- **Context:** only published sessions were checked against private bookings, and the admin form starts a new session as hidden, so staff could save one over a booking.
+- **Decision:** `events_published_sauna_slot` fires for every sauna session. Publishing always checks again, since a private booking can still be made while a session is hidden. The window stays the session plus the hour before (ADR-0162).
+- **Consequences:** hidden sessions still do not block private bookings.
+
+## ADR-0184 — Star-only reviews can be shown
+
+- **Date:** 2026-12-11 · **Status:** migration `20261211100000_reviews_without_comment.sql` applied live; live since 2026-12-11 (PR #220). Changes ADR-0166's "with a comment" rule.
+- **Context:** the owner wants ratings without a comment on the service pages too.
+- **Decision:** any 4-5 star answered review can be switched on in /admin/atsiliepimai. Without a comment the page card is stars, name and date; the JSON-LD review has no `reviewBody`.
+- **Consequences:** staff still switch each one on; the page shows the newest 6.
+
+## ADR-0183 — A pirtininkas is told about bookings on their own sauna sessions
+
+- **Date:** 2026-12-10 · **Status:** migration `20261210180000_session_creator_notifications.sql` applied live; live since 2026-12-10 (PR #219)
+- **Context:** the owner wants whoever created a seansas to hear about its bookings, by SMS, e-mail and bell, with the guest's name and phone.
+- **Decision:** a trigger records the creator in `event_creators` (not on `events`, which anon reads). `lib/session-notify.ts` sends on a new, paid or customer-cancelled ticket to an active, non-owner creator with `pirtis`. The owner types their number in the staff profile (`staff.phone`). The bell row carries `staff_id`, so only that person sees it.
+- **Consequences:** sessions created before this have no creator and notify nobody. A staff cancellation is not announced. A booking paid online brings two messages (new, then paid). Each is one or more paid SMS.
+
+## ADR-0185 — Lenis for eased scrolling, preview page only
+
+- **Context:** the owner wanted smooth mouse-wheel scrolling on the cabin calendar preview; the site only had native glide for anchor links.
+- **Decision:** add `lenis` and a `SmoothScroll` component rendered by that page alone; `allowNestedScroll` keeps dialogs and popovers native, reduced motion turns it off.
+- **Consequences:** one new dependency; site-wide rollout is a separate choice.
+
+## ADR-0200 — Article bodies are sanitised HTML from a Tiptap editor
+
+- **Decision:** the article editor is Tiptap (StarterKit + Image + YouTube, no collaboration). The body is stored as HTML in `articles.body`. `sanitizeArticleHtml` (sanitize-html, server only) runs on save and again before render: allowed tags only, links over http(s)/mailto/tel with `rel="noopener noreferrer"`, images only from our `page-photos` bucket, iframes only YouTube (privacy mode), no scripts or inline styles. Replaces ADR-0199's plain-text body; plain-text rows still render.
+- **Why:** owners asked for lists, bold, images and video; Tiptap is headless, so the toolbar uses our own buttons and tokens. Sanitising on both ends keeps stored HTML safe even if a row is written outside the editor.
+- **Not included:** uploaded video files (the bucket only allows images), tables, text colours. Add when asked.
+
+## ADR-0199 — Articles are an owner-only blog with plain-text bodies
+
+- **Decision:** `articles` table (slug, title, excerpt, body, cover, published, published_at); owners manage it at `/admin/straipsniai`, anyone reads published rows (RLS: `published and published_at <= now()`). Body is plain text, a blank line is a new paragraph; no Markdown/HTML so nothing needs sanitising. Covers go in the `page-photos` bucket under `straipsniai/`.
+- **Deviation:** the admin screen gets its rows from a Server Component and calls server actions directly (then `router.refresh()`), not through `useAdmin()`: articles are owner-only, a single list, and need no live updates, so growing the global store was not worth it.
+- **Next:** rich text or Markdown if the owner asks; a link in the footer/menu once there are articles.
+
+## ADR-0182 — Pirtis staff manage sauna sessions
+
+- **Date:** 2026-12-10 · **Status:** migration `20261210160000_pirtis_sauna_sessions.sql` applied live; app change live since 2026-12-10 (PR #217)
+- **Context:** a sauna session is an `events` row, which only `renginiai` (or `keturraciai` for tours) could write, so a Pirtininkas role with only `pirtis` could open /admin/pirtis but not save a seansas.
+- **Decision:** `pirtis` gets RLS read/write on events of category `pirtis`, and passes the event server actions (save, delete, publish, held places). Not ticket creation or the ticket list.
+- **Consequences:** pirtis staff cannot see who is signed up for a session, and cannot touch other events. Their writes need an empty `space_id` (`20261210170000`), so a session cannot block an event space.
+
+## ADR-0181 — Customer cancellations stay visible in the admin
+
+- **Date:** 2026-12-10 · **Status:** live since 2026-12-10 (PR #215); migration `20261210130000_cancelled_by_customer.sql` applied live
+- **Context:** a booking the customer cancelled on /paskyra dropped out of the admin overview and calendar, the same as a staff cancellation (owner: it should stay, shown as cancelled by the user).
+- **Decision:** `cancelled_by_customer` on `bookings`, `quad_rentals` and `event_tickets`, set by `cancelMyRequest`. Those rows stay in the overview's default Pardavimai list and on the calendar, labelled "Atšaukė klientas"; they hold no slot and count no revenue. Staff cancellations are unchanged.
+- **Consequences:** older cancellations were filled in only where the bell still had the row (60 days). Staff can still remove a cancelled request for good.
+
+## ADR-0180 — The site greets new subscribers and tells the owner
+
+- **Date:** 2026-12-10 · **Status:** live since 2026-12-10 (PR #215); migration `20261210120000_newsletter_welcome.sql` applied live
+- **Context:** the owner wants a thank-you e-mail for every new subscriber and an admin notification with the address. Omnisend's "Welcome Email" automation is disabled, and pop-up signups never reach the site.
+- **Decision:** the site sends the thank-you through Resend and writes an owner-only bell row (`prenumerata`). The footer action does it right away; `/api/cron/newsletter-welcome` (every 5 minutes) finds the signups of the last 24 hours in Omnisend. `newsletter_welcomes` (address hash) makes it once per address. At most 60 e-mails an hour, because the footer form is public; past that the address stays unclaimed and a later cron run greets it. Someone already subscribed is not greeted again.
+- **Consequences:** pop-up subscribers are greeted within about 5 minutes. A failed e-mail is logged, not retried. Over the limit, a signup older than 24 hours by the time there is room is not greeted. The address hash is keyed (`PHONE_VERIFICATION_SECRET`); the bell row holds the address itself, which the owner asked to see. If the Omnisend welcome automation is switched on again, people get two e-mails.
+
+## ADR-0179 — Website signups in the admin are read live from Omnisend
+
+- **Date:** 2026-12-10 · **Status:** live since 2026-12-10 (PR #215)
+- **Context:** the owner wants to see who subscribed through the footer form and the pop-ups. Omnisend is the only record of them (ADR-0154, ADR-0156); it also holds about 12,000 imported contacts, which the owner left out.
+- **Decision:** `/admin/prenumeratoriai` (owner only) reads the contacts tagged `source: website footer` or `source: form` on each visit and dates them by their website consent. No table, no migration. The page checks the owner role itself and fails closed, because no database rule protects this data. Omnisend's `status=subscribed` filter is not used: it returned 287 of about 12,000.
+- **Consequences:** always current, but the page depends on Omnisend and `OMNISEND_API_KEY` (Contacts read). A contact whose tags are removed in Omnisend drops off the list.
+
+## ADR-0178 — Space and food choices in CIONGO packages
+
+- **Decision (owner, 2026-12-07):** food can be switched off (the whole food line goes). Packages without their own dome offer a "Papildoma erdvė" switch (off by default) that opens the spaces: the sauna's room is free; the glazed terrace, dome, restaurant and "Corona" cost the event calculator's rent (`SPACES`), plus any shortfall to that space's minimum food-and-drinks bill, as the calculator does. The calculator's 100-350 € team fee is not added.
+- **How:** `CiongoChoice.noFood` / `venue`, `ciongoVenue`, `CIONGO_VENUE_IDS`. Food lines are named for food only ("Vakarienė", "Maistas ir gėrimai").
+
+## ADR-0177 — CIONGO package quads no longer priced from the Mini / Midi / Maxi tours
+
+- **Decision (owner, 2026-12-07):** the Mini, Midi and Maxi tours are being removed, and packages do not use them. A quad costs 80 € with PVM, 72 € each from 10 quads (`CIONGO_QUADS` in `lib/ciongo-packages.ts`, which also holds 5-15 quads, 2 guide quads from 11, 2 hours). This replaces the "live tour route" price of ADR-0142; changing it is a code change.
+- **Not yet done:** the tour code, admin screen and `quad_tour_routes` table are still there (the routes are switched off in the database, so the public site shows no tours).
+
+## ADR-0176 — A flat-price sauna master in CIONGO packages
+
+- **Decision (owner, 2026-12-07):** packages charge 200 € for a sauna master, whoever leads, because the person is not known yet (before: the cheapest active master's price, folded into the wood-fired sauna line). The panoramic sauna offers it as a choice; the wood-fired sauna always includes it. Hourly hire on /pirtis is unchanged (each master's own price).
+- **How:** `CIONGO_MASTER_PRICE`, `CiongoChoice.master`, `ciongoWithMaster`; `CiongoPriceSources.masterPrice` removed. The inquiry carries `master` and "Su pirtininku".
+
+## ADR-0175 — The CIONGO package "Tipas" folds to the chosen package
+
+- **Decision (owner, 2026-12-07):** after a CIONGO package is chosen, the other packages are hidden and "Keisti" on the heading line clears the choice and opens the list again. Only this step: ADR-0148 (all options stay in view) holds for every other booking step.
+- **How:** "Keisti" sets the package to null; `ChoiceStep` only gained an `action` slot on the heading line.
+
+## ADR-0174 — Pirtininkai come from staff accounts with a profile
+
+- **Context (owner, 2026-12-04):** pirtininkai were typed in by hand at `/admin/pirtis`; the owner wants to give admin users a photo and description, create a "Pirtininkas" role and have the sauna pages offer those users.
+- **Decision:** `staff` gets `bio` and `photo_path` (public bucket `staff-photos`, random file names). A role is marked `staff_roles.is_sauna_master` ("Pirtininkų rolė"); the name of the role does not matter. `sauna_masters` stays the public, bookable record, so `events.sauna_master_id`, `p_master_id`, `masterId` and "Pirtininkas: <name>" booking lines are unchanged. The staff-only table `sauna_master_staff` links a record to an account (not a column on `sauna_masters`, which anon reads). While linked, triggers copy name, description and photo from the profile and keep the record switched off unless the account is active and in a pirtininkai role. The owner saves the profile through `save_staff_profile` (security invoker, owner only): price, shortest session, visibility, and once, the hand-typed record the person takes over, or a new one. `/admin/pirtis` can still edit a linked record's price, hours and visibility; it can no longer add records.
+- **Moving the old records:** nothing is migrated automatically: the four hand-typed records have no login e-mail. They stay offered, marked "Be paskyros", until the owner creates each person's account and takes the record over in the profile. Their ids, sessions and bookings are kept.
+- **Consequences:** a pirtininkas who is switched off, loses the role or is removed disappears from booking but stays on record (a linked record cannot be deleted; removing the account unlinks it). Switching back on does not re-list: the owner turns "Rodyti rezervacijoje" on again. Public pages get only name, description, photo, price and shortest session; e-mails, roles and account ids stay behind staff RLS. Linking cannot be undone in the UI. Only owners edit profiles; staff cannot edit their own. No per-pirtininkas calendar (as in ADR-0067).
+
+---
+## ADR-0173 — No cash or pay-on-site choice for visitors (replaces ADR-0035 and ADR-0092)
+
+- **Decision (owner, 2026-12-03):** remove the pay-by-cash option from the public site.
+- **How:** the checkout dialog has no "Mokėjimas" choice, the cash receipt and the add-a-phone prompt are gone, `payOnSite` is removed from the public schemas and actions, `lib/cash-confirm.ts` is deleted. A migration revokes `confirm_cash_request`, so a signed-in customer cannot self-confirm through the API.
+- **Consequences:** with Stripe on, a visitor pays by card at submit. Requests are still filed unpaid when Stripe is off, when a discount code covers the whole total (staff confirm; before, cash could confirm it at once), and by the forms that never took payment. Totals under 0,50 € can no longer be booked online with cash. Staff cash handling in `/admin` and the app is unchanged; bookings already confirmed as cash stay as they are.
+- **Order:** deploy first, then apply `20261203170000`. Applied earlier, the live site would still offer cash and say "Patvirtinta" while the booking stays pending.
+
+---
+## ADR-0172 — Pet fee on stay bookings
+
+- **Decision (owner, 2026-12-03):** a visitor coming with a pet ticks "Atvyksiu su augintiniu" and 20 € is added to the order.
+- **How:** `stay_types.pet_fee` (0 = not offered; set to 20 on cabin types; camper pitches are always 0, enforced by a check constraint), `bookings.pet_fee` records the charge, both stay RPCs take `p_pet`. The database prices it; `stayPetFee()` in `lib/cabin.ts` mirrors it. The booking note gets "Su augintiniu +20 €" so staff see it.
+- **Rules:** flat per booking (not per night, cabin or pet). Added before discount codes and coupons, so they apply to it too. Staff phone bookings and calculator inquiries do not add it.
+
+---
+## ADR-0171 — Gift coupon checks are limited per visitor
+
+- **Decision (owner, 2026-12-03):** `checkCoupon` calls `check_coupon_limited` (service role, hashed IP). Ten misses in 10 minutes refuse every further check from that visitor until the oldest ages out; correct codes are not counted. Misses are kept in `private.coupon_check_misses` and rows older than a day are pruned lazily, when a later miss comes in (no scheduled job).
+- **Two migrations:** `20261203120000_coupon_check_limit.sql` only adds (applied live 2026-12-03). `20261203130000_coupon_check_closed_to_anon.sql` takes `check_coupon` away from anon and authenticated; apply it only after the code is deployed.
+- **Still open:** the booking RPCs (`create_sauna_booking`, `create_stay_booking`, …) are callable with the public key and answer `coupon_invalid` before the phone check refuses the insert, so they can still test codes without a limit. Codes carry 60 bits, so guessing is not practical; closing it means moving those calls behind the server or reordering the checks.
+
+## ADR-0170 — Cloudflare Turnstile on the login-code forms
+
+- **Decision (owner, 2026-12-03):** `LoginForm` (`/paskyra`, checkout, every booking gate) asks Cloudflare Turnstile before a code is sent. `sendLoginCode` and `requestPhoneCode` verify the one-time token on the server (`lib/turnstile.ts`). The site stays on Vercel with its DNS unchanged; no Cloudflare proxy.
+- **Switch:** on only when both `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set. When on, a missing or refused token, or an unreachable Cloudflare, sends nothing.
+- **Not Supabase's CAPTCHA setting:** it would require a token from every auth call, including the staff app (`mobile/`), which has no widget. So a script calling Supabase Auth directly with the public key is not stopped yet. To close that: add captcha to the staff app and staff login, pass `captchaToken` to Supabase instead of verifying it in `sendLoginCode` (a token works once), then enable the setting.
+
+## ADR-0169 — Black Friday page and campaign code paths removed
+
+- **Decision (owner, 2026-12-02):** the Black Friday offer ended, so `/registracija/wake/black-friday`, the header "Black Friday" link, `BlackFridayHero`, the artwork, the campaign-only discount check (`lib/wake-campaign.ts`) and the `blackFriday` option of the registration page are deleted. The old URL redirects (308) to `/registracija?abonementas=<WAKE season pass>`. `WAKE_SEASON_PASS_ID` lives in `lib/wake-season-pass.ts`.
+- **Price:** the season pass is 750 EUR in `ride_plans` (live row, no change needed); with no campaign code it shows 750 EUR everywhere, 375 EUR as the first of two parts.
+- **Left as history:** the `WAKEBLACKFRIDAY2026` row in `discount_codes` (expired 2026-12-01) and the old migrations; any other code still works through the normal "Nuolaidos kodas" field.
+
+## ADR-0168 — /rezervacija opens on "Pirties seansas", with the day strip and the month calendar
+
+- **Decision (owner, 2026-12-02):** when there are sauna sessions to join, /rezervacija opens with "Pirties seansas" already chosen and its form open (before: nothing chosen, ADR-0147). Without sessions, or with a link that names another type, behaviour is unchanged. The sauna date step shows the "Juosta / Kalendorius" switch again (opening on the month calendar) instead of calendar only.
+- **Why:** the visitor sees the free sessions at once; the strip stays for those who prefer it.
+
+## ADR-0167 — Tap to Pay on iPhone for staff-entered requests
+
+**Context.** Staff take bookings by phone or on site and today either send a payment link or tick "Sumokėta" (cash / card) by hand. The owner wants customers to pay by tapping a card or phone on a staff iPhone in the app (Stripe Terminal, Tap to Pay on iPhone; supported in Lithuania, EUR).
+
+**Decision.** Only staff-entered (`telefonu` / `vietoje`), unpaid, not cancelled requests can be charged, the same rule as the payment link. The server (`lib/tap-to-pay.ts`, via `POST /api/admin/mobile-action`, actions `terminalSetup` and `startTapPayment`) does two things: hands out a Terminal connection token plus the Location (`STRIPE_TERMINAL_LOCATION_ID`), and creates a card-present PaymentIntent for the request's existing staff payment (`start_staff_payment`, amount from the database, metadata `payment_id` + `source: tap_to_pay`). The app (`mobile/src/components/tap-to-pay-flow.tsx`) connects with `easyConnect`, collects and confirms. The Stripe webhook marks it paid on `payment_intent.succeeded` for tagged intents only (`onTapPaid` in `lib/stripe-events.ts`) through the same `complete_payment` + notification tail as a Checkout payment (`settlePayment`); `payments.stripe_session_id` holds `tap_<intent id>` because no Checkout Session exists. No migration. Meta / Omnisend are not told (the sale has no Checkout Session); in-person sales are not online conversions.
+
+**Consequences.** The native module is not in Expo Go: the button renders only in a dev or store build on iOS (`tapToPaySupported`) and the SDK is required lazily. Real taps need the Apple entitlement `com.apple.developer.proximity-reader.payment.acceptance` (development first, then distribution) and a Terminal Location; neither exists yet, so `app.json` carries only the config plugin (location and Bluetooth strings) and the entitlement is added when Apple approves. Test with Stripe test keys and `EXPO_PUBLIC_TAP_TO_PAY_SIMULATED=1` (simulated reader). `payment_intent.succeeded` must be added to the Stripe webhook events. An open payment link of the same request is not expired: a customer paying it as well is caught by the existing duplicate-payment check (`needs_review`). Not done: Android, free-amount sales, events outside staff-entered requests, a retry that cancels an abandoned PaymentIntent.
+
+---
+
+## ADR-0165 addendum (2026-12-02) — the visit must have ended
+
+A request is claimed only when the visit's end date is before today (Vilnius) and at most two days back; the cron's first in-window run (10:00 Vilnius) therefore sends it the next morning. The end is the checkout day for a stay, start + hours for a sauna booking or quad rental, and for an event ticket the date of start + duration (was the start date). Migration `20261202160000_review_request_event_end.sql`.
+
+---
+
+## ADR-0166 — Approved reviews on the public service pages
+
+**Context.** The owner wants collected reviews (ADR-0165) shown on the page of their service: sauna on `/pirtis`, stays on `/nakvyne`, quads on `/keturraciu-nuoma`, events on the celebration pages.
+
+**Decision.** `reviews.service` already says which page a review belongs to, so no mapping column was added; `PAGE_REVIEW_SERVICE` (`lib/review-public.ts`) maps slugs (`pirtis`, `nakvyne`, `keturraciu-nuoma`, and `sventes` / `vestuves` / `gimtadieniai` / `imoniu-renginiai` → `renginys`). Display is opt-in: new column `show_on_site` (default false), switched on by staff with "Rodyti svetainėje" in `/admin/atsiliepimai` through `set_review_visibility` (page permission `klientai`), and a check constraint allows it only for a 4–5 star review with a comment. The public reads two anon-callable functions, `public_reviews` and `public_review_summary`, which return only rating, comment, first name + last initial (`private.review_display_name`), visit date and counts; never contacts, references, tokens or ids. The section sits inside the existing "Atsiliepimai" block above the curated Google / Booking summaries and is absent without approved reviews. The Service JSON-LD gets `aggregateRating` and `review` only from those same approved, visible reviews. Pages are ISR (5 min), so an approval shows within 5 minutes.
+
+**Consequences.** Migration `20261202120000_public_reviews.sql` applied live. Nothing shows until staff approve a review. Changing the rule is a change in one place each: threshold `PUBLIC_REVIEW_MIN_RATING` + the SQL check, approval-first vs auto-show (flip the default and the functions' filter), name format (`review_display_name`). `/renginiai` (the events feed), `/vandenlentes` and `/restoranas` have no review source and show none. Follow-up `20261202130000_review_display_name_whitespace.sql (security review): the display name splits once on any whitespace, so a tab or line break in a name cannot expose it in full.
+
+---
+
+## ADR-0165 — Review request the morning after a visit
+
+**Context.** The owner wanted customers asked for a review after they visit. Customers are identified by an SMS-verified phone or a signed-in account's confirmed e-mail (ADR-0027/0028); the typed e-mail of an anonymous booking is never trusted.
+
+**Decision.** Hourly Vercel Cron `/api/cron/review-requests` (`CRON_SECRET`, acts only 10:00–20:00 Vilnius, so the first run of the day sends and later runs retry). It calls the service-role RPC `claim_review_requests`, which picks visits that ended yesterday (or the day before, if a run was missed) and inserts one `reviews` row each; `unique (source, source_id)` makes it once per booking. Qualifying: bookings (sauna, cabin, camper; ends on the check-out day), event tickets (incl. `PR-` sessions and free registrations, `KZ-` tours) and quad rentals, with status `patvirtinta` or `ivykdyta` only (never `laukia` unpaid, never `atsaukta`). Pay-on-site confirmed bookings count. Contact: the row's phone (SMS, as for confirmations) and the account's confirmed e-mail (`account_notify_email`), both channels when both exist. A contact is asked at most once per 30 days across bookings and never after opting out (`review_opt_outs`, set by "Nebenoriu gauti tokių žinučių" on the review page; keyed by phone digits and e-mail). A failed send is retried up to 3 times, 45 minutes apart. The link `/atsiliepimas/<token>` (token = two UUIDs, 64 hex; no login; noindex) shows a star rating (1–5) and an optional comment (≤ 1000), saved once through the anon RPC `submit_review`. Reviews live in our own `reviews` table (RLS: staff with `klientai` read; all writes through security definer functions) and show in `/admin/atsiliepimai`. Optional `GOOGLE_REVIEW_URL`: a 4–5 star answer is then offered the Google review button; unset, nothing is shown.
+
+**Consequences.** Migration `20261202100000_review_requests.sql` applied live (read-only dry run of `claim_review_requests` inside a rolled-back block found 6 sauna visits for yesterday). Sends nothing until the app is deployed with `CRON_SECRET`, Twilio and Resend set. The first run after deploy may ask for visits of the last two days. Staff-entered bookings with only a phone get the SMS (same rule as confirmations); extending to other channels is a change in the claim function. A review is not public on the site yet; showing them is a later decision.
+
+
+**Addendum (short link and visit details).** The owner wanted the SMS to say what and when, and the link shorter. `claim_review_requests` now also returns `starts_on`, `visit_time` and `visit_title` (sauna: its name + start hour; stay: the stay type label; ticket: the event title + start time; quads: "Keturračių nuoma" + start hour), stored on the row so a retry sends the same text. `reviews.code` is a 9-character code from a 31-symbol alphabet without look-alikes (about 44 bits, backfilled, unique, shape-checked); the SMS link is `https://vanduomarse.lt/a/<code>` (`vanduomarse.lt` 308-redirects to www and keeps the path), the e-mail keeps the long 64-hex link, and both open the same review page. `review_by_token`, `submit_review` and `opt_out_review` accept either key, so single-use and opt-out are unchanged. Guessing a code is not practical (about 2.6 × 10^13 codes against a few thousand rows, and a hit shows only first name, visit and the single-use form); no extra rate limit was added. Security-review follow-up `20261202150000_review_code_expiry.sql`: the short code resolves only for 30 days after the request row is created (the long token does not expire); no rate limit, longer code or server-only lookup, as anon RPCs cannot keep state and the exposure per hit is a first name and a single-use form. SMS text: `Vanduo Marse: aciu uz apsilankyma! <title> <MM-DD> <HH:MM>. Ivertinkite (30 s): <link>`, ASCII, cut to stay within 160 characters. Migration `20261202140000_review_short_link_and_visit.sql` applied live.
+---
+
+## ADR-0164 — A free registration is confirmed to the visitor like a booking
+
+**Context.** After ADR-0163 a free registration is a confirmed ticket, but the form still said "gavome. Susisieksime telefonu arba el. paštu" and `registerForEvent` sent the "request received" text with no reference (the RPC returned only the id), so the visitor got no usable confirmation.
+
+**Decision.** `register_for_event` returns `(id, reference)`. The action reads the event, then calls `notify(service, …, reference, summary, "request", confirmed = true)`: staff are alerted and the visitor gets the confirmation SMS / e-mail with the reference (e-mail only for an account's confirmed address). The form shows "Registracija … patvirtinta. Nr. PR-…".
+
+**Consequences.** The migration (drop and create, same limits and grants) was applied live before the app change was deployed, or the reference would be missing. Not tested with a real SMS.
+
+---
+
+## ADR-0163 — Free registrations are event tickets, not inquiries
+
+**Context.** ADR-0158 let visitors register for sauna sessions and events without a seat limit through `register_for_event`, which saved an inquiry (source `renginys`). Staff saw them in /admin/uzklausos, but the calendar, the session's "asm." count and the booking sheet only read `event_tickets`, so six open-day registrations were invisible in Kalendorius (owner report).
+
+**Decision.** `register_for_event` inserts a confirmed `event_tickets` row (total 0, status `patvirtinta`, source `svetaine`), the same shape as a paid ticket. `events.sold` is kept by the existing trigger; the capacity trigger ignores events with a null capacity. Pending `renginys` inquiries for upcoming unlimited events are copied into tickets and set to `susisiekta`.
+
+**Consequences.** Supersedes the last paragraph of ADR-0158. Registrations no longer reach Užklausos; the optional message is dropped. The phone / account gate is unchanged (the `event_tickets` trigger). Migration `20261201150000_free_registration_as_ticket.sql`, applied live by the owner in the SQL editor. Follow-up `20261201160000_free_registration_limits.sql` (applied live by the owner) restores the abuse caps the inquiry path had: 100 free registrations per hour, 5 per contact per 24 hours, name 2–120 characters.
+
+---
+
+## ADR-0162 — The hour before every sauna session is closed to private bookings
+
+**Context.** The owner asked why the panoramic sauna was free on 6 Dec 2026 while the wood-fired one was full. The open-day session (12:00–22:00, both saunas, no seat limit) closed both saunas from 12:00 only. With 10:00 opening, the panoramic sauna's 2-hour minimum still fitted 10:00–12:00, ending exactly when the session began, with no time to prepare. Bookings already keep a turnaround hour on both sides of each other, and a session with places keeps the hour after it. Nothing kept an hour before a session.
+
+**Decision.** Every published sauna session, with or without places, keeps its saunas closed to private bookings for 60 minutes before it starts (`SESSION_LEAD_MINUTES`). The hour after is unchanged: only sessions with places get it. `private.sauna_session_slots.blocks` now starts an hour earlier, so `sauna_taken` shows that hour taken and `enforce_session_clear` refuses a booking in it. `private.guard_sauna_session` refuses to publish a session that would start within an hour of a booking's end. The app mirrors it: `sessionBlockedHours(…, leadMinutes)`, `saunaTaken` on the booking page and `sessionBlocks` for the staff chooser, form and Kalendorius. A lead that starts before midnight lands on the previous day.
+
+**Consequences.** On 6 Dec both saunas are now taken from 11:00, so neither has a private slot that day ("Pilna"). Every session costs one more private hour in its saunas. No existing booking was inside a new lead hour when the migration ran (checked live). A session already published next to a booking is not re-checked; the guard applies when sessions are published or edited.
+
+---
+
+## ADR-0161 — Public calendar and calculator read hired event spaces through an anon-safe RPC
+
+**Context.** The owner saw 11 Dec 2026 free on the /sventes calendar although staff had hired the dome and the restaurant that day. The calendar read only published events and `private_event_dates`; `space_bookings` holds customer names, phones and prices and is readable by staff only.
+
+**Decision.** `public.booked_space_dates(p_from, p_to)` (security definer, granted to anon) returns only `(booked_date, space_id)` for live hires (`status <> 'atsaukta'`) and events with a `space_id`, from today up to 400 days ahead. A space is taken on day D when the hire overlaps D 08:00 to D+1 00:00, so a party ending at 02:00 does not take the next day; a whole-park hire returns every space. The public side groups spaces into the calculator's venues (`lib/booked-spaces.ts`): a venue is taken when any of its spaces is (Kupolas is one dome, whichever variant was hired; `kupolas-corona` takes Kupolas and Corona), and the whole park is taken as soon as anything is. A day is fully booked when all four venues are. The /sventes calendar shows "Užimta" with the taken venues, or "Visa diena užimta" without the price button; the calculator disables taken venues and drops them when the date changes.
+
+**Consequences.** Calendar and calculator follow staff hires within the page's 5-minute revalidation. An inquiry for a taken venue is still possible only by editing state by hand; the server does not re-check it (staff confirm every inquiry). Days with some venues still free are not "full": 11 Dec shows "Užimta" with terasa and Corona open.
+
+---
+
+## ADR-0160 — Every booking gate uses the account login form (phone or email)
+
+**Context.** The phone gate (`PhoneGate`) had its own number and code steps, unlike the account login (`LoginForm`: "Telefonu / El. paštu" tabs, one-time-code boxes). The owner wants every confirmation form to be that same component, with email or phone.
+
+**Decision.** `PhoneGate` renders `LoginForm` (the number/code steps `PhoneNumberStep` / `PhoneCodeStep` are removed), with two ways through:
+- **Phone:** `LoginForm phoneAsToken` confirms the number with the site's own SMS code (`requestPhoneCode` / `confirmPhoneCode`) and stores the signed phone token, as before. It works for anyone at once and inside third-party iframes.
+- **Email, or an account already signed in:** an account sign-in (Supabase Auth one-time code). The gate passes the account to `ContactFields` (`useGateAccount`), which shows its confirmed contacts read-only (`AccountContactFields`, "Keisti" signs out) and files the request with `viaAccount`. `requester()` then reads the phone and email from the session.
+
+`createEventTicket`, `createTourTicket` and `registerForEvent` now use `requester()` like the other booking actions. Inside an iframe (the /embed widgets) the gate offers the phone only, because the account cookie is blocked there. The database already accepts an account's own contacts for bookings, quad rentals and event tickets. Migration `20261130150000_event_registration_via_account.sql` extends that to event registrations (inquiries with source `renginys`).
+
+**Consequences.** The migration is applied live (2026-11-30). An account without a confirmed phone books with its email only (the database accepts only the account's own contacts). Supersedes the gate part of ADR-0159; `EventRegister` still carries the gate and its `embedded` (no nested form) mode.
+
+---
+
+## ADR-0159 — Event registration always carries its own phone gate
+
+**Context.** PR #188 put the free registration form (`EventRegister`) on the sauna booking panel for sessions without a seat limit, but without the `PhoneGate` that /renginiai wraps around it. `register_for_event` needs a verified phone (`verifiedPhone`), so a visitor could fill the form, press "Registruotis" and only then read that the number must be confirmed, with no code field or login to do it (owner report).
+
+**Decision.** `EventRegister` renders the phone gate itself (number → SMS code → form), so every caller gets it; /renginiai's `EventRow` no longer wraps it. Inside the reservation form (`embedded`) the gate's steps and the registration render without `<form>` elements through the new `EmbeddableForm` (a `role="group"` whose button and Enter key submit only that step), and the step title is compact (`StepLabel compact`) to fit the narrow panel. A signed-in customer account does not skip the gate, the same as on /renginiai: the server action reads the gate's token, not the account session.
+
+**Consequences.** Same SMS rules as every other public booking (no test skip, ADR-0157). The verification is shared by the tab, so a visitor verified once does not see the gate again. Letting a signed-in account register without the gate would be a separate change to `registerForEvent`.
+
+---
+
+## ADR-0158 — Sauna sessions without a seat limit take a free registration on the booking panel
+
+**Context.** The owner published two "PIRTYS MARSE! atvirų durų diena" sessions (6 and 7 Dec 2026, 12:00, 600 min, both saunas) with no seat limit and no price. The sauna booking read (`getSaunaPageData`) only took sessions with a capacity (`.not("capacity", "is", null)`), because a session ticket is sold per seat through checkout. So the panel on /pirtis and /rezervacija had no sessions and its "Tipas" step offered only "Privati pirtis"; the open days showed only on /renginiai ("Registruotis").
+
+**Decision.** Published sauna sessions without a capacity are listed on the booking panel as `registration` sessions (`SaunaEventData.registration`, `SessionRow.registration`): rate "Nemokamai" (or the set price), "Vietos neribotos", calendar cells with the person icon and "∞" (`AvailabilityCount` `unlimited`). Choosing one, or opening its `?seansas=` link, shows the existing free registration form (`EventRegister`, `register_for_event`, saved as an inquiry for staff in /admin/uzklausos) instead of putting a ticket in the plan; `spotsLeft` stays 0, so the ticket checkout (`planSauna`) can never book it. Inside the reservation form `EventRegister` renders `embedded` (no nested `<form>`, Enter submits the registration only). The older embed panel (`SaunaReservation`, /embed/pirtis) keeps ticket sessions only.
+
+**Consequences.** No database change: RLS already exposes published, listed events, and `register_for_event` already accepts only published events without a capacity. A session with a capacity behaves as before. Registrations land in /admin/uzklausos, not in the session's ticket count (`events.sold`), so the admin list's "Registracijų: N asm." for these sessions keeps counting tickets only, as on /renginiai.
+
+---
+
+## ADR-0157 — The phone gate has no skip: every public booking needs the SMS code
+
+**Context.** ADR-0023 added `PHONE_VERIFICATION_SKIP=1`, a server flag that showed "Praleisti telefono patvirtinimą (tik testavimui)" on the phone gate and let anyone book without an SMS code. The flag stayed set in Vercel Production and Preview, so the live booking page still offered the test button (owner: "remove testing, should be live").
+
+**Decision.** Remove the skip completely: the button in `PhoneNumberStep`, the `phoneSkipAvailable` and `skipPhoneVerification` server actions, `phoneSkipEnabled()` in `lib/sms/twilio.ts`, and the flag from `.env.example`. A visitor is verified only by `requestPhoneCode` → Twilio SMS → `confirmPhoneCode`. The `next dev` shortcut (fixed code `000000` confirmed by the form, no SMS unless `SMS_IN_DEV=1`) stays: it depends on `NODE_ENV === "development"`, which no build has.
+
+**Consequences.** Setting `PHONE_VERIFICATION_SKIP` now does nothing; the owner should still delete it from Vercel so nobody assumes it works. The database function `record_skipped_phone` (migration `20261104100000`, service role only) is no longer called; it is left in place (dropping it would need a new migration and regenerated types) and can be dropped later. Supersedes ADR-0023.
+
+---
+
+## ADR-0156 — Footer newsletter signup is a site form that writes to Omnisend
+
+- **Status:** Accepted 2026-11-30 (branch `feat/footer-newsletter`).
+- **Date:** 2026-11-30
+- **Context:** the owner wants a "Sužinok pirmas." newsletter block in the footer, in Omnisend. An Omnisend embedded form renders only where Omnisend's script runs, which on this site is after marketing consent (ADR-0154): visitors who choose "Tik būtini" would see an empty footer.
+- **Decision (owner's choice):** the block is the site's own form (`NewsletterSignup`, `components/newsletter/`, React Hook Form + Zod `newsletterSchema`) on the water-teal band above `SiteFooter`. The server action `subscribeToNewsletter` (`app/actions/newsletter.ts`) normalises the e-mail and calls `subscribeContact` (`lib/omnisend-contact.ts`), which upserts the contact through `POST /api/contacts` with the e-mail channel `subscribed`, a consent record (source "vanduomarse.lt poraštės naujienlaiškio forma", time, IP, user agent) and the tags `newsletter` and `source: website footer`. The consent checkbox is required; a hidden honeypot field drops bot submissions quietly. Shared Omnisend client config moved to `lib/omnisend.ts`.
+- **Consequences:** the form works for every visitor and needs no Omnisend script or cookie. `OMNISEND_API_KEY` now also needs Contacts **write** (checked on the local key: the API answered a validation error, not a permission error). Omnisend's welcome automation, if enabled, fires for these contacts (`sendWelcomeMessage` defaults to true). Without the key, or if Omnisend refuses, the visitor sees "Nepavyko užsiprenumeruoti…". The signup does not appear in Omnisend's form reports (it is an API contact, filterable by the tag).
+
+---
+
+## ADR-0155 — Omnisend popups are styled in Termina from the site stylesheet
+
+- **Status:** Accepted 2026-11-30 (branch `feat/omnisend-popup-design`).
+- **Date:** 2026-11-30
+- **Context:** the owner wants the "Pirtis 10%" Omnisend popup to match the brand design, in Termina. Omnisend's form builder only accepts fonts from its own list (no Termina, no custom font upload through the API) and has no per-device font sizes. Its forms render straight into the page (no iframe), and the site already loads Termina through `next/font` as `--font-termina`.
+- **Decision:** `app/globals.css` sets `font-family: var(--font-termina)` on every element whose class starts with `omnisend-form-`, using `html body` plus `!important` to outrank Omnisend's own `!important` class rules. The same block hides the consent block's description row (Omnisend requires it to publish; the form shows its own "Privatumo informacija" link), squares the close button with the `--line-on-ink` hairline, and on phones (< 40rem) trims the side padding, sets body copy and field labels to 0.875rem, the consent text to 0.75rem and the headline (the text block holding a coloured span) to 1.75rem. Layout, colours and copy stay in Omnisend (form `6b0d77d4ff4f6c9041ffb193`: 1000 px wide, 31 % coral side image `public/email/pirtis-10-popup/side-panel-v4.png` drawn in Termina). Avoid `:is()` and `:not(:has())` in that block: the CSS build silently drops the whole media rule.
+- **Consequences:** every Omnisend form shown on the site uses Termina with no Omnisend change; previews inside Omnisend's editor still show Montserrat. The rules depend on Omnisend's class names (`omnisend-form-…`, `-description-container`, `-close-action`, `-section-`, `-text-`); if Omnisend renames them, the popup falls back to its own styling (still usable). Collapsible "Nuolaidos sąlygos" from the design is not possible (Omnisend text blocks reject `<details>`), so the conditions are a short line under the divider.
+
+---
+
+## ADR-0154 — Omnisend loads after marketing consent
+
+- **Status:** Accepted 2026-11-30 (PR #184). Needs `NEXT_PUBLIC_OMNISEND_BRAND_ID` in Vercel to take effect.
+- **Date:** 2026-11-30
+- **Context:** the owner built a sauna signup popup in Omnisend ("Pirtis 10%", form `6b0d77d4ff4f6c9041ffb193`) and enabled it. Omnisend popups only appear where Omnisend's launcher script runs, and since the redesign went live on www.vanduomarse.lt no page loads it. The launcher sets cookies (`omnisendSessionID`, `soundest*`) and records page views tied to the contact, so it is a marketing tracker under the ePrivacy rules the banner already enforces (ADR-0085).
+- **Decision:** a new `Omnisend` tracker (`components/consent/trackers.tsx`) mounts from `ConsentManager` only when the visitor allowed marketing and `NEXT_PUBLIC_OMNISEND_BRAND_ID` (24 hex characters) is set. It pushes `brandID` and `$pageViewed`, loads `https://omnisnippet1.com/inshop/launcher-v2.js`, and sends `$pageViewed` on each App Router route change, like the Meta Pixel. The marketing category names Omnisend, its cookies are cleared when marketing is not allowed, and `CONSENT_VERSION` goes from 2 to 3 so every visitor is asked again with the new list. `/admin` and `/embed` stay untracked.
+- **Consequences:** only visitors who accept marketing cookies see Omnisend popups (fewer signups than an ungated script, but lawful). Every visitor sees the cookie banner once more after the deploy. Popups and their targeting are managed in Omnisend with no code change. Alternative rejected: loading the launcher for everyone with consent asked inside the form, because the script sets its cookies before any form is shown.
+
+---
+
+## ADR-0153 — Sirvoy blocks keep the Sirvoy booking number
+
+- **Status:** Accepted 2026-11-30. Migration `20261130120000_external_block_booking_no.sql` applied to the live "Vanduo" project via the Supabase MCP; all 112 live blocks backfilled by one sync run.
+- **Date:** 2026-11-30
+- **Context:** the owner saw six "Booking.com" houses on 31 Dec they believed were cancelled (Sirvoy booking 26850 was cancelled). The admin showed only the room and nights, so there was no way to match a calendar row to a Sirvoy booking. Checking the raw feeds showed the sync was healthy: 26850 was already gone, and the 31 Dec rooms belong to other active Sirvoy bookings (26857, 26858, 26859, 26860, 26862). Sirvoy's room iCal has no cancelled events (no `STATUS`); a cancelled booking simply leaves the feed.
+- **Decision:** Sirvoy writes `SUMMARY:Booking <number>` on every event. `parseIcalBlocks` reads it (`bookingNo`, digits only), the sync passes `booking_no`, and the new nullable `external_blocks.booking_no` (check `^[0-9]{1,12}$`) stores it; `sync_external_blocks` re-created with the same signature and grants. The admin calendar titles a block "Sirvoy #26860 · Namelis 2 asmenims" (detail "Kambarys 4 · 1 n."), replacing the misleading "Booking.com" label (Sirvoy also holds front-desk bookings).
+- **Consequences:** until this code is deployed, the Vercel cron (old code) sends no number and clears `booking_no` every 15 minutes; it fills again on the first sync after deploy. A closure or an event with another summary has no number and shows "Sirvoy". No guest data is read or stored.
 
 ---
 
@@ -627,6 +1027,8 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ## ADR-0092 — Pay-on-site bookings are confirmed by an SMS-verified phone, not by staff
 
+> Superseded by ADR-0173 (2026-12-03): visitors can no longer pay on site.
+
 - **Context:** cash bookings were filed `laukia` and staff had to confirm each by hand, though the customer is already a signed-in account.
 - **Decision:** `payOnSite` bookings require an account with a confirmed phone (email-only accounts add one with `AddPhone` in the checkout dialog). Right after filing, `confirm_cash_request(reference)` (security definer, `authenticated` only) sets the caller's own pending, unpaid website request to `patvirtinta`; it refuses without a confirmed phone.
 - **Consequences:** cash bookings take the slot at once; abuse is bounded by the verified phone. Anonymous and embed forms are unchanged (still staff-confirmed). Staff can still cancel.
@@ -1119,6 +1521,8 @@ Recipients in `notification_recipients` have an optional phone and an optional e
 
 ## ADR-0035 — Pay on site uses the existing unpaid reservation path
 
+> Superseded by ADR-0173 (2026-12-03): visitors can no longer pay on site.
+
 - **Status:** Accepted for the requested reservation flow.
 - **Context:** The owner requested two actions in every plan surface: primary Rezervuoti and outlined Atsiskaitysiu vietoj grynais, both followed directly by phone/email registration.
 - **Decision:** Shared PlanActions renders the pair in the desktop plan, mobile dock and sheet. ReservationFlow owns payOnSite, initially false. The primary explicitly selects false and the cash action selects true before opening ReservationAccountDialog, which contains the existing AccountStep sign-in. Enter preserves the current choice. The choice survives plan/account edits and clears when starting a fresh reservation. After verified sign-in and name validation, cash calls the existing submitReservation path even when Stripe is configured; it creates ordinary unpaid requests without awaitingPayment or a Stripe payment/session. Default online submission retains the existing Checkout path. Preview quad plans are intercepted before either real submission path, regardless of the payment choice.
@@ -1198,7 +1602,7 @@ ADR-0035 adds an explicit cash-on-site choice that uses the existing unpaid requ
 
 ---
 
-## ADR-0023 — Phone skip on the live site is an env-flagged test switch
+## ADR-0023 — Phone skip on the live site is an env-flagged test switch (superseded by ADR-0157)
 
 **Context.** The "skip phone check" button was dev-only (compiled out of production, action refused outside `next dev`). The owner wants to test real bookings on the live site without a phone.
 

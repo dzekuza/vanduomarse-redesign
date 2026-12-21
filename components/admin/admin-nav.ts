@@ -11,16 +11,19 @@ import {
   FireIcon,
   GlobeHemisphereWestIcon,
   NotePencilIcon,
+  NewspaperIcon,
   GiftIcon,
-  LifebuoyIcon,
+  PaperPlaneTiltIcon,
   MotorcycleIcon,
   PercentIcon,
+  StarIcon,
   PersonSimpleSnowboardIcon,
   TagIcon,
   TentIcon,
+  UserCircleIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react";
-import { ANALYTICS_HREF, hasPermission, NOTIFICATIONS_HREF, PAGE_CONTENT_HREF, SITE_SETTINGS_HREF, STAFF_HREF, type PermissionId, type StaffAccess } from "@/lib/admin/permissions";
+import { ANALYTICS_HREF, hasPermission, NOTIFICATIONS_HREF, PAGE_CONTENT_HREF, SITE_SETTINGS_HREF, STAFF_HREF, SUBSCRIBERS_HREF, type PermissionId, type StaffAccess } from "@/lib/admin/permissions";
 
 export type AdminNavGroup = "apzvalga" | "pardavimai" | "turinys" | "nustatymai";
 
@@ -39,6 +42,8 @@ export interface AdminNavItem {
   group: AdminNavGroup;
   /** Page permission needed to see this item; `"owner"` for staff management. */
   permission: PermissionId | "owner";
+  /** Further permissions that also open the item (the calendar shows a Pirtininkas their own slice). */
+  alsoFor?: PermissionId[];
   /** Store-driven count shown as a badge. */
   badge?: "pendingBookings" | "newInquiries" | "pendingCoupons" | "pendingQuads" | "pendingEvents" | "pendingAll";
   /** Shown directly in the mobile tab bar; the rest live under "Daugiau". */
@@ -67,24 +72,26 @@ export const isDomain = (entry: AdminNavEntry): entry is AdminNavDomain => "chil
 /**
  * Mostly plain links: Kalendorius (all bookings and events), then each
  * resource's own page. Cabins and camper pitches are managed by the owner at
- * Namukai (`/admin/namukai`, ADR-0058). Vandenlentės opens the wristband page
- * (`/admin/apyrankes`) and Apyrankių skenavimas (`/admin/instruktorius`) is its own row; no entry is a dropdown now,
- * but `AdminNavDomain` stays for when one is needed.
+ * Namukai (`/admin/namukai`, ADR-0058). Wake (`/admin/wake`) is one page with Vandenlentės, Pamokos and Skenavimas tabs;
+ * the old `/admin/apyrankes`, `/admin/pamokos` and `/admin/instruktorius` redirect there.
  */
 export const ADMIN_NAV: AdminNavEntry[] = [
   { href: "/admin", label: "Apžvalga", icon: ChartPieSliceIcon, group: "apzvalga", permission: "apzvalga", badge: "pendingAll", primary: true },
   { href: "/admin/klientai", label: "Klientai", icon: AddressBookIcon, group: "apzvalga", permission: "klientai", primary: true },
+  { href: SUBSCRIBERS_HREF, label: "Prenumeratoriai", icon: PaperPlaneTiltIcon, group: "apzvalga", permission: "owner" },
+  { href: "/admin/atsiliepimai", label: "Atsiliepimai", icon: StarIcon, group: "apzvalga", permission: "klientai" },
   { href: "/admin/uzklausos", label: "Užklausos", icon: EnvelopeSimpleIcon, group: "apzvalga", permission: "uzklausos", badge: "newInquiries" },
-  { href: "/admin/kalendorius", label: "Kalendorius", icon: CalendarBlankIcon, group: "apzvalga", permission: "rezervacijos", badge: "pendingBookings", primary: true },
+  { href: "/admin/kalendorius", label: "Kalendorius", icon: CalendarBlankIcon, group: "apzvalga", permission: "rezervacijos", alsoFor: ["pirtis", "instruktorius"], badge: "pendingBookings", primary: true },
   { href: ANALYTICS_HREF, label: "Analitika", icon: ChartLineUpIcon, group: "apzvalga", permission: "owner" },
   { href: "/admin/pirtis", label: "Pirtis", icon: FireIcon, group: "pardavimai", permission: "pirtis" },
   { href: "/admin/namukai", label: "Namukai", icon: BedIcon, group: "pardavimai", permission: "owner" },
   { href: "/admin/keturraciai", label: "Keturračiai", icon: MotorcycleIcon, group: "pardavimai", permission: "keturraciai", badge: "pendingQuads" },
   { href: "/admin/erdves", label: "Erdvės", icon: TentIcon, group: "pardavimai", permission: "rezervacijos" },
-  { href: "/admin/apyrankes", label: "Vandenlentės", icon: PersonSimpleSnowboardIcon, group: "pardavimai", permission: "apyrankes" },
-  { href: "/admin/instruktorius", label: "Apyrankių skenavimas", icon: LifebuoyIcon, group: "pardavimai", permission: "instruktorius" },
+  { href: "/admin/wake", label: "Wake", icon: PersonSimpleSnowboardIcon, group: "pardavimai", permission: "apyrankes", alsoFor: ["instruktorius"] },
   { href: "/admin/renginiai", label: "Renginiai", icon: ConfettiIcon, group: "turinys", permission: "renginiai", badge: "pendingEvents" },
   { href: PAGE_CONTENT_HREF, label: "Puslapiai", icon: NotePencilIcon, group: "turinys", permission: "owner" },
+  { href: "/admin/straipsniai", label: "Straipsniai", icon: NewspaperIcon, group: "turinys", permission: "owner" },
+  { href: "/admin/profilis", label: "Mano profilis", icon: UserCircleIcon, group: "nustatymai", permission: "pirtis", alsoFor: ["instruktorius"] },
   { href: "/admin/kainos", label: "Kainodara", icon: TagIcon, group: "nustatymai", permission: "kainos" },
   { href: "/admin/kuponai", label: "Kuponai", icon: GiftIcon, group: "nustatymai", permission: "kuponai", badge: "pendingCoupons" },
   { href: "/admin/nuolaidos", label: "Nuolaidos", icon: PercentIcon, group: "nustatymai", permission: "nuolaidos" },
@@ -97,7 +104,8 @@ export const ADMIN_NAV: AdminNavEntry[] = [
 export const NEW_BOOKING_HREF = "/admin/rezervacijos?nauja=1";
 
 /** Whether this person's role opens the item. */
-export const canOpen = (item: AdminNavItem, access: StaffAccess) => (item.permission === "owner" ? access.isOwner : hasPermission(access, item.permission));
+export const canOpen = (item: AdminNavItem, access: StaffAccess) =>
+  item.permission === "owner" ? access.isOwner : [item.permission, ...(item.alsoFor ?? [])].some((p) => hasPermission(access, p));
 
 /** The sidebar tree for one person: a domain keeps only the children their role opens, and drops out entirely with none left. */
 export function visibleNav(access: StaffAccess): AdminNavEntry[] {

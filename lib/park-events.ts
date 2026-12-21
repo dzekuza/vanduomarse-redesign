@@ -32,6 +32,8 @@ export interface ParkEvent {
   endTime?: string;
   /** The sauna master leading a sauna event, when one is set. */
   host?: string;
+  hostPhotoUrl?: string;
+  hostBio?: string;
 }
 
 export const EVENTS_WINDOW_DAYS = 30;
@@ -57,6 +59,8 @@ export interface CelebrationScheduleData {
   today: string;
   events: ParkEventData[];
   privateDates: string[];
+  /** Event spaces already hired, per day (ADR-0161). */
+  bookedSpaces: Readonly<Record<string, readonly string[]>>;
 }
 
 export const toParkEvent = (e: ParkEventData): ParkEvent => ({ ...e, date: parseDay(e.date) });

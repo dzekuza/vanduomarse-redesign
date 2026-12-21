@@ -51,7 +51,7 @@ export async function syncExternalCalendars(onlyCalendarId?: string): Promise<Ex
       .map(async (feed) => {
         try {
           const blocks = parseIcalBlocks(await readFeed(feed.feed_url), today);
-          const payload: Json = blocks.map((b) => ({ uid: b.uid, starts_on: b.startsOn, nights: b.nights }));
+          const payload: Json = blocks.map((b) => ({ uid: b.uid, starts_on: b.startsOn, nights: b.nights, booking_no: b.bookingNo ?? null }));
           const { error: syncError } = await supabase.rpc("sync_external_blocks", { p_calendar: feed.calendar_id, p_blocks: payload });
           if (syncError) throw new Error(syncError.message);
           result.synced++;

@@ -49,7 +49,7 @@ interface ItemInput {
   contact?: PixelContact;
   /** Euros including VAT. */
   value?: number;
-  /** Discount code applied (e.g. a campaign code such as WAKEBLACKFRIDAY2026), so ad and campaign reports can split sales by it. */
+  /** Discount code applied (a campaign code), so ad and campaign reports can split sales by it. */
   coupon?: string;
 }
 

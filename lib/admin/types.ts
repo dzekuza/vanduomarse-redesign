@@ -1,5 +1,6 @@
 import type { PageContentOverride } from "@/lib/page-content";
 import type { DiscountCode } from "@/lib/discount-codes";
+import type { ReviewService } from "@/lib/review-text";
 import type { NotificationTopic } from "@/lib/notification-topics";
 import type { CouponKind, CouponProduct, CouponService, CouponStatus } from "@/lib/coupons";
 import type { EventCategory } from "@/lib/park-events";
@@ -12,6 +13,7 @@ import type { StayType } from "@/lib/cabin";
 import type { QuadSettings, QuadTourAccessory, QuadTourRoute, QuadType } from "@/lib/quads";
 import type { Sauna } from "@/lib/sauna";
 import type { SaunaProgram } from "@/lib/sauna-programs";
+import type { LessonInstructor } from "@/lib/lessons";
 import type { SaunaMaster } from "@/lib/sauna-masters";
 import type { Upsell } from "@/lib/sauna-upsells";
 
@@ -50,6 +52,8 @@ export interface PaymentInfo {
 }
 
 export interface Booking {
+  /** The customer cancelled it on /paskyra: the admin keeps showing it (ADR-0181). */
+  cancelledByCustomer?: boolean;
   id: string;
   reference: string;
   kind: BookingKind;
@@ -179,6 +183,8 @@ export interface ManagedEvent {
   programId?: string;
   /** Sauna master (pirtininkas, `sauna_masters.id`) leading a public sauna session; unset = "Be pirtininko". */
   saunaMasterId?: string;
+  /** Instructor (`lesson_instructors.id`) leading a lesson (category akademija); unset = "Be instruktoriaus". */
+  instructorId?: string;
   /**
    * Saunas a sauna session uses (`events.sauna_ids`, ADR-0151); each is closed to private bookings while it runs. Unset
    * or empty on an old row: read through `sessionSaunaIds`, which falls back to the sauna its place names.
@@ -208,6 +214,8 @@ export interface StaffRole {
   name: string;
   description: string;
   isOwner: boolean;
+  /** People with this role are pirtininkai: their profile can be offered on the sauna pages. */
+  isSaunaMaster: boolean;
   permissions: PermissionId[];
 }
 
@@ -215,6 +223,14 @@ export interface StaffRole {
 export interface StaffMember {
   userId: string;
   name: string;
+  /** Profile description; shown publicly only for a pirtininkas. */
+  bio: string;
+  /** Where this person's SMS go (bookings on sessions they created). */
+  phone?: string;
+  photoPath?: string;
+  photoUrl?: string;
+  /** SMS and e-mail about bookings on the sessions this person created (a pirtininkas chooses; bell rows always stay). */
+  notifyOwnSessions: boolean;
   email: string;
   roleId: string;
   active: boolean;
@@ -242,7 +258,7 @@ export interface NotificationRecipient {
 /** One line of the admin notification bell (`staff_notifications`, ADR-0088). */
 export interface StaffNotification {
   id: string;
-  kind: "uzklausa" | "mokejimas" | "mokejimas_patikrinti" | "dvigubas" | "atsaukta";
+  kind: "uzklausa" | "mokejimas" | "mokejimas_patikrinti" | "dvigubas" | "atsaukta" | "prenumerata";
   title: string;
   body: string;
   reference: string | null;
@@ -254,6 +270,8 @@ export interface StaffNotification {
 
 /** An hourly quad rental request or booking. */
 export interface QuadRental {
+  /** The customer cancelled it on /paskyra: the admin keeps showing it (ADR-0181). */
+  cancelledByCustomer?: boolean;
   id: string;
   reference: string;
   items: { quadTypeId: string; units: number }[];
@@ -283,6 +301,8 @@ export interface QuadRental {
 
 /** A ticket for an event (a row of event_tickets); quad tours and other events share the shape. */
 export interface TourTicket {
+  /** The customer cancelled it on /paskyra: the admin keeps showing it (ADR-0181). */
+  cancelledByCustomer?: boolean;
   id: string;
   reference: string;
   eventId: string;
@@ -488,10 +508,25 @@ export interface ExternalBlock {
   label: string;
   startsOn: string;
   nights: number;
+  /** Sirvoy booking number ("26860"), to find the booking in Sirvoy; absent for a closure. */
+  bookingNo?: string;
+}
+
+/** One private sauna booking as the Pirtininkas calendar sees it: when and where only, no customer or price (ADR-0186). */
+export interface SaunaBusySlot {
+  id: string;
+  saunaId: string;
+  /** yyyy-mm-dd */
+  date: string;
+  startHour: number;
+  hours: number;
+  status: BookingStatus;
 }
 
 export interface AdminData {
   bookings: Booking[];
+  /** Private sauna bookings without customer data, for roles with `pirtis` but no booking access; empty for everyone else. */
+  saunaBusy: SaunaBusySlot[];
   blocks: Block[];
   /** Event-space hires; empty before the space bookings migration or without calendar access. */
   spaceBookings: SpaceBooking[];
@@ -507,12 +542,18 @@ export interface AdminData {
   upsells: Upsell[];
   /** All sauna masters (pirtininkai) incl. hidden ones, in display order. */
   saunaMasters: SaunaMaster[];
+  /** All lesson instructors (instruktoriai) incl. switched-off ones, in display order. */
+  lessonInstructors: LessonInstructor[];
+  /** Pirtininkas id to the staff account it belongs to; readable with the `pirtis` permission. Unlinked records are missing. */
+  saunaMasterLinks: Record<string, string>;
   /** All sauna programs incl. hidden ones, in display order. */
   programs: SaunaProgram[];
   coupons: Coupon[];
   couponProducts: CouponProduct[];
   /** Empty without the `nuolaidos` permission (or before its migration). */
   discountCodes: DiscountCode[];
+  /** Review requests and answers, newest first; empty without the `klientai` permission (or before the reviews migration). */
+  reviews: Review[];
   /** Cabin sizes and camper pitches, hidden ones included (owner-managed at /admin/namukai). */
   stayTypes: StayType[];
   /** Sirvoy room feeds, for staff with Rezervacijos / Užimtumas / Apžvalga; empty before the external calendars migration. */
@@ -558,4 +599,33 @@ export interface AdminData {
   riderWaivers: RiderWaiver[];
   /** Readable with the Apyrankės page permission only (empty otherwise). */
   planPasses: PlanPass[];
+  /** Reviews of the signed-in pirtininkas's own sessions; empty for anyone without a linked pirtininkas record. */
+  ownReviews: OwnReview[];
+}
+
+/** An answered review of a ticket sold for one of the signed-in pirtininkas's own sessions or instruktorius's own lessons: first name only (ADR-0190). */
+export interface OwnReview {
+  id: string;
+  visitDate: string;
+  rating: number;
+  comment: string | null;
+  customer: string;
+  sessionTitle: string;
+}
+
+/** One review request and, once the customer answered, the rating and comment (ADR-0165). */
+export interface Review {
+  id: string;
+  reference: string;
+  service: ReviewService;
+  visitDate: string;
+  customerName: string;
+  /** Channels the request went out on; empty = nobody could be reached (yet). */
+  sentVia: string[];
+  sentAt: string | null;
+  rating: number | null;
+  comment: string | null;
+  submittedAt: string | null;
+  /** Shown on the public service page (only a 4-5 star review with a comment can be). */
+  showOnSite: boolean;
 }

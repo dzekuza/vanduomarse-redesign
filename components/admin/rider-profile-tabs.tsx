@@ -61,7 +61,7 @@ function WaiverStatus({ riderId }: { riderId: string }) {
           "Parašo failas nerastas."
         )}
       </p>
-      {waiver.signaturePath ? <WaiverPdfButton riderId={riderId} className="min-h-9" /> : null}
+      {waiver.signaturePath ? <WaiverPdfButton riderId={riderId} className="min-h-11" /> : null}
     </div>
   );
 }
@@ -112,7 +112,7 @@ export function RiderProfileTab({ rider }: { rider: Rider }) {
       <WaiverStatus riderId={rider.id} />
       <div className="flex items-center gap-3">
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={handleAvatarPick} />
-        <Button type="button" variant="outline" size="sm" className="min-h-9" disabled={uploading} onClick={() => fileRef.current?.click()}>
+        <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={uploading} onClick={() => fileRef.current?.click()}>
           <CameraIcon size={16} /> {rider.avatarPath ? "Keisti nuotrauką" : "Įkelti nuotrauką"}
         </Button>
         {rider.avatarPath ? (
@@ -120,7 +120,7 @@ export function RiderProfileTab({ rider }: { rider: Rider }) {
             type="button"
             variant="ghost"
             size="sm"
-            className="min-h-9"
+            className="min-h-11"
             onClick={async () => {
               const result = await removeRiderAvatar(rider.id);
               if ("data" in result) toast.success("Nuotrauka pašalinta");
@@ -194,7 +194,7 @@ export function RiderDocumentsTab({ riderId }: { riderId: string }) {
   return (
     <div className="space-y-3">
       <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" onChange={handlePick} />
-      <Button type="button" variant="outline" size="sm" className="min-h-9" disabled={uploading} onClick={() => fileRef.current?.click()}>
+      <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={uploading} onClick={() => fileRef.current?.click()}>
         <UploadSimpleIcon size={16} /> Įkelti dokumentą
       </Button>
 
@@ -205,7 +205,7 @@ export function RiderDocumentsTab({ riderId }: { riderId: string }) {
             <p className="truncate text-sm font-medium">Pasirašytos taisyklės (PDF)</p>
             <p className="text-xs text-muted-foreground">Pasirašyta {formatDateTime(waiver.signedAt)}, parašas dokumento apačioje</p>
           </div>
-          <WaiverPdfButton riderId={riderId} className="min-h-9 shrink-0" />
+          <WaiverPdfButton riderId={riderId} className="min-h-11 shrink-0" />
         </div>
       ) : null}
 
@@ -260,7 +260,7 @@ export function RiderCommentsTab({ riderId }: { riderId: string }) {
     <div className="space-y-3">
       <div className="space-y-2">
         <Textarea placeholder="Pastaba apie naudotoją…" value={text} onChange={(e) => setText(e.target.value)} rows={2} />
-        <Button type="button" size="sm" className="min-h-9" disabled={!text.trim() || saving} onClick={submit}>
+        <Button type="button" size="sm" className="min-h-11" disabled={!text.trim() || saving} onClick={submit}>
           Pridėti
         </Button>
       </div>

@@ -41,7 +41,7 @@ room id 960519601) and Ketурvietis (6, id 960519602).
 | Table | Columns | Notes |
 |-------|---------|-------|
 | `external_calendars` | `id`, `stay_type_id` → `stay_types`, `label` (e.g. "Apartamentai 7"), `feed_url` (secret), `active`, `last_synced_at`, `last_error` | One row per Booking.com feed. Many feeds may point at one stay type. Owner-only (feed URLs are secrets). |
-| `external_blocks` | `id`, `calendar_id` → `external_calendars` (cascade), `uid`, `starts_on`, `nights`, unique (`calendar_id`, `uid`) | One row per reservation. Replaced wholesale on each sync (insert new, update changed, delete vanished = cancelled on Booking.com). Staff read via the `rezervacijos` permission; writes only by the sync (service role). |
+| `external_blocks` | `id`, `calendar_id` → `external_calendars` (cascade), `uid`, `starts_on`, `nights`, `booking_no` (Sirvoy booking number from `SUMMARY:Booking <n>`, ADR-0153), unique (`calendar_id`, `uid`) | One row per reservation. Replaced wholesale on each sync (insert new, update changed, delete vanished = cancelled on Booking.com). Staff read via the `rezervacijos` permission; writes only by the sync (service role). |
 
 RLS on both. Feed URLs must never reach the browser: the admin store gets
 `external_calendars` without `feed_url` (a view or a column-limited select), and
@@ -129,3 +129,25 @@ number, stay type from the map above) so the owner only pastes URLs.
 - Pending (`laukia`) requests are not exported until confirmed.
 
 **What the owner does (once):** /admin/namukai → "Svetainės rezervacijos į „Sirvoy“" → "Rodyti adresus". In Sirvoy: Settings → Channels → iCal → Connect property → for each room, paste that room's address into "Enter iCal URL here", choose the room type (Double for rooms 1–4, 11–14; Quadruple for 5–10), "Add import URL". Room N's address goes to Sirvoy room N. Addresses look like `https://www.vanduomarse.lt/api/ical/room/<64 hex>.ics`. If Sirvoy answers "Incompatible iCal format", report the exact message.
+
+## Cancellations and booking numbers (2026-11-30, ADR-0153)
+
+Sirvoy's room feed lists only active bookings (no `STATUS` property); a booking cancelled in Sirvoy leaves the feed and the next sync deletes its block. Each event is titled `Booking <number>`, stored as `external_blocks.booking_no` and shown on Kalendorius as "Sirvoy #<number>", so a row can be looked up in Sirvoy (Bookings → search the number). If a "cancelled" booking still shows, look up that number: it is still active in Sirvoy.
+
+## Outbound blocked: Sirvoy rejects our feed URLs (2026-11-30)
+
+Tried adding all 14 room addresses in Sirvoy (Settings → Channels → the connected "Ical (Airbnb)" channel, one import field per room 1–14). Sirvoy rejected every one: "Given URL is not supported. Try valid iCal provider link." Nothing was saved. The feeds themselves are fine (200, `text/calendar`, valid VCALENDAR). Sirvoy's import seems to accept only providers it recognises. Open question for Sirvoy support: can a custom iCal URL (www.vanduomarse.lt) be imported or allow-listed. Until then website cabin bookings do not reach Sirvoy / Booking.com automatically.
+
+Duplicate cleanup the same day: Sirvoy copies 26857, 26858, 26859, 26860, 26862 cancelled (no guest email/SMS); the website bookings were kept (most were paid online). MM-1118 extended to 31 Dec–2 Jan (140 €, 100 € paid, 40 € due) to match the guest's real stay.
+
+## Booking engine styling (draft, 2026-12-14)
+
+[sirvoy-booking-engine.css](sirvoy-booking-engine.css) is our look for Sirvoy's embedded engine. It goes into Sirvoy → Web tools → Booking engines → Edit → Custom CSS; our site's CSS cannot reach the engine's iframe. Not pasted in yet.
+
+The CSS also turns Sirvoy's room list into compact cards (grid on `.page-results__card-item`), matching the preview's booking dialog. It hides Sirvoy's availability calendar and search form once rooms are listed, so on any other embed (`/rezervacija/sirvoy` too) guests cannot change dates there after a search. `lib/sirvoy.ts` maps our stay types to Sirvoy room type ids (11064, 11065).
+
+## Cabin page preview (2026-12-14)
+
+`/rezervacija/sirvoy` (unlinked, noindex) is `ServicePage` for `nakvyne` with `SirvoyWidget` as the booking panel; our availability calendar is left out. Bookings made there are real. The price list on the left comes from Supabase `stay_types`, the form prices from Sirvoy: they can differ.
+
+`/rezervacija/sirvoy-kalendorius` is the second variant: our date fields (Supabase availability) first, Sirvoy's form full screen. Our date picker and Sirvoy's have separate sources, so a night can read free on ours and taken in Sirvoy.

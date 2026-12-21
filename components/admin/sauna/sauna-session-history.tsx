@@ -4,6 +4,7 @@ import { CopyIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useAdmin } from "../admin-store";
 import { formatDay, formatEur } from "@/lib/admin/format";
+import { usePirtininkas } from "./use-pirtininkas";
 import type { ManagedEvent } from "@/lib/admin/types";
 import { dateKey } from "@/lib/sauna";
 import { Button } from "@/components/ui/button";
@@ -14,12 +15,13 @@ const PAGE = 20;
 /** "Istorija": past sauna sessions, newest first, each with "Dubliuoti" to plan a new one like it. */
 export function SaunaSessionHistory({ onDuplicate }: { onDuplicate: (event: ManagedEvent) => void }) {
   const { events, programs, saunaMasters } = useAdmin();
+  const { mine } = usePirtininkas();
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE);
   const today = dateKey(new Date());
   const needle = query.trim().toLocaleLowerCase("lt");
   const past = events
-    .filter((e) => e.category === "pirtis" && e.date < today && (!needle || e.title.toLocaleLowerCase("lt").includes(needle)))
+    .filter((e) => e.category === "pirtis" && mine(e) && e.date < today && (!needle || e.title.toLocaleLowerCase("lt").includes(needle)))
     .toSorted((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`));
 
   const detail = (e: ManagedEvent) =>

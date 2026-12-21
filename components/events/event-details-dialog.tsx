@@ -5,6 +5,7 @@ import { DialogPhotoClose } from "@/components/reservation/dialog-photo-close";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { AvailabilityCount } from "@/components/services/availability-count";
 import { PriceWas } from "@/components/price-was";
+import { SaunaHost } from "@/components/sauna-host";
 import { formatEuro } from "@/lib/coupons";
 import type { ParkEvent } from "@/lib/park-events";
 import { dateLineLabel } from "@/lib/sauna";
@@ -50,7 +51,7 @@ export function EventDetailsDialog({ event, open, onOpenChange, action }: {
           {event.blurb || event.host ? (
             <section className="space-y-2 border border-line p-4">
               <h3 className="text-micro font-bold uppercase">Apie renginį</h3>
-              {event.host ? <p className="text-xs font-bold">Pirtininkas · {event.host}</p> : null}
+              {event.host ? <SaunaHost name={event.host} photoUrl={event.hostPhotoUrl} bio={event.hostBio} /> : null}
               {event.blurb ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{event.blurb}</p> : null}
             </section>
           ) : null}

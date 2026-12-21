@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ApyrankesView } from "@/components/admin/apyrankes/apyrankes-view";
-import { requirePermission } from "@/lib/admin/guard";
 
-export const metadata: Metadata = { title: "Apyrankės" };
-
+/** Merged into the Wake page (`/admin/wake`); kept so old links (and `?tab=` deep links) still work. The rider page `/admin/apyrankes/[id]` stays. */
 export default async function AdminApyrankesPage({ searchParams }: PageProps<"/admin/apyrankes">) {
-  await requirePermission("apyrankes");
-  // The Naudotojai tab moved to Klientai (ADR-0042); keep the old link working.
-  if ((await searchParams).tab === "nariai") redirect("/admin/klientai");
-  return <ApyrankesView />;
+  const tab = (await searchParams).tab;
+  // The Naudotojai tab moved to Klientai (ADR-0042).
+  if (tab === "nariai") redirect("/admin/klientai");
+  redirect(tab === "planai" ? "/admin/wake?skiltis=plaukimas" : "/admin/wake?skiltis=plaukimas");
 }

@@ -5,8 +5,9 @@ import { z } from "zod";
 import type { ActionResult } from "@/app/admin/actions";
 import { hashCode, hashIp, MissingVerificationSecretError, newCode, signToken } from "@/lib/phone-verification";
 import { phoneCodeSchema, phoneNumberSchema } from "@/lib/phone-schema";
-import { sendSms, smsConfigured, phoneSkipEnabled, smsDestinationAllowed, smsSkippedInDev, toE164 } from "@/lib/sms/twilio";
+import { sendSms, smsConfigured, smsDestinationAllowed, smsSkippedInDev, toE164 } from "@/lib/sms/twilio";
 import { createAdminClient, MissingServiceKeyError } from "@/lib/supabase/admin";
+import { CAPTCHA_FAILED, captchaPassed } from "@/lib/turnstile";
 
 /**
  * The phone gate before every public booking: send a one-time SMS code, then
@@ -50,10 +51,11 @@ export interface CodeSent {
   devCode?: string;
 }
 
-export async function requestPhoneCode(input: z.infer<typeof phoneNumberSchema>): Promise<ActionResult<CodeSent>> {
+export async function requestPhoneCode(input: z.infer<typeof phoneNumberSchema>, captchaToken?: string): Promise<ActionResult<CodeSent>> {
   const parsed = phoneNumberSchema.safeParse(input);
   const phone = parsed.success ? toE164(parsed.data.phone) : null;
   if (!phone) return fail("Neteisingas telefono numeris.", "invalid");
+  if (!(await captchaPassed(captchaToken, await clientIp()))) return fail(CAPTCHA_FAILED, "captcha");
   if (!smsDestinationAllowed(phone)) return fail("SMS siunčiame tik Lietuvos, Latvijos, Estijos ir Lenkijos numeriams.", "country");
   // `next dev` sends no SMS: the code goes to the dev server log and back to the form, which confirms
   // it by itself (SMS_IN_DEV=1 turns real SMS back on). NODE_ENV is "production" in every build.
@@ -123,35 +125,6 @@ export async function confirmPhoneCode(input: z.infer<typeof phoneCodeSchema>): 
       }
       return fail(BY_RESULT[data] ?? BY_RESULT.invalid, data);
     }
-    return { data: { phone, ...signToken(phone) } };
-  } catch (e) {
-    return setupError(e);
-  }
-}
-
-/** Whether the "skip phone check" button should show (dev, or PHONE_VERIFICATION_SKIP=1 on the server). */
-export async function phoneSkipAvailable(): Promise<boolean> {
-  return phoneSkipEnabled();
-}
-
-/**
- * Test-only: verify without any code, using the typed number (or a placeholder in `next dev`
- * when it is empty or invalid). Refuses unless `phoneSkipEnabled()`. Outside `next dev` it also
- * records the verification in the database (service role), so the booking triggers accept it.
- */
-export async function skipPhoneVerification(typed?: string): Promise<ActionResult<PhoneVerified>> {
-  if (!phoneSkipEnabled()) return fail("Praleisti patvirtinimo negalima.", "forbidden");
-  try {
-    if (smsSkippedInDev()) {
-      const phone = toE164(typed) ?? "+37060000000";
-      console.info(`[dev] Phone ${phone} verified without a code (skip button).`);
-      return { data: { phone, ...signToken(phone) } };
-    }
-    const phone = toE164(typed);
-    if (!phone) return fail("Neteisingas telefono numeris.", "phone_invalid");
-    const { error } = await createAdminClient().rpc("record_skipped_phone", { p_phone: phone });
-    if (error) return fail("Nepavyko praleisti patvirtinimo.", "db");
-    console.warn(`Phone ${phone} verified WITHOUT SMS (PHONE_VERIFICATION_SKIP=1).`);
     return { data: { phone, ...signToken(phone) } };
   } catch (e) {
     return setupError(e);

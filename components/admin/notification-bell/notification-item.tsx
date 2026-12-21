@@ -1,4 +1,4 @@
-import { CalendarPlusIcon, CurrencyEurIcon, ProhibitIcon, WarningIcon, type Icon } from "@phosphor-icons/react";
+import { CalendarPlusIcon, CurrencyEurIcon, PaperPlaneTiltIcon, ProhibitIcon, WarningIcon, type Icon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { formatAgo } from "@/lib/admin/format";
@@ -10,6 +10,7 @@ const KIND_ICON: Record<StaffNotification["kind"], Icon> = {
   mokejimas_patikrinti: WarningIcon,
   dvigubas: WarningIcon,
   atsaukta: ProhibitIcon,
+  prenumerata: PaperPlaneTiltIcon,
 };
 
 /** Payments that need a person to act get the warning colour. */

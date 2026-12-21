@@ -35,6 +35,8 @@ export const stayBookingSchema = refined(
     nights: z.number().int().min(1).max(MAX_STAY_NIGHTS),
     guests: z.number().int().min(1).max(20).optional(),
     units: z.number().int().min(1).max(MAX_STAY_UNITS).optional(),
+    /** Coming with a pet: the database adds the type's pet fee. */
+    pet: z.boolean().optional(),
     coupon: couponCode,
   }),
 ).refine(({ guests, units }) => guests !== undefined || units !== undefined, {

@@ -20,7 +20,7 @@ export class MissingVerificationSecretError extends Error {
 }
 
 /** One key per purpose, derived from the one secret. */
-function key(purpose: "code" | "token" | "ip" | "login-email"): Buffer {
+function key(purpose: "code" | "token" | "ip" | "login-email" | "subscriber-email"): Buffer {
   const secret = process.env.PHONE_VERIFICATION_SECRET;
   if (!secret || secret.length < 32) throw new MissingVerificationSecretError();
   return createHmac("sha256", secret).update(`vanduomarse:${purpose}`).digest();
@@ -38,6 +38,9 @@ export const hashIp = (ip: string) => hmac("ip", ip);
 
 /** Staff e-mails are only kept hashed, for the sign-in attempt limit. */
 export const hashLoginEmail = (email: string) => hmac("login-email", email.trim().toLowerCase());
+
+/** Greeted newsletter addresses are only kept hashed (ADR-0180). Hex: `newsletter_welcomes.email_hash` checks for 64 of them. */
+export const hashSubscriberEmail = (email: string) => createHmac("sha256", key("subscriber-email")).update(email).digest("hex");
 
 interface TokenPayload {
   /** E.164 phone. */

@@ -1,7 +1,7 @@
 import { makeCustomerLookup, type CustomerLookup } from "@/lib/admin/customer-match";
 import { bookingTypeLabel, bookingWhen, formatDay, formatEur, quadRentalLabel } from "./format";
 import { toCsv } from "./export";
-import { BOOKING_SOURCE, BOOKING_STATUS } from "./labels";
+import { BOOKING_SOURCE, BOOKING_STATUS, CANCELLED_BY_CUSTOMER } from "./labels";
 import type { AdminData, BookingSource, BookingStatus } from "./types";
 import { COUPON_STATUS_LABEL, type CouponStatus } from "@/lib/coupons";
 import { PASS_STATUS_LABELS, passOwedAmount, passPaidAmount } from "@/lib/plan-pass";
@@ -53,9 +53,14 @@ export interface Sale {
   /** Service date and time, when the sale has one. */
   when: string;
   customer: string;
+  /** The buyer's contacts, from the order, else from the linked customer; "" when neither has one. */
+  phone: string;
+  email: string;
   reference: string;
   total: number;
   state: SaleState;
+  /** Cancelled by the customer themselves: stays in the default list (ADR-0181). */
+  byCustomer?: boolean;
   /** Where it came from: the site ("svetaine") or staff ("telefonu" / "vietoje"). Coupons are site-only; till plans are on site. */
   source: BookingSource;
   /** The source's own status wording, for the badge. */
@@ -97,6 +102,8 @@ export function passSale(p: NonNullable<SalesSource["planPasses"]>[number], cust
     item: `${p.planName}${p.gift ? " (dovana)" : ""}`,
     when: "",
     customer: p.buyerName,
+    phone: "",
+    email: p.buyerEmail,
     reference: p.reference,
     total: paid,
     state: cancelled ? "atsaukta" : "galioja",
@@ -119,6 +126,9 @@ export interface SaleSort {
 /** Newest sale first, down to the minute, so two sales on one day list in the order they were made. */
 export const DEFAULT_SALE_SORT: SaleSort = { key: "soldAt", dir: "desc" };
 
+/** The status wording in the Pardavimai list: the source's own while it counts, and who cancelled it (ADR-0181). */
+export const saleBadgeLabel = (s: Sale): string => (s.state === "galioja" || s.byCustomer ? s.statusLabel : SALE_STATE_LABEL[s.state]);
+
 const collator = new Intl.Collator("lt");
 const SORT_VALUE: Record<SaleSortKey, (s: Sale) => string | number> = {
   soldAt: (s) => Date.parse(s.soldAt),
@@ -127,7 +137,7 @@ const SORT_VALUE: Record<SaleSortKey, (s: Sale) => string | number> = {
   when: (s) => s.whenKey,
   customer: (s) => s.customer,
   total: (s) => s.total,
-  state: (s) => (s.state === "galioja" ? s.statusLabel : SALE_STATE_LABEL[s.state]),
+  state: (s) => saleBadgeLabel(s),
   source: (s) => SALE_ORIGIN_LABEL[saleOrigin(s.source)],
 };
 
@@ -160,11 +170,14 @@ export function buildSales(data: SalesSource): Sale[] {
       item: bookingTypeLabel(b, data.stayTypes),
       when,
       customer: b.customer.name,
+      phone: b.customer.phone,
+      email: b.customer.email,
       reference: b.reference,
       total: b.total,
       state: bookingState(b.status),
+      byCustomer: b.status === "atsaukta" && b.cancelledByCustomer,
       source: b.source ?? "svetaine",
-      statusLabel: BOOKING_STATUS[b.status],
+      statusLabel: b.status === "atsaukta" && b.cancelledByCustomer ? CANCELLED_BY_CUSTOMER : BOOKING_STATUS[b.status],
       target: { kind: "booking", id: b.id },
       riderId: b.riderId ?? customerOf(b.customer) ?? null,
     });
@@ -180,11 +193,14 @@ export function buildSales(data: SalesSource): Sale[] {
       item: quadRentalLabel(r, data.quadTypes),
       when: `${formatDay(r.date)}, ${r.hours} val.`,
       customer: r.customer.name,
+      phone: r.customer.phone,
+      email: r.customer.email,
       reference: r.reference,
       total: r.total,
       state: bookingState(r.status),
+      byCustomer: r.status === "atsaukta" && r.cancelledByCustomer,
       source: r.source,
-      statusLabel: BOOKING_STATUS[r.status],
+      statusLabel: r.status === "atsaukta" && r.cancelledByCustomer ? CANCELLED_BY_CUSTOMER : BOOKING_STATUS[r.status],
       target: { kind: "rental", id: r.id },
       riderId: r.riderId ?? customerOf(r.customer) ?? null,
     });
@@ -200,11 +216,14 @@ export function buildSales(data: SalesSource): Sale[] {
       item: `${t.eventTitle} · ${t.people} asm.`,
       when: `${formatDay(t.eventDate)}, ${t.eventTime}`,
       customer: t.customer.name,
+      phone: t.customer.phone,
+      email: t.customer.email,
       reference: t.reference,
       total: t.total,
       state: bookingState(t.status),
+      byCustomer: t.status === "atsaukta" && t.cancelledByCustomer,
       source: t.source,
-      statusLabel: BOOKING_STATUS[t.status],
+      statusLabel: t.status === "atsaukta" && t.cancelledByCustomer ? CANCELLED_BY_CUSTOMER : BOOKING_STATUS[t.status],
       target: { kind: "event", id: t.eventId },
       riderId: t.riderId ?? customerOf(t.customer) ?? null,
     });
@@ -222,11 +241,14 @@ export function buildSales(data: SalesSource): Sale[] {
       item: `${t.eventTitle} · ${t.people} asm.`,
       when: `${formatDay(t.eventDate)}, ${t.eventTime}`,
       customer: t.customer.name,
+      phone: t.customer.phone,
+      email: t.customer.email,
       reference: t.reference,
       total: t.total,
       state: bookingState(t.status),
+      byCustomer: t.status === "atsaukta" && t.cancelledByCustomer,
       source: t.source,
-      statusLabel: BOOKING_STATUS[t.status],
+      statusLabel: t.status === "atsaukta" && t.cancelledByCustomer ? CANCELLED_BY_CUSTOMER : BOOKING_STATUS[t.status],
       target: { kind: "event", id: t.eventId },
       riderId: t.riderId ?? customerOf(t.customer) ?? null,
     });
@@ -244,6 +266,8 @@ export function buildSales(data: SalesSource): Sale[] {
       item: spaceLabels(s.spaces, data.spaces ?? []),
       when: s.endDate === s.date ? `${formatDay(s.date)}, ${s.startTime}-${s.endTime}` : `${formatDay(s.date)} ${s.startTime} - ${formatDay(s.endDate)} ${s.endTime}`,
       customer: customer.name,
+      phone: customer.phone ?? "",
+      email: customer.email ?? "",
       reference: "",
       total: s.price,
       state: bookingState(s.status),
@@ -264,6 +288,8 @@ export function buildSales(data: SalesSource): Sale[] {
       item: c.productName,
       when: "",
       customer: c.buyer.name,
+      phone: "",
+      email: c.buyer.email,
       reference: c.reference,
       total: c.faceValue,
       state: couponState(c.status),
@@ -294,6 +320,8 @@ export function buildSales(data: SalesSource): Sale[] {
       item: p.planName,
       when: p.paymentMethod ? PURCHASE_PAYMENT_LABELS[p.paymentMethod] : "",
       customer: riderName.get(p.riderId) ?? "-",
+      phone: "",
+      email: "",
       reference: "",
       total: p.price ?? 0,
       state: "galioja",
@@ -304,7 +332,13 @@ export function buildSales(data: SalesSource): Sale[] {
     });
   }
 
-  return sortSales(sales, DEFAULT_SALE_SORT);
+  const riderById = new Map(data.riders.map((r) => [r.id, r]));
+  const withContacts = sales.map((s) => {
+    const rider = s.riderId ? riderById.get(s.riderId) : undefined;
+    return { ...s, phone: s.phone || rider?.phone || "", email: s.email || rider?.email || "" };
+  });
+
+  return sortSales(withContacts, DEFAULT_SALE_SORT);
 }
 
 export type SaleStateFilter = "galiojancios" | "visos" | SaleState;
@@ -325,7 +359,7 @@ export function filterSales(sales: readonly Sale[], f: SaleFilters): Sale[] {
     (s) =>
       (f.category === "visos" || s.category === f.category) &&
       (f.origin === "visi" || saleOrigin(s.source) === f.origin) &&
-      (f.state === "visos" || (f.state === "galiojancios" ? s.state !== "atsaukta" : s.state === f.state)) &&
+      (f.state === "visos" || (f.state === "galiojancios" ? s.state !== "atsaukta" || s.byCustomer : s.state === f.state)) &&
       (!f.from || s.soldOn >= f.from) &&
       (!f.to || s.soldOn <= f.to) &&
       (!q || [s.customer, s.reference, s.item].some((v) => v.toLowerCase().includes(q))),
@@ -343,7 +377,7 @@ export const salesRevenue = (sales: readonly Sale[], withCoupons = false) =>
 export function salesToCsv(sales: readonly Sale[]): string {
   const label = (id: SaleCategory) => SALE_CATEGORIES.find((c) => c.id === id)?.label ?? id;
   return toCsv([
-    ["Pardavimo data", "Kategorija", "Prekė", "Paslaugos laikas", "Klientas", "Nr.", "Suma €", "Būsena", "Šaltinis"],
-    ...sales.map((s) => [s.soldOn, label(s.category), s.item, s.when, s.customer, s.reference, s.total.toFixed(2).replace(".", ","), s.statusLabel, BOOKING_SOURCE[s.source]]),
+    ["Pardavimo data", "Kategorija", "Prekė", "Paslaugos laikas", "Klientas", "Telefonas", "El. paštas", "Nr.", "Suma €", "Būsena", "Šaltinis"],
+    ...sales.map((s) => [s.soldOn, label(s.category), s.item, s.when, s.customer, s.phone, s.email, s.reference, s.total.toFixed(2).replace(".", ","), s.statusLabel, BOOKING_SOURCE[s.source]]),
   ]);
 }

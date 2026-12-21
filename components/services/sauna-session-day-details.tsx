@@ -9,11 +9,11 @@ export function SaunaSessionDayIndicator({ rows, onInk }: { rows: SessionRow[]; 
   return (
     <span className="@container block">
       <span className="block divide-y divide-line text-calendar-status">
-        {rows.slice(0, SESSION_PREVIEW_LIMIT).map(({ key, time, maxPeople, capacity }) => (
+        {rows.slice(0, SESSION_PREVIEW_LIMIT).map(({ key, time, maxPeople, capacity, registration }) => (
           <span key={key} className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 py-0.5">
             <span className="font-medium whitespace-nowrap tabular-nums">{time.split("-")[0]}</span>
             {/* Not binary: 1–2 places left turn orange (owner), 0 is "Pilna" in red. */}
-            <AvailabilityCount free={maxPeople} capacity={capacity} words onInk={onInk} />
+            <AvailabilityCount free={maxPeople} capacity={capacity} words onInk={onInk} unlimited={registration} />
             {capacity ? <SeatsMeter free={maxPeople} capacity={capacity} onInk={onInk} className="mt-0.5 basis-full" /> : null}
           </span>
         ))}

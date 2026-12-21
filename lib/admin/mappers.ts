@@ -1,18 +1,20 @@
 import { isPermissionId } from "@/lib/admin/permissions";
 import type { StaySeason, StayType } from "@/lib/cabin";
 import type { CouponProduct } from "@/lib/coupons";
+import { isReviewService } from "@/lib/review-text";
 import { isDiscountService, type DiscountCode } from "@/lib/discount-codes";
 import { PASS_STATUS, type PassStatus } from "@/lib/plan-pass";
 import { DEFAULT_QUAD_TOUR_MAX_UNITS, type QuadSettings, type QuadTourAccessory, type QuadTourRoute, type QuadType } from "@/lib/quads";
 import type { Tables } from "@/lib/supabase/database.types";
 import { saunaPhotoUrl, type PriceTable, type Sauna, type SaunaRates } from "@/lib/sauna";
 import type { SaunaProgram } from "@/lib/sauna-programs";
+import type { LessonInstructor } from "@/lib/lessons";
 import type { SaunaMaster } from "@/lib/sauna-masters";
 import type { Upsell } from "@/lib/sauna-upsells";
 import { isNotificationTopic } from "@/lib/notification-topics";
 import type { EventPreset } from "@/lib/event-pricing";
 import type { ManagedSpace } from "@/lib/space-booking";
-import type { Block, Booking, ManagedEventPreset, SpaceBooking, ExternalBlock, ExternalCalendar, Coupon, Inquiry, ManagedEvent, PaymentInfo, PaymentStatus, PlanPass, PriceItem, Purchase, NotificationRecipient, StaffNotification, QuadRental, Rider, RiderCard, RiderComment, RiderDocument, RiderSession, RiderWaiver, RidePlan, RidePlanCategory, StaffMember, StaffPaymentMethod, StaffRole, TourTicket } from "./types";
+import type { Block, Booking, ManagedEventPreset, SpaceBooking, ExternalBlock, ExternalCalendar, Coupon, Inquiry, ManagedEvent, PaymentInfo, PaymentStatus, PlanPass, PriceItem, Purchase, NotificationRecipient, StaffNotification, QuadRental, Rider, RiderCard, RiderComment, RiderDocument, RiderSession, RiderWaiver, RidePlan, RidePlanCategory, StaffMember, StaffPaymentMethod, Review, StaffRole, TourTicket } from "./types";
 
 /**
  * Database rows (snake_case, nulls) -> app models (camelCase, optionals).
@@ -59,6 +61,7 @@ export function toBooking(r: BookingRow): Booking {
     extras: r.booking_extras.map((x) => (x.unit === "vienetui" ? `${x.name} × ${x.quantity}` : x.name)),
     total: r.total,
     status: r.status,
+    cancelledByCustomer: r.cancelled_by_customer || undefined,
     createdAt: r.created_at,
     source: r.source,
     note: r.note ?? undefined,
@@ -181,6 +184,7 @@ export function toManagedEvent(r: Tables<"events">): ManagedEvent {
     description: r.description ?? "",
     programId: r.program_id ?? undefined,
     saunaMasterId: r.sauna_master_id ?? undefined,
+    instructorId: r.instructor_id ?? undefined,
     saunaIds: r.category === "pirtis" ? (r.sauna_ids ?? []) : undefined,
     tourRouteId: r.tour_route_id ?? undefined,
     spaceId: r.space_id ?? undefined,
@@ -266,7 +270,11 @@ export function toUpsell(r: Tables<"sauna_upsells">): Upsell {
 }
 
 export function toSaunaMaster(r: Tables<"sauna_masters">): SaunaMaster {
-  return { id: r.id, name: r.name, description: r.description, price: r.price, minHours: r.min_hours, active: r.active, sortOrder: r.sort_order };
+  return { id: r.id, name: r.name, description: r.description, photoPath: r.photo_path ?? undefined, price: r.price, minHours: r.min_hours, active: r.active, sortOrder: r.sort_order };
+}
+
+export function toLessonInstructor(r: Tables<"lesson_instructors">): LessonInstructor {
+  return { id: r.id, name: r.name, active: r.active, sortOrder: r.sort_order, userId: r.user_id ?? undefined };
 }
 
 export function toSaunaProgram(r: Tables<"sauna_programs">): SaunaProgram {
@@ -289,6 +297,22 @@ export function toSaunaProgram(r: Tables<"sauna_programs">): SaunaProgram {
 
 export function toCouponProduct(r: Tables<"coupon_products">): CouponProduct {
   return { id: r.id, kind: r.kind, service: r.service, name: r.name, description: r.description, value: r.value, active: r.active };
+}
+
+export function toReview(r: Tables<"reviews">): Review {
+  return {
+    id: r.id,
+    reference: r.reference,
+    service: isReviewService(r.service) ? r.service : "renginys",
+    visitDate: r.visit_date,
+    customerName: r.customer_name,
+    sentVia: r.sent_via,
+    sentAt: r.sent_at,
+    rating: r.rating,
+    comment: r.comment,
+    submittedAt: r.submitted_at,
+    showOnSite: r.show_on_site,
+  };
 }
 
 /** `usage` null = the usage query failed (shown as unknown, never as zero). */
@@ -423,6 +447,7 @@ export function toStayType(r: Tables<"stay_types"> & { stay_type_seasons?: Table
     pricePerNight2: Number(r.price_per_night_2),
     pricePerNight3: Number(r.price_per_night_3),
     seasons: (r.stay_type_seasons ?? []).map(toStaySeason).toSorted((a, b) => a.startsOn.localeCompare(b.startsOn)),
+    petFee: Number(r.pet_fee),
     units: r.units,
     bookableUntil: r.bookable_until,
     active: r.active,
@@ -481,6 +506,7 @@ export function toQuadRental(r: QuadRentalRow): QuadRental {
     customer: { name: r.customer_name, email: r.customer_email ?? "", phone: r.customer_phone ?? "" },
     total: r.total,
     status: r.status,
+    cancelledByCustomer: r.cancelled_by_customer || undefined,
     source: r.source,
     note: r.note ?? undefined,
     createdAt: r.created_at,
@@ -503,6 +529,7 @@ export function toTourTicket(r: TicketRow): TourTicket {
     customer: { name: r.customer_name, email: r.customer_email ?? "", phone: r.customer_phone ?? "" },
     total: r.total,
     status: r.status,
+    cancelledByCustomer: r.cancelled_by_customer || undefined,
     source: r.source,
     createdAt: r.created_at,
     ...staffPaid(r),
@@ -511,18 +538,18 @@ export function toTourTicket(r: TicketRow): TourTicket {
 }
 
 export function toStaffRole(r: Tables<"staff_roles">): StaffRole {
-  return { id: r.id, name: r.name, description: r.description, isOwner: r.is_owner, permissions: r.permissions.filter(isPermissionId) };
+  return { id: r.id, name: r.name, description: r.description, isOwner: r.is_owner, isSaunaMaster: r.is_sauna_master, permissions: r.permissions.filter(isPermissionId) };
 }
 
 export function toStaffMember(r: Tables<"staff">): StaffMember {
-  return { userId: r.user_id, name: r.display_name, email: r.email, roleId: r.role_id, active: r.active, createdAt: r.created_at };
+  return { userId: r.user_id, name: r.display_name, bio: r.bio, photoPath: r.photo_path ?? undefined, notifyOwnSessions: r.notify_own_sessions, phone: r.phone ?? undefined, email: r.email, roleId: r.role_id, active: r.active, createdAt: r.created_at };
 }
 
 export function toNotificationRecipient(r: Tables<"notification_recipients">): NotificationRecipient {
   return { id: r.id, name: r.name, phone: r.phone, email: r.email, topics: r.topics.filter(isNotificationTopic), active: r.active };
 }
 
-const NOTIFICATION_KINDS: StaffNotification["kind"][] = ["uzklausa", "mokejimas", "mokejimas_patikrinti", "dvigubas", "atsaukta"];
+const NOTIFICATION_KINDS: StaffNotification["kind"][] = ["uzklausa", "mokejimas", "mokejimas_patikrinti", "dvigubas", "atsaukta", "prenumerata"];
 
 export function toStaffNotification(r: Tables<"staff_notifications">): StaffNotification {
   const kind = NOTIFICATION_KINDS.find((k) => k === r.kind) ?? "uzklausa";
@@ -535,5 +562,5 @@ export function toExternalCalendar(r: Tables<"external_calendars">): ExternalCal
 
 /** A block row joined to its calendar's room number and stay type. */
 export function toExternalBlock(r: Tables<"external_blocks">, calendar: ExternalCalendar): ExternalBlock {
-  return { id: r.id, calendarId: r.calendar_id, stayTypeId: calendar.stayTypeId, label: calendar.label, startsOn: r.starts_on, nights: r.nights };
+  return { id: r.id, calendarId: r.calendar_id, stayTypeId: calendar.stayTypeId, label: calendar.label, startsOn: r.starts_on, nights: r.nights, bookingNo: r.booking_no ?? undefined };
 }

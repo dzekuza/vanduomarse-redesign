@@ -5,7 +5,6 @@ import { formatEuro } from "@/lib/coupons";
 import { ArrowLink } from "@/components/arrow-link";
 import { ArrowButton } from "@/components/booking/arrow-button";
 import { Panel } from "@/components/panel";
-import { PhoneGate } from "@/components/booking/phone-gate";
 import { AvailabilityCount } from "@/components/services/availability-count";
 import { CategoryTag } from "./category-tag";
 import { EventDetailsDialog } from "./event-details-dialog";
@@ -67,9 +66,8 @@ export function EventRow({ event }: { event: ParkEvent }) {
       </div>
       {registering ? (
         <div className="relative col-span-2 border-t border-line pt-4 md:col-span-3">
-          <PhoneGate>
-            <EventRegister eventId={event.key} title={event.title} />
-          </PhoneGate>
+          {/* EventRegister carries its own phone gate. */}
+          <EventRegister eventId={event.key} title={event.title} />
         </div>
       ) : null}
     </Panel>

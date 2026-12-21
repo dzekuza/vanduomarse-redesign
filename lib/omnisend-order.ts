@@ -1,5 +1,6 @@
 import "server-only";
 import { normalizeEmail } from "@/lib/meta-capi";
+import { OMNISEND_API as API, omnisendConfigured, omnisendHeaders as headers } from "@/lib/omnisend";
 import {
   verifyPurchase,
   type PurchaseKind,
@@ -15,24 +16,12 @@ import {
  * (server only). Never throws: an Omnisend failure must not fail the Stripe webhook.
  */
 
-const API = "https://api.omnisend.com/api";
-const API_VERSION = "2026-03-15";
-
 /** What each kind of payment is called in Omnisend's order lines. */
 const TITLE: Record<PurchaseKind, string> = {
   plan: "WAKE abonementas",
   coupon: "Dovanų kuponas",
   reservation: "Rezervacija",
 };
-
-export const omnisendConfigured = () => Boolean(process.env.OMNISEND_API_KEY);
-
-const headers = () => ({
-  "X-API-KEY": process.env.OMNISEND_API_KEY ?? "",
-  "Omnisend-Version": API_VERSION,
-  accept: "application/json",
-  "content-type": "application/json",
-});
 
 /** Whether Omnisend already knows this e-mail. A failed lookup counts as "no", so nothing is sent then. */
 async function isContact(email: string): Promise<boolean> {

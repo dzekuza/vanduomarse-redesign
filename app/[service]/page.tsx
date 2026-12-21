@@ -120,11 +120,12 @@ export default async function ActivityPage({ params }: Props) {
 
   if (service === "vandenlentes") {
     const [events, wakeOffers] = await Promise.all([getParkEvents(), getWakeOffers()]);
+    const lessons = events.filter(({ category }) => category === "akademija");
     return (
       <>
         {schema}
-        <ServicePage slug={service} wake={events.filter(({ category }) => category === "akademija")}
-          booking={<WakeServiceBooking products={wakeOffers} contact={ACADEMY_CONTACT} />} />
+        <ServicePage slug={service} wake={lessons}
+          booking={<WakeServiceBooking products={wakeOffers} lessons={lessons} contact={ACADEMY_CONTACT} />} />
       </>
     );
   }

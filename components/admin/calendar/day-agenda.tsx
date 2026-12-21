@@ -16,9 +16,9 @@ interface DayAgendaProps {
 function Row({ entry, onOpen }: { entry: CalendarEntry; onOpen: (e: CalendarEntry) => void }) {
   const label = CALENDAR_KINDS.find((k) => k.id === entry.kind)?.label;
   return (
-    <button type="button" onClick={() => onOpen(entry)} className="flex min-h-11 w-full items-start gap-3 py-3 text-left first:pt-0 hover:text-rust">
+    <button type="button" onClick={() => onOpen(entry)} className="flex min-h-11 w-full flex-wrap items-start gap-x-3 gap-y-1 py-3 text-left first:pt-0 hover:text-rust">
       <KindMark kind={entry.kind} className="mt-1" />
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 basis-40">
         <span className="block truncate text-sm font-medium">
           {entry.time ? `${entry.time} · ` : ""}
           {entry.title}
@@ -28,7 +28,7 @@ function Row({ entry, onOpen }: { entry: CalendarEntry; onOpen: (e: CalendarEntr
           {entry.event || entry.external ? `${label} · ${entry.detail}` : `${label} · ${entry.customer.name} · ${entry.reference}`}
         </span>
       </span>
-      {entry.event ? <Badge variant="outline">{seatsLabel(entry.event)}</Badge> : <BookingStatusBadge status={entry.status} />}
+      {entry.event ? <Badge variant="outline">{seatsLabel(entry.event)}</Badge> : <BookingStatusBadge status={entry.status} byCustomer={entry.cancelledByCustomer} />}
     </button>
   );
 }

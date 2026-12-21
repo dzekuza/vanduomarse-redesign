@@ -49,14 +49,14 @@ export function BookingCalendarTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-end gap-2">
-        <Button variant="outline" size="icon" aria-label="Ankstesnis laikotarpis" onClick={() => shift(-1)}>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button variant="outline" size="icon" className="size-11" aria-label="Ankstesnis laikotarpis" onClick={() => shift(-1)}>
           <CaretLeftIcon size={18} />
         </Button>
-        <Button variant="outline" onClick={() => setStart(startOfToday())}>
+        <Button variant="outline" className="min-h-11" onClick={() => setStart(startOfToday())}>
           Šiandien
         </Button>
-        <Button variant="outline" size="icon" aria-label="Kitas laikotarpis" onClick={() => shift(1)}>
+        <Button variant="outline" size="icon" className="size-11" aria-label="Kitas laikotarpis" onClick={() => shift(1)}>
           <CaretRightIcon size={18} />
         </Button>
       </div>

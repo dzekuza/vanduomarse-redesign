@@ -4,7 +4,7 @@
  * rules as its own booking page (`lib/sauna.ts`, `lib/quads.ts`, `lib/cabin.ts`);
  * the database re-prices and re-checks every request on submit.
  */
-import { MAX_STAY_NIGHTS, MAX_STAY_UNITS, findStayType, freeStayUnits, stayPrice, stayTypesOf, type StayType } from "@/lib/cabin";
+import { MAX_STAY_NIGHTS, MAX_STAY_UNITS, findStayType, freeStayUnits, stayPetFee, stayPrice, stayTypesOf, type StayType } from "@/lib/cabin";
 import type { CabinPageData, QuadPageData, SaunaPageData } from "@/lib/data/public-types";
 import { quadTourStarts } from "@/components/quads/quad-tour-plan";
 import { MAX_QUAD_RENTAL_UNITS, fleetRentalPrice, hourLabel, longestForFleet, type QuadRentalItem } from "@/lib/quads";
@@ -25,7 +25,7 @@ import {
   type Sauna,
   dateLineLabel,
 } from "@/lib/sauna";
-import { LEGACY_SESSION_SAUNA_ID, SESSION_BUFFER_MINUTES, sessionBlockedHours, type SaunaEventData } from "@/lib/sauna-events";
+import { SESSION_BUFFER_MINUTES, SESSION_LEAD_MINUTES, sessionBlockedHours, type SaunaEventData } from "@/lib/sauna-events";
 import type { SaunaMaster } from "@/lib/sauna-masters";
 import { durationLabel, programRateLine, sessionPartyPrice, type SaunaProgram } from "@/lib/sauna-programs";
 import { upsellMax, upsellSummary, upsellTotal, type Upsell } from "@/lib/sauna-upsells";
@@ -86,6 +86,8 @@ export interface StayPick {
   typeId: string;
   nights: number;
   units: number;
+  /** Coming with a pet (only types with a pet fee). */
+  pet?: boolean;
 }
 export interface Picks {
   pirtis?: SaunaPick;
@@ -214,19 +216,20 @@ function sessionMinutes(event: SaunaEventData, program?: SaunaProgram | null): n
 }
 
 /**
- * Hours of one sauna that are taken on `day`: bookings and closed hours from `sauna_taken`, plus the public sessions held
- * in it (all of a multi-sauna session's saunas, ADR-0151), which occupy it even when every ticket is sold and for
- * `SESSION_BUFFER_MINUTES` after. `sauna_taken` already lists those hours; the events are added again in case the
+ * Hours of one sauna that are taken on `day`: bookings and closed hours from `sauna_taken` (a booking or session in either
+ * sauna takes both, ADR-0196), plus the public sessions of any sauna, which occupy it even when every ticket is sold and for
+ * `SESSION_BUFFER_MINUTES` after and `SESSION_LEAD_MINUTES` before (ADR-0162). `sauna_taken` already lists those hours; the events are added again in case the
  * availability RPC lags behind (an older database).
  */
 function saunaTaken(data: SaunaPageData, saunaId: string, day: string): number[] {
   const taken = data.takenBySauna[saunaId]?.[day] ?? [];
   const sessionHours = data.events
-    .filter((event) => (event.saunaIds.length ? event.saunaIds : [LEGACY_SESSION_SAUNA_ID]).includes(saunaId))
+    // A session in either sauna keeps both closed: the saunas are used one at a time.
     .flatMap((event) => sessionBlockedHours(
       { date: event.date, time: event.time, minutes: sessionMinutes(event, data.programs.find((program) => program.id === event.programId)) },
       day,
       SESSION_BUFFER_MINUTES,
+      SESSION_LEAD_MINUTES,
     ))
     .filter((hour) => hour < 24);
   return [...taken, ...sessionHours];
@@ -288,9 +291,13 @@ export interface SessionRow {
   programId: string | null;
   eventId: string | null;
   host?: string;
+  hostPhotoUrl?: string;
+  hostBio?: string;
   /** Where a public session is held: its saunas' names ("Malkinė pirtis + Suomiška sauna"), and how many there are. */
   venue?: { label: string; saunas: number };
   startHours?: number[];
+  /** A session without a seat limit: free registration instead of a ticket (`SaunaEventData.registration`). */
+  registration?: boolean;
 }
 
 function privateStarts(program: SaunaProgram, sauna: Sauna, data: SaunaPageData, day: string, busy: readonly number[] = []): number[] {
@@ -312,6 +319,18 @@ export function sessionRows(data: SaunaPageData, day: string, busy: readonly num
     if (event.programId && !program) continue;
     const minutes = sessionMinutes(event, program);
     const overlaps = spanHours(start, minutes).some((hour) => busy.includes(hour));
+    if (event.registration) {
+      rows.push({
+        key: `s-${event.key}`, mode: "session", time: `${event.time}-${clock(start + minutes)}`,
+        title: event.title, label: program?.label ?? "Seansas", description: event.blurb, details: event.description,
+        rate: event.pricePerPerson > 0 ? `${event.pricePerPerson.toLocaleString("lt-LT")} € / asm.` : "Nemokamai",
+        seats: overlaps ? "Kertasi su jūsų planu" : "Vietos neribotos",
+        maxPeople: MAX_PEOPLE, programId: event.programId, eventId: event.key,
+        host: event.hostName, hostPhotoUrl: event.hostPhotoUrl, hostBio: event.hostBio, blocked: overlaps, registration: true,
+        venue: event.venue ? { label: event.venue, saunas: Math.max(1, event.saunaIds.length) } : undefined,
+      });
+      continue;
+    }
     rows.push({
       key: `s-${event.key}`, mode: "session", time: `${event.time}-${clock(start + minutes)}`,
       title: event.title, label: program?.label ?? "Seansas", description: event.blurb, details: event.description,
@@ -319,7 +338,7 @@ export function sessionRows(data: SaunaPageData, day: string, busy: readonly num
       regularRate: !program && event.regularPrice !== undefined ? `${event.regularPrice.toLocaleString("lt-LT")} €` : undefined,
       seats: overlaps ? "Kertasi su jūsų planu" : `Liko vietų: ${event.spotsLeft}${event.capacity ? `/${event.capacity}` : ""}`,
       maxPeople: event.spotsLeft, capacity: event.capacity, programId: event.programId, eventId: event.key,
-      host: event.hostName, blocked: overlaps || event.spotsLeft < 1,
+      host: event.hostName, hostPhotoUrl: event.hostPhotoUrl, hostBio: event.hostBio, blocked: overlaps || event.spotsLeft < 1,
       venue: event.venue ? { label: event.venue, saunas: Math.max(1, event.saunaIds.length) } : undefined,
     });
   }
@@ -446,7 +465,9 @@ export function planStay(pick: StayPick, data: CabinPageData, day: string): Stay
   const free = (t: StayType) => freeStayUnits(data.availability, checkIn, nights, t);
   const validNights = Number.isInteger(nights) && nights >= 1 && nights <= MAX_STAY_NIGHTS;
   const ok = !!type && validNights && Number.isInteger(units) && units >= 1 && units <= Math.min(MAX_STAY_UNITS, free(type));
-  return { ...pick, kind: "nakvyne", type, free, ok, price: ok && type ? stayPrice(type, nights, units, day) : 0 };
+  // A type without a pet fee drops the pet, so switching types never files a request the database would refuse.
+  const pet = !!pick.pet && !!type && type.petFee > 0;
+  return { ...pick, pet, kind: "nakvyne", type, free, ok, price: ok && type ? stayPrice(type, nights, units, day) + stayPetFee(type, pet) : 0 };
 }
 
 /**
@@ -454,7 +475,7 @@ export function planStay(pick: StayPick, data: CabinPageData, day: string): Stay
  */
 export function dayAvailability(data: ReservationData, day: string, people: number, nights = 1): Record<ActivityId, boolean> {
   const past = pastHourOn(day, data.sauna.today, data.sauna.nowHour);
-  const sessionOpen = data.sauna.events.some((event) => event.date === day && event.spotsLeft >= people
+  const sessionOpen = data.sauna.events.some((event) => event.date === day && (event.registration || event.spotsLeft >= people)
     && startMinute(event.time) / 60 >= past + 1
     && (!event.programId || data.sauna.programs.some((p) => p.id === event.programId && p.kind === "session")));
   const privateOpen = data.sauna.programs.some((program) => {
@@ -520,7 +541,7 @@ export function describePlans(plans: Plans, when: When): PlanLine[] {
   }
   if (nakvyne) {
     const departure = longDateLabel(nextDays(when.day, nakvyne.nights + 1)[nakvyne.nights]);
-    lines.push({ id: "nakvyne", title: "Nakvynė", detail: `${nakvyne.units} × ${nakvyne.type?.label ?? "Nakvynė"}, ${nakvyne.nights} n.`, schedule: `Atvykimas ${dayLabel}, išvykimas ${departure}`, price: nakvyne.price });
+    lines.push({ id: "nakvyne", title: "Nakvynė", detail: `${nakvyne.units} × ${nakvyne.type?.label ?? "Nakvynė"}, ${nakvyne.nights} n.${nakvyne.pet ? ", su augintiniu" : ""}`, schedule: `Atvykimas ${dayLabel}, išvykimas ${departure}`, price: nakvyne.price });
   }
   return lines;
 }

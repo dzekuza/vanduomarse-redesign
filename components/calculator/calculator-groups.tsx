@@ -2,7 +2,7 @@
 
 import { ArrowRightIcon, BuildingsIcon, ConfettiIcon, ForkKnifeIcon, HouseIcon, PlusIcon, SparkleIcon, type Icon } from "@phosphor-icons/react";
 import { Tabs as TabsPrimitive } from "radix-ui";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FieldHeading } from "@/components/booking/field-heading";
 import { StepFrame } from "@/components/booking/stepped";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -92,9 +92,20 @@ function TabbedGroups({ calc, groups }: { calc: EventCalculatorState; groups: Gr
   const current = groups.some((g) => g.id === tab) ? tab : groups[0].id;
   const index = groups.findIndex((g) => g.id === current);
   const next = typeChosen ? groups[index + 1] : undefined;
+  const top = useRef<HTMLDivElement>(null);
+  const scrollOnChange = useRef(false);
+
+  // After "Toliau" the new step is shorter or longer than the old one, so the page sits mid-form: bring the form's top (the tab bar)
+  // back under the fixed header (the page's `scroll-padding-top` already clears it; `scroll-mt-4` is only air). Only that button sets the flag: not the first render, not a tab the visitor picked from the bar.
+  // No explicit behavior: the page's CSS `scroll-behavior` glides, and turns it off for reduced motion.
+  useEffect(() => {
+    if (!scrollOnChange.current) return;
+    scrollOnChange.current = false;
+    top.current?.scrollIntoView({ block: "start" });
+  }, [current]);
 
   return (
-    <TabsPrimitive.Root value={current} onValueChange={setTab}>
+    <TabsPrimitive.Root ref={top} value={current} onValueChange={setTab} className="scroll-mt-4">
       <TabsPrimitive.List aria-label="Skaičiuoklės dalys" className="flex bg-dust-soft">
         {groups.map((group, i) => (
           <TabsPrimitive.Trigger key={group.id} value={group.id} disabled={!typeChosen && i > 0} className={TAB}>
@@ -113,7 +124,7 @@ function TabbedGroups({ calc, groups }: { calc: EventCalculatorState; groups: Gr
           )}
           {next && i === index ? (
             <div className="flex justify-end border-t border-line pt-4">
-              <button type="button" onClick={() => setTab(next.id)} className="inline-flex min-h-11 items-center gap-2 border border-ink px-4 text-xs font-bold transition-colors duration-150 hover:bg-ink hover:text-dust">
+              <button type="button" onClick={() => { scrollOnChange.current = true; setTab(next.id); }} className="inline-flex min-h-11 items-center gap-2 border border-ink px-4 text-xs font-bold transition-colors duration-150 hover:bg-ink hover:text-dust">
                 Toliau: {next.title}
                 <ArrowRightIcon aria-hidden className="size-4" />
               </button>

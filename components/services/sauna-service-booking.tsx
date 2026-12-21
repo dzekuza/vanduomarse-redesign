@@ -4,6 +4,7 @@ import { SquaresFourIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { ChoiceStep } from "@/components/booking/choice-step";
 import { CompactStepper } from "@/components/booking/stepper";
+import { EventRegister } from "@/components/events/event-register";
 import { FilterChip } from "@/components/events/filter-chip";
 import { SaunaSessionDialog } from "@/components/reservation/sauna-session-dialog";
 import { closeSessionInfo } from "@/components/reservation/session-info-link";
@@ -53,7 +54,7 @@ const TYPES: { id: Mode; title: string }[] = [
   { id: "private", title: "Privati pirtis" },
 ];
 
-/** Type, date and time lead into the existing reservation plan. */
+/** Type, date and time lead into the existing reservation plan; a private hire's group size shows as soon as its sauna is chosen. */
 export function SaunaServiceBooking({
   data, days, date, plan, pick, people, busy, sessionId, onDate, onPick, onPeople, onRemove, onReserve, mode: lockedMode, initialMode, initialVenueId,
 }: SaunaServiceBookingProps) {
@@ -65,6 +66,8 @@ export function SaunaServiceBooking({
   /** Length and pirtininkas asked before a time is chosen; once a time is picked they live in `pick`. */
   const [draft, setDraft] = useState<{ hours: number; masterId: string | null }>({ hours: 0, masterId: null });
   const [dialogQuantity, setDialogQuantity] = useState<{ eventId: string; people: number }>();
+  /** A session without a seat limit the visitor chose: it takes a free registration here, not a ticket in the plan. */
+  const [registerId, setRegisterId] = useState<string | null>(null);
   const venues = saunaServiceVenues(data);
   const hasSessions = saunaHasSessions(data);
   const venue = venues.find(({ id }) => id === venueId);
@@ -82,6 +85,8 @@ export function SaunaServiceBooking({
     if (!hourly) return setDraft((d) => ({ ...d, masterId: next }));
     onPick({ ...pick, masterId: next });
   }
+  /** The group size can be set before a start time is chosen; another sauna may hold fewer. */
+  const groupSize = sauna?.rates ? Math.min(people, sauna.rates.maxParty) : people;
   const canPickDate = mode === "session" || (mode === "private" && Boolean(venue?.hasPrices));
   /** A private booking is by the hour: one row holding the day's free starts; length and pirtininkas follow the start. */
   const hourlyRow = (day: string): SessionRow[] => {
@@ -107,7 +112,8 @@ export function SaunaServiceBooking({
       break;
     }
   }
-  const selectedRow = rows.find((row) => row.mode === "session" && row.eventId === pick.eventId);
+  const registerRow = rows.find((row) => row.registration && row.eventId === registerId);
+  const selectedRow = rows.find((row) => row.mode === "session" && !row.registration && row.eventId === pick.eventId);
   const event = data.events.find(({ key }) => key === sessionId);
   const eventDate = event && days.find((day) => dateKey(day) === event.date);
   const dialogRow = event && eventDate && sessionRows(data, event.date).find(({ eventId }) => eventId === event.key);
@@ -116,6 +122,13 @@ export function SaunaServiceBooking({
   const dialogPeople = event && dialogQuantity?.eventId === event.key ? dialogQuantity.people : 1;
 
   function selectSession(row: SessionRow, count: number) {
+    if (row.registration) {
+      // Free registration has nothing to pay: clear any ticket pick and show the form under the sessions.
+      setRegisterId(row.eventId);
+      onRemove();
+      return;
+    }
+    setRegisterId(null);
     onPick(pickForRow(row, pick, null), count);
   }
 
@@ -179,13 +192,13 @@ export function SaunaServiceBooking({
         <SaunaServiceHourly sauna={sauna} masters={data.masters} day={date ? dateKey(date) : null} hours={wantedHours} onHours={setHours}
           masterId={masterId} onMaster={setMaster} disabled={busy} />
       ) : null}
-      {/* Only the month calendar, once the type (and for private hire the sauna) is chosen. */}
+      {/* The month calendar (or the day strip, switchable), once the type (and for private hire the sauna) is chosen. */}
       {canPickDate ? (
-        <BookingDatePicker wide={false} calendarOnly disabled={busy} days={days} selected={date} dayDetails={dayDetails} onSelect={chooseDate}
+        <BookingDatePicker wide={false} initialView="calendar" disabled={busy} days={days} selected={date} dayDetails={dayDetails} onSelect={chooseDate}
           footer={mode === "session" ? <SessionSeatsKey /> : undefined} />
       ) : null}
       {mode === "session" && date ? (
-        <SaunaServiceSessions rows={rows} selectedKey={selectedRow?.key} busy={busy} onSelect={(row) => selectSession(row, 1)}
+        <SaunaServiceSessions rows={rows} selectedKey={registerRow?.key ?? selectedRow?.key} busy={busy} onSelect={(row) => selectSession(row, 1)}
           upcoming={nextSessionDay && {
             dateLabel: longDateLabel(nextSessionDay.date).toLocaleLowerCase("lt-LT"),
             starts: nextSessionDay.starts,
@@ -209,10 +222,16 @@ export function SaunaServiceBooking({
             startHour,
             hours: wantedHours,
             masterId,
-          }, people)}
+          }, groupSize)}
         />
       ) : null}
-      {mode === "private" && hourly?.startHour != null && sauna ? <SaunaServicePeople sauna={sauna} people={people} onPeople={onPeople} disabled={busy} /> : null}
+      {mode === "session" && registerRow?.eventId ? (
+        <section aria-label="Registracija į seansą" className="space-y-3 border-t border-line pt-4">
+          <p className="text-sm"><span className="font-bold">{registerRow.rate}</span> · {registerRow.seats}</p>
+          <EventRegister embedded key={registerRow.eventId} eventId={registerRow.eventId} title={registerRow.title} />
+        </section>
+      ) : null}
+      {mode === "private" && sauna?.rates && venue?.hasPrices ? <SaunaServicePeople sauna={sauna} people={groupSize} onPeople={onPeople} disabled={busy} /> : null}
       {hourly && hourly.upsells.length ? (
         <fieldset disabled={busy}>
           <OptionGroupLabel>Papildomai</OptionGroupLabel>
@@ -233,6 +252,7 @@ export function SaunaServiceBooking({
           },
         } : undefined}
         onClose={closeSessionInfo}
+        register={event?.registration ? <EventRegister embedded key={event.key} eventId={event.key} title={event.title} /> : undefined}
         actionLabel="Rezervuoti"
         onSelectedFocus={onReserve}
         onSelect={() => {

@@ -101,7 +101,6 @@ export function ReservationFlow({
   /** Where the CIONGO package's price and request render (the right panel on the CIONGO tab). */
   const [ciongoSummary, setCiongoSummary] = useState<HTMLDivElement | null>(null);
   const [step, setStep] = useState(0);
-  const [payOnSite, setPayOnSite] = useState(false);
   const selectionHeader = useRef<HTMLDivElement>(null);
   const inlinePlan = useRef<HTMLElement>(null);
   const offer = offered(data);
@@ -120,8 +119,9 @@ export function ReservationFlow({
   /** The sauna's two ways to book are separate chips on /rezervacija; session when there are any, otherwise private hire. */
   const [saunaMode, setSaunaMode] = useState<SaunaMode>(() => initialSaunaMode === "private" ? "private" : sessionId || saunaHasSessions(data.sauna) ? "session" : "private");
   const chipTypes: ReservationType[] = availableTabs.flatMap<ReservationType>((id) => id === "pirtis" ? [...(saunaHasSessions(data.sauna) ? ["session" as const] : []), "private"] : [id]);
-  // One booking per visit (ADR-0147): without a link that names it, /rezervacija opens with nothing chosen.
-  const [typeChosen, setTypeChosen] = useState(() => Boolean(activity || initialTab || sessionId));
+  // One booking per visit (ADR-0147). /rezervacija opens on "Pirties seansas" with its form open when there are sessions to join
+  // (ADR-0168); without sessions, and without a link that names a type, nothing is chosen yet.
+  const [typeChosen, setTypeChosen] = useState(() => Boolean(activity || initialTab || sessionId || (tabs[0] === "pirtis" && saunaHasSessions(data.sauna))));
   const activeChip: ReservationType | null = typeChosen ? (activeTab === "pirtis" ? saunaMode : activeTab) : null;
   const [date, setDate] = useState(() => days.find((candidate) => dateKey(candidate) === initialDay) ?? days[0]);
   const [dayChosen, setDayChosen] = useState(() => days.some((candidate) => dateKey(candidate) === initialDay));
@@ -169,6 +169,11 @@ export function ReservationFlow({
   const day = dateKey(date);
   /** An activity form squeezed into a service page's card: the plan stacks below it. */
   const inline = Boolean(activity) && !wide;
+  /**
+   * On /rezervacija phones show the photo panel ("Rezervuoti") after the page title and above the booking card (owner): the
+   * left column is `contents` below `lg`, so title (1), panel (2) and card (3) are ordered in the grid; side by side from `lg`.
+   */
+  const panelOrder = activity ? undefined : "order-2 lg:order-none";
   const stayNights = picks.nakvyne?.nights ?? draftNights;
   const stayDates = nextDays(day, MAX_STAY_NIGHTS + 1);
   const stayEnd = stayDatePhase !== "idle" ? stayDates[stayNights] : null;
@@ -184,14 +189,13 @@ export function ReservationFlow({
   const discountAmount = discount
     ? Math.round(lines.reduce((sum, line) => sum + (isDiscountService(line.id) ? discountFor(discount, line.id, line.price) : 0), 0) * 100) / 100
     : 0;
-  // Points only pay an online payment, and never take the cash charge under the Stripe minimum.
-  const spend = payments && !payOnSite && usePoints ? spendPreview(points, total - discountAmount) : { points: 0, euros: 0 };
-  const cashTotal = Math.max(Math.round((total - discountAmount - spend.euros) * 100) / 100, 0);
+  // Points only pay an online payment, and never take the card charge under the Stripe minimum.
+  const spend = payments && usePoints ? spendPreview(points, total - discountAmount) : { points: 0, euros: 0 };
+  const onlineTotal = Math.max(Math.round((total - discountAmount - spend.euros) * 100) / 100, 0);
   const selectionReady = tourPick === null
     ? bookable(plans)
     : Boolean(quadTour?.ok && (chosen(plans).length === 0 || bookable(plans)));
-  // Pay on site confirms the booking at once, so it needs an account with an SMS-confirmed phone.
-  const ready = selectionReady && customer !== null && (!payOnSite || customer.phone !== null);
+  const ready = selectionReady && customer !== null;
   // Back from Stripe with the browser's Back button: the unpaid payment is cancelled and the form is usable again.
   useReleaseOnBrowserBack((released) => {
     setRedirecting(false);
@@ -287,7 +291,7 @@ export function ReservationFlow({
 
   const planDetails = { lines, total };
 
-  /** "Rezervuoti": the checkout dialog, where the visitor also picks card or cash. */
+  /** "Rezervuoti": opens the checkout dialog. */
   function next() {
     if (!selectionReady || busy) return;
     setStep(LAST);
@@ -302,13 +306,12 @@ export function ReservationFlow({
     // The server files every request for the signed-in account (its confirmed phone and email, read
     // from the session); the contact below only has to pass the same schemas as the other forms.
     // A code that covers everything leaves nothing to pay online: file the requests unpaid instead.
-    if (payOnSite || !payments || total - discountAmount <= 0) {
+    if (!payments || total - discountAmount <= 0) {
       const contact = {
         customerName,
         customerPhone: customer.phone ?? "",
         customerEmail: customer.email ?? "",
         viaAccount: true,
-        payOnSite,
       };
       const result = await submitReservation(plans, when, contact, outcome?.sent ?? {}, discount, tourPick);
       // The code stopped holding (used up, expired) part-way: drop it so "Bandyti dar kartą" files the rest without it.
@@ -334,7 +337,7 @@ export function ReservationFlow({
       }
       return;
     }
-    trackCheckout(tracking.kind, { itemName: tracking.itemName, value: cashTotal });
+    trackCheckout(tracking.kind, { itemName: tracking.itemName, value: onlineTotal });
     setRedirecting(true);
     window.location.assign(result.data.url);
   });
@@ -354,12 +357,10 @@ export function ReservationFlow({
           compact={Boolean(activity)}
           lines={lines}
           outcome={outcome}
-          payOnSite={payOnSite}
           busy={form.formState.isSubmitting}
           onRetry={submit}
           onReset={() => {
             setOutcome(null);
-            setPayOnSite(false);
             setPicks({});
             setPeople(1);
             setDraftNights(1);
@@ -388,12 +389,12 @@ export function ReservationFlow({
         next();
       }} noValidate={ciongo ? undefined : true} className={activity ? undefined : "px-gutter pt-10 pb-16 md:pt-14 md:pb-24"}>
         <div className={inline ? `grid ${activity === "keturraciai" ? "gap-4" : "gap-6"}` : "grid gap-10 lg:grid-cols-3 lg:gap-12"}>
-          <div className={inline ? "min-w-0 space-y-5" : "min-w-0 space-y-8 lg:col-span-2"}>
-            {activity === "pirtis" || activity === "keturraciai" ? null : <div ref={selectionHeader} tabIndex={-1} className="scroll-mt-32 outline-none empty:hidden">{header}</div>}
+          <div className={inline ? "min-w-0 space-y-5" : "contents lg:col-span-2 lg:block lg:min-w-0 lg:space-y-8"}>
+            {activity === "pirtis" || activity === "keturraciai" ? null : <div ref={selectionHeader} tabIndex={-1} className={`scroll-mt-32 outline-none empty:hidden ${activity ? "" : "order-1 lg:order-none"}`}>{header}</div>}
             {/* On /rezervacija the booking card is the page's booking panel: the header "Rezervuok" brings it into view and outlines it
                 instead of reloading the page (ADR-0147). On a service page the panel around the flow carries the id. */}
             <div id={activity ? undefined : "rezervuoti"} tabIndex={activity ? undefined : -1}
-              className={activity ? "space-y-5" : `scroll-mt-32 space-y-5 border border-line bg-foam p-4 outline-none sm:p-6 ${BOOKING_FLASH_CLASS}`}>
+              className={activity ? "space-y-5" : `order-3 min-w-0 scroll-mt-32 space-y-5 border border-line bg-foam p-4 outline-none sm:p-6 lg:order-none ${BOOKING_FLASH_CLASS}`}>
             {activity ? null : <ReservationTypeChips
               types={chipTypes}
               active={activeChip}
@@ -496,20 +497,20 @@ export function ReservationFlow({
           </div>
           {!typeChosen ? (
             // Nothing chosen yet: a neutral panel (no activity's terms or contact) that says what to do first.
-            <BookingPanel title="Rezervuoti" photos={photos} photoLabel="Vanduo Marse nuotraukos" showOnMobile>
+            <BookingPanel title="Rezervuoti" photos={photos} photoLabel="Vanduo Marse nuotraukos" showOnMobile className={panelOrder}>
               <p className="text-xs text-copy">{emptyHint}</p>
               <ServiceBookingHelp contact={MAIN_CONTACT} />
             </BookingPanel>
           ) : wake ? (
-            <BookingPanel title="Pirkti" label="WAKE pirkimas" photos={SERVICE_GALLERY.wake} photoLabel="WAKE nuotraukos" showOnMobile>
+            <BookingPanel title="Pirkti" label="WAKE pirkimas" photos={SERVICE_GALLERY.wake} photoLabel="WAKE nuotraukos" showOnMobile className={panelOrder}>
               <WakeBookingSummary product={wakeBooking.product} contact={ACADEMY_CONTACT} />
             </BookingPanel>
           ) : ciongo ? (
-            <BookingPanel title="Rezervuoti" label="CIONGO paketo užklausa" photos={photos} photoLabel="CIONGO keturračių nuotraukos" showOnMobile>
+            <BookingPanel title="Rezervuoti" label="CIONGO paketo užklausa" photos={photos} photoLabel="CIONGO keturračių nuotraukos" showOnMobile className={panelOrder}>
               <div ref={setCiongoSummary} />
             </BookingPanel>
           ) : (
-            <PlanPanel ref={inline ? inlinePlan : undefined} activity={tab} photos={photos} inline={inline} continueAction={continueAction} emptyHint={inline ? undefined : emptyHint} {...planDetails} />
+            <PlanPanel ref={inline ? inlinePlan : undefined} activity={tab} photos={photos} inline={inline} continueAction={continueAction} emptyHint={inline ? undefined : emptyHint} className={panelOrder} {...planDetails} />
           )}
         </div>
       </Root>
@@ -533,8 +534,6 @@ export function ReservationFlow({
         checkingCode={checkingCode}
         onCheckingCode={onCheckingCode}
         payments={payments}
-        payOnSite={payOnSite}
-        onPayOnSite={setPayOnSite}
         ready={ready}
         busy={busy}
         redirecting={redirecting}

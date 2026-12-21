@@ -3,6 +3,8 @@ import { Text, View } from "react-native";
 import { formatDay, formatEur, quadRentalLabel } from "@/lib/admin/format";
 import type { QuadRental } from "@/lib/admin/types";
 import { formatHour } from "@/lib/sauna";
+import { TapToPayButton } from "@/mobile/src/components/tap-to-pay-button";
+import { canChargeByCard } from "@/mobile/src/lib/tap-to-pay";
 import { Button, Card, PaymentStatusBadge, SheetModal, StatusBadge } from "@/mobile/src/components/primitives";
 import { CustomerCard } from "@/mobile/src/components/today/customer-card";
 import { useTodayStyles } from "@/mobile/src/components/today/use-today-styles";
@@ -52,6 +54,7 @@ export function RentalDetailModal({
 
       {canEdit ? (
         <View style={styles.modalActions}>
+          {canChargeByCard(rental) ? <TapToPayButton kind="rental" id={rental.id} /> : null}
           {rental.status === "laukia" ? (
             <Button label="Patvirtinti nuomą" variant="coral" onPress={() => onStatus(rental.id, "patvirtinta")} />
           ) : null}

@@ -9,12 +9,14 @@ import { LandingAllIn } from "@/components/landing/landing-all-in";
 import { FAQ_ITEMS } from "@/components/landing/content";
 import { LandingFaq } from "@/components/landing/landing-faq";
 
-import { BlackFridayHero } from "@/components/landing/black-friday-hero";
+import { LandingHero } from "@/components/landing/landing-hero";
 import { LandingMoments } from "@/components/landing/landing-moments";
 import { LandingNight } from "@/components/landing/landing-night";
 import { LandingPlace } from "@/components/landing/landing-place";
 import { LandingProvider } from "@/components/landing/landing-provider";
 import { LandingTicker } from "@/components/landing/landing-ticker";
+import { LandingArticles } from "@/components/landing/landing-articles";
+import { getPublishedArticles } from "@/lib/data/articles";
 
 export const metadata: Metadata = pageMetadata({
   title: "Vanduo Marse | Pirtis, keturračiai, vandenlentės prie Kauno",
@@ -24,10 +26,11 @@ export const metadata: Metadata = pageMetadata({
   path: "/",
 });
 
-/** The home page is cached; the Black Friday plans it shows refresh every 5 minutes. */
+/** The home page is cached and refreshes every 5 minutes. */
 export const revalidate = 300;
 
-export default function Home() {
+export default async function Home() {
+  const articles = (await getPublishedArticles()).slice(0, 3);
   return (
     <LandingProvider>
       <JsonLd data={localBusinessSchema()} />
@@ -37,8 +40,8 @@ export default function Home() {
       </a>
       <MainHeader placement="overlay" />
       <main>
-        <div className="lg:flex lg:min-h-svh lg:flex-col">
-          <BlackFridayHero />
+        <div className="lg:flex lg:h-svh lg:flex-col">
+          <LandingHero />
           <LandingTicker />
         </div>
         <LandingActivities />
@@ -47,6 +50,7 @@ export default function Home() {
         <LandingMoments />
         <LandingFaq />
         <LandingPlace />
+        <LandingArticles articles={articles} />
       </main>
       <SiteFooter />
     </LandingProvider>

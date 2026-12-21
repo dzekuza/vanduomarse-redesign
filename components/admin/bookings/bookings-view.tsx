@@ -6,6 +6,7 @@ import { useState } from "react";
 import { SortableHead, type SortState } from "../sortable-head";
 import { AdminPage } from "../admin-page";
 import { useAdmin } from "../admin-store";
+import { AdminTabsList } from "../admin-toolbar";
 import { BookingStatusBadge, PaymentBadge } from "../status-badge";
 import { BookingActions } from "./booking-actions";
 import { BookingCalendarTab } from "./booking-calendar-tab";
@@ -26,7 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 import { CustomerLink } from "../customer-link";
 
 const INITIAL: BookingFilterState = { kind: "visos", status: "visos", when: "busimos", query: "" };
@@ -99,50 +100,51 @@ export function BookingsView() {
         <>
           <Button
             variant="outline"
+            className="min-h-11"
             disabled={rows.length === 0}
             onClick={() => downloadText(bookingsToCsv(rows), exportFileName("rezervacijos", today))}
           >
             <DownloadSimpleIcon size={18} /> Eksportuoti
           </Button>
-          <Button onClick={() => setCreating(true)}>
+          <Button className="min-h-11" onClick={() => setCreating(true)}>
             <PlusIcon size={18} /> Nauja rezervacija
           </Button>
         </>
       }
     >
       <Tabs defaultValue={initialTab}>
-        <TabsList>
+        <AdminTabsList>
           <TabsTrigger value="sarasas" className="min-h-11">
             Sąrašas
           </TabsTrigger>
           <TabsTrigger value="kalendorius" className="min-h-11">
             Kalendorius
           </TabsTrigger>
-        </TabsList>
+        </AdminTabsList>
         <TabsContent value="sarasas" className="mt-6 space-y-4">
           <BookingFilters value={filters} onChange={setFilters} />
           <Card className="py-0">
             <Table>
-              <TableHeader>
+              <TableHeader className="[&_th]:px-2 xl:[&_th]:px-3">
                 <TableRow>
                   <SortableHead sortKey="data" sort={sort} onSort={setSort}>Data</SortableHead>
                   <SortableHead sortKey="klientas" sort={sort} onSort={setSort}>Klientas</SortableHead>
-                  <SortableHead sortKey="rezervuota" sort={sort} onSort={setSort} className="hidden md:table-cell">Rezervuota</SortableHead>
-                  <SortableHead sortKey="tipas" sort={sort} onSort={setSort} className="hidden md:table-cell">Tipas</SortableHead>
-                  <SortableHead sortKey="sveciai" sort={sort} onSort={setSort} className="hidden lg:table-cell">Svečiai</SortableHead>
+                  <SortableHead sortKey="rezervuota" sort={sort} onSort={setSort} className="hidden xl:table-cell">Rezervuota</SortableHead>
+                  <SortableHead sortKey="tipas" sort={sort} onSort={setSort} className="hidden xl:table-cell">Tipas</SortableHead>
+                  <SortableHead sortKey="sveciai" sort={sort} onSort={setSort} className="hidden xl:table-cell">Svečiai</SortableHead>
                   <SortableHead sortKey="suma" sort={sort} onSort={setSort} className="hidden sm:table-cell text-right">Suma</SortableHead>
-                  <SortableHead sortKey="busena" sort={sort} onSort={setSort}>Būsena</SortableHead>
+                  <SortableHead sortKey="busena" sort={sort} onSort={setSort} className="hidden sm:table-cell">Būsena</SortableHead>
                   <TableHead className="hidden w-12 sm:table-cell"><span className="sr-only">Veiksmai</span></TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody>
+              <TableBody className="[&_td]:px-2 xl:[&_td]:px-3">
                 {list.map(({ booking: b, ticket }) => ticket ? <SessionTicketRow key={`t-${ticket.id}`} ticket={ticket} onOpen={() => setOpenEventId(ticket.eventId)} /> : b ? (
                   <TableRow key={b.id} onClick={() => setOpenId(b.id)} className="cursor-pointer">
                     <TableCell>
                       <p className="font-normal">{formatDay(b.date)}</p>
                       <p className="text-xs text-muted-foreground">{bookingWhen(b)}</p>
                     </TableCell>
-                    <TableCell className="max-w-32 sm:max-w-none">
+                    <TableCell className="w-full max-w-0 sm:w-auto sm:max-w-48 lg:max-w-none">
                       <p className="truncate">
                         <CustomerLink name={b.customer.name} riderId={b.riderId} phone={b.customer.phone} email={b.customer.email} />
                       </p>
@@ -154,14 +156,18 @@ export function BookingsView() {
                           </Badge>
                         ) : null}
                       </p>
+                      <div className="mt-1 flex flex-wrap gap-1 sm:hidden">
+                        <BookingStatusBadge status={b.status} byCustomer={b.cancelledByCustomer} />
+                        <PaymentBadge payment={b.payment} method={b.paymentMethod} />
+                      </div>
                     </TableCell>
                     <BookedOnCell createdAt={b.createdAt} payment={b.payment} />
-                    <TableCell className="hidden md:table-cell">{bookingTypeLabel(b, stayTypes)}</TableCell>
-                    <TableCell className="hidden lg:table-cell">{b.guests ?? "-"}</TableCell>
+                    <TableCell className="hidden xl:table-cell">{bookingTypeLabel(b, stayTypes)}</TableCell>
+                    <TableCell className="hidden xl:table-cell">{b.guests ?? "-"}</TableCell>
                     <TableCell className="hidden sm:table-cell text-right tabular-nums">{formatEur(b.total)}</TableCell>
-                    <TableCell>
+                    <TableCell className="hidden sm:table-cell">
                       <div className="flex flex-wrap gap-1">
-                        <BookingStatusBadge status={b.status} />
+                        <BookingStatusBadge status={b.status} byCustomer={b.cancelledByCustomer} />
                         <PaymentBadge payment={b.payment} method={b.paymentMethod} />
                       </div>
                     </TableCell>

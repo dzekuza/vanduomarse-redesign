@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      articles: {
+        Row: {
+          body: string
+          cover_alt: string
+          cover_url: string | null
+          created_at: string
+          excerpt: string
+          id: string
+          published: boolean
+          published_at: string | null
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string
+          cover_alt?: string
+          cover_url?: string | null
+          created_at?: string
+          excerpt?: string
+          id?: string
+          published?: boolean
+          published_at?: string | null
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          cover_alt?: string
+          cover_url?: string | null
+          created_at?: string
+          excerpt?: string
+          id?: string
+          published?: boolean
+          published_at?: string | null
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       booking_extras: {
         Row: {
           booking_id: string
@@ -64,6 +106,7 @@ export type Database = {
       }
       bookings: {
         Row: {
+          cancelled_by_customer: boolean
           created_at: string
           customer_email: string | null
           customer_name: string
@@ -82,6 +125,7 @@ export type Database = {
           paid_at: string | null
           payment_id: string | null
           payment_method: string | null
+          pet_fee: number
           program_id: string | null
           reference: string
           rider_id: string | null
@@ -96,6 +140,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          cancelled_by_customer?: boolean
           created_at?: string
           customer_email?: string | null
           customer_name: string
@@ -114,6 +159,7 @@ export type Database = {
           paid_at?: string | null
           payment_id?: string | null
           payment_method?: string | null
+          pet_fee?: number
           program_id?: string | null
           reference: string
           rider_id?: string | null
@@ -128,6 +174,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          cancelled_by_customer?: boolean
           created_at?: string
           customer_email?: string | null
           customer_name?: string
@@ -146,6 +193,7 @@ export type Database = {
           paid_at?: string | null
           payment_id?: string | null
           payment_method?: string | null
+          pet_fee?: number
           program_id?: string | null
           reference?: string
           rider_id?: string | null
@@ -462,6 +510,7 @@ export type Database = {
           active: boolean
           code: string
           created_at: string
+          deleted_at: string | null
           id: string
           kind: Database["public"]["Enums"]["discount_kind"]
           max_uses: number | null
@@ -476,6 +525,7 @@ export type Database = {
           active?: boolean
           code: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
           kind: Database["public"]["Enums"]["discount_kind"]
           max_uses?: number | null
@@ -490,6 +540,7 @@ export type Database = {
           active?: boolean
           code?: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["discount_kind"]
           max_uses?: number | null
@@ -538,8 +589,39 @@ export type Database = {
         }
         Relationships: []
       }
+      event_creators: {
+        Row: {
+          event_id: string
+          staff_id: string
+        }
+        Insert: {
+          event_id: string
+          staff_id: string
+        }
+        Update: {
+          event_id?: string
+          staff_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_creators_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_creators_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       event_tickets: {
         Row: {
+          cancelled_by_customer: boolean
           children: number
           created_at: string
           customer_email: string | null
@@ -563,6 +645,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          cancelled_by_customer?: boolean
           children?: number
           created_at?: string
           customer_email?: string | null
@@ -586,6 +669,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          cancelled_by_customer?: boolean
           children?: number
           created_at?: string
           customer_email?: string | null
@@ -651,6 +735,7 @@ export type Database = {
           duration_minutes: number | null
           held: number
           id: string
+          instructor_id: string | null
           place: string
           price: number | null
           program_id: string | null
@@ -678,6 +763,7 @@ export type Database = {
           duration_minutes?: number | null
           held?: number
           id?: string
+          instructor_id?: string | null
           place: string
           price?: number | null
           program_id?: string | null
@@ -705,6 +791,7 @@ export type Database = {
           duration_minutes?: number | null
           held?: number
           id?: string
+          instructor_id?: string | null
           place?: string
           price?: number | null
           program_id?: string | null
@@ -727,6 +814,13 @@ export type Database = {
             columns: ["program_id"]
             isOneToOne: false
             referencedRelation: "sauna_programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "lesson_instructors"
             referencedColumns: ["id"]
           },
           {
@@ -761,6 +855,7 @@ export type Database = {
       }
       external_blocks: {
         Row: {
+          booking_no: string | null
           calendar_id: string
           id: string
           nights: number
@@ -768,6 +863,7 @@ export type Database = {
           uid: string
         }
         Insert: {
+          booking_no?: string | null
           calendar_id: string
           id?: string
           nights: number
@@ -775,6 +871,7 @@ export type Database = {
           uid: string
         }
         Update: {
+          booking_no?: string | null
           calendar_id?: string
           id?: string
           nights?: number
@@ -993,6 +1090,44 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      lesson_instructors: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          sort_order: number
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id: string
+          name: string
+          sort_order?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          sort_order?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_instructors_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "staff"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       notification_recipients: {
         Row: {
@@ -1425,6 +1560,7 @@ export type Database = {
       }
       quad_rentals: {
         Row: {
+          cancelled_by_customer: boolean
           created_at: string
           customer_email: string | null
           customer_name: string
@@ -1456,6 +1592,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          cancelled_by_customer?: boolean
           created_at?: string
           customer_email?: string | null
           customer_name: string
@@ -1487,6 +1624,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          cancelled_by_customer?: boolean
           created_at?: string
           customer_email?: string | null
           customer_name?: string
@@ -1785,6 +1923,99 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      review_opt_outs: {
+        Row: {
+          contact_key: string
+          created_at: string
+        }
+        Insert: {
+          contact_key: string
+          created_at?: string
+        }
+        Update: {
+          contact_key?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          attempts: number
+          code: string
+          comment: string | null
+          created_at: string
+          customer_name: string
+          email: string | null
+          email_key: string | null
+          id: string
+          last_attempt_at: string | null
+          phone: string | null
+          phone_key: string | null
+          rating: number | null
+          reference: string
+          sent_at: string | null
+          sent_via: string[]
+          service: string
+          show_on_site: boolean
+          starts_on: string | null
+          source: string
+          source_id: string
+          submitted_at: string | null
+          token: string
+          visit_date: string
+          visit_time: string | null
+          visit_title: string | null
+        }
+        Insert: {
+          attempts?: number
+          code?: string
+          comment?: string | null
+          created_at?: string
+          customer_name: string
+          email?: string | null
+          email_key?: string | null
+          id?: string
+          last_attempt_at?: string | null
+          phone?: string | null
+          phone_key?: string | null
+          rating?: number | null
+          reference: string
+          sent_at?: string | null
+          sent_via?: string[]
+          service: string
+          show_on_site?: boolean
+          source: string
+          source_id: string
+          submitted_at?: string | null
+          token?: string
+          visit_date: string
+        }
+        Update: {
+          attempts?: number
+          code?: string
+          comment?: string | null
+          created_at?: string
+          customer_name?: string
+          email?: string | null
+          email_key?: string | null
+          id?: string
+          last_attempt_at?: string | null
+          phone?: string | null
+          phone_key?: string | null
+          rating?: number | null
+          reference?: string
+          sent_at?: string | null
+          sent_via?: string[]
+          service?: string
+          show_on_site?: boolean
+          source?: string
+          source_id?: string
+          submitted_at?: string | null
+          token?: string
+          visit_date?: string
+        }
+        Relationships: []
       }
       ride_plans: {
         Row: {
@@ -2223,6 +2454,39 @@ export type Database = {
         }
         Relationships: []
       }
+      sauna_master_staff: {
+        Row: {
+          created_at: string
+          master_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          master_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          master_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sauna_master_staff_master_id_fkey"
+            columns: ["master_id"]
+            isOneToOne: true
+            referencedRelation: "sauna_masters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sauna_master_staff_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "staff"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       sauna_masters: {
         Row: {
           active: boolean
@@ -2231,6 +2495,7 @@ export type Database = {
           id: string
           min_hours: number
           name: string
+          photo_path: string | null
           price: number
           sort_order: number
           updated_at: string
@@ -2242,6 +2507,7 @@ export type Database = {
           id: string
           min_hours?: number
           name: string
+          photo_path?: string | null
           price: number
           sort_order?: number
           updated_at?: string
@@ -2253,6 +2519,7 @@ export type Database = {
           id?: string
           min_hours?: number
           name?: string
+          photo_path?: string | null
           price?: number
           sort_order?: number
           updated_at?: string
@@ -2644,26 +2911,37 @@ export type Database = {
       }
       staff: {
         Row: {
+          phone: string | null
           active: boolean
+          bio: string
+          notify_own_sessions: boolean
           created_at: string
           display_name: string
           email: string
+          photo_path: string | null
           role_id: string
           user_id: string
         }
         Insert: {
+          phone?: string | null
+          notify_own_sessions?: boolean
           active?: boolean
+          bio?: string
           created_at?: string
           display_name: string
           email?: string
+          photo_path?: string | null
           role_id: string
           user_id: string
         }
         Update: {
+          phone?: string | null
           active?: boolean
+          bio?: string
           created_at?: string
           display_name?: string
           email?: string
+          photo_path?: string | null
           role_id?: string
           user_id?: string
         }
@@ -2700,8 +2978,27 @@ export type Database = {
           },
         ]
       }
+      newsletter_welcomes: {
+        Row: {
+          created_at: string
+          email_hash: string
+          source: string
+        }
+        Insert: {
+          created_at?: string
+          email_hash: string
+          source: string
+        }
+        Update: {
+          created_at?: string
+          email_hash?: string
+          source?: string
+        }
+        Relationships: []
+      }
       staff_notifications: {
         Row: {
+          staff_id: string | null
           body: string
           created_at: string
           href: string
@@ -2712,6 +3009,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          staff_id?: string | null
           body?: string
           created_at?: string
           href?: string
@@ -2722,6 +3020,7 @@ export type Database = {
           title: string
         }
         Update: {
+          staff_id?: string | null
           body?: string
           created_at?: string
           href?: string
@@ -2780,6 +3079,7 @@ export type Database = {
           description: string
           id: string
           is_owner: boolean
+          is_sauna_master: boolean
           name: string
           permissions: string[]
           updated_at: string
@@ -2789,6 +3089,7 @@ export type Database = {
           description?: string
           id?: string
           is_owner?: boolean
+          is_sauna_master?: boolean
           name: string
           permissions?: string[]
           updated_at?: string
@@ -2798,6 +3099,7 @@ export type Database = {
           description?: string
           id?: string
           is_owner?: boolean
+          is_sauna_master?: boolean
           name?: string
           permissions?: string[]
           updated_at?: string
@@ -2896,6 +3198,7 @@ export type Database = {
           label: string
           max_guests: number
           note: string
+          pet_fee: number
           price_per_night: number
           price_per_night_2: number
           price_per_night_3: number
@@ -2911,6 +3214,7 @@ export type Database = {
           label: string
           max_guests: number
           note?: string
+          pet_fee?: number
           price_per_night: number
           price_per_night_2: number
           price_per_night_3: number
@@ -2926,6 +3230,7 @@ export type Database = {
           label?: string
           max_guests?: number
           note?: string
+          pet_fee?: number
           price_per_night?: number
           price_per_night_2?: number
           price_per_night_3?: number
@@ -2940,6 +3245,96 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_newsletter_welcome: {
+        Args: { p_hash: string; p_limit: number; p_source: string }
+        Returns: boolean
+      }
+      my_lesson_reviews: {
+        Args: never
+        Returns: { comment: string | null; customer: string; id: string; rating: number; session_title: string; submitted_at: string; visit_date: string }[]
+      }
+      my_sauna_reviews: {
+        Args: never
+        Returns: { comment: string | null; customer: string; id: string; rating: number; session_title: string; submitted_at: string; visit_date: string }[]
+      }
+      public_sauna_master_reviews: {
+        Args: never
+        Returns: { average: number; comment: string | null; master_id: string; name: string; rating: number; total: number; visit_date: string }[]
+      }
+      public_review_summary: {
+        Args: { p_service: string }
+        Returns: { average: number; total: number }[]
+      }
+      public_reviews: {
+        Args: { p_limit?: number; p_service: string }
+        Returns: { comment: string | null; name: string; rating: number; visit_date: string }[]
+      }
+      save_own_profile: {
+        Args: { p_bio: string; p_listed?: boolean; p_name: string; p_notify?: boolean; p_phone: string }
+        Returns: undefined
+      }
+      set_own_photo: {
+        Args: { p_path: string | null }
+        Returns: string
+      }
+      save_staff_profile: {
+        Args: {
+          p_bio: string
+          p_listed?: boolean
+          p_master_id?: string
+          p_min_hours?: number
+          p_name: string
+          p_price?: number
+          p_user: string
+        }
+        Returns: string
+      }
+      set_review_visibility: {
+        Args: { p_id: string; p_show: boolean }
+        Returns: undefined
+      }
+      claim_review_requests: {
+        Args: { p_limit?: number }
+        Returns: {
+          code: string
+          customer_name: string
+          email: string
+          id: string
+          phone: string
+          reference: string
+          service: string
+          starts_on: string
+          token: string
+          visit_time: string
+          visit_title: string
+        }[]
+      }
+      mark_review_sent: {
+        Args: { p_id: string; p_via: string[] }
+        Returns: undefined
+      }
+      opt_out_review: {
+        Args: { p_token: string }
+        Returns: boolean
+      }
+      review_by_token: {
+        Args: { p_token: string }
+        Returns: {
+          first_name: string
+          rated: boolean
+          rating: number
+          reference: string
+          service: string
+          starts_on: string
+          visit_date: string
+          visit_time: string
+          visit_title: string
+        }[]
+      }
+      submit_review: {
+        Args: { p_comment?: string; p_rating: number; p_token: string }
+        Returns: string
+      }
       abandon_coupon_order: {
         Args: { p_coupon_id: string }
         Returns: undefined
@@ -3029,6 +3424,13 @@ export type Database = {
           resumed: boolean
         }[]
       }
+      booked_space_dates: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          booked_date: string
+          space_id: string
+        }[]
+      }
       cancel_phone_code: {
         Args: { p_code_hash: string; p_phone: string }
         Returns: undefined
@@ -3039,6 +3441,15 @@ export type Database = {
       }
       check_coupon: {
         Args: { p_code: string }
+        Returns: {
+          balance: number
+          expires_at: string
+          product_name: string
+          service: Database["public"]["Enums"]["coupon_service"]
+        }[]
+      }
+      check_coupon_limited: {
+        Args: { p_code: string; p_ip_hash: string }
         Returns: {
           balance: number
           expires_at: string
@@ -3424,6 +3835,7 @@ export type Database = {
           p_name: string
           p_nights: number
           p_note?: string
+          p_pet?: boolean
           p_phone?: string
           p_stay_type_id: string
         }
@@ -3445,6 +3857,7 @@ export type Database = {
           p_name: string
           p_nights: number
           p_note?: string
+          p_pet?: boolean
           p_phone?: string
           p_stay_type_id: string
           p_units: number
@@ -3680,6 +4093,17 @@ export type Database = {
           stripe_session_id: string
         }[]
       }
+      pirtis_calendar_bookings: {
+        Args: never
+        Returns: {
+          date: string
+          hours: number
+          id: string
+          sauna_id: string
+          start_hour: number
+          status: Database["public"]["Enums"]["booking_status"]
+        }[]
+      }
       plan_order_state: {
         Args: { p_session_id: string }
         Returns: {
@@ -3765,6 +4189,7 @@ export type Database = {
         }
         Returns: {
           id: string
+          reference: string
         }[]
       }
       register_rider_public: {
@@ -3857,6 +4282,7 @@ export type Database = {
           duration_minutes: number | null
           held: number
           id: string
+          instructor_id: string | null
           place: string
           price: number | null
           program_id: string | null

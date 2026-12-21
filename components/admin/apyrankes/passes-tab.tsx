@@ -22,7 +22,7 @@ const FILTERS: { id: PassStatus; label: string }[] = [
   { id: "atsauktas", label: "Atšaukti" },
 ];
 
-/** Kodai: abonementai, nupirkti internetu be registracijos (ADR-0109). Darbuotojas randa kodą ir priskiria jį užsiregistravusiam klientui. */
+/** Abonementai (tab value `kodai`): abonementai, nupirkti internetu be registracijos (ADR-0109). Darbuotojas randa kodą ir priskiria jį užsiregistravusiam klientui. */
 export function PassesTab() {
   const { planPasses, riders } = useAdmin();
   const [filter, setFilter] = useState<PassStatus>("apmoketa");

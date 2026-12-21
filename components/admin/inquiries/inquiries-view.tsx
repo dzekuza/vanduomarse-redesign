@@ -42,7 +42,7 @@ export function InquiriesView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {STATUSES.map((s) => (
-            <Button key={s} type="button" size="sm" variant={status === s ? "default" : "outline"} className="min-h-9" onClick={() => setStatus(status === s ? null : s)}>
+            <Button key={s} type="button" size="sm" variant={status === s ? "default" : "outline"} className="min-h-11" onClick={() => setStatus(status === s ? null : s)}>
               {INQUIRY_STATUS[s]} <span className="font-normal opacity-70">{inquiries.filter((i) => i.status === s).length}</span>
             </Button>
           ))}

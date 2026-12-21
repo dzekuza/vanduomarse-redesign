@@ -2,11 +2,13 @@
 
 import type { AuthError } from "@supabase/supabase-js";
 import type { ActionResult } from "@/app/admin/actions";
+import { clientIp } from "@/lib/client-ip";
 import { getCustomer, toCustomer } from "@/lib/customer";
 import type { Customer } from "@/lib/customer-types";
 import { customerNameSchema, loginCodeSchema, loginTargetSchema, type LoginTarget } from "@/lib/customer-schema";
 import { smsDestinationAllowed, toE164 } from "@/lib/sms/twilio";
 import { createClient } from "@/lib/supabase/server";
+import { CAPTCHA_FAILED, captchaPassed } from "@/lib/turnstile";
 
 /**
  * Customer sign-in for the reservation page: a one-time code to a phone or an email, through
@@ -38,10 +40,11 @@ export interface CodeSent {
   resendIn: number;
 }
 
-export async function sendLoginCode(input: unknown): Promise<ActionResult<CodeSent>> {
+export async function sendLoginCode(input: unknown, captchaToken?: string): Promise<ActionResult<CodeSent>> {
   const parsed = loginTargetSchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Patikrinkite duomenis.", "invalid");
   const target = parsed.data;
+  if (!(await captchaPassed(captchaToken, await clientIp()))) return fail(CAPTCHA_FAILED, "captcha");
 
   const supabase = await createClient();
   if (target.channel === "phone") {

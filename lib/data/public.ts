@@ -41,6 +41,7 @@ import {
 import { todayKey, vilniusHour } from "@/lib/sauna";
 import { EVENT_WINDOW_DAYS, saunaSessionHref, sessionSaunaIds } from "@/lib/sauna-events";
 import type { Tables } from "@/lib/supabase/database.types";
+import { withPhotoUrl } from "@/lib/staff-photo";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -200,7 +201,7 @@ export async function getSaunaPageData(
             .select("*", { count: "exact" })
             .eq("category", "pirtis")
             .eq("published", true)
-            .not("capacity", "is", null)
+            // Sessions without a capacity (unlimited places) are listed too: they take free registrations.
             .gte("date", today)
             .lte("date", addDays(today, eventDays - 1))
             .order("date")
@@ -230,7 +231,7 @@ export async function getSaunaPageData(
     };
   });
 
-  const masterNames = new Map(must(masters, "Sauna masters").map((m) => [m.id, m.name]));
+  const masterById = new Map(must(masters, "Sauna masters").map((m) => [m.id, withPhotoUrl(toSaunaMaster(m), url)]));
 
   return {
     today,
@@ -238,14 +239,14 @@ export async function getSaunaPageData(
     saunas: allSaunas.filter((s) => s.active),
     comingSoonSaunas: allSaunas.filter((s) => s.comingSoon),
     upsells: activeUpsells,
-    masters: must(masters, "Sauna masters").map(toSaunaMaster),
+    masters: must(masters, "Sauna masters").map((m) => withPhotoUrl(toSaunaMaster(m), url)),
     programs: must(programs, "Sauna programs").map(toSaunaProgram),
     takenBySauna,
     events: [...events, ...sharedEvents].sort((a, b) => `${a.date}${a.start_time}`.localeCompare(`${b.date}${b.start_time}`)).map((e) => {
       const [venue, attendant] = e.place.split(" · ");
       // The chosen master (events.sauna_master_id) wins; older sessions carry the name as a "Pirtis · name" suffix.
-      const master = e.sauna_master_id ? masterNames.get(e.sauna_master_id) : undefined;
-      const host = master ?? attendant?.trim();
+      const master = e.sauna_master_id ? masterById.get(e.sauna_master_id) : undefined;
+      const host = master?.name ?? attendant?.trim();
       return {
         key: e.id,
         title: e.title,
@@ -255,6 +256,8 @@ export async function getSaunaPageData(
           host && !/^(atvira grupė|su pirtininku|be pirtininko)$/i.test(host)
             ? host
             : undefined,
+        hostPhotoUrl: master?.photoUrl,
+        hostBio: master?.description || undefined,
         date: e.date,
         time: toHHMM(e.start_time),
         minutes: e.duration_minutes,
@@ -266,6 +269,7 @@ export async function getSaunaPageData(
         description: e.description || undefined,
         programId: e.program_id,
         saunaIds: sessionSaunaIds({ saunaIds: e.sauna_ids, place: e.place }, allSaunas),
+        registration: e.capacity === null ? true : undefined,
       };
     }),
   };
@@ -344,16 +348,36 @@ async function getEventPresets(): Promise<EventPreset[]> {
   ).map(toEventPreset);
 }
 
-/** Everything the event calculator reads from the database: cabin sizes, saunas, their private programs, extras and event types. */
+/** How far ahead the public side reads hired event spaces (the database caps it at 400 days). */
+const BOOKED_SPACE_DAYS = 400;
+
+/**
+ * Event spaces taken by staff hires and space events, per day (ADR-0161). Only day and space id leave the database.
+ * Until the migration is applied nothing shows as taken.
+ */
+async function loadBookedSpaces(): Promise<Record<string, string[]>> {
+  const today = todayKey();
+  const result = await createPublicClient().rpc("booked_space_dates", { p_from: today, p_to: addDays(today, BOOKED_SPACE_DAYS) });
+  const booked: Record<string, string[]> = {};
+  if (result.error?.code === "PGRST202") return booked;
+  for (const { booked_date, space_id } of must(result, "Booked spaces")) (booked[booked_date] ??= []).push(space_id);
+  return booked;
+}
+
+/** Memoised per request: the calculator and the /sventes calendar share it. */
+export const getBookedSpaces = cache(loadBookedSpaces);
+
+/** Everything the event calculator reads from the database: cabin sizes, saunas, their private programs, extras, event types and taken spaces. */
 async function loadCalculatorCatalog(): Promise<CalculatorCatalog> {
-  const [stayTypes, saunas, programs, upsells, presets] = await Promise.all([
+  const [stayTypes, saunas, programs, upsells, presets, bookedSpaces] = await Promise.all([
     getStayTypes(),
     getActiveSaunas(),
     getPrivatePrograms(),
     getActiveUpsells(),
     getEventPresets(),
+    getBookedSpaces(),
   ]);
-  return { stayTypes, saunas, programs, upsells, presets };
+  return { stayTypes, saunas, programs, upsells, presets, bookedSpaces };
 }
 
 /** Memoised per request, so pages and readers that share it query Supabase once. */
@@ -407,8 +431,8 @@ async function loadParkEvents(
   const supabase = createPublicClient();
   const today = date ?? todayKey();
   // Sauna masters' names for the details popup; a failed read only leaves the name out.
-  const masters = await supabase.from("sauna_masters").select("id, name");
-  const masterNames = new Map((masters.data ?? []).map((m) => [m.id, m.name]));
+  const masters = await supabase.from("sauna_masters").select("*");
+  const masterById = new Map((masters.data ?? []).map((m) => [m.id, withPhotoUrl(toSaunaMaster(m), supabaseEnv().url)]));
   const rows = await readAvailabilityRows(
     (from, to) =>
       supabase
@@ -437,7 +461,9 @@ async function loadParkEvents(
     spotsLeft: spotsLeft(e),
     capacity: e.capacity ?? undefined,
     endTime: e.duration_minutes ? endClock(e.start_time, e.duration_minutes) : undefined,
-    host: e.sauna_master_id ? masterNames.get(e.sauna_master_id) : undefined,
+    host: e.sauna_master_id ? masterById.get(e.sauna_master_id)?.name : undefined,
+    hostPhotoUrl: e.sauna_master_id ? masterById.get(e.sauna_master_id)?.photoUrl : undefined,
+    hostBio: e.sauna_master_id ? masterById.get(e.sauna_master_id)?.description || undefined : undefined,
     // A quad tour registers in place like every other event (ADR-0147): /rezervacija's CIONGO tab is a package inquiry with no
     // date, so it could not book that departure.
     cta:
@@ -450,23 +476,24 @@ async function loadParkEvents(
 /** Memoised per request, so pages and readers that share it query Supabase once. */
 export const getParkEvents = cache(loadParkEvents);
 
-/** Public event details plus the dates explicitly marked private by staff. */
+/** Public event details, the dates explicitly marked private by staff and the event spaces already hired. */
 export async function getCelebrationSchedule(): Promise<CelebrationScheduleData> {
   const today = todayKey();
   const supabase = createPublicClient();
-  const [events, dates] = await Promise.all([
+  const [events, dates, bookedSpaces] = await Promise.all([
     getParkEvents(CELEBRATION_WINDOW_DAYS, today),
     supabase.rpc("private_event_dates", {
       p_from: today,
       p_to: addDays(today, CELEBRATION_WINDOW_DAYS - 1),
     }),
+    getBookedSpaces(),
   ]);
   // Until the calendar migration is applied the published event schedule can still render.
   const privateDates =
     dates.error?.code === "PGRST202"
       ? []
       : must(dates, "Private event dates").map(({ event_date }) => event_date);
-  return { today, events, privateDates };
+  return { today, events, privateDates, bookedSpaces };
 }
 
 /** Active coupon products for /kuponai (RLS limits anon to active rows). */

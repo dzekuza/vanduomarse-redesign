@@ -21,6 +21,8 @@ export const metadata: Metadata = pageMetadata({
 type SearchParams = Promise<{ veikla?: string; tipas?: string | string[]; seansas?: string | string[] }>;
 
 const header = <BookingHeader crumb="Rezervacija" title={["Rezervacija"]} />;
+/** The Suspense placeholder streams beside the real header, so it must not add a second `h1`. */
+const fallbackHeader = <BookingHeader crumb="Rezervacija" title={["Rezervacija"]} placeholder />;
 
 /** One request for the whole visit: day and group first, then any mix of sauna, stay and quads. */
 export default function ReservationPage({ searchParams }: { searchParams: SearchParams }) {
@@ -42,7 +44,7 @@ function ReservationFallback() {
     <div className="px-gutter pt-10 pb-16 md:pt-14 md:pb-24">
       <div className="grid gap-10 lg:grid-cols-3 lg:gap-12">
         <div className="min-w-0 space-y-8 lg:col-span-2">
-          {header}
+          {fallbackHeader}
           <Skeleton className="h-96 w-full rounded-none" />
         </div>
         <Skeleton className="hidden h-96 rounded-none lg:block" />

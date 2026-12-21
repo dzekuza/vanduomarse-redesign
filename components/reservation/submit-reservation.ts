@@ -48,7 +48,7 @@ function requestFor(id: ActivityId, plans: Plans, when: When, tour: QuadTourPick
   if (id === "nakvyne" && nakvyne) {
     return {
       type: "stayBooking",
-      input: { stayTypeId: nakvyne.typeId, date: when.day, nights: nakvyne.nights, units: nakvyne.units },
+      input: { stayTypeId: nakvyne.typeId, date: when.day, nights: nakvyne.nights, units: nakvyne.units, pet: nakvyne.pet },
     };
   }
   return null;

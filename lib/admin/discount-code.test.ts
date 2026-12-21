@@ -9,6 +9,7 @@ function query(result: { data?: unknown; error?: unknown } | { count: number; er
     select: () => builder,
     eq: () => builder,
     neq: () => builder,
+    is: () => builder,
     maybeSingle: () => Promise.resolve(result),
     then: (resolve: (v: unknown) => void) => resolve(result),
   };

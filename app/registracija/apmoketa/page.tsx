@@ -15,7 +15,7 @@ async function loadOrder(sessionId: string | undefined): Promise<PlanPaymentView
     const { data } = await createAdminClient().rpc("plan_order_state", { p_session_id: sessionId });
     const row = data?.[0];
     if (!row) return null;
-    // The discount code only labels the purchase for GA / Meta (e.g. Black Friday); null when the order had none.
+    // The discount code only labels the purchase for GA / Meta; null when the order had none.
     const split = row.payment_plan === "dalimis" && row.deposit_amount !== null && row.balance_amount !== null;
     return {
       status: row.status,

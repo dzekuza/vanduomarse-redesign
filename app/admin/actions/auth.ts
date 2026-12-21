@@ -1,8 +1,10 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { fail, staffClient, type ActionResult } from "@/lib/admin/action-helpers";
+import { IMPERSONATOR_COOKIE } from "@/lib/admin/impersonation";
 import { guardLogin, tooManyAttempts } from "@/lib/admin/login-limit";
 import { loginCodeSchema } from "@/lib/customer-schema";
 import { createClient } from "@/lib/supabase/server";
@@ -64,6 +66,8 @@ export async function confirmStaffCode(email: string, code: string): Promise<Act
 }
 
 export async function signOut(): Promise<void> {
+  // Signing out also drops an owner's parked session, so "back to my account" cannot outlive it (ADR-0193).
+  (await cookies()).delete(IMPERSONATOR_COOKIE);
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/admin/prisijungti");

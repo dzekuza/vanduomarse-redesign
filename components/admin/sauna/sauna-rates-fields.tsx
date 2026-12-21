@@ -61,7 +61,7 @@ export function SaunaRatesFields({ register, errors }: SaunaRatesFieldsProps) {
       <section>
         <h3 className="mb-1 text-xs font-bold text-muted-foreground">Kaina pagal trukmę</h3>
         <p className="mb-3 text-xs text-muted-foreground">Visai pirčiai. Palikite tuščią, jei tokios trukmės nepardavinėjate (pvz., 2 val. savaitgalį). „Visa diena“ reiškia visą darbo dieną (12 val., 10:00-22:00), pradedama atidarymo valandą.</p>
-        <div className="grid grid-cols-[5rem_1fr_1fr] items-center gap-x-3 gap-y-2">
+        <div className="grid grid-cols-[4rem_1fr_1fr] items-center gap-x-2 gap-y-2 sm:grid-cols-[5rem_1fr_1fr] sm:gap-x-3">
           <span />
           <span className="text-xs font-medium">Pr-Kt</span>
           <span className="text-xs font-medium">Pn-Sk</span>

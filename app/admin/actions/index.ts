@@ -9,6 +9,7 @@ export * from "./events";
 export * from "./spaces";
 export * from "./event-presets";
 export * from "./sauna";
+export * from "./lessons";
 export * from "./coupons";
 export * from "./stays";
 export * from "./external-calendars";

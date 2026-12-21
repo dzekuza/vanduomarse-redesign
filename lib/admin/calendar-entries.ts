@@ -1,5 +1,16 @@
-import { bookingTypeLabel, bookingWhen, parseDay, quadRentalLabel } from "@/lib/admin/format";
-import type { AdminData, BookingStatus, Customer, TourTicket } from "@/lib/admin/types";
+import {
+  bookingTypeLabel,
+  bookingWhen,
+  parseDay,
+  quadRentalLabel,
+} from "@/lib/admin/format";
+import type {
+  AdminData,
+  BookingStatus,
+  Customer,
+  SaunaBusySlot,
+  TourTicket,
+} from "@/lib/admin/types";
 import type { EventCategory } from "@/lib/park-events";
 import { spaceLabels } from "@/lib/space-booking";
 import { dateKey, formatHour } from "@/lib/sauna";
@@ -35,24 +46,53 @@ export interface CalendarEntry {
   detail: string;
   customer: Customer;
   status: BookingStatus;
+  /** A cancelled entry is listed only when the customer cancelled it (ADR-0181). */
+  cancelledByCustomer?: boolean;
   reference: string;
   /** Set for events: seats taken and the limit (null = unlimited). Their bookings are the event's tickets. */
-  event?: { sold: number; held: number; capacity: number | null; published: boolean };
+  event?: {
+    sold: number;
+    held: number;
+    capacity: number | null;
+    published: boolean;
+  };
   /** A room Sirvoy (Booking.com or the front desk) has taken: read-only, no customer or sheet. */
   external?: true;
   /** An event-space hire (erdvės): opens its own sheet. */
   space?: true;
 }
 
-type Source = Pick<AdminData, "bookings" | "stayTypes" | "quadRentals" | "quadTypes" | "events" | "externalBlocks" | "spaceBookings"> & Partial<Pick<AdminData, "spaces">>;
+type Source = Pick<
+  AdminData,
+  | "bookings"
+  | "stayTypes"
+  | "quadRentals"
+  | "quadTypes"
+  | "events"
+  | "externalBlocks"
+  | "spaceBookings"
+> &
+  Partial<Pick<AdminData, "spaces">>;
 
-const EVENT_KIND: Record<EventCategory, CalendarKind> = { pirtis: "pirtis", keturratis: "keturraciai", vakarai: "renginys", akademija: "renginys", sventes: "renginys" };
+const EVENT_KIND: Record<EventCategory, CalendarKind> = {
+  pirtis: "pirtis",
+  keturratis: "keturraciai",
+  vakarai: "renginys",
+  akademija: "renginys",
+  sventes: "renginys",
+};
 
 /** Seats taken out of the limit, e.g. "8/12" (tickets plus places staff set aside); "12 asm." when unlimited. */
-export const seatsLabel = (event: NonNullable<CalendarEntry["event"]>) => (event.capacity ? `${event.sold + event.held}/${event.capacity}` : `${event.sold} asm.`);
+export const seatsLabel = (event: NonNullable<CalendarEntry["event"]>) =>
+  event.capacity
+    ? `${event.sold + event.held}/${event.capacity}`
+    : `${event.sold} asm.`;
 
 /** An event's tickets: quad-tour and other event requests share one shape. */
-export const ticketsFor = (eventId: string, ...lists: readonly TourTicket[][]) => lists.flat().filter((t) => t.eventId === eventId);
+export const ticketsFor = (
+  eventId: string,
+  ...lists: readonly TourTicket[][]
+) => lists.flat().filter((t) => t.eventId === eventId);
 
 const hhmm = (hour: number) => formatHour(hour);
 
@@ -62,12 +102,21 @@ function lastNight(date: string, nights: number): string {
   return dateKey(d);
 }
 
-/** Every non-cancelled booking and rental, plus every event (its tickets are read with `ticketsFor`), as one flat, date-sorted list. */
-export function calendarEntries({ bookings, stayTypes, quadRentals, quadTypes, events, externalBlocks, spaceBookings, spaces = [] }: Source): CalendarEntry[] {
+/** Every booking and rental that is not cancelled (plus those the customer cancelled themselves), plus every event (its tickets are read with `ticketsFor`), as one flat, date-sorted list. */
+export function calendarEntries({
+  bookings,
+  stayTypes,
+  quadRentals,
+  quadTypes,
+  events,
+  externalBlocks,
+  spaceBookings,
+  spaces = [],
+}: Source): CalendarEntry[] {
   const entries: CalendarEntry[] = [];
 
   for (const b of bookings) {
-    if (b.status === "atsaukta") continue;
+    if (b.status === "atsaukta" && !b.cancelledByCustomer) continue;
     const stay = b.kind !== "pirtis";
     entries.push({
       key: `booking:${b.id}`,
@@ -80,12 +129,13 @@ export function calendarEntries({ bookings, stayTypes, quadRentals, quadTypes, e
       detail: bookingWhen(b),
       customer: b.customer,
       status: b.status,
+      cancelledByCustomer: b.cancelledByCustomer,
       reference: b.reference,
     });
   }
 
   for (const r of quadRentals) {
-    if (r.status === "atsaukta" || r.tourEventId) continue; // a tour booking is listed inside its departure
+    if ((r.status === "atsaukta" && !r.cancelledByCustomer) || r.tourEventId) continue; // a tour booking is listed inside its departure
     entries.push({
       key: `rental:${r.id}`,
       id: r.id,
@@ -97,6 +147,7 @@ export function calendarEntries({ bookings, stayTypes, quadRentals, quadTypes, e
       detail: `${hhmm(r.startHour)}-${hhmm(r.startHour + r.hours)}`,
       customer: r.customer,
       status: r.status,
+      cancelledByCustomer: r.cancelledByCustomer,
       reference: r.reference,
     });
   }
@@ -111,8 +162,15 @@ export function calendarEntries({ bookings, stayTypes, quadRentals, quadTypes, e
       endDate: s.endDate,
       time: s.startTime,
       title: `Erdvės: ${spaceLabels(s.spaces, spaces)}`,
-      detail: s.endDate === s.date ? `${s.startTime}-${s.endTime}` : `${s.startTime} - ${s.endDate.slice(5)} ${s.endTime}`,
-      customer: { name: [s.customer.name, s.customer.surname].filter(Boolean).join(" "), email: s.customer.email, phone: s.customer.phone },
+      detail:
+        s.endDate === s.date
+          ? `${s.startTime}-${s.endTime}`
+          : `${s.startTime} - ${s.endDate.slice(5)} ${s.endTime}`,
+      customer: {
+        name: [s.customer.name, s.customer.surname].filter(Boolean).join(" "),
+        email: s.customer.email,
+        phone: s.customer.phone,
+      },
       status: s.status,
       reference: "",
       space: true,
@@ -132,7 +190,12 @@ export function calendarEntries({ bookings, stayTypes, quadRentals, quadTypes, e
       customer: { name: "", email: "", phone: "" },
       status: "patvirtinta",
       reference: "",
-      event: { sold: e.sold, held: e.held, capacity: e.capacity, published: e.published },
+      event: {
+        sold: e.sold,
+        held: e.held,
+        capacity: e.capacity,
+        published: e.published,
+      },
     });
   }
 
@@ -145,20 +208,42 @@ export function calendarEntries({ bookings, stayTypes, quadRentals, quadTypes, e
       date: b.startsOn,
       endDate: lastNight(b.startsOn, b.nights),
       time: "",
-      title: `Booking.com · ${type?.label ?? "Namelis"}`,
-      detail: `Sirvoy nr. ${b.label} · ${b.nights} n.`,
+      title: `${b.bookingNo ? `Sirvoy #${b.bookingNo}` : "Sirvoy"} · ${type?.label ?? "Namelis"}`,
+      detail: `Kambarys ${b.label} · ${b.nights} n.`,
       customer: { name: "", email: "", phone: "" },
       status: "patvirtinta",
-      reference: "",
+      reference: b.bookingNo ?? "",
       external: true,
     });
   }
 
-  return entries.toSorted((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
+  return entries.toSorted((a, b) =>
+    `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`),
+  );
+}
+
+/** A Pirtininkas sees private sauna bookings only as busy hours, with no customer (ADR-0186). */
+export function saunaBusyEntries(slots: readonly SaunaBusySlot[]): CalendarEntry[] {
+  return slots
+    .filter((b) => b.status !== "atsaukta")
+    .map((b) => ({
+      key: `busy:${b.id}`,
+      id: b.id,
+      kind: "pirtis" as const,
+      date: b.date,
+      endDate: b.date,
+      time: hhmm(b.startHour),
+      title: "Privatus užsakymas",
+      detail: `${hhmm(b.startHour)}-${hhmm(b.startHour + b.hours)}`,
+      customer: { name: "", email: "", phone: "" },
+      status: b.status,
+      reference: "",
+    }));
 }
 
 /** Entries that touch `day` (a stay counts on every night it covers). */
-export const entriesOn = (entries: readonly CalendarEntry[], day: string) => entries.filter((e) => e.date <= day && day <= e.endDate);
+export const entriesOn = (entries: readonly CalendarEntry[], day: string) =>
+  entries.filter((e) => e.date <= day && day <= e.endDate);
 
 /** Monday-first 6x7 grid of day keys covering the month that contains `anchor`. */
 export function monthGrid(anchor: Date): { day: string; inMonth: boolean }[] {
@@ -168,11 +253,4 @@ export function monthGrid(anchor: Date): { day: string; inMonth: boolean }[] {
     const d = new Date(first.getFullYear(), first.getMonth(), 1 - offset + i);
     return { day: dateKey(d), inMonth: d.getMonth() === anchor.getMonth() };
   });
-}
-
-/** The Monday-first week (7 day keys) containing `day`. */
-export function weekDays(day: string): string[] {
-  const d = parseDay(day);
-  const offset = (d.getDay() + 6) % 7;
-  return Array.from({ length: 7 }, (_, i) => dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - offset + i)));
 }

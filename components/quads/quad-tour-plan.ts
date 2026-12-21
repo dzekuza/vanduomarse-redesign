@@ -74,7 +74,7 @@ export function quadTourSlots(data: Pick<QuadPageData, "settings" | "types" | "t
  * Starts of a route on a day: any hour the free fleet covers the whole route with at least its minimum number of quads (plus guides' quads).
  * None before `quadTourFirstDay`: CIONGO needs two days to bring the quads.
  */
-export function quadTourStarts(data: Pick<QuadPageData, "settings" | "types" | "taken" | "today" | "nowHour"> & Partial<Pick<QuadPageData, "partnerFree">>, day: string, route: QuadTourRoute, busy: readonly number[] = []) {
+export function quadTourStarts(data: Pick<QuadPageData, "settings" | "types" | "taken" | "today" | "nowHour"> & Partial<Pick<QuadPageData, "partnerFree">>, day: string, route: Pick<QuadTourRoute, "hours" | "price" | "minUnits" | "maxUnits" | "groupFrom" | "groupPrice" | "guidesFrom" | "guideUnits">, busy: readonly number[] = []) {
   if (day < quadTourFirstDay(data.today)) return [];
   return quadTourSlots(data, day, route.hours, busy).filter(({ free }) => quadTourMaxUnits(route, free) >= route.minUnits);
 }

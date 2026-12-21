@@ -43,12 +43,12 @@ export function KlientaiTable({ riders, riderCards, accountIds, lastActivity, on
               <Checkbox aria-label="Pažymėti visus rodomus klientus" checked={allState} onCheckedChange={(v) => onToggleAll(v === true)} />
             </TableHead>
             <TableHead>Klientas</TableHead>
-            <TableHead className="hidden md:table-cell">Kontaktai</TableHead>
+            <TableHead className="hidden xl:table-cell">Kontaktai</TableHead>
             <TableHead className="hidden sm:table-cell">Planas</TableHead>
-            <TableHead className="hidden lg:table-cell">Apyrankė</TableHead>
-            <TableHead className="hidden text-right lg:table-cell">Taškai</TableHead>
+            <TableHead className="hidden xl:table-cell">Apyrankė</TableHead>
+            <TableHead className="hidden text-right xl:table-cell">Taškai</TableHead>
             <TableHead className="hidden xl:table-cell">Paskutinė veikla</TableHead>
-            <TableHead className="pr-4 text-right">
+            <TableHead className="hidden pr-4 text-right sm:table-cell">
               <span className="sr-only">Veiksmai</span>
             </TableHead>
           </TableRow>
@@ -63,7 +63,7 @@ export function KlientaiTable({ riders, riderCards, accountIds, lastActivity, on
                 <TableCell className="w-12 pl-4" onClick={(e) => e.stopPropagation()}>
                   <Checkbox aria-label={`Pažymėti ${r.name} ${r.surname}`} checked={selected.has(r.id)} onCheckedChange={() => onToggle(r.id)} />
                 </TableCell>
-                <TableCell>
+                <TableCell className="w-full max-w-0 sm:w-auto sm:max-w-56 lg:max-w-none">
                   <Link href={`/admin/klientai/${r.id}`} onClick={(e) => e.stopPropagation()} className="flex min-h-11 min-w-0 items-center gap-3 outline-none focus-visible:ring-3 focus-visible:ring-ring">
                     <RiderAvatar name={r.name} surname={r.surname} avatarPath={r.avatarPath} />
                     <span className="min-w-0">
@@ -76,24 +76,24 @@ export function KlientaiTable({ riders, riderCards, accountIds, lastActivity, on
                           {accountIds.has(r.id) ? <Badge variant="secondary">Turi paskyrą</Badge> : null}
                         </span>
                       ) : null}
-                      <span className="block truncate text-xs text-muted-foreground md:hidden">{contact}</span>
+                      <span className="block truncate text-xs text-muted-foreground xl:hidden">{contact}</span>
                       <PlanBadge planId={r.planId} className="mt-1 sm:hidden" />
                     </span>
                   </Link>
                 </TableCell>
-                <TableCell className="hidden max-w-56 truncate md:table-cell">
+                <TableCell className="hidden max-w-56 truncate xl:table-cell">
                   <span className="block truncate">{contact}</span>
                   {r.phone && r.email ? <span className="block truncate text-xs text-muted-foreground">{r.email}</span> : null}
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">
                   <PlanBadge planId={r.planId} />
                 </TableCell>
-                <TableCell className="hidden lg:table-cell">
+                <TableCell className="hidden xl:table-cell">
                   {card ? <span className="font-mono text-xs">{card.cardNumber}</span> : <span className="text-xs text-muted-foreground">Nėra apyrankės</span>}
                 </TableCell>
-                <TableCell className="hidden text-right tabular-nums lg:table-cell">{r.pointsBalance > 0 ? r.pointsBalance : <span className="text-muted-foreground">-</span>}</TableCell>
+                <TableCell className="hidden text-right tabular-nums xl:table-cell">{r.pointsBalance > 0 ? r.pointsBalance : <span className="text-muted-foreground">-</span>}</TableCell>
                 <TableCell className="hidden whitespace-nowrap text-muted-foreground xl:table-cell">{last ? formatDateTime(last) : "-"}</TableCell>
-                <TableCell className="pr-4 text-right">
+                <TableCell className="hidden pr-4 text-right sm:table-cell">
                   <Button
                     variant="outline"
                     size="sm"

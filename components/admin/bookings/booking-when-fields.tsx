@@ -29,7 +29,7 @@ interface BookingWhenFieldsProps {
   onStartChange: () => void;
 }
 
-/** The saunas (one or several at the same time), date, then a free slot + length, or nights for a stay; plus guests. */
+/** The sauna (one at a time), date, then a free slot + length, or nights for a stay; plus guests. */
 export function BookingWhenFields({
   control,
   register,
@@ -50,9 +50,9 @@ export function BookingWhenFields({
       {sauna ? (
         <FormField
           id="nb-sauna"
-          label="Pirtys"
+          label="Pirtis"
           error={errors.saunaIds?.message}
-          hint="Kelios pirtys: po vieną rezervaciją kiekvienai, tas pats laikas ir klientas."
+          hint="Vienu metu galima naudoti tik vieną pirtį: kita tuo laiku užimta."
           className="sm:col-span-2"
         >
           <Controller
@@ -61,6 +61,7 @@ export function BookingWhenFields({
             render={({ field }) => (
               <SaunaMultiPicker
                 id="nb-sauna"
+                single
                 saunas={saunaChoices}
                 value={field.value}
                 invalid={!!errors.saunaIds}

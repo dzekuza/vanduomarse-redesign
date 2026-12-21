@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer } from "react
 import { toast } from "sonner";
 import * as actions from "@/app/admin/actions";
 import * as discountActions from "@/app/admin/discount-actions";
+import * as reviewActions from "@/app/admin/review-actions";
 import * as notificationActions from "@/app/admin/notification-actions";
 import * as pageContentActions from "@/app/admin/page-content-actions";
 import * as siteSettingsActions from "@/app/admin/site-settings-actions";
@@ -17,13 +18,16 @@ import type { AdminData, Booking, BookingStatus, InquiryStatus, ManagedEvent, Pr
 import type { CouponProduct } from "@/lib/coupons";
 import type { PageContentOverride } from "@/lib/page-content";
 import type { DiscountCodeInput } from "@/lib/discount-code-schema";
+import type { OwnProfileInput } from "@/lib/own-profile";
 import type { NotificationRecipientInput } from "@/lib/notification-recipient-schema";
 import type { StayType } from "@/lib/cabin";
 import type { ManagedSpace } from "@/lib/space-booking";
 import type { QuadSettings, QuadTourAccessory, QuadTourRoute, QuadType } from "@/lib/quads";
 import type { SaunaValues } from "./sauna/sauna-schema";
 import type { SaunaProgram } from "@/lib/sauna-programs";
+import type { LessonInstructor } from "@/lib/lessons";
 import type { SaunaMaster } from "@/lib/sauna-masters";
+import type { StaffProfileInput } from "@/lib/staff-profile";
 import type { Upsell } from "@/lib/sauna-upsells";
 
 /**
@@ -55,6 +59,8 @@ type Action =
   | { type: "upsell/delete"; id: string }
   | { type: "master/upsert"; master: SaunaMaster }
   | { type: "master/delete"; id: string }
+  | { type: "instructor/upsert"; instructor: LessonInstructor }
+  | { type: "instructor/delete"; id: string }
   | { type: "program/upsert"; program: SaunaProgram }
   | { type: "program/delete"; id: string }
   | { type: "coupon/cancel"; id: string }
@@ -63,6 +69,7 @@ type Action =
   | { type: "couponProduct/delete"; id: string }
   | { type: "discountCode/active"; id: string; active: boolean }
   | { type: "discountCode/delete"; id: string }
+  | { type: "review/show"; id: string; show: boolean }
   | { type: "siteSettings/comingSoon"; enabled: boolean }
   | { type: "pageContent/set"; slug: string; content: PageContentOverride }
   | { type: "pageContent/hidden"; slug: string; hidden: boolean }
@@ -190,6 +197,18 @@ function reducer(state: AdminData, action: Action): AdminData {
     }
     case "master/delete":
       return { ...state, saunaMasters: state.saunaMasters.filter((m) => m.id !== action.id) };
+    case "instructor/upsert": {
+      const exists = state.lessonInstructors.some((i) => i.id === action.instructor.id);
+      const lessonInstructors = exists ? state.lessonInstructors.map((i) => (i.id === action.instructor.id ? action.instructor : i)) : [...state.lessonInstructors, action.instructor];
+      return { ...state, lessonInstructors: lessonInstructors.toSorted((a, b) => a.sortOrder - b.sortOrder) };
+    }
+    case "instructor/delete":
+      return {
+        ...state,
+        lessonInstructors: state.lessonInstructors.filter((i) => i.id !== action.id),
+        // The database leaves their lessons without an instructor.
+        events: state.events.map((e) => (e.instructorId === action.id ? { ...e, instructorId: undefined } : e)),
+      };
     case "program/upsert": {
       const exists = state.programs.some((p) => p.id === action.program.id);
       const programs = exists ? state.programs.map((p) => (p.id === action.program.id ? action.program : p)) : [...state.programs, action.program];
@@ -214,6 +233,8 @@ function reducer(state: AdminData, action: Action): AdminData {
       return { ...state, couponProducts: state.couponProducts.filter((p) => p.id !== action.id) };
     case "discountCode/active":
       return { ...state, discountCodes: state.discountCodes.map((d) => (d.id === action.id ? { ...d, active: action.active } : d)) };
+    case "review/show":
+      return { ...state, reviews: state.reviews.map((r) => (r.id === action.id ? { ...r, showOnSite: action.show } : r)) };
     case "discountCode/delete":
       return { ...state, discountCodes: state.discountCodes.filter((d) => d.id !== action.id) };
     case "siteSettings/comingSoon":
@@ -486,9 +507,34 @@ function useAdminReducer(initial: AdminData) {
         dispatch({ type: "master/upsert", master });
         return report(actions.saveSaunaMaster(master));
       },
-      deleteSaunaMaster: (id: string) => {
-        dispatch({ type: "master/delete", id });
-        return report(actions.deleteSaunaMaster(id));
+      // Not optimistic: a record linked meanwhile cannot be deleted.
+      deleteSaunaMaster: async (id: string) => {
+        const result = await report(actions.deleteSaunaMaster(id));
+        if (!("error" in result)) dispatch({ type: "master/delete", id });
+        return result;
+      },
+      /** Not optimistic: the login and its temporary password come from the server. */
+      createLessonInstructor: async (input: { email: string; displayName: string; roleId: string }) => {
+        const result = await report(actions.createLessonInstructor(input));
+        if ("data" in result) {
+          dispatch({
+            type: "staff/add",
+            member: { userId: result.data.userId, name: input.displayName, bio: "", email: input.email.toLowerCase(), roleId: input.roleId, active: true, notifyOwnSessions: true, createdAt: new Date().toISOString() },
+          });
+          dispatch({ type: "instructor/upsert", instructor: result.data.instructor });
+        }
+        return result;
+      },
+      // Not optimistic: a refused save or delete (permissions, database) must not leave the list changed.
+      saveLessonInstructor: async (instructor: LessonInstructor) => {
+        const result = await report(actions.saveLessonInstructor(instructor));
+        if ("data" in result) dispatch({ type: "instructor/upsert", instructor });
+        return result;
+      },
+      deleteLessonInstructor: async (id: string) => {
+        const result = await report(actions.deleteLessonInstructor(id));
+        if ("data" in result) dispatch({ type: "instructor/delete", id });
+        return result;
       },
       saveProgram: (program: SaunaProgram) => {
         dispatch({ type: "program/upsert", program });
@@ -512,6 +558,12 @@ function useAdminReducer(initial: AdminData) {
       setDiscountCodeActive: async (id: string, active: boolean) => {
         const result = await report(discountActions.setDiscountCodeActive(id, active));
         if ("data" in result) dispatch({ type: "discountCode/active", id, active });
+        return result;
+      },
+      /** Not optimistic: the review goes public only once the database accepted it. */
+      setReviewVisibility: async (id: string, show: boolean) => {
+        const result = await report(reviewActions.setReviewVisibility(id, show));
+        if ("data" in result) dispatch({ type: "review/show", id, show });
         return result;
       },
       /** Not optimistic: refused while live requests hold the code. */
@@ -695,7 +747,7 @@ function useAdminReducer(initial: AdminData) {
         if ("data" in result) {
           dispatch({
             type: "staff/add",
-            member: { userId: result.data.userId, name: input.displayName, email: input.email.toLowerCase(), roleId: input.roleId, active: true, createdAt: new Date().toISOString() },
+            member: { userId: result.data.userId, name: input.displayName, bio: "", email: input.email.toLowerCase(), roleId: input.roleId, active: true, notifyOwnSessions: true, createdAt: new Date().toISOString() },
           });
         }
         return result;
@@ -713,9 +765,16 @@ function useAdminReducer(initial: AdminData) {
         dispatch({ type: "staff/remove", userId });
         return report(staffActions.removeStaff(userId));
       },
+      /** Not optimistic: the database decides what the pirtininkas record looks like; the layout re-renders with it. */
+      saveStaffProfile: (input: StaffProfileInput) => report(staffActions.saveStaffProfile(input)),
+      saveOwnProfile: (input: OwnProfileInput) => report(staffActions.saveOwnProfile(input)),
+      uploadOwnPhoto: (form: FormData) => report(staffActions.uploadOwnPhoto(form)),
+      removeOwnPhoto: () => report(staffActions.removeOwnPhoto()),
+      uploadStaffPhoto: (userId: string, form: FormData) => report(staffActions.uploadStaffPhoto(userId, form)),
+      removeStaffPhoto: (userId: string) => report(staffActions.removeStaffPhoto(userId)),
       saveRole: (role: StaffRole) => {
         dispatch({ type: "role/upsert", role });
-        return report(staffActions.saveRole({ id: role.id, name: role.name, description: role.description, permissions: role.permissions as PermissionId[] }));
+        return report(staffActions.saveRole({ id: role.id, name: role.name, description: role.description, isSaunaMaster: role.isSaunaMaster, permissions: role.permissions as PermissionId[] }));
       },
       deleteRole: (id: string) => {
         dispatch({ type: "role/delete", id });

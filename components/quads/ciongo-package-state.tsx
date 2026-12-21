@@ -4,7 +4,7 @@ import { createContext, use, useMemo, useState, type ReactNode } from "react";
 
 interface CiongoPackageState {
   packageId: string | null;
-  setPackageId: (id: string) => void;
+  setPackageId: (id: string | null) => void;
   /** From a package card: choose this package in the booking panel and bring the panel into view. */
   choose: (id: string) => void;
 }

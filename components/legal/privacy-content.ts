@@ -44,6 +44,7 @@ export const PRIVACY_SECTIONS: LegalSectionCopy[] = [
     title: "Kam perduodame duomenis",
     paragraphs: [
       "Duomenis tvarko mūsų paslaugų teikėjai: duomenų bazės ir svetainės talpinimo, apmokėjimų, el. laiškų ir SMS žinučių paslaugų tiekėjai. Jie duomenis gauna tik tiek, kiek reikia paslaugai suteikti.",
+      "Prisijungimo kodo formas nuo robotų saugo Cloudflare Turnstile: tikrindamas, ar kodo prašo žmogus, jis apdoroja IP adresą ir naršyklės duomenis.",
       "Duomenų neparduodame. Valstybės institucijoms duomenis pateikiame tik tada, kai to reikalauja įstatymai.",
     ],
   },

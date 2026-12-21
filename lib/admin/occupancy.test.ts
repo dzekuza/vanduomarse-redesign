@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bookedHours, externalUnitsOn, freeStartHours, pickableLengths, fullStayNights, saunaBookingAt, saunaHourTaken, stayUnitsOn } from "@/lib/admin/occupancy";
-import type { Block, Booking, ExternalBlock } from "@/lib/admin/types";
+import { bookedHours, saunaAvailability, saunaBusyAt, externalUnitsOn, freeStartHours, pickableLengths, fullStayNights, saunaBookingAt, saunaHourTaken, stayUnitsOn } from "@/lib/admin/occupancy";
+import type { Block, Booking, ExternalBlock, ManagedEvent } from "@/lib/admin/types";
 import type { StayType } from "@/lib/cabin";
 import { DEFAULT_SAUNA_RATES as RATES, FULL_DAY_HOURS } from "@/lib/sauna";
 
@@ -18,7 +18,7 @@ const booking = (over: Partial<Booking>): Booking => ({
   ...over,
 });
 
-const cabin: StayType = { id: "namelis-2", kind: "namelis", label: "Namelis", note: "", maxGuests: 2, pricePerNight: 80, pricePerNight2: 80, pricePerNight3: 80, seasons: [], units: 2, bookableUntil: null, active: true, sortOrder: 0 };
+const cabin: StayType = { id: "namelis-2", kind: "namelis", label: "Namelis", note: "", maxGuests: 2, pricePerNight: 80, pricePerNight2: 80, pricePerNight3: 80, seasons: [], petFee: 0, units: 2, bookableUntil: null, active: true, sortOrder: 0 };
 
 describe("sauna occupancy", () => {
   const sauna = booking({ startHour: 14, hours: 3, saunaId: "s1" });
@@ -46,6 +46,17 @@ describe("sauna occupancy", () => {
     expect(starts).not.toContain(13); // 13 + 2 h overlaps 14
     expect(starts).toContain(11);
     expect(starts).toContain(17);
+  });
+});
+
+describe("sauna busy slots", () => {
+  const slot = { id: "x", saunaId: "s1", date: "2026-11-16", startHour: 14, hours: 2, status: "patvirtinta" as const };
+
+  it("covers the booked hours of that sauna only", () => {
+    expect(saunaBusyAt([slot], "s1", "2026-11-16", 15)).toBe(slot);
+    expect(saunaBusyAt([slot], "s1", "2026-11-16", 16)).toBeUndefined();
+    expect(saunaBusyAt([slot], "s2", "2026-11-16", 14)).toBeUndefined();
+    expect(saunaBusyAt([{ ...slot, status: "atsaukta" }], "s1", "2026-11-16", 14)).toBeUndefined();
   });
 });
 
@@ -124,5 +135,39 @@ describe("whole-day sauna hire", () => {
     expect(bookedHours(RATES, RATES.openHour, FULL_DAY_HOURS)).toBe(RATES.closeHour - RATES.openHour);
     expect(bookedHours(RATES, 14, FULL_DAY_HOURS)).toBe(RATES.closeHour - 14);
     expect(bookedHours(RATES, 14, 3)).toBe(3);
+  });
+});
+
+describe("one sauna at a time (ADR-0196)", () => {
+  const day = "2026-12-22";
+  const saunas = [{ id: "malkine", name: "Malkinė" }, { id: "elektrine", name: "Elektrinė" }];
+  const electric = booking({ id: "e", date: day, startHour: 17, hours: 3, saunaId: "elektrine" });
+  const empty = { bookings: [] as Booking[], blocks: [] as Block[], events: [] as ManagedEvent[], programs: [], saunas };
+
+  it("takes a booking in one sauna out of the other sauna's free starts", () => {
+    const wood = saunaAvailability({ ...empty, bookings: [electric] }, "malkine", [day]);
+    expect(saunaBookingAt(wood.bookings, day, 18)).toBe(electric);
+    expect(freeStartHours(wood.bookings, wood.blocks, RATES, day)).not.toContain(18);
+    expect(freeStartHours(wood.bookings, wood.blocks, RATES, day)).toContain(20);
+  });
+
+  it("ignores cancelled bookings and stays", () => {
+    const cabinStay = booking({ id: "c", kind: "namelis", date: day, startHour: 17, hours: 3 });
+    const wood = saunaAvailability({ ...empty, bookings: [{ ...electric, status: "atsaukta" }, cabinStay] }, "malkine", [day]);
+    expect(freeStartHours(wood.bookings, wood.blocks, RATES, day)).toContain(18);
+  });
+
+  it("keeps staff-closed hours to their own sauna", () => {
+    const closed: Block = { id: "x", saunaId: "elektrine", date: day, hour: 12, reason: "remontas" };
+    const wood = saunaAvailability({ ...empty, blocks: [closed] }, "malkine", [day]);
+    expect(saunaHourTaken(wood.bookings, wood.blocks, day, 12)).toBe(false);
+    const electricSide = saunaAvailability({ ...empty, blocks: [closed] }, "elektrine", [day]);
+    expect(saunaHourTaken(electricSide.bookings, electricSide.blocks, day, 12)).toBe(true);
+  });
+
+  it("closes both saunas while a public session runs in either", () => {
+    const session = { id: "s", title: "Seansas", category: "pirtis", date: day, time: "18:00", durationMinutes: 120, place: "Elektrinė", blurb: "", price: 10, capacity: 10, sold: 0, held: 0, published: true, saunaIds: ["elektrine"] } as unknown as ManagedEvent;
+    const wood = saunaAvailability({ ...empty, events: [session] }, "malkine", [day]);
+    expect(saunaHourTaken(wood.bookings, wood.blocks, day, 19)).toBe(true);
   });
 });

@@ -4,14 +4,12 @@ import { useFormContext } from "react-hook-form";
 import type { AccountValues } from "./account-step";
 
 /** Submission details and live server errors beside the final account controls. */
-export function ReservationSubmitDetails({ payments, payOnSite }: { payments: boolean; payOnSite: boolean }) {
+export function ReservationSubmitDetails({ payments }: { payments: boolean }) {
   const { formState } = useFormContext<AccountValues>();
   const error = formState.errors.root;
-  const note = payOnSite
-    ? "Atsiskaitysi vietoje grynais. Mokėti internetu nereikia. Patvirtinus telefoną SMS kodu, rezervacija patvirtinama iš karto."
-    : payments
-      ? "Apmokėjimas saugus, per Stripe. Kortelės duomenų mes nematome. Vietą laikome 30 min., kol mokate. Apmokėjus rezervacija patvirtinama iš karto."
-      : null;
+  const note = payments
+    ? "Apmokėjimas saugus, per Stripe. Kortelės duomenų mes nematome. Vietą laikome 30 min., kol mokate. Apmokėjus rezervacija patvirtinama iš karto."
+    : null;
 
   if (!note && !error) return null;
 

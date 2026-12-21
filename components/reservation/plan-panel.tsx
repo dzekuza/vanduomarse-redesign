@@ -26,13 +26,15 @@ interface PlanPanelProps {
   continueAction?: PlanContinueAction;
   /** Shown instead of the summary while nothing is chosen yet. */
   emptyHint?: string;
+  /** Extra classes for the page panel (not the inline one), e.g. its place in the /rezervacija grid. */
+  className?: string;
 }
 
 /**
  * The booking summary, the same on a service page (under the form) and on /rezervacija (the right-hand panel, below the form on
  * phones): what is booked as lines, "Iš viso, su PVM", the sauna's cancellation terms, one "Rezervuoti" button and who to ask.
  */
-export function PlanPanel({ activity, lines, total, photos = activityPhotos(activity), inline, ref, continueAction, emptyHint }: PlanPanelProps) {
+export function PlanPanel({ activity, lines, total, photos = activityPhotos(activity), inline, ref, continueAction, emptyHint, className }: PlanPanelProps) {
   const quadSidebar = inline && activity === "keturraciai";
   const saving = saleSaving(lines);
   // Only the help contacts so far (a cabin before its dates): no extra rule above them, the help block draws its own.
@@ -82,6 +84,7 @@ export function PlanPanel({ activity, lines, total, photos = activityPhotos(acti
       photoLabel={`${ACTIVITY_TITLE[activity]}: nuotraukos`}
       galleryKey={`${activity}:${photos.map(({ src }) => src).join("|")}`}
       showOnMobile
+      className={className}
     >
       {contents}
     </BookingPanel>

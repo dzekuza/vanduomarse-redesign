@@ -107,7 +107,7 @@ export async function cancelMyRequest(raw: unknown): Promise<ActionResult<Cancel
   // Cancel: only this customer's own row, and only while it is still open (a double click or a staff change in between matches nothing).
   const { data: updated, error } = await createAdminClient()
     .from(TABLE[kind])
-    .update({ status: "atsaukta" })
+    .update({ status: "atsaukta", cancelled_by_customer: true })
     .eq("id", id)
     .eq("user_id", customer.id)
     .in("status", ["laukia", "patvirtinta"])

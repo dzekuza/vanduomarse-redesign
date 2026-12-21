@@ -302,7 +302,7 @@ export const emailStaffPlanPaid = async (o: PlanPaidNotice & { problem?: string 
         { strong: `${o.planName}, ${formatEuro(o.amount)}` },
         `Pirkėjas: ${o.riderName}, ${o.riderEmail}`,
         o.problem ?? "Apmokėta per Stripe, planas priskirtas. Reikia tik priskirti apyrankę parke.",
-        ...(siteUrl() ? [`Atidaryti: ${siteUrl()}/admin/apyrankes`] : []),
+        ...(siteUrl() ? [`Atidaryti: ${siteUrl()}/admin/wake?skiltis=plaukimas`] : []),
       ],
       false,
     ),
@@ -313,7 +313,7 @@ export const emailStaffPlanCancelled = async (reference: string) =>
   sendEmail({
     to: await couponStaffTo(),
     subject: `Plano užsakymas ${reference} atšauktas (grąžinti pinigai)`,
-    ...body([{ strong: `Užsakymas ${reference} atšauktas, nes mokėjimas grąžintas per Stripe.` }, "Pakeiskite kliento planą skiltyje Apyrankės, jei jis dar galioja.", ...(siteUrl() ? [`Atidaryti: ${siteUrl()}/admin/apyrankes`] : [])], false),
+    ...body([{ strong: `Užsakymas ${reference} atšauktas, nes mokėjimas grąžintas per Stripe.` }, "Pakeiskite kliento planą skiltyje Apyrankės, jei jis dar galioja.", ...(siteUrl() ? [`Atidaryti: ${siteUrl()}/admin/wake?skiltis=plaukimas`] : [])], false),
   });
 
 /* ---------------- plan passes (bought without registering, ADR-0109) ---------------- */
@@ -403,7 +403,7 @@ export const emailStaffPassPaid = async (o: PlanPassPaidNotice & { problem?: str
           (o.stage === "depozitas"
             ? `Mokama dalimis: gauta pirmoji dalis ${formatEuro(o.deposit ?? 0)}, likutis ${formatEuro(o.balance ?? 0)}. Kodas bus išduotas, kai bus apmokėtas likutis. Likučio nuorodą siųskite skiltyje Apžvalga → Pardavimai (abonemento eilutė).`
             : `${o.stage === "likutis" ? "Likutis apmokėtas per Stripe, kodas išsiųstas pirkėjui." : "Apmokėta per Stripe."} Abonementas dar nepriskirtas: pirkėjas (ar jo draugas) užsiregistruos ir parke pasakys kodą, tada priskirkite skiltyje Apyrankės → Kodai.`),
-        ...(siteUrl() ? [`Atidaryti: ${siteUrl()}/admin/apyrankes?tab=kodai`] : []),
+        ...(siteUrl() ? [`Atidaryti: ${siteUrl()}/admin/wake?skiltis=plaukimas`] : []),
       ],
       false,
     ),
@@ -432,7 +432,7 @@ export const emailStaffPassCancelled = async (reference: string, wasAttached: bo
       [
         { strong: headline },
         todo,
-        ...(siteUrl() ? [`Atidaryti: ${siteUrl()}/admin/apyrankes?tab=kodai`] : []),
+        ...(siteUrl() ? [`Atidaryti: ${siteUrl()}/admin/wake?skiltis=plaukimas`] : []),
       ],
       false,
     ),

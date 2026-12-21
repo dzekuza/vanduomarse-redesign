@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SERVICE_GALLERY } from "@/components/landing/content";
 import { SERVICE_PAGES } from "@/components/services/service-content";
+import { getPublishedArticles } from "@/lib/data/articles";
 import { SITE_URL } from "@/lib/site";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -12,6 +13,7 @@ const PAGES: { path: string; priority: number }[] = [
   { path: "/kainos", priority: 0.8 },
   { path: "/skaiciuokle", priority: 0.8 },
   { path: "/kuponai", priority: 0.7 },
+  { path: "/straipsniai", priority: 0.6 },
   { path: "/kontaktai", priority: 0.5 },
   { path: "/privatumo-politika", priority: 0.3 },
   ...Object.keys(SERVICE_PAGES).map((slug) => ({ path: `/${slug}`, priority: 0.8 })),
@@ -29,12 +31,15 @@ async function pageRows(): Promise<{ edited: Map<string, Date>; hidden: Set<stri
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { edited, hidden } = await pageRows();
-  return PAGES.filter(({ path }) => !hidden.has(path.slice(1))).map(({ path, priority }) => ({
+  const [{ edited, hidden }, articles] = await Promise.all([pageRows(), getPublishedArticles()]);
+  const articleEntries = articles.map((a) => ({ url: `${SITE_URL}/straipsniai/${a.slug}`, lastModified: new Date(a.updatedAt), priority: 0.6 }));
+  // /straipsniai is noindex until the first article is published, so it stays out of the sitemap too.
+  const pages = PAGES.filter(({ path }) => !hidden.has(path.slice(1)) && (path !== "/straipsniai" || articles.length > 0)).map(({ path, priority }) => ({
     url: `${SITE_URL}${path}`,
     // Only a real date: pages edited in /admin/puslapiai. Others carry none rather than an invented one.
     lastModified: edited.get(path.slice(1)),
     priority,
     images: path === "/vandenlentes" ? SERVICE_GALLERY.wake.map(({ src }) => `${SITE_URL}${src}`) : undefined,
   }));
+  return [...pages, ...articleEntries];
 }

@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 /** An event with the bookings (tickets) made for it. */
-export function EventSheet({ event, onOpenChange, onEdit, onAddTicket }: { event: ManagedEvent | null; onOpenChange: (open: boolean) => void; onEdit: (event: ManagedEvent) => void; onAddTicket: (event: ManagedEvent) => void }) {
+export function EventSheet({ event, onOpenChange, onEdit, onAddTicket, showBookings = true }: { event: ManagedEvent | null; onOpenChange: (open: boolean) => void; onEdit: (event: ManagedEvent) => void; onAddTicket: (event: ManagedEvent) => void; /** False for an Instruktorius: they cannot read or add the bookings of their lessons. */ showBookings?: boolean }) {
   const { tourTickets, eventTickets, setTourTicketStatus, quadRentals, setRentalStatus } = useAdmin();
   const { cancel: cancelRental, dialog: rentalDialog } = useCancelRequest("rental");
   const { cancel: cancelTicket, dialog: ticketDialog } = useCancelRequest("ticket");
@@ -47,13 +47,14 @@ export function EventSheet({ event, onOpenChange, onEdit, onAddTicket }: { event
                 <Button variant="outline" size="sm" className="min-h-11" onClick={() => onEdit(event)}>
                   Redaguoti renginį
                 </Button>
-                {event.tourRouteId ? null : (
+                {event.tourRouteId || !showBookings ? null : (
                   <Button variant="outline" size="sm" className="min-h-11" onClick={() => onAddTicket(event)}>
                     Pridėti rezervaciją
                   </Button>
                 )}
               </div>
               <HeldSpots event={event} />
+              {showBookings ? (
               <section className="space-y-3">
                 <h3 className="text-sm font-medium">Rezervacijos ({tickets.length + rentals.length})</h3>
                 {tickets.length + rentals.length === 0 ? <p className="text-sm text-muted-foreground">Rezervacijų dar nėra.</p> : null}
@@ -61,7 +62,7 @@ export function EventSheet({ event, onOpenChange, onEdit, onAddTicket }: { event
                   <div key={r.id} className="space-y-2 border p-3">
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-1">
-                        <BookingStatusBadge status={r.status} />
+                        <BookingStatusBadge status={r.status} byCustomer={r.cancelledByCustomer} />
                         <PaymentBadge payment={r.payment} method={r.paymentMethod} />
                       </div>
                       <div className="min-w-0">
@@ -93,7 +94,7 @@ export function EventSheet({ event, onOpenChange, onEdit, onAddTicket }: { event
                   <div key={t.id} className="space-y-2 border p-3">
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-1">
-                        <BookingStatusBadge status={t.status} />
+                        <BookingStatusBadge status={t.status} byCustomer={t.cancelledByCustomer} />
                         <PaymentBadge payment={t.payment} method={t.paymentMethod} />
                       </div>
                       <div className="min-w-0">
@@ -122,6 +123,7 @@ export function EventSheet({ event, onOpenChange, onEdit, onAddTicket }: { event
                   </div>
                 ))}
               </section>
+              ) : null}
             </div>
           </>
         ) : null}

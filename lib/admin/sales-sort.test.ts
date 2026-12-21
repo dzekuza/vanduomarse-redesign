@@ -10,6 +10,8 @@ const sale = (id: string, soldAt: string, over: Partial<Sale> = {}): Sale => ({
   item: id,
   when: "",
   customer: id,
+  phone: "",
+  email: "",
   reference: id,
   total: 0,
   state: "galioja",

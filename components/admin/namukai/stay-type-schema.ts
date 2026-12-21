@@ -44,6 +44,7 @@ export const stayTypeSchema = z.object({
   price: priceField,
   price2: priceField,
   price3: priceField,
+  petFee: priceField,
   seasons: z
     .array(seasonSchema)
     .max(24, "Daugiausia 24 sezonai.")

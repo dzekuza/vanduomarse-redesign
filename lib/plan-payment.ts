@@ -50,7 +50,7 @@ export async function onPlanOrderPaid(orderId: string, session: Stripe.Checkout.
       title: review ? `Patikrinti plano mokėjimą · ${o.reference}` : `Apmokėtas planas · ${o.reference}`,
       body: `${o.plan_name}, ${review ? paidAmount : o.price} €. ${o.rider_name}`,
       reference: o.reference,
-      href: "/admin/apyrankes",
+      href: "/admin/wake?skiltis=plaukimas",
     });
   if (!o.amount_ok) {
     await feed(true);
@@ -145,7 +145,7 @@ export async function onPlanPassPaid(passId: string, session: Stripe.Checkout.Se
       title: review ? `Patikrinti abonemento mokėjimą · ${o.reference}` : `${title} · ${o.reference}`,
       body: `${o.plan_name}, ${review ? paidAmount : due} €. ${o.buyer_name}${o.gift ? " (dovana)" : ""}`,
       reference: o.reference,
-      href: "/admin/apyrankes?tab=kodai",
+      href: "/admin/wake?skiltis=plaukimas",
     });
   if (!o.amount_ok) {
     await feed(true, "");

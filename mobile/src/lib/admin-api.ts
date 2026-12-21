@@ -219,6 +219,7 @@ export async function fetchMobileAdminData(me: StaffAccess): Promise<AdminData> 
 
   return {
     bookings: (bookings.data ?? []).map((r) => ({ ...toBooking(r), payment: paymentOf(r.payment_id) })),
+    saunaBusy: [],
     blocks: (blocks.data ?? []).map(toBlock),
     inquiries: (inquiries.data ?? []).map(toInquiry),
     events: (events.data ?? []).map(toManagedEvent),
@@ -226,6 +227,8 @@ export async function fetchMobileAdminData(me: StaffAccess): Promise<AdminData> 
     saunas: (saunas.data ?? []).map((r) => toSauna(r, r.sauna_upsell_links, supabaseUrl)),
     upsells: (upsells.data ?? []).map(toUpsell),
     saunaMasters: (saunaMasters.data ?? []).map(toSaunaMaster),
+    saunaMasterLinks: {},
+    lessonInstructors: [],
     programs: (programs.data ?? []).map(toSaunaProgram),
     coupons: (coupons.data ?? []).map(toCoupon),
     couponProducts: (couponProducts.data ?? []).map(toCouponProduct),
@@ -731,3 +734,18 @@ export async function getSignedStorageUrl(
 }
 
 export { RIDE_PLAN_CATEGORIES, QuadRental };
+
+/** Tap to Pay on iPhone (ADR-0167): a Stripe Terminal connection token plus the Terminal Location of the park. */
+export async function terminalSetupMobile(): Promise<ActionResult<{ secret: string; locationId: string }>> {
+  const remote = await callServerAction<{ secret: string; locationId: string }>({ action: "terminalSetup" });
+  return remote ?? fail("Nepavyko pasiekti serverio. Patikrinkite ryšį.", "network");
+}
+
+/** Card-present PaymentIntent for the request's staff payment; the Stripe webhook marks the request paid. */
+export async function startTapPaymentMobile(
+  kind: "booking" | "rental" | "ticket",
+  id: string,
+): Promise<ActionResult<{ paymentId: string; amount: number; clientSecret: string }>> {
+  const remote = await callServerAction<{ paymentId: string; amount: number; clientSecret: string }>({ action: "startTapPayment", kind, id });
+  return remote ?? fail("Nepavyko pasiekti serverio. Patikrinkite ryšį.", "network");
+}

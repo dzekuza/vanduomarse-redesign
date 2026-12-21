@@ -13,10 +13,11 @@ import { BedNotice } from "./bed-notice";
 import { CabinSizePicker } from "./cabin-size-picker";
 import { CouponField } from "./coupon-field";
 import { DayPicker, type DayNote } from "./day-picker";
+import { PetOption } from "./pet-option";
 import { RoomTypePicker } from "./room-type-picker";
 import { StepLabel } from "./step-label";
 import { Stepper } from "./stepper";
-import { freeStayUnits, freeStayUnitsOfKind, stayPrice, stayTypesOf, type StayKind, type StayType } from "@/lib/cabin";
+import { freeStayUnits, freeStayUnitsOfKind, stayPetFee, stayPrice, stayTypesOf, type StayKind, type StayType } from "@/lib/cabin";
 import { couponDiscount, type CheckedCoupon } from "@/lib/coupons";
 import type { CabinPageData } from "@/lib/data/public-types";
 import { contactSchema, type ContactInput } from "@/lib/request-schema";
@@ -30,8 +31,9 @@ export function CabinBooking({ data, days: dayCount }: { data: CabinPageData; da
   const [guests, setGuests] = useState(2);
   const [kind, setKind] = useState<StayKind>(() => (stayTypesOf(stayTypes, "namelis").length > 0 ? "namelis" : "kemperis"));
   const [preferredId, setPreferredId] = useState<string | null>(null);
+  const [pet, setPet] = useState(false);
   const [coupon, setCoupon] = useState<CheckedCoupon | null>(null);
-  const [confirmed, setConfirmed] = useState<{ reference: string; total: number; coupon?: { code: string; discount: number } } | null>(null);
+  const [confirmed, setConfirmed] = useState<{ reference: string; total: number; pet: boolean; coupon?: { code: string; discount: number } } | null>(null);
 
   const form = useForm<ContactInput>({
     resolver: zodResolver(contactSchema),
@@ -47,7 +49,8 @@ export function CabinBooking({ data, days: dayCount }: { data: CabinPageData; da
   const soldOut = !type || free(type) === 0;
   const maxGuests = type?.maxGuests ?? 1;
   const shownGuests = Math.min(guests, maxGuests);
-  const subtotal = type ? stayPrice(type, nights, 1, checkIn) : 0;
+  const withPet = pet && !!type && type.petFee > 0;
+  const subtotal = type ? stayPrice(type, nights, 1, checkIn) + stayPetFee(type, withPet) : 0;
   const discount = couponDiscount(subtotal, coupon?.balance ?? 0);
   const total = subtotal - discount;
 
@@ -65,13 +68,14 @@ export function CabinBooking({ data, days: dayCount }: { data: CabinPageData; da
       date: dateKey(checkIn),
       nights,
       guests: shownGuests,
+      pet: withPet,
       coupon: coupon?.code,
       ...contact,
     });
     if ("error" in result) return form.setError("root", { message: result.error.message });
     const { reference, total: charged, discount: applied } = result.data;
     trackLead("stay", { itemName: type.label, value: charged });
-    setConfirmed({ reference, total: charged, coupon: coupon && applied > 0 ? { code: coupon.code, discount: applied } : undefined });
+    setConfirmed({ reference, total: charged, pet: withPet, coupon: coupon && applied > 0 ? { code: coupon.code, discount: applied } : undefined });
   });
 
   if (confirmed) {
@@ -83,10 +87,12 @@ export function CabinBooking({ data, days: dayCount }: { data: CabinPageData; da
         guests={shownGuests}
         label={type?.label ?? "Nakvynė"}
         total={confirmed.total}
+        pet={confirmed.pet}
         coupon={confirmed.coupon}
         onReset={() => {
           setConfirmed(null);
           setCoupon(null);
+          setPet(false);
           form.reset();
         }}
       />
@@ -129,6 +135,11 @@ export function CabinBooking({ data, days: dayCount }: { data: CabinPageData; da
           <div className="grid gap-3 @xl:grid-cols-2">
             <Stepper label="Naktys" value={nights} onChange={setNights} min={1} max={14} />
             <Stepper label="Svečių" value={shownGuests} onChange={setGuests} min={1} max={maxGuests} />
+            {type && type.petFee > 0 ? (
+              <div className="@xl:col-span-2">
+                <PetOption fee={type.petFee} checked={pet} onChange={setPet} />
+              </div>
+            ) : null}
           </div>
         </div>
       ),

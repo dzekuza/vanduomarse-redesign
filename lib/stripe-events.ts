@@ -5,6 +5,7 @@ import { couponIdOf, onCouponPaid, onCouponRefund, onCouponSessionClosed } from 
 import { onPlanOrderPaid, onPlanOrderRefund, onPlanPassPaid, onPlanSessionClosed, planOrderIdOf, planPassIdOf, planPassPartOf } from "@/lib/plan-payment";
 import { reportPurchaseFromWebhook, type PurchaseKind } from "@/lib/meta-purchase";
 import { reportOrderToOmnisend } from "@/lib/omnisend-order";
+import { TAP_TO_PAY_SOURCE } from "@/lib/tap-to-pay";
 import { notifyDuplicatePayment, notifyPaymentReceived } from "@/lib/notify";
 import { loadPaidRequests } from "@/lib/payment-notice";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -51,24 +52,56 @@ async function onPaid(session: Stripe.Checkout.Session) {
     if (planPassPartOf(session) !== "likutis") await reportSale("plan", session.id, session);
     return;
   }
+  await settlePayment({
+    sessionId: session.id,
+    intentId: paymentIntentId(session.payment_intent),
+    amount: (session.amount_total ?? 0) / 100,
+    paymentId: paymentIdOf(session),
+    report: (proof) => reportSale("reservation", proof, session),
+  });
+}
+
+/** Tap to Pay (ADR-0167): a card-present PaymentIntent of a staff payment, created by `lib/tap-to-pay.ts`. */
+async function onTapPaid(intent: Stripe.PaymentIntent) {
+  if (intent.metadata?.source !== TAP_TO_PAY_SOURCE) return;
+  const parsed = z.uuid().safeParse(intent.metadata.payment_id);
+  if (!parsed.success) {
+    console.error("Stripe webhook: tap payment without a payment id", intent.id);
+    return;
+  }
+  // No Checkout Session exists; the database keys the payment by the id it is given, so the intent's own id stands in.
+  await settlePayment({ sessionId: `tap_${intent.id}`, intentId: intent.id, amount: intent.amount_received / 100, paymentId: parsed.data });
+}
+
+interface Settlement {
+  sessionId: string;
+  intentId: string;
+  amount: number;
+  paymentId?: string;
+  /** Tells Meta and Omnisend about the sale; absent for an in-person payment, which has no Checkout Session to report. */
+  report?: (proof: string) => Promise<void>;
+}
+
+/** The shared tail of a paid reservation: the database confirms it, then staff and the customer are told once. */
+async function settlePayment({ sessionId, intentId, amount, paymentId, report }: Settlement) {
   const admin = createAdminClient();
   const { data, error } = await admin.rpc("complete_payment", {
-    p_session_id: session.id,
-    p_payment_intent: paymentIntentId(session.payment_intent),
-    p_amount: (session.amount_total ?? 0) / 100,
-    p_payment_id: paymentIdOf(session),
+    p_session_id: sessionId,
+    p_payment_intent: intentId,
+    p_amount: amount,
+    p_payment_id: paymentId,
   });
   if (error) throw error;
 
   const paid = data?.[0];
   if (!paid) {
     // A paid session we cannot match to any payment: never drop it silently.
-    console.error("Stripe webhook: paid session without a matching payment", session.id);
+    console.error("Stripe webhook: paid session without a matching payment", sessionId);
     return;
   }
   // A second, different payment on an already-paid reservation is a double charge: staff must refund it.
   if (paid.duplicate) {
-    await notifyDuplicatePayment(paid.refs, (session.amount_total ?? 0) / 100);
+    await notifyDuplicatePayment(paid.refs, amount);
     return;
   }
   if (!paid.newly_paid) return;
@@ -83,7 +116,7 @@ async function onPaid(session: Stripe.Checkout.Session) {
   const requests = await loadPaidRequests(paid.payment_id);
   await notifyPaymentReceived({ phone: paid.phone, email: email ?? null }, paid.refs, paid.amount, paid.needs_review, requests, paid.confirmed);
   // The sale for Meta's Conversions API (ADR-0111), except a payment that needs a look (wrong amount): its value is not settled.
-  if (!paid.needs_review) await reportSale("reservation", paid.payment_id, session);
+  if (!paid.needs_review) await report?.(paid.payment_id);
 }
 
 async function onClosed(sessionId: string, failed: boolean) {
@@ -108,6 +141,8 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded":
       return onPaid(event.data.object);
+    case "payment_intent.succeeded":
+      return onTapPaid(event.data.object);
     case "checkout.session.expired":
       return onClosed(event.data.object.id, false);
     case "checkout.session.async_payment_failed":

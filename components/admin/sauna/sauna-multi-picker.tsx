@@ -18,6 +18,8 @@ interface SaunaMultiPickerProps {
   detail?: (sauna: Sauna) => string;
   /** Saunas that cannot be ticked now (shown dimmed); an already ticked one can still be unticked. */
   unavailable?: (sauna: Sauna) => boolean;
+  /** One sauna at a time (a private booking): ticking another one replaces the choice, and there is no "Visos pirtys". */
+  single?: boolean;
 }
 
 /**
@@ -33,11 +35,16 @@ export function SaunaMultiPicker({
   describedBy,
   detail,
   unavailable,
+  single = false,
 }: SaunaMultiPickerProps) {
   const chosen = new Set(value);
   const set = (next: Set<string>) =>
     onChange(saunas.filter((s) => next.has(s.id)).map((s) => s.id));
   const toggle = (saunaId: string, on: boolean) => {
+    if (single) {
+      onChange(on ? [saunaId] : []);
+      return;
+    }
     const next = new Set(chosen);
     if (on) next.add(saunaId);
     else next.delete(saunaId);
@@ -93,7 +100,7 @@ export function SaunaMultiPicker({
           );
         })}
       </div>
-      {saunas.length > 1 ? (
+      {saunas.length > 1 && !single ? (
         <Button
           type="button"
           variant="outline"

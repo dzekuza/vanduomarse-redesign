@@ -40,6 +40,7 @@ export function StayTypeDialog({ kind, stayType, onOpenChange }: StayTypeDialogP
       price: stayType ? String(stayType.pricePerNight) : "",
       price2: stayType ? String(stayType.pricePerNight2) : "",
       price3: stayType ? String(stayType.pricePerNight3) : "",
+      petFee: String(stayType?.petFee ?? 0),
       seasons: stayType?.seasons.map(seasonToValues) ?? [],
       bookableUntil: stayType?.bookableUntil ?? "",
       active: stayType?.active ?? true,
@@ -59,6 +60,7 @@ export function StayTypeDialog({ kind, stayType, onOpenChange }: StayTypeDialogP
       pricePerNight: toNumber(v.price),
       pricePerNight2: toNumber(v.price2),
       pricePerNight3: toNumber(v.price3),
+      petFee: kind === "namelis" ? toNumber(v.petFee) : 0,
       seasons: v.seasons.map(valuesToSeason),
       units: v.units === "" ? null : Number(v.units),
       bookableUntil: v.bookableUntil || null,
@@ -87,7 +89,7 @@ export function StayTypeDialog({ kind, stayType, onOpenChange }: StayTypeDialogP
             <Label htmlFor="st-note">Pastaba (nebūtina)</Label>
             <Input id="st-note" placeholder={kind === "kemperis" ? "su elektra" : ""} {...register("note")} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="st-guests">Svečių</Label>
               <Input id="st-guests" inputMode="numeric" aria-invalid={!!err.maxGuests} {...register("maxGuests")} />
@@ -99,7 +101,7 @@ export function StayTypeDialog({ kind, stayType, onOpenChange }: StayTypeDialogP
           </div>
           <fieldset className="space-y-1.5">
             <legend className="text-sm font-medium">Bazinė kaina € už naktį</legend>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {PRICE_TIERS.map(({ name, id, label }) => (
                 <div key={name} className="space-y-1.5">
                   <Label htmlFor={id} className="text-xs font-normal text-muted-foreground">{label}</Label>
@@ -116,6 +118,14 @@ export function StayTypeDialog({ kind, stayType, onOpenChange }: StayTypeDialogP
             </p>
           </fieldset>
           <StaySeasonsFields control={control} register={register} setValue={setValue} getValues={getValues} errors={err} />
+          {kind === "namelis" ? (
+            <div className="space-y-1.5">
+              <Label htmlFor="st-pet">Augintinio mokestis €</Label>
+              <Input id="st-pet" inputMode="decimal" aria-describedby={err.petFee ? "st-pet-hint st-pet-error" : "st-pet-hint"} aria-invalid={!!err.petFee} {...register("petFee")} />
+              {err.petFee ? <p id="st-pet-error" className="text-xs text-destructive">{err.petFee.message}</p> : null}
+              <p id="st-pet-hint" className="text-xs text-muted-foreground">Pridedamas vieną kartą už rezervaciją. 0 - svetainėje augintinio pasirinkti negalima.</p>
+            </div>
+          ) : null}
           <div className="space-y-1.5">
             <Label htmlFor="st-until">Rezervuoti galima iki</Label>
             <Controller

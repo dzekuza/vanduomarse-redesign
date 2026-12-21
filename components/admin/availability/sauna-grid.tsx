@@ -8,7 +8,7 @@ import { formatDay } from "@/lib/admin/format";
 import { formatHour, type Sauna } from "@/lib/sauna";
 import { Button } from "@/components/ui/button";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@/components/ui/context-menu";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 interface SaunaGridProps {
   sauna: Sauna;
@@ -63,18 +63,19 @@ export function SaunaGrid({ sauna, days, onOpenBooking, onOpenEvent, onCreateBoo
       {selected.size > 0 ? (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted px-3 py-2 text-xs">
           <span className="font-normal">Pažymėta langelių: {selected.size}</span>
-          <Button type="button" size="sm" variant="outline" className="h-7" onClick={bulkClose}>
+          <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={bulkClose}>
             <LockSimpleIcon size={14} /> Padaryti neprieinamus
           </Button>
-          <Button type="button" size="sm" variant="outline" className="h-7" onClick={bulkOpen}>
+          <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={bulkOpen}>
             <LockSimpleOpenIcon size={14} /> Atidaryti
           </Button>
-          <Button type="button" size="sm" variant="ghost" className="h-7" onClick={clearSelected}>
+          <Button type="button" size="sm" variant="ghost" className="min-h-11" onClick={clearSelected}>
             <XIcon size={14} /> Atžymėti
           </Button>
         </div>
       ) : null}
-      <div className={`grid ${cols} border-l border-t text-xs`}>
+      <div className="overflow-x-auto">
+      <div className={cn("grid border-l border-t text-xs", cols, days.length > 1 && "min-w-160")}>
         <div className="border-r border-b bg-muted" />
         {days.map((d) => (
           <div key={d} className="border-r border-b bg-muted px-2 py-2 font-normal">{formatDay(d)}</div>
@@ -195,6 +196,7 @@ export function SaunaGrid({ sauna, days, onOpenBooking, onOpenEvent, onCreateBoo
             })}
           </div>
         ))}
+      </div>
       </div>
     </div>
   );

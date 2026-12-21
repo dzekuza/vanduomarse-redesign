@@ -33,20 +33,20 @@ function Choice({ title, detail, meta, disabled, onPick }: { title: string; deta
       type="button"
       disabled={disabled}
       onClick={onPick}
-      className="flex min-h-14 w-full flex-col justify-center rounded-lg border border-border px-3 py-2 text-left transition-colors hover:border-primary hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+      className="flex min-h-14 w-full min-w-0 flex-col justify-center rounded-lg border border-border px-3 py-2 text-left transition-colors hover:border-primary hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
     >
-      <span className="truncate text-sm font-bold">{title}</span>
-      <span className="truncate text-xs text-muted-foreground">{detail}</span>
-      <span className="text-xs tabular-nums">{meta}</span>
+      <span className="block max-w-full truncate text-sm font-bold">{title}</span>
+      <span className="block max-w-full truncate text-xs text-muted-foreground">{detail}</span>
+      <span className="block max-w-full truncate text-xs tabular-nums">{meta}</span>
     </button>
   );
 }
 
 function Section({ title, empty, children }: { title: string; empty?: string; children: ReactNode }) {
   return (
-    <section className="space-y-2">
+    <section className="min-w-0 space-y-2">
       <h3 className="text-sm font-medium">{title}</h3>
-      {empty ? <p className="text-sm text-muted-foreground">{empty}</p> : <div className="grid gap-2 sm:grid-cols-2">{children}</div>}
+      {empty ? <p className="text-sm text-muted-foreground">{empty}</p> : <div className="grid min-w-0 gap-2 sm:grid-cols-2">{children}</div>}
     </section>
   );
 }
@@ -59,7 +59,7 @@ const placesLabel = (left: number | null) => (left === null ? "Be limito" : left
  */
 export function BookingChooser({ date, onDateChange, options, canTickets, quads, onPickTour, onPickRental, onPickSpaces, onPickEvent, onPickSauna, onPickStay }: BookingChooserProps) {
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5">
       <FormField id="nb-choose-date" label="Data">
         <DatePicker id="nb-choose-date" value={date} onChange={onDateChange} />
       </FormField>

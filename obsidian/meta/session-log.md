@@ -1,3 +1,583 @@
+## 2026-12-19: Instructor reviews on the profile
+
+- **Changed:** `my_lesson_reviews()` + card on "Mano profilis" for linked instructors; one rolled-back-free smoke call (no user returns 0 rows). `tsc`, eslint, 463 tests pass.
+- **Status:** PR open on `feat/instructor-reviews`, migration applied; not seen signed in, and no lesson review exists yet to display.
+- **Next:** merge; link the login; a review appears after a customer answers the request for a lesson ticket.
+
+## 2026-12-19: Repeating group lessons
+
+- **Changed:** the "Dažnumas" field now shows for new lessons too (`repeats()`), toast says "treniruočių"; same logic as sauna sessions (`lib/session-repeat.ts`). `tsc`, eslint, 463 tests pass.
+- **Status:** PR open on `feat/lesson-repeat`; not clicked through in a browser.
+- **Next:** merge, create a weekly lesson as an instructor.
+
+## 2026-12-19: Instruktorius calendar
+
+- **Changed:** `/admin/kalendorius` for an instructor-only role: own lessons only, new-lesson button and day menu, lesson sheet without bookings. `tsc` (ignoring missing generated Next types in the worktree), eslint and tests pass.
+- **Status:** PR open on `feat/instructor-calendar`; not checked in a browser as an instructor (login not linked yet).
+- **Next:** merge, link the login, open Kalendorius.
+
+## 2026-12-19: Instructor edit dialog scroll
+
+- **Changed:** `EditInstructor` dialog scrolls within 90% of the screen height; the footer overlapped the last row after the "Paskyra" select.
+- **Status:** PR open on `fix/instructor-dialog-scroll`; not checked in a browser (needs an owner login).
+- **Next:** merge, reopen Wake → Instruktoriai → edit and link the login.
+
+## 2026-12-19: Mano profilis for an Instruktorius
+
+- **Changed:** the profile page, nav item, own-profile actions and the two own-profile DB functions plus staff-photos policies accept `instruktorius`; new `OwnLessonStats` card; sauna-only parts hidden for instructors. Migration `20261219014337` applied. `tsc` (ignoring missing generated Next types in the worktree) and eslint clean.
+- **Status:** PR open on `feat/instructor-profile`; not clicked through as an instructor.
+- **Next:** merge, sign in as the instructor, open Mano profilis, upload a photo.
+
+## 2026-12-19: Link an existing login to an instructor
+
+- **Changed:** the instructor edit dialog has an owner-only "Paskyra" select; `saveLessonInstructor` writes `user_id` for owners. Cause: the two Instruktorius logins (Rysard Gvo, ben) had no instructor record, so the dashboard showed "profilis dar nesusietas". `tsc` and eslint clean.
+- **Status:** PR open on `fix/instructor-account-link`; not clicked through.
+- **Next:** merge, link the login to an instructor (edit "Testas" or make a new one), check the dashboard signed in.
+
+## 2026-12-19: Instruktorius dashboard
+
+- **Changed:** `/admin/wake` for an instructor-only role is "Mano treniruotės" (scan, own lessons, history), like the Pirtininkas screen; own-lesson checks in `app/admin/actions/events.ts`; migration `20261219011801` applied (RLS tested in a rolled-back transaction). `tsc`, eslint, 469 tests pass.
+- **Status:** on `feat/instructor-dashboard`; not checked in a browser as an instructor (no instructor login with a linked record).
+- **Next:** create an instructor with "Naujas instruktorius", sign in (or impersonate) and click through; phone width.
+
+## 2026-12-18: Service JSON-LD without ratings
+
+- **Changed:** removed `aggregateRating` / `review` from the Service JSON-LD (Search Console flagged `/pirtis`: invalid object type). Reviews stay visible on the pages. `tsc`, eslint and 460 tests pass.
+- **Status:** PR open on `fix/service-jsonld-no-rating`; not yet deployed or rechecked in Search Console.
+- **Next:** merge, then re-inspect `/pirtis` in Search Console.
+
+## 2026-12-18: IndexNow key file
+
+- **Changed:** added `public/9c5b519775ee409fa6f238e4659cb815.txt` (OpenSEO IndexNow key) so Bing can verify the site. Submitted URLs after deploy.
+- **Status:** on `feat/indexnow-key`; key not yet served on the live site.
+- **Next:** merge, check the key URL returns 200, then submit pages.
+
+## 2026-12-18: Agency SEO audit folded into SEO tools
+
+- **Changed:** read the Whatabout agency deck (44 pages). Stored findings in OpenSEO (context section, 6 competitors, 4 key pages, research log) and added 8 plan tasks on seo.gvozdovic (prices vs Breezit, event page answers, missing event pages, positioning decision, analytics fix, Google profile and directories, old URLs). Added an audit section to `SEO-CONTEXT.md`. No site code changed.
+- **Status:** `SEO-CONTEXT.md` and vault notes uncommitted on `main`. Agency figures not re-measured; `/en`, `/krikstynos`, `/mergvakariai` confirmed 404 live.
+- **Next:** owner confirms real prices and positioning; then event page copy.
+
+## 2026-12-18: Article editor cover sidebar
+
+- **Changed:** `ArticleEditor` now has a right sidebar (publish switch + cover upload block). Checked in the browser at 1500 px; `tsc` and eslint clean. Upload itself not clicked (writes storage); phone width not checked.
+- **Status:** uncommitted on `feat/article-cover-sidebar`.
+- **Also:** the open article is in the URL (`?straipsnis=`), so the nav link and back button return to the list (checked in the browser).
+- **Next:** commit and merge when asked.
+
+## 2026-12-18: Articles admin grid
+
+- **Changed:** `/admin/straipsniai` list replaced by a 4-column card grid with cover previews (`ArticleCard`). Checked in the browser at 1500 px: 4 columns, covers and placeholders render. Four SEO drafts inserted as unpublished articles earlier.
+- **Status:** uncommitted on `feat/articles-admin-grid`; `tsc` and eslint clean; phone width not checked.
+- **Next:** commit, push and merge when asked; add covers to the drafts.
+
+## 2026-12-18: SEO agent and plan
+
+- **Changed:** new global agent `seo-scheduled-runner` for scheduled weekly/monthly SEO runs; Vanduo Marse added to the SEO project map; `SEO-CONTEXT.md` in the repo; 5 plan tasks on seo.gvozdovic. Audit read: only the double H1 on `/rezervacija` is open.
+- **Status:** `SEO-CONTEXT.md` and vault notes uncommitted; the agent was not run and no schedule exists yet.
+- **Next:** create the schedule; fix the `/rezervacija` H1.
+
+## 2026-12-18: Article rich text editor
+
+- **Changed:** Tiptap editor for the article body, HTML sanitiser, `.article-body` styles, public page renders HTML; migration for the body limit. Branch `feat/article-rich-editor`.
+- **Status:** `tsc`, eslint, tests pass; created, saved and viewed an article in the real admin, and checked the sanitiser with hostile HTML (test row deleted). Image upload and YouTube insert not clicked through. Uncommitted.
+- **Next:** try image and YouTube in the editor; commit and PR.
+
+## 2026-12-18: Articles linked from the site
+
+- **Changed:** header/menu link, footer link, last home-page section `#straipsniai`. On branch `feat/articles-links` (from main after PR 226).
+- **Status:** `tsc`, eslint pass; DOM-checked with a temporary article (deleted); not seen as a screenshot. Uncommitted.
+- **Next:** commit, PR.
+
+## 2026-12-18: Articles (blog)
+
+- **Changed:** `articles` table + `/admin/straipsniai` (owner) + public `/straipsniai`, `/straipsniai/[slug]`, sitemap entries, nav item.
+- **Status:** `tsc`, eslint, 3 new tests pass; public pages checked with a real row (deleted after). Admin screen not opened signed in. Uncommitted.
+- **Next:** try the admin editor signed in; link Straipsniai in the footer/menu once articles exist; commit and push.
+
+## 2026-12-18: Pirtis test page styled like the cabin page
+
+- **Changed:** `/rezervacija/pirtis-kalendorius` gets the cabin calendar in a date popover, radius on Pirtys / Pirtininkai / Atsiliepimai / session cards, summary aside fixes.
+- **Status:** `tsc`, eslint, tests pass; browser-checked on desktop; uncommitted. Dev server needed a forced CSS rebuild after `globals.css` edits.
+- **Next:** phone width, more select-style controls, commit and push.
+
+## 2026-12-18: Wake tabs reshaped
+
+- **Changed:** Klientai and Bilietai tabs removed; Pamokos is Plaukimas (Grupinės treniruotės, Instruktoriai, Bilietai ir abonementai card); Įranga texts; Skenavimas is a dialog button.
+- **Status:** `tsc`, eslint, tests pass; browser-checked.
+- **Next:** home for unregistered pass buyers; scan-only role check.
+
+## 2026-12-18: Wake page
+
+- **Changed:** new `/admin/wake` with tabs; three views became panels; redirects; nav, permission hrefs, email and payment links point to it.
+- **Status:** `tsc`, eslint, tests pass; browser-checked. On `feat/create-pirtininkas`, uncommitted.
+- **Next:** commit; check the instruktorius-only role.
+
+## 2026-12-18: Naujas pirtininkas
+
+- **Changed:** `NewMasterDialog` + button in `MastersCard` (replaces the Darbuotojai link).
+- **Status:** `tsc`, eslint pass; dialog checked on localhost, not submitted (creates a real login). On branch `feat/create-pirtininkas`, uncommitted until now.
+- **Next:** owner creates one and lists it after adding a photo.
+
+## 2026-12-18: Wake sidebar dropdown, lesson relabel fix
+
+- **Changed:** `ADMIN_NAV` has a "Wake" domain (Vandenlentės, Pamokos, Apyrankių skenavimas); `saveEvent` checks the stored category before the lesson exemption.
+- **Status:** `tsc`, eslint pass; sidebar checked on localhost. Tests not re-run after this edit.
+- **Next:** none.
+
+## 2026-12-18: Pamokos bookable on /vandenlentes
+
+- **Changed:** third type "Pamokos" in the wake panel (`useWakeBooking({ lessons })`, `WakeBookingChoices`, `WakeBookingSummary`), new `LessonBookingDialog`; review fixes on PR 225 (no optimistic instructor save/delete, zero capacity, Pirtininkas role with `apyrankes` can manage lessons, lessons saved without a space, docs matrix).
+- **Status:** `tsc`, eslint, 458 tests pass; checked on localhost: type, lesson card, dialog open, no console errors. No ticket submitted (would write live data).
+- **Next:** owner books a test lesson; show the instructor on the public lesson card (needs a public read policy); same type on /rezervacija.
+
+## 2026-12-18: Instructors get logins
+
+- **Changed:** `createLessonInstructor` (owner-only; `createStaff` + linked record), `InstructorDialog` (create with name, e-mail, role and the one-time password; edit), "Be paskyros" badge, `lesson_instructors.user_id` (migration `20261218161021`, applied) (ADR-0197 update).
+- **Status:** `tsc`, eslint, 458 tests pass; uncommitted. Not run end to end (needs an owner sign-in, and it creates a real login).
+- **Next:** owner creates one instructor and signs in as them; commit and push to PR 225.
+
+## 2026-12-18: Pamokos page
+
+- **Changed:** /admin/pamokos with tabs Pamokos / Istorija / Instruktoriai (`components/admin/pamokos/`), `EventDialog` handles `akademija` (instructor, length, no space), `lesson_instructors` + `events.instructor_id` + `apyrankes` RLS on `akademija` events (migration `20261218154931`, applied live, ref `mwngljhcvqkvncwbmgeo` checked; columns, RLS and 8 policies read back), store/actions/mapper/repository, nav item (ADR-0197).
+- **Status:** `tsc`, eslint, 458 tests pass; uncommitted. Not checked in the browser (needs staff sign-in); no rolled-back insert test as `apyrankes` staff yet.
+- **Next:** try it signed in (create instructor, create lesson, see it on Marso akademija); show the instructor on the public page; commit and push.
+
+## 2026-12-18: Saunas used one at a time
+
+- **Changed:** migration `20261218140000_one_sauna_at_a_time.sql` (applied live, rolled-back SQL check passed: overlap blocked across saunas with hint `sauna_other`, adjacent and after-cancel allowed, `sauna_taken` shared), `lib/admin/occupancy.ts`, `lib/admin/agent/tools.ts`, `lib/reservation.ts`, `SaunaMultiPicker` `single`, booking form, error hints, tests (ADR-0196).
+- **Status:** `tsc`, eslint, 458 tests pass; uncommitted. Not checked in the browser (needs staff sign-in). The check consumed a few booking references (PM-1111 onwards) without leaving rows.
+- **Next:** resolve the two existing clashes (22 Dec PM-1098 / PM-1110, 23 Dec PM-1108 / PM-1109); show the sauna name on calendar cards; tell benukas.
+
+## 2026-12-18: Pirtininkai section on /pirtis
+
+- **Changed:** `SaunaMasters`, `SaunaMasterCard`, `getMasterReviews`, `ServicePage` section, migration `20261218125601` (ADR-0195).
+- **Status:** checked in the browser on localhost with real data; `tsc`, eslint pass; uncommitted.
+- **Next:** commit and push; photos for pirtininkai without one.
+
+## 2026-12-18: Dažnumas for new sauna sessions
+
+- **Changed:** `lib/session-repeat.ts` (+ test), `RepeatField`, `EventDialog` loop, schema fields (ADR-0194).
+- **Status:** `tsc`, eslint, 454 tests pass; not checked in the browser; uncommitted.
+- **Next:** owner tries it; commit and push.
+
+## 2026-12-18: owner impersonation
+
+- **Changed:** `impersonation-actions.ts`, `lib/admin/impersonation.ts` (+ test), `EnterAsButton`, `ImpersonationBanner`, panel layout (ADR-0193).
+- **Status:** `tsc`, eslint, 447 tests pass; not run end to end; uncommitted.
+- **Next:** owner tries it; commit and push.
+
+## 2026-12-18: Pirtininkas calendar = standard calendar
+
+- **Changed:** `CalendarView` restricted mode, `DayActionsProvider`, `saunaBusyEntries`; removed `PirtisCalendar`, `PirtisDayColumn`, `useDayStrip`, day-strip lib (ADR-0191).
+- **Status:** `tsc`, eslint, tests pass; not checked signed in; uncommitted.
+- **Next:** owner tries it; commit and push.
+
+## 2026-12-18: Mano profilis for a Pirtininkas
+
+- **Changed:** new `/admin/profilis` (`components/admin/profile/*`), own-profile actions in `staff-actions.ts`, `lib/own-profile.ts` (+ test), `ownReviews` in `AdminData`, nav item; migration `20261218122305_pirtininkas_own_profile.sql` applied live (ADR-0190).
+- **Status:** `tsc`, eslint, 441 tests pass; database functions checked in a rolled-back transaction; page not checked signed in; uncommitted.
+- **Next:** owner tries it; commit and push.
+
+## 2026-12-18: Pirtininkas sees only their own sessions
+
+- **Changed:** `usePirtininkas` hook, `SaunaView` / `ProgramsCard` / lists / `EventDialog` narrowed; `saunaCatalogClient`, `isPirtininkas`, `ownSaunaMasterId` in `action-helpers.ts`; `events.ts` ownership checks; repository loads only their master row.
+- **Status:** `tsc`, eslint, tests pass; not checked signed in as a Pirtininkas. Not committed.
+- **Then:** RLS migration `20261218121912_pirtininkas_rls.sql` applied to the live database (project mwngljhcvqkvncwbmgeo) and checked in a rolled-back transaction; ADR-0189.
+- **Next:** the owner tries it as a Pirtininkas; commit the code and migration.
+
+## 2026-12-18: notification topics from the staff list
+
+- **Changed:** `StaffList` has a "Pranešimai" button and summary badge per person; `RecipientDialog` accepts `defaults`; new `components/admin/staff/staff-notifications.tsx` (`findStaffRecipient`, `recipientSummary`).
+- **Status:** `tsc` and eslint pass; not checked in the browser (needs owner sign-in), not committed.
+- **Next:** the owner tries it on /admin/darbuotojai.
+
+## 2026-12-17: all saunas in the Pirtininkas calendar
+
+- **Changed:** `PirtisCalendar` shows every active sauna by default, a lane each (`PirtisDayColumn` `lanes`); `SaunaSelect` got `allLabel`; `useDayStrip(layout)` keeps the date when columns change width.
+- **Status:** tests, `tsc`, lint pass; checked at 375 / 768 px with sample data. Pushed to main.
+- **Next:** the owner checks it signed in as a Pirtininkas.
+
+## 2026-12-17: Pirtininkas calendar scrolling and adding
+
+- **Changed:** `PirtisCalendar` is a sideways-scrolled strip of days (`PirtisDayColumn`, `useDayStrip`, `lib/admin/day-strip.ts`), with a cell menu and "Naujas seansas" opening `EventDialog` prefilled (`presetTime`, `presetSaunaId`); ADR-0188.
+- **Status:** 439 tests, `tsc`, lint pass; checked at 375 / 768 / 1024 px with sample data. Saving not exercised. Pushed to main 2026-12-17.
+- **Next:** try it signed in as a Pirtininkas.
+
+## 2026-12-17: removing used discount codes
+
+- **Changed:** `deleteDiscountCode` hides the code (`deleted_at`) instead of refusing used ones; list, staff path and checkout skip removed codes; migration `20261217100000_discount_codes_removable`; `lib/admin/discount-delete.test.ts`; ADR-0187.
+- **Status:** migration live; tests, `tsc`, lint pass. Committed and pushed to main; screen not checked.
+- **Next:** owner removes the old codes once deployed.
+
+## 2026-12-15: phone date sheet on the calendar preview
+
+- **Changed:** below `md` the date field opens a bottom sheet (`Sheet`, `useIsMobile`) with stacked months, Clear / Save; `StayRangeCalendar` got a `scrolling` mode; desktop popover unchanged.
+- **Status:** sheet opens from the sticky bar and the card at 375 px (6 months, Söhne, no overflow); Save and Clear not clicked by me. Uncommitted.
+- **Next:** owner tries it on a real phone, then says push.
+
+## 2026-12-17: phone and e-mail in the sales export
+
+- **Changed:** `Sale.phone` / `Sale.email` in `lib/admin/sales.ts` (order contact, else linked customer); `salesToCsv` adds Telefonas, El. paštas; test added; changelog, utils and common catalogs.
+- **Status:** 434 tests, `tsc`, lint pass. Pushed to main 2026-12-17. Not checked signed in.
+- **Next:** export once deployed.
+
+## 2026-12-15: date popover on the calendar preview
+
+- **Changed:** `components/booking/stay-range-field.tsx`: popover white, no border, shadow; closes after the departure date is picked.
+- **Status:** checked in the browser (first date keeps it open, second closes it). Uncommitted.
+- **Also:** cabin type and guest dropdowns white, rounded, shadow (`stay-party-fields.tsx`, `globals.css`).
+- **Also:** paragraph text in Söhne Buch on this page only (`app/fonts/Sohne-Buch.woff`).
+- **Also:** Söhne moved to a plain `@font-face` (`public/fonts/Sohne-Buch.woff`) so portaled popovers get it; mobile sticky booking bar (`sticky-booking-bar.tsx`).
+- **Next:** push if the look is right.
+
+## 2026-12-15: Pirtininkas calendar
+
+- **Changed:** `PirtisCalendar` at `/admin/kalendorius` for a role with `pirtis` and no booking access: sessions and private sauna bookings of one sauna, no customer data. New function `pirtis_calendar_bookings()` (`20261215100000`, applied live), `AdminData.saunaBusy`, `saunaBusyAt` (+ test), nav item opens for `pirtis`, `firstAllowedHref` lands a Pirtininkas on the calendar (ADR-0186).
+- **Status:** `tsc`, eslint and 433 tests pass; the function returns 11 rows to the Pirtininkas role while direct `bookings` reads return none (rolled-back transaction); page checked at 375 / 768 px with sample data. Not checked: a real signed-in Pirtininkas, 1024 px. Uncommitted.
+- **Next:** owner signs in as a Pirtininkas and checks the calendar; commit when happy.
+
+## 2026-12-15: smooth scroll on the calendar preview
+
+- **Changed:** `components/smooth-scroll.tsx` (Lenis, `autoRaf`, `anchors`, `allowNestedScroll`) rendered by `app/rezervacija/sirvoy-kalendorius/page.tsx`; Lenis CSS in `app/globals.css`; `lenis` added to `package.json`.
+- **Status:** wheel scroll eases and the "DUK" anchor lands 112 px under the top; no console errors. `tsc` shows one error from another session's unfinished pirtininkas calendar work. Not checked: touch devices, the dialog on a phone. Uncommitted.
+- **Next:** keep or roll out site-wide.
+
+## 2026-12-14: Sirvoy preview refinements
+
+- **Changed:** `/rezervacija/sirvoy-kalendorius`: lower header, smaller heading, bento photos, check-in / check-out popover, white booking card, section links as the sticky bar; then Galerija removed, facts and "Aprašymas" under the intro, address with map embed below it, price list as cabin cards with "Pasirinkti", rating badge and reviews section (empty state), DUK as two columns, free / booked marks in the date picker, rounded-corner trial, booking dialog as a compact room picker with Sirvoy rooms as cards; the card now asks cabin type and guests and opens Sirvoy straight on free cabins; dialog white and hugging its content, room choice tidied, summary footer restyled. Sirvoy sold 17–18 Dec but refused 17–27 Dec although our feeds show free cabins (cause unknown).
+- **Status:** `tsc` and eslint pass; latest DUK, reviews and map changes checked on desktop. Uncommitted.
+- **Next:** owner picks a variant; rewrite DUK answers for the Sirvoy flow; paste the CSS into Sirvoy; site price "nuo 60 €" differs from Sirvoy's.
+
+## 2026-12-14: Sirvoy calendar variant and remaining steps
+
+- **Changed:** `/rezervacija/sirvoy-kalendorius` (`SirvoyCalendarPanel`): cabin calendar in the panel, full-screen dialog with `SirvoyWidget`, picked night prefilled. CSS extended to results, details and calendar; language switcher hidden.
+- **Later:** the calendar variant got a white background and header (`ServicePage white`).
+- **Status:** `tsc` and eslint pass; checked at 375 / 768 / 1024 / 1280 px through the local CSS proxy. Uncommitted. Test bookings were never submitted.
+- **Next:** owner picks a variant; paste the CSS into Sirvoy.
+
+## 2026-12-14: Sirvoy form styling draft
+
+- **Changed:** added `obsidian/backend/sirvoy-booking-engine.css`; ran the unmerged `/rezervacija/sirvoy` preview from `wip/2026-12-12` in `_worktrees/vanduomarse-sirvoy-preview`.
+- **Also:** `/rezervacija/sirvoy` now uses `ServicePage` (house info left, `SirvoyWidget` right); checked at 375 / 768 / 1024 / 1280 px.
+- **Status:** branch `feat/sirvoy-cabin-page`; search and results screens checked locally with the CSS injected; uncommitted.
+- **Next:** owner compares; paste into Sirvoy; host Termina under `public/brand/fonts/` with CORS if the brand font is wanted.
+
+## 2026-12-14: New sauna photos
+
+- **Changed:** wood-fired photos replaced, two outside photos added to the shared spaces and gallery.
+- **Status:** checked on /pirtis locally; branch `feat/new-sauna-photos`, uncommitted.
+
+## 2026-12-11: Star-only reviews
+
+- **Changed:** constraint and public review functions, admin switch, `own-reviews.tsx`, ADR-0184. Also noted that PR #219 is live.
+- **Status:** PR #220 merged and deployed; 9 pirtis reviews public.
+- **Next:** switch new reviews on as they arrive.
+
+## 2026-12-10: Booking notifications for session creators
+
+- **Changed:** `event_creators`, `staff.phone`, personal bell rows, `lib/session-notify.ts`, phone field in the staff profile, ADR-0183.
+- **Status:** database live; app on `feat/pirtininkas-notifications`, not deployed.
+- **Next:** deploy, add phone numbers, test with one signup.
+
+## 2026-12-10: Pirtininkas can create sauna sessions
+
+- **Changed:** RLS migration `20261210160000`, event server actions, permission hint, ADR-0182.
+- **Status:** PR #217 merged and deployed; space gap closed in the database (`20261210170000`).
+- **Next:** test as a Pirtininkas; merge the follow-up migration file.
+
+## 2026-12-10: PR #215 released
+
+- **Changed:** merged and deployed the subscribers page, welcome e-mail and customer cancellations, with the review fixes (atomic claim, migration `20261210150000`).
+- **Status:** live; first cron run greeted one signup.
+- **Next:** test a pop-up signup and a self-cancel; check the signed-in admin.
+
+## 2026-12-10: Customer-cancelled bookings stay in the admin
+
+- **Changed:** `cancelled_by_customer` column + `cancelMyRequest`, overview sales list, calendar, status badge, ADR-0181.
+- **Status:** on `feat/admin-subscribers-cancellations`; migration applied live where there is one.
+- **Next:** merge, deploy, test one real self-cancel.
+
+## 2026-12-10: Thank-you e-mail and subscriber notification
+
+- **Changed:** `lib/newsletter-welcome.ts` (+ tests), cron route, footer action, bell kind `prenumerata`, ADR-0180.
+- **Status:** on `feat/admin-subscribers-cancellations`; migration applied live where there is one.
+- **Next:** merge, deploy, test one real signup.
+
+## 2026-12-10: Subscribers page in the admin
+
+- **Changed:** `/admin/prenumeratoriai`, `lib/subscribers.ts` (+ tests), `lib/omnisend-subscribers.ts`, menu item, ADR-0179.
+- **Status:** on `feat/admin-subscribers-cancellations`; migration applied live where there is one.
+- **Next:** merge, deploy, check signed in as owner.
+
+## 2026-12-08: Calculator "Toliau" scrolls to the form top
+
+- **Changed:** `TabbedGroups` in `calculator-groups.tsx` scrolls its root into view after "Toliau" (flag ref + effect), `scroll-mt-4`.
+- **Status:** lint, tsc, 410 tests; checked at 375 / 768 / 1024 px with scroll-behavior forced to instant (the hidden preview pane stalls smooth scroll); branch `feat/calculator-step-scroll`.
+- **Open:** smooth glide and reduced-motion not seen live; compact accordion mode (`/sventes`) untouched.
+
+## 2026-12-07: Full-day sauna in CIONGO booking
+
+- **Changed:** 3 val. / Visa diena choice.
+- **Status:** tsc, eslint, 410 tests; branch `feat/ciongo-custom-first`, uncommitted.
+- **Open:** the day is blocked only when staff book the sauna from the inquiry.
+
+## 2026-12-07: Space and food in CIONGO booking
+
+- **Changed:** custom package listed first; "Maistas" switch; "Erdvė" step (ADR-0178).
+- **Status:** tsc, eslint, 409 tests; branch `feat/ciongo-custom-first`, uncommitted. Owner said "Dar ne" to pushing.
+
+## 2026-12-07: Quads can be switched off in CIONGO booking
+
+- **Changed:** `CiongoChoice.noQuads`, quads switch, people stepper on its own.
+- **Status:** tsc, eslint, 407 tests; branch `feat/ciongo-type-fold`, uncommitted with the rest of today's work.
+
+## 2026-12-07: Sauna master in CIONGO packages
+
+- **Changed:** "Pirtininkas" step, flat 200 € (ADR-0176).
+- **Status:** on branch `feat/ciongo-type-fold`, uncommitted. Package quads are now priced from `CIONGO_QUADS` (ADR-0177); removing the tour code, admin screen and table is a follow-up.
+
+## 2026-12-07: CIONGO package list folds
+
+- **Changed:** `CiongoPackageBooking` shows only the chosen package plus "Keisti" (ADR-0175).
+- **Status:** tsc clean, checked locally; branch `feat/ciongo-type-fold`, uncommitted together with the sauna people-stepper change.
+
+## 2026-12-03: People stepper before the start time
+
+- **Changed:** `SaunaServiceBooking` shows `SaunaServicePeople` once the private sauna is chosen.
+- **Status:** tsc clean, checked locally; branch `fix/sauna-people-before-start`, uncommitted.
+
+## 2026-12-04: Pirtininkai and card-only payment shipped
+
+- **Changed:** merged #209 and #210; applied `20261203170000` after the production deploy.
+- **Status:** live. Main pages answer 200; /pirtis checkout checked on production without submitting.
+- **Next:** pirtininkai accounts and profiles; one real card booking.
+
+## 2026-12-04: Review fixes on the pay-by-cash PR (#209)
+
+- **Changed:** the Stripe note shows only when a card payment follows; `cashTotal` renamed `onlineTotal`; two vault lines corrected.
+- **Status:** pushed to `feat/remove-pay-on-site`.
+- **Next:** merge #209, then #210; deploy; apply `20261203170000`.
+
+## 2026-12-04: Review fixes on the pirtininkai PR (#210)
+
+- **Changed:** photo upload and record deletion handle failures, master links read gated and logged, price cap and 3 MB photo guard, admin copy, `lib/staff-profile.test.ts`, vault notes.
+- **Status:** pushed to `feat/staff-sauna-masters`; admin screens still not checked signed in.
+- **Next:** merge #209, then #210.
+
+## 2026-12-04: Pirtininkai from staff accounts
+
+- **Asked:** profiles (photo, description) for admin users, a Pirtininkas role, sauna pirtininkai taken from those users.
+- **Changed:** migration `20261204100000` (applied live), staff profile dialog, role switch, `/admin/pirtis` Pirtininkai card, public host photo/description, ADR-0174.
+- **Status:** PR from `feat/staff-sauna-masters`, stacked on `feat/remove-pay-on-site`. 402 tests, lint, `tsc`, build pass; the migration's behaviour checked with a rolled-back SQL test; public /pirtis and /renginiai checked on live data; admin screens checked only on a temporary sample-data page (removed). No signed-in save or photo upload.
+- **Next:** owner decides on the four pirtininkai without accounts; merge both PRs; deploy; create the role and take the records over.
+
+## 2026-12-03: Pay by cash removed from the public site
+
+- **Asked:** remove the pay-by-cash option on the storefront.
+- **Changed:** checkout dialog, receipt, account step, request and quad actions, schema; deleted `lib/cash-confirm.ts`; new migration `20261203170000` (not applied); ADR-0173.
+- **Status:** PR from `feat/remove-pay-on-site`. 400 tests, lint, `tsc` pass; dialog checked in the browser, no signed-in submit.
+- **Next:** merge, deploy, then apply the migration.
+
+## 2026-12-03: Pet fee merged and deployed
+
+- **Changed:** PR #207 squash-merged (f34c215); Vercel production deploy succeeded.
+- **Status:** live on /nakvyne (100 € → 120 € with a pet). No real booking or payment made.
+- **Next:** one real cabin booking with a pet; check the admin fee field and the phone-gated cabin form (/embed/miegas, home drawer).
+
+## 2026-12-03: Pet fee PR review fixes
+
+- **Changed:** merged `main` into `feat/cabin-pet-fee`; pet migration renamed to `20261203150000`; new `20261203160000` (applied live): fee only on cabins, pet note first. Admin field cabins only with a linked error; `lib/reservation.test.ts`; vault rows.
+- **Status:** PR #207 pushed (a73d04a), six review threads resolved; 400 tests, lint, `tsc` pass. Admin fee field not checked in the browser.
+- **Next:** CI, merge, deploy.
+
+## 2026-12-03: Pet fee on cabin bookings
+
+- **Asked:** a pet checkbox on the cabin booking form, adding 20 €.
+- **Changed:** `PetOption`, cabin form, stay panel, `lib/cabin.ts` / `lib/reservation.ts`, admin stay type dialog, migration `20261203140000` (applied live), ADR-0172.
+- **Status:** branch `feat/cabin-pet-fee` off `origin/main`, PR open. `tsc`, lint, 398 tests pass; /nakvyne checked at 375 px. Not seen in the browser: the phone-gated cabin form (/embed/miegas, home drawer) and the admin dialog.
+- **Next:** merge, deploy.
+
+## 2026-12-03: Coupon check limit
+
+- **Asked:** close the coupon-check gap.
+- **Changed:** `check_coupon_limited` + `private.coupon_check_misses` (applied live), `checkCoupon`, types, ADR-0171; second migration written, not applied.
+- **Status:** branch `feat/coupon-check-limit`, PR open. `tsc`, lint, 398 tests pass; limit confirmed (11th check refused). UI message not seen in the browser.
+- **Next:** commit, PR, merge, deploy, then apply `20261203130000`. Booking RPCs can still test codes (ADR-0171).
+
+## 2026-12-03: Turnstile on login-code forms
+
+- **Asked:** which bot protection; then add Turnstile.
+- **Changed:** `lib/turnstile.ts` (+ test), `TurnstileWidget`, `LoginForm` / `LoginCodeStep`, `sendLoginCode`, `requestPhoneCode`, privacy copy, `.env.example`, ADR-0170.
+- **Status:** branch `feat/turnstile-login` off `origin/main`, PR open. Lint, `tsc`, tests, build pass; browser-checked with test keys. No real widget key, no code sent.
+- **Later:** widget created in Cloudflare through Aside; site key added to Vercel Production.
+- **Merged:** PR #205 deployed to production; widget renders live, the owner confirmed a real login works.
+- **Next:** check `SITE_GATE` (one 503 seen after the deploy); `check_coupon` rate limit. `refactor/embeds-shared-booking` is unchanged (commit `1cc658c`, not pushed).
+
+## 2026-12-02: Panoraminė pirtis copy
+
+- **Changed:** lead and two highlights in `sauna-rooms-content.ts` from the owner's text.
+- **Status:** checked locally; branch `copy/panoramine-pirtis`, uncommitted.
+- **Open:** the text says 10 min. from Kaunas centre; the rest of the site says 20 min.
+
+## 2026-12-02: Logo closes the menu
+
+- **Changed:** `SiteHeader` logo `onClick` closes the open menu.
+- **Status:** checked on `/` locally; branch `fix/logo-closes-menu`, not committed.
+
+## 2026-12-02: Black Friday removed
+
+- **Changed:** deleted the campaign page, nav link, hero, artwork and campaign check; redirect to the season pass; price confirmed 750 EUR.
+- **Status:** local checks pass; on branch `chore/remove-black-friday`, not committed.
+- **Next:** commit + PR when asked.
+
+## 2026-12-02: Park video in the hero
+
+- **Changed:** `LandingHero` plays `public/landing/video/hero-loop.{webm,mp4}` over the photo.
+- **Status:** checked on desktop; phone width and real-device autoplay not checked. Uncommitted.
+- **Next:** owner decides if 1920x1080 or the 12 s loop suits better.
+
+## 2026-12-02: Home hero back to the standard one
+
+- **Changed:** `app/page.tsx` renders `LandingHero` instead of `BlackFridayHero`.
+- **Status:** browser-checked locally; uncommitted.
+- **Next:** decide whether to drop the header "Black Friday" link.
+
+## 2026-12-02: /rezervacija opens on the sauna session
+
+- **Changed:** `typeChosen` starts true when the sauna has sessions; sauna date step shows strip + calendar switch (ADR-0168).
+- **Status:** browser-checked; uncommitted with the quad wording edits.
+- **Next:** commit + PR when asked.
+
+## 2026-11-30: Pulled main, quad wording
+
+- **Changed:** fast-forwarded the branch to main (PRs #178-#190). Quad copy: "miško trasa" instead of "bekelė" (code, photo alts, new migration `20261130140000_quad_routes_forest_track.sql`); "po du ant keturračio".
+- **Status:** browser-checked /keturraciu-nuoma locally; route texts change only after the migration runs. Uncommitted.
+- **Next:** owner runs the migration; commit + PR when asked.
+
+## 2026-12-02: Tap to Pay on iPhone (staff app)
+
+- **Asked:** let customers pay by tapping a card or phone on the staff iPhone (Stripe Terminal Tap to Pay); scope chosen: unpaid staff-entered requests. Owner has neither the Apple entitlement nor a Terminal Location yet.
+- **Changed:** `lib/tap-to-pay.ts`, `payment_intent.succeeded` in `lib/stripe-events.ts` (shared `settlePayment`), `terminalSetup` / `startTapPayment` in `mobile-action`, app button + Terminal flow, Terminal SDK 6.0.0 and config plugin, `.env.example`, ADR-0167. +10 tests (397 pass), lint and `tsc` clean, `expo export --platform ios` bundles.
+- **Not done:** dev build and simulated-reader run, real tap, ticket modal, Android.
+- **Next:** owner requests the Apple entitlement and creates the Terminal Location; then add the entitlement to `app.json`, build with EAS, test in Stripe test mode.
+
+## 2026-12-02: Review requests only after the visit ends, 10:00 local
+
+- **Asked:** make sure every request goes out the day after the booking or session is complete, at 10:00 local time.
+- **Checked:** cron `0 * * * *` + send window 10-20 Vilnius = first run of the morning at 10:00 local (Vilnius is UTC+2 / +3, both on the hour); first-run replay on live data found nothing to send on 2 Dec.
+- **Found and fixed:** event tickets used the start date as the end; now start + duration (migration `20261202160000`, applied live).
+- **Status:** PR open, not merged.
+
+## 2026-12-02: Review SMS with visit details and a short link
+
+- **Asked (from the sauna-admin session, owner after the test SMS):** the SMS must say what and when, and the link must be much shorter.
+- **Changed:** migration `20261202140000_review_short_link_and_visit.sql` (code, starts_on, visit_time, visit_title; claim + public functions take either key), `/a/<code>` route sharing `ReviewPage`, new SMS text (`lib/review-text.ts`), e-mail names the visit, tests.
+- **Status:** migration applied live; dry-run of the claim showed titles and times. Browser: `/a/<code>` and the long link render the review page, upper-case code works, unknown codes 404. No SMS / e-mail sent from this session. TEST-0001 left untouched (not submitted).
+- **Next:** merge, deploy; check the next real SMS reads well and the link is tappable (it has `https://`).
+
+## 2026-12-02: Reviews on the public service pages
+
+- **Asked (from the sauna-admin session, owner request):** show collected reviews on the page of their service, with staff moderation.
+- **Changed:** ADR-0166, migration `20261202120000_public_reviews.sql` (`show_on_site`, `set_review_visibility`, `public_reviews`, `public_review_summary`), `OwnReviews` section in `ServicePage`, JSON-LD, admin toggle.
+- **Status:** migration applied live. Browser-checked `/pirtis` at 375 / 768 / 1024 px with seeded reviews (hidden one and contacts did not leak, no horizontal overflow, per-page filtering on `/nakvyne`); test rows removed. Not checked: the admin toggle (no staff login).
+- **Next:** merge, deploy; owner approves the first reviews in /admin/atsiliepimai.
+
+## 2026-12-02: Review requests after a visit
+
+- **Asked:** a scheduled review request the morning after a booking or session, a tokenised review page, reviews in Supabase and in /admin.
+- **Changed:** ADR-0165, migration `20261202100000_review_requests.sql` (tables `reviews`, `review_opt_outs`; RPCs `claim_review_requests`, `mark_review_sent`, `review_by_token`, `submit_review`, `opt_out_review`), cron route + `vercel.json`, review page and form, `/admin/atsiliepimai`.
+- **Status:** migration applied live (MCP reaches `mwngljhcvqkvncwbmgeo`). Browser-checked the review page (validation, save, already-answered, unknown token 404) against the live DB with a test row, removed afterwards. Not checked: the admin screen (no staff login here) and a real SMS / e-mail send.
+- **Next:** merge and deploy; set `CRON_SECRET` (already used by the Sirvoy cron) and optionally `GOOGLE_REVIEW_URL` in Vercel; look at /admin/atsiliepimai after the first morning.
+
+## 2026-12-01: Free registrations become tickets
+
+- **Asked:** why sauna open-day registrations show in Užklausos but not in the calendar. Cause: `register_for_event` saved an inquiry; the calendar reads only tickets and bookings (ADR-0158 consequence).
+- **Changed (owner: free and unlimited = paid and limited):** ADR-0163, migration `20261201150000_free_registration_as_ticket.sql` (function now inserts a confirmed ticket; backfills pending registrations).
+- **Status:** migration applied live by the owner (SQL editor; the session's MCP and CLI could not reach the project, so not read back). Not committed.
+- **Next:** check Kalendorius on 6 and 7 Dec, then commit.
+
+## 2026-12-01: Hour before every sauna session closed to private bookings
+
+- **Asked:** why the malkinė is full on 5 and 6 Dec and the panoraminė only on 5 Dec. 5 Dec: malkinė staff closure "Uždaryta" 10–22, panoraminė booking PM-1085 all day. 6 Dec: the open day (12:00–22:00, both saunas) left 10:00–12:00, which fits the panoraminė's 2 h minimum but not the malkinė's 3 h.
+- **Changed (owner: add the gap):** ADR-0162, migration `20261201120000_session_lead_hour.sql` applied live; `SESSION_LEAD_MINUTES` in `lib/sauna-events.ts`, used by `saunaTaken` and `sessionBlocks`. 6 Dec now "Pilna" in both saunas.
+- **Status:** merged (PR #192), deployed to production by Vercel's main deploy; checked on www.vanduomarse.lt (Panoraminė: 5 and 6 Dec "Pilna").
+
+## 2026-11-30: New Year duplicates cleaned; Sirvoy rejects our feed URLs
+
+- **Changed (data, no code):** Sirvoy 26857, 26858, 26859, 26860, 26862 cancelled through Aside, guest email switched off; all dropped from admin after Sirvoy's feeds refreshed (~5 min). MM-1118 extended to 31 Dec–2 Jan, total 140 € (100 € paid online, 40 € due; note on the booking). Website bookings MM-1107, MM-1108, MM-1113, MM-1118 (and MM-1106) are paid online; MM-1109, MM-1110, MM-1114, MM-1115 unpaid.
+- **Blocked:** Sirvoy refused all 14 room import URLs ("Given URL is not supported. Try valid iCal provider link."), nothing saved.
+- **Next:** ask Sirvoy support to allow a custom iCal import URL; meanwhile staff must enter website cabin bookings in Sirvoy by hand.
+
+## 2026-11-30: /sventes calendar shows hired spaces
+
+- **Changed:** RPC `booked_space_dates` (migration `20261130130000_booked_space_dates.sql`, ADR-0161); `lib/booked-spaces.ts`; /sventes calendar "Užimta" / "Visa diena užimta"; calculator venue cards disabled when hired that day.
+- **Root cause:** the calendar never read `space_bookings`; on 11 Dec Kupolas: šventė (Įmonės šventė) and Restoranas + terasa (Vestuvės, to 12 Dec 02:00) were hired by staff.
+- **Status:** branch `fix/sventes-booked-days`, PR open; tsc, eslint, vitest pass; checked on a dev server with live data at 1280 and 375 px. Migration applied live (ref checked) and verified as anon. 11 Dec reads "Užimta" (terasa and Corona are still free that day), not "Visa diena užimta"; 12 Dec stays free (the wedding only runs past midnight).
+- **Next:** merge and deploy (redeploy without build cache if /sventes does not change). Owner: say if a day with Kupolas + Restoranas hired should count as fully booked.
+
+## 2026-11-30: Booking gates use the account login form
+
+- **Changed:** `PhoneGate` renders `LoginForm` (phone: SMS token; email / signed-in: account, `viaAccount`); `AccountContactFields`; `useGateAccount`; three actions moved to `requester()`; migration `20261130150000_event_registration_via_account.sql` (ADR-0160).
+- **Status:** on PR #189 (same branch); tsc, eslint, vitest pass; checked at 375 and 1280 px and in an iframe. Not checked: an email sign-in end to end (it would send a real email), a booking filed through an account from the gate.
+- **Migration:** applied live via the Supabase MCP (ref checked; the live function matched the repo before the change).
+- **Next:** merge, then one phone and one email registration on the live site.
+
+## 2026-11-30: Phone code before event registration; /rezervacija panel first on phones
+
+- **Changed:** `EventRegister` carries its own `PhoneGate`; `EmbeddableForm` lets the gate steps and the form sit inside the reservation form; `StepLabel compact`; /rezervacija grid orders title, panel, card on phones (ADR-0159).
+- **Status:** PR open; tsc, eslint, vitest pass; checked at 375 and 1280 px on a dev server (code step shown with a temporary, reverted dev tweak, since `next dev` confirms without the step). No SMS or registration sent.
+- **Next:** merge and deploy; owner registers once on the live site with a real phone.
+
+## 2026-11-30: Unlimited sauna sessions bookable on the booking panel
+
+- **Changed:** `getSaunaPageData` lists published sauna sessions without a capacity; they are free-registration rows (`registration`) in `sessionRows`, `SaunaServiceBooking` shows `EventRegister` (new `embedded` mode) for them, the session popup shows it in place of seats and price, calendar cells show "👤 ∞" (ADR-0158).
+- **Status:** PR open; tsc, eslint, vitest pass; live data checked on a dev server at 1280 and 375 px. A real registration not sent.
+- **Next:** merge and deploy (redeploy without build cache if the sessions don't show); owner sends one test registration and finds it in /admin/uzklausos. The open-day long description says 12:00-23:00 but the session is 600 min (12:00-22:00): owner fixes one of them.
+
+## 2026-11-30: Phone gate test skip removed
+
+- **Changed:** removed the skip button from `PhoneNumberStep`, the `phoneSkipAvailable` / `skipPhoneVerification` actions, `phoneSkipEnabled()` and `PHONE_VERIFICATION_SKIP` from `.env.example` (ADR-0157, supersedes ADR-0023).
+- **Status:** PR open; tsc, eslint, vitest (355) pass; phone step checked on a dev server at 1280 and 375 px with no skip button.
+- **Next:** owner deletes `PHONE_VERIFICATION_SKIP` in Vercel, merge, redeploy, book once on the live site with a real phone.
+
+## 2026-11-30: Footer newsletter signup
+
+- **Changed:** `NewsletterSignup` (teal band above `SiteFooter`) with RHF + Zod; `subscribeToNewsletter` server action → `lib/omnisend-contact.ts` (`POST /api/contacts`, subscribed, consent record, footer tags); `lib/omnisend.ts` shared by orders and signups. Owner chose a site form over an Omnisend embedded form, which would be blank without marketing consent.
+- **Status:** PR open; tsc, eslint, vitest (355) pass; checked at 1440 and 375 px, validation messages checked. A real signup not sent.
+- **Next:** merge (redeploy without build cache if the band is missing), test one live signup, confirm the Vercel key has Contacts write.
+
+## 2026-11-30: Omnisend popup matched to the design, in Termina
+
+- **Changed:** `app/globals.css` styles Omnisend forms in Termina (ADR-0155), hides the consent description row, squares the close button, shrinks the headline on phones. Omnisend form `6b0d77d4ff4f6c9041ffb193`: 1000 px, 31 % side image `side-panel-v4.png`, design type sizes, conditions as one line (no collapsible in Omnisend).
+- **Status:** PR open; eslint clean; checked on a dev server at 1440 px and 375 px.
+- **Next:** merge and check on www.vanduomarse.lt.
+
+## 2026-11-30: Omnisend "Pirtis 10%" signup popup
+
+- **Changed:** built the popup from the design in Omnisend via the API (form `6b0d77d4ff4f6c9041ffb193`, Vanduo Marse brand) and enabled it (the consent block needs a privacy description). The coral panel is an image drawn in Termina (`public/email/pirtis-10-popup/side-panel-v3.png`, fetched by Omnisend from GitHub raw); sections carry the aubergine so phones get a solid background. The site now loads the Omnisend launcher after marketing consent (ADR-0154, `NEXT_PUBLIC_OMNISEND_BRAND_ID`, `CONSENT_VERSION` 3).
+- **Status:** PR #184 open; tsc, eslint, vitest (351) pass; popup checked on a local dev server at 1280 and 375 px, before and after consent. Not merged or deployed; brand id not yet in Vercel; `PIRTIS10` not checked in /admin.
+- **Next:** owner adds `NEXT_PUBLIC_OMNISEND_BRAND_ID` in Vercel, merge PR #184, create `PIRTIS10`, test one real signup.
+
+## 2026-11-30: Calendar "+N daugiau" expands the day; Sirvoy vs admin compared
+
+- **Found (Aside, read-only in Sirvoy):** Sirvoy's 22 active bookings match admin exactly (26851 has no room, so no feed); the only cancelled one from today on, 26850, is not shown. The 31 Dec / 1 Jan website bookings MM-1107, MM-1108, MM-1113, MM-1114, MM-1115 (and MM-1109 / MM-1118) were also typed into Sirvoy as 26857–26862, so admin counts those guests twice.
+- **Changed:** `MonthGrid` "+N daugiau" expands the day in place, "Rodyti mažiau" folds it. Branch `feat/calendar-expand-day` (from main; the Sirvoy booking number is PR #182).
+- **Status:** tsc, eslint; expand and fold checked in the browser.
+- **Next:** owner picks which copy of the New Year bookings to keep; merge PR #182.
+## 2026-11-30: Sirvoy cancellations checked, booking numbers in admin
+
+- **Found:** the Sirvoy sync is healthy (14 feeds read every 15 min, no errors, stored blocks = live feeds). Cancelled Sirvoy booking 26850 was already removed; the six 31 Dec houses belong to active Sirvoy bookings 26857, 26858, 26859, 26860, 26862. Nine website cabin bookings (MM-1106 to MM-1118) are "patvirtinta" and unpaid, none cancelled.
+- **Changed:** ADR-0153: `external_blocks.booking_no` from the feed SUMMARY, shown as "Sirvoy #26860" on Kalendorius. Migration applied live and backfilled. Branch `feat/sirvoy-booking-number`.
+- **Status:** tsc, eslint, 351 tests; Kalendorius 31 Dec checked at desktop and 375 px. Not committed.
+- **Next:** owner checks the 31 Dec numbers in Sirvoy and cancels any that should be; merge and deploy so the cron keeps the numbers.
+
+## 2026-11-29: Shipped PR #177
+
+- **Changed:** committed (`337636be0`) and merged main into the branch. Docs conflicts were joined, and main's Omnisend decision is renumbered ADR-0150. PR #177 merged to main (`7a47ffd59`).
+- **Status:** tsc, eslint, 314 tests. Production serves the new pages (title, CTA, no long dashes). Migrations `20261127140000`, `20261128120000`, `20261128130000` and `20261129120000` are not applied.
+- **Next:** the owner runs them in the SQL editor.
+
 ## 2026-11-29: Pending migrations applied to live, types regenerated
 
 - **Changed:** live "Vanduo" got `quad_tour_group_rules` (Midi kept at 79 € with its badge), `quad_tour_lead_days` and `no_long_dashes` via the Supabase MCP; every other unrecorded repo migration was confirmed already live, except `my_rider_account_phone_plain` (superseded, intentionally not run). `database.types.ts` regenerated, keeping the known nullable hand-edits.

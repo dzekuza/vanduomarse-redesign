@@ -32,7 +32,7 @@ export function CustomerSuggestions({ control, field, onPick, children }: Custom
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}
-      className="space-y-1.5"
+      className="min-w-0 space-y-1.5"
     >
       {children}
       {focused && matches.length > 0 ? (

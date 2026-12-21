@@ -14,8 +14,16 @@ import { Input } from "@/components/ui/input";
 
 const PAGE_SIZE = 25;
 
+/** Lithuanian plural: 1 klientas, 2-9 klientai, 10-20 klientų, 21 klientas, 22-29 klientai. */
+function customerWord(n: number) {
+  const last = n % 10;
+  if (n % 100 >= 10 && n % 100 <= 20) return "klientų";
+  return last === 1 ? "klientas" : last === 0 ? "klientų" : "klientai";
+}
+
 const ACTIVITY_FILTERS = [
   { id: "apyrankes", label: "Apyrankės" },
+  { id: "pirtis", label: "Pirtis" },
   { id: "namukai", label: "Namukai" },
   { id: "keturraciai", label: "Keturračiai" },
 ] as const;
@@ -44,9 +52,10 @@ export function KlientaiView() {
 
   const activityRiders = useMemo(() => {
     const apyrankes = new Set(purchases.map((p) => p.riderId));
+    const pirtis = new Set(bookings.filter((b) => b.kind === "pirtis" && b.riderId).map((b) => b.riderId!));
     const namukai = new Set(bookings.filter((b) => b.kind === "namelis" && b.riderId).map((b) => b.riderId!));
     const keturraciai = new Set(quadRentals.filter((q) => q.riderId).map((q) => q.riderId!));
-    return { apyrankes, namukai, keturraciai } satisfies Record<ActivityFilter, Set<string>>;
+    return { apyrankes, pirtis, namukai, keturraciai } satisfies Record<ActivityFilter, Set<string>>;
   }, [purchases, bookings, quadRentals]);
 
   function toggleActivityFilter(id: ActivityFilter) {
@@ -127,7 +136,7 @@ export function KlientaiView() {
     <AdminPage title="Klientai" description="Visi klientai: kontaktai, rezervacijos, pirkimai, dokumentai ir komentarai.">
       {notice ? <p className="rounded-xl bg-secondary px-3 py-2 text-sm text-secondary-foreground">{notice}</p> : null}
       <p className="text-sm text-muted-foreground">
-        {filtered.length} {filtered.length === 1 ? "klientas" : "klientai"}
+        {filtered.length} {customerWord(filtered.length)}
       </p>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -138,7 +147,7 @@ export function KlientaiView() {
               type="button"
               size="sm"
               variant={activityFilters.includes(f.id) ? "default" : "outline"}
-              className="min-h-9"
+              className="min-h-11"
               onClick={() => toggleActivityFilter(f.id)}
             >
               {f.label}

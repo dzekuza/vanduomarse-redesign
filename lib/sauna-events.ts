@@ -2,8 +2,10 @@ import { parseDay } from "@/lib/admin/format";
 
 /**
  * Public sauna sessions (tickets per person, not per group). Rows live in
- * `public.events` with category `pirtis` and a capacity; recurring ones are
- * created from `sauna_event_templates` by `materialize_sauna_events()`.
+ * `public.events` with category `pirtis`; recurring ones are created from
+ * `sauna_event_templates` by `materialize_sauna_events()`. A session without a
+ * capacity (unlimited places, e.g. an open day) takes free registrations
+ * instead of tickets (`registration`).
  */
 
 /** How far ahead public sessions are listed. */
@@ -17,6 +19,9 @@ export interface SaunaEventData {
   venue?: string;
   /** Named attendant, when the event has one in its location label. */
   hostName?: string;
+  /** The pirtininkas' photo and description, when the session has one chosen. */
+  hostPhotoUrl?: string;
+  hostBio?: string;
   /** yyyy-mm-dd */
   date: string;
   time: string;
@@ -31,6 +36,11 @@ export interface SaunaEventData {
   description?: string;
   /** Set for sessions of a sauna program (priced from the program, booked through it). */
   programId: string | null;
+  /**
+   * No seat limit (`capacity` is null): booked by a free registration (`register_for_event`), never through the
+   * ticket checkout. `spotsLeft` is 0 for these, so ticket paths skip them.
+   */
+  registration?: boolean;
   /** Saunas the session uses (ADR-0151); each is closed to private bookings while it runs and the hour after. */
   saunaIds: string[];
 }
@@ -75,6 +85,9 @@ export const LEGACY_SESSION_SAUNA_ID = "pirtis-marse";
 
 /** A session with places also blocks private bookings of its saunas this long after it ends (cleaning; live migration session_blocks_private_sauna, ADR-0151). */
 export const SESSION_BUFFER_MINUTES = 60;
+
+/** Every session, with or without places, keeps its saunas free of private bookings this long before it starts (preparation, ADR-0162). */
+export const SESSION_LEAD_MINUTES = 60;
 
 /** Longest `events.place` the database takes. */
 export const PLACE_MAX_LENGTH = 80;
@@ -121,11 +134,13 @@ export function saunaSessionLabel(names: readonly string[], attendantSuffix = ""
 
 /**
  * Whole hours of `day` (yyyy-mm-dd) a session keeps its saunas closed to private bookings: from its start to its end,
- * plus `bufferMinutes` (the hour after a session with places). Handles a session that runs past midnight.
+ * plus `bufferMinutes` after (the hour after a session with places) and `leadMinutes` before (the hour before every
+ * session, ADR-0162). Handles a session that runs past midnight, or whose lead starts the day before.
  */
-export function sessionBlockedHours(session: { date: string; time: string; minutes: number }, day: string, bufferMinutes = 0): number[] {
-  const start = Number(session.time.slice(0, 2)) * 60 + Number(session.time.slice(3, 5));
-  const end = start + session.minutes + bufferMinutes;
+export function sessionBlockedHours(session: { date: string; time: string; minutes: number }, day: string, bufferMinutes = 0, leadMinutes = 0): number[] {
+  const begin = Number(session.time.slice(0, 2)) * 60 + Number(session.time.slice(3, 5));
+  const start = begin - leadMinutes;
+  const end = begin + session.minutes + bufferMinutes;
   const offset = Math.round((Date.parse(day) - Date.parse(session.date)) / 86_400_000) * 1440;
   const from = Math.max(start, offset);
   const to = Math.min(end, offset + 1440);

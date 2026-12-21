@@ -4,11 +4,10 @@ import type { ActionResult } from "@/app/admin/actions";
 import { clientIp } from "@/lib/client-ip";
 import { hashIp } from "@/lib/phone-verification";
 import { planPassSchema, type PlanPassInput } from "@/lib/plan-pass";
-import { WAKE_SEASON_PASS_ID } from "@/lib/wake-black-friday";
+import { WAKE_SEASON_PASS_ID } from "@/lib/wake-season-pass";
 import { openPlanPassCheckout } from "@/lib/plan-pass-checkout";
 import { paymentsEnabled } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { campaignDiscountError } from "@/lib/wake-campaign";
 
 /**
  * Buying a bracelet plan with only a name and an e-mail (ADR-0109): no registration first. The pass is created unattached
@@ -32,9 +31,6 @@ export async function buyPlanPass(input: PlanPassInput): Promise<ActionResult<{ 
 
   // Paying in parts is only for the WAKE season pass (ADR-0139); the database refuses it too.
   if (v.paymentPlan === "dalimis" && v.planId !== WAKE_SEASON_PASS_ID) return fail("Mokėti dalimis galima tik už WAKE sezono abonementą.", "payment_plan");
-
-  const campaignError = await campaignDiscountError(v.planId, v.discountCode);
-  if (campaignError) return fail(campaignError, "discount");
 
   // Only a hash of the IP is kept, for the cap on unpaid passes; without it nothing is stored.
   let ipHash: string;

@@ -1,10 +1,11 @@
 import "server-only";
 import { pageContentSchema, type PageContentOverride } from "@/lib/page-content";
-import { hasPermission, isPermissionId, type StaffAccess } from "@/lib/admin/permissions";
+import { hasPermission, hasSaunaCalendarOnly, isPermissionId, type StaffAccess } from "@/lib/admin/permissions";
 import type { ServerSupabase } from "@/lib/supabase/server";
-import { toBlock, toBooking, toManagedEventPreset, toSpaceBooking, toSpace, toCoupon, toExternalBlock, toExternalCalendar, toCouponProduct, toDiscountCode, toInquiry, toManagedEvent, toNotificationRecipient, toPaymentInfo, toPriceItem, toQuadTourAccessory, toSaunaMaster, toQuadTourRoute, toPlanPass, toPurchase, toQuadRental, toQuadSettings, toQuadType, toStayType, toRider, toRiderCard, toRiderComment, toRiderDocument, toRiderSession, toRiderWaiver, toRidePlan, toSauna, toSaunaProgram, toStaffMember, toStaffNotification, toStaffRole, toTourTicket, toUpsell } from "./mappers";
+import { toBlock, toBooking, toManagedEventPreset, toSpaceBooking, toSpace, toCoupon, toExternalBlock, toExternalCalendar, toCouponProduct, toDiscountCode, toInquiry, toLessonInstructor, toManagedEvent, toNotificationRecipient, toPaymentInfo, toPriceItem, toQuadTourAccessory, toSaunaMaster, toQuadTourRoute, toPlanPass, toPurchase, toQuadRental, toQuadSettings, toQuadType, toReview, toStayType, toRider, toRiderCard, toRiderComment, toRiderDocument, toRiderSession, toRiderWaiver, toRidePlan, toSauna, toSaunaProgram, toStaffMember, toStaffNotification, toStaffRole, toTourTicket, toUpsell } from "./mappers";
+import { withPhotoUrl } from "@/lib/staff-photo";
 import { supabaseEnv } from "@/lib/supabase/env";
-import type { AdminData, SiteSettings } from "./types";
+import type { AdminData, OwnReview, SaunaBusySlot, SiteSettings } from "./types";
 
 /**
  * Who is signed in, their staff row (everyone can read their own) and what their
@@ -108,6 +109,17 @@ async function readPageContent(supabase: ServerSupabase, me: StaffAccess): Promi
   return { pageContent, hiddenPages: data.filter((row) => row.hidden).map((row) => row.slug) };
 }
 
+/** Private sauna bookings without customer data, for the Pirtininkas calendar; empty for every role that reads bookings itself (ADR-0186). */
+async function readSaunaBusy(supabase: ServerSupabase, me: StaffAccess): Promise<SaunaBusySlot[]> {
+  if (me.isOwner || !hasSaunaCalendarOnly(me)) return [];
+  const { data, error } = await supabase.rpc("pirtis_calendar_bookings");
+  if (error) {
+    console.error("Admin data: sauna calendar", error.message);
+    return [];
+  }
+  return data.map((r) => ({ id: r.id, saunaId: r.sauna_id, date: r.date, startHour: r.start_hour, hours: r.hours, status: r.status }));
+}
+
 /** Ids of customers who have a site account; empty without the Klientai / Apyrankės page or before the migration. */
 async function readRiderAccountIds(supabase: ServerSupabase, me: StaffAccess): Promise<string[]> {
   if (!hasPermission(me, "klientai") && !hasPermission(me, "apyrankes")) return [];
@@ -119,6 +131,51 @@ async function readRiderAccountIds(supabase: ServerSupabase, me: StaffAccess): P
   return data.map((r) => r.rider_id);
 }
 
+/** Which pirtininkas record belongs to which account; only the sauna pages and owners use it. */
+async function readSaunaMasterLinks(supabase: ServerSupabase, me: StaffAccess): Promise<Record<string, string>> {
+  if (!hasPermission(me, "pirtis")) return {};
+  const { data, error } = await supabase.from("sauna_master_staff").select("master_id, user_id");
+  if (error) {
+    console.error("Admin data: sauna master links", error.message);
+    return {};
+  }
+  return Object.fromEntries(data.map((l) => [l.master_id, l.user_id]));
+}
+
+/** A Pirtininkas sees only their own pirtininkas record, not the other pirtininkai. Every sauna session stays loaded: the calendar shows when each sauna is taken, and the sauna page narrows the lists to their own. */
+export const isPirtininkasAccess = (me: StaffAccess) => !me.isOwner && hasSaunaCalendarOnly(me);
+
+/** The signed-in pirtininkas's and instruktorius's own answered reviews (first names only), newest first; empty without a linked record. */
+async function readOwnReviews(supabase: ServerSupabase, me: StaffAccess): Promise<OwnReview[]> {
+  const [sauna, lessons] = await Promise.all([
+    hasPermission(me, "pirtis") ? supabase.rpc("my_sauna_reviews") : null,
+    hasPermission(me, "instruktorius") ? supabase.rpc("my_lesson_reviews") : null,
+  ]);
+  const rows: { review: OwnReview; submittedAt: string }[] = [];
+  for (const result of [sauna, lessons]) {
+    if (!result) continue;
+    if (result.error) {
+      console.error("Admin data: own reviews", result.error.message);
+      continue;
+    }
+    for (const r of result.data) {
+      rows.push({ submittedAt: r.submitted_at, review: { id: r.id, visitDate: r.visit_date, rating: r.rating, comment: r.comment, customer: r.customer, sessionTitle: r.session_title } });
+    }
+  }
+  return rows.sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)).map((row) => row.review);
+}
+
+/** Review requests and answers (newest 500), for staff with the `klientai` page; empty before the reviews migration. */
+async function readReviews(supabase: ServerSupabase, me: StaffAccess) {
+  if (!hasPermission(me, "klientai")) return [];
+  const { data, error } = await supabase.from("reviews").select("*").order("created_at", { ascending: false }).limit(500);
+  if (error) {
+    console.error("Admin data: reviews", error.message);
+    return [];
+  }
+  return data.map(toReview);
+}
+
 /**
  * Discount codes and their usage, only for staff with the `nuolaidos` page. Optional like payments:
  * before the discount migration is applied the table is missing and the screen just shows no codes.
@@ -126,7 +183,7 @@ async function readRiderAccountIds(supabase: ServerSupabase, me: StaffAccess): P
 async function readDiscountCodes(supabase: ServerSupabase, me: StaffAccess) {
   if (!hasPermission(me, "nuolaidos")) return [];
   const [codes, usage] = await Promise.all([
-    supabase.from("discount_codes").select("*").order("created_at", { ascending: false }),
+    supabase.from("discount_codes").select("*").is("deleted_at", null).order("created_at", { ascending: false }),
     supabase.rpc("discount_code_usage"),
   ]);
   if (codes.error) {
@@ -209,7 +266,7 @@ async function readEventPresets(supabase: ServerSupabase) {
 
 /** All dashboard data, read as the signed-in staff user. Throws if any query fails. */
 export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): Promise<AdminData> {
-  const [bookings, blocks, inquiries, events, prices, saunas, upsells, programs, coupons, couponProducts, stayTypes, quadTypes, quadSettings, quadRentals, tourTickets, eventTickets, roles, staff, payments, discountCodes, ridePlans, riders, riderCards, riderSessions, purchases, riderComments, riderDocuments, riderWaivers, quadTourRoutes, quadTourAccessories, saunaMasters, planPassesWaiting, planPassesDone] = await Promise.all([
+  const [bookings, blocks, inquiries, events, prices, saunas, upsells, programs, coupons, couponProducts, stayTypes, quadTypes, quadSettings, quadRentals, tourTickets, eventTickets, roles, staff, payments, discountCodes, ridePlans, riders, riderCards, riderSessions, purchases, riderComments, riderDocuments, riderWaivers, quadTourRoutes, quadTourAccessories, saunaMasters, lessonInstructors, planPassesWaiting, planPassesDone, saunaMasterLinks] = await Promise.all([
     supabase.from("bookings").select("*, booking_extras(name, unit, quantity)").order("date").order("start_hour"),
     supabase.from("sauna_blocks").select("*").order("date").order("hour"),
     supabase.from("inquiries").select("*, inquiry_notes(text, created_at)").order("created_at", { ascending: false }),
@@ -255,11 +312,13 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
     supabase.from("quad_tour_routes").select("*").order("sort_order").order("id"),
     supabase.from("quad_tour_accessories").select("*").order("sort_order").order("id"),
     supabase.from("sauna_masters").select("*").order("sort_order").order("created_at"),
+    supabase.from("lesson_instructors").select("*").order("sort_order").order("created_at"),
     // Every paid or part-paid, unattached pass (staff look these up by code, and send part-paid ones their balance link), then
     // the latest attached or cancelled ones for the history filters; unpaid passes are never needed. Two bounded queries, so
     // the 1000-row API limit cannot hide a code.
     supabase.from("plan_passes").select("*").in("status", ["apmoketa", "dalinai_apmoketa"]).order("created_at", { ascending: false }).limit(1000),
     supabase.from("plan_passes").select("*").in("status", ["priskirtas", "atsauktas"]).order("created_at", { ascending: false }).limit(300),
+    readSaunaMasterLinks(supabase, me),
   ]);
 
   for (const res of [bookings, blocks, inquiries, events, prices, saunas, upsells, programs, coupons, couponProducts, stayTypes, quadTypes, quadSettings, quadRentals, tourTickets, eventTickets, roles, staff, ridePlans, riders, riderCards, purchases, riderComments, riderDocuments, riderWaivers, quadTourRoutes, quadTourAccessories, planPassesWaiting, planPassesDone]) {
@@ -273,7 +332,11 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
   }));
   const paymentOf = (id: string | null | undefined) => (id ? paymentById.get(id) : undefined);
 
+  const ownMasterIds = isPirtininkasAccess(me) ? Object.entries(saunaMasterLinks).filter(([, userId]) => userId === me.userId).map(([masterId]) => masterId) : null;
+
   return {
+    saunaBusy: await readSaunaBusy(supabase, me),
+    ownReviews: await readOwnReviews(supabase, me),
     bookings: bookings.data!.map((r) => ({ ...toBooking(r), payment: paymentOf(r.payment_id) })),
     blocks: blocks.data!.map(toBlock),
     spaceBookings: await readSpaceBookings(supabase),
@@ -285,11 +348,15 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
     saunas: saunas.data!.map((r) => toSauna(r, r.sauna_upsell_links, supabaseEnv().url)),
     upsells: upsells.data!.map(toUpsell),
     // Optional context like payments: a database without the masters migration just has none.
-    saunaMasters: (saunaMasters.data ?? []).map(toSaunaMaster),
+    saunaMasters: (saunaMasters.data ?? []).filter((r) => !ownMasterIds || ownMasterIds.includes(r.id)).map((r) => withPhotoUrl(toSaunaMaster(r), supabaseEnv().url)),
+    saunaMasterLinks: ownMasterIds ? Object.fromEntries(Object.entries(saunaMasterLinks).filter(([masterId]) => ownMasterIds.includes(masterId))) : saunaMasterLinks,
+    // Optional context: a database without the instructors migration just has none.
+    lessonInstructors: (lessonInstructors.data ?? []).map(toLessonInstructor),
     programs: programs.data!.map(toSaunaProgram),
     coupons: coupons.data!.map(toCoupon),
     couponProducts: couponProducts.data!.map(toCouponProduct),
     discountCodes,
+    reviews: await readReviews(supabase, me),
     stayTypes: stayTypes.data!.map(toStayType),
     ...(await readExternalCalendars(supabase)),
     quadTypes: quadTypes.data!.map(toQuadType),
@@ -301,8 +368,8 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
     eventTickets: eventTickets.data!.map((r) => ({ ...toTourTicket(r), payment: paymentOf(r.payment_id) })),
     me,
     roles: roles.data!.map(toStaffRole),
-    // RLS already hides other people's rows from non-owners; this keeps the payload explicit.
-    staff: me.isOwner ? staff.data!.map(toStaffMember) : [],
+    // Everyone else reads only their own row (RLS), which the profile page needs.
+    staff: staff.data!.map((r) => withPhotoUrl(toStaffMember(r), supabaseEnv().url)),
     notificationRecipients: await readNotificationRecipients(supabase, me),
     ...(await readNotifications(supabase, me)),
     siteSettings: await readSiteSettings(supabase, me),

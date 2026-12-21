@@ -4,10 +4,11 @@ import { SquaresFourIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { BedNotice } from "@/components/booking/bed-notice";
 import { ChoiceStep } from "@/components/booking/choice-step";
+import { PetOption } from "@/components/booking/pet-option";
 import { CompactStepper } from "@/components/booking/stepper";
 import { FilterChip } from "@/components/events/filter-chip";
 import type { CabinPageData } from "@/lib/data/public-types";
-import { freeStayUnits, MAX_STAY_NIGHTS, MAX_STAY_UNITS, stayPrice, stayRateLabel } from "@/lib/cabin";
+import { freeStayUnits, MAX_STAY_NIGHTS, MAX_STAY_UNITS, stayPetFee, stayPrice, stayRateLabel } from "@/lib/cabin";
 import { formatEuro } from "@/lib/coupons";
 import type { StayPick, StayPlan } from "@/lib/reservation";
 import { dateKey, dateLineLabel, nextDays } from "@/lib/sauna";
@@ -56,7 +57,7 @@ export function StayServiceBooking({ data, days, date, end, phase, plan, busy, o
     const nextType = data.stayTypes.find(({ id }) => id === nextId);
     if (plan && nextType) {
       const free = freeStayUnits(data.availability, date, plan.nights, nextType);
-      onPick({ typeId: nextId, nights: plan.nights, units: Math.max(1, Math.min(plan.units, free)) });
+      onPick({ typeId: nextId, pet: plan.pet, nights: plan.nights, units: Math.max(1, Math.min(plan.units, free)) });
     }
   }
 
@@ -98,7 +99,7 @@ export function StayServiceBooking({ data, days, date, end, phase, plan, busy, o
           if (!selectingEnd || next <= date) {
             const free = freeStayUnits(data.availability, next, 1, type);
             if (free < 1) return;
-            onPick({ typeId: type.id, nights: 1, units: Math.min(plan?.units ?? 1, free) });
+            onPick({ typeId: type.id, pet: plan?.pet, nights: 1, units: Math.min(plan?.units ?? 1, free) });
           }
           onDate(next);
         }}
@@ -115,7 +116,7 @@ export function StayServiceBooking({ data, days, date, end, phase, plan, busy, o
             available,
             disabled: !available,
             // The whole stay up to this departure, priced as the booking will be (`stayPrice` mirrors `private.stay_price()`).
-            previewLabel: departure && available ? formatEuro(stayPrice(type, nights, plan?.units ?? 1, dateKey(date))) : undefined,
+            previewLabel: departure && available ? formatEuro(stayPrice(type, nights, plan?.units ?? 1, dateKey(date)) + stayPetFee(type, plan?.pet)) : undefined,
             // The arrival and the chosen departure are dark cells: their count switches to the on-ink colours.
             indicator: <StayDayIndicator free={available ? free : 0} total={type.units ?? undefined} kind={type.kind}
               onInk={phase !== "idle" && (dateKey(candidate) === dateKey(date) || (!selectingEnd && end !== null && dateKey(candidate) === dateKey(end)))} />,
@@ -148,9 +149,12 @@ export function StayServiceBooking({ data, days, date, end, phase, plan, busy, o
           value={plan.units}
           min={1}
           max={Math.max(1, Math.min(MAX_STAY_UNITS, plan.free(type)))}
-          onChange={(units) => onPick({ typeId: type.id, nights: plan.nights, units })}
+          onChange={(units) => onPick({ typeId: type.id, pet: plan.pet, nights: plan.nights, units })}
           editable
         />
+      ) : null}
+      {plan && type && plan.typeId === type.id && type.petFee > 0 ? (
+        <PetOption fee={type.petFee} checked={!!plan.pet} onChange={(pet) => onPick({ typeId: type.id, pet, nights: plan.nights, units: plan.units })} />
       ) : null}
       {plan && !plan.ok ? (
         <p role="status" className="text-xs text-rust-ink">Šioms datoms vietų nepakanka. Pasirink kitas datas arba kitą tipą.</p>

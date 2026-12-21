@@ -3,14 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const rpc = vi.fn();
 const openCheckout = vi.fn();
 const paymentsEnabled = vi.fn();
-const campaignError = vi.fn();
 
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc }) }));
 vi.mock("@/lib/stripe", () => ({ paymentsEnabled: () => paymentsEnabled() }));
 vi.mock("@/lib/plan-pass-checkout", () => ({ openPlanPassCheckout: (o: unknown) => openCheckout(o) }));
 vi.mock("@/lib/client-ip", () => ({ clientIp: async () => "203.0.113.7" }));
 vi.mock("@/lib/phone-verification", () => ({ hashIp: () => "hashed-ip" }));
-vi.mock("@/lib/wake-campaign", () => ({ campaignDiscountError: (...a: unknown[]) => campaignError(...a) }));
 
 const { buyPlanPass } = await import("@/app/actions/plan-pass");
 
@@ -20,7 +18,6 @@ const created = { data: [{ id: "id-1", reference: "PS-1", plan_name: "WAKE sezon
 beforeEach(() => {
   vi.resetAllMocks();
   paymentsEnabled.mockReturnValue(true);
-  campaignError.mockResolvedValue(null);
   openCheckout.mockResolvedValue("https://checkout.stripe.com/c/pay/cs_test_1");
   rpc.mockResolvedValue(created);
 });
@@ -50,13 +47,6 @@ describe("buyPlanPass", () => {
     expect("error" in (await buyPlanPass({ ...input, buyerEmail: "nope" }))).toBe(true);
     paymentsEnabled.mockReturnValue(false);
     expect("error" in (await buyPlanPass(input))).toBe(true);
-    expect(rpc).not.toHaveBeenCalled();
-  });
-
-  it("refuses the campaign code before anything is stored", async () => {
-    campaignError.mockResolvedValue("Šiuo metu „Black Friday“ pasiūlymas negalioja.");
-    const result = await buyPlanPass({ ...input, discountCode: "WAKEBLACKFRIDAY2026" });
-    expect(result).toMatchObject({ error: { code: "discount" } });
     expect(rpc).not.toHaveBeenCalled();
   });
 

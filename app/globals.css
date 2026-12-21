@@ -201,10 +201,6 @@
   --text-hero: min(clamp(5.25rem, 11.8vw, 12.1875rem), 18svh);
   --text-hero--line-height: 0.99;
   --text-hero--letter-spacing: -0.075em;
-  /* Two wide words from the Black Friday artwork, with room for the spinning star. */
-  --text-campaign-hero: clamp(2.25rem, 15vw, 7.5rem);
-  --text-campaign-hero--line-height: 0.98;
-  --text-campaign-hero--letter-spacing: -0.085em;
   --text-hero-sticker: 6.7cqi;
   --text-hero-sticker--line-height: 1.25;
   --text-hero-sticker--letter-spacing: 0.07em;
@@ -280,6 +276,18 @@ html {
   html {
     scroll-behavior: smooth;
   }
+}
+
+/* Lenis (`SmoothScroll`) drives the scrolling itself: the native glide must stay off while it runs. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 ::selection {
@@ -483,6 +491,10 @@ html {
   min-width: 200%;
 }
 
+@utility pause-animation {
+  animation-play-state: paused;
+}
+
 @utility clip-hero-narrow {
   clip-path: polygon(17% 0, 100% 0, 100% 100%, 0 100%, 0 25%);
 }
@@ -609,8 +621,172 @@ html {
   -webkit-text-fill-color: transparent;
 }
 
-@media (width >= 64rem) {
-  :root {
-    --text-campaign-hero: min(9.5vw, 19svh);
+/*
+ * Omnisend signup popups (ADR-0155). Omnisend renders its forms straight into the page but only offers its own
+ * font list, so the brand face is applied here. `html body` outranks Omnisend's own `!important` class rules.
+ * The selectors match every Omnisend form, so new popups get Termina without a code change.
+ */
+html body [class*="omnisend-form-"],
+html body [class*="omnisend-form-"] *:not(svg, path) {
+  font-family: var(--font-termina), system-ui, sans-serif !important;
+}
+
+/* The consent block's description and its icon link (Omnisend requires them to publish) repeat the policy link shown under it. */
+html body [class*="omnisend-form-"][class$="-description-container"] {
+  display: none !important;
+}
+
+/* Square close button with a hairline frame, as in the brand design. */
+html body [class*="omnisend-form-"][class$="-close-action"] {
+  border: 1px solid var(--line-on-ink) !important;
+  border-radius: 0 !important;
+}
+
+/* Phones: Termina is wide, so the popup headline (the text block with a coloured span) and side padding shrink. */
+@media (width < 40rem) {
+  html body [class*="omnisend-form-"][class*="-section-"] {
+    padding-inline: 1.5rem !important;
+  }
+
+  /* Body copy and field labels 14 px, the consent text 12 px; the headline rule below stays larger (more specific). */
+  html body [class*="omnisend-form-"] p,
+  html body label[class*="omnisend-form-"][class$="-label"] {
+    font-size: 0.875rem !important;
+  }
+
+  html body [class*="omnisend-form-"][class$="-legal"] p {
+    font-size: 0.75rem !important;
+  }
+
+  html body [class*="omnisend-form-"][class*="-text-"]:has(span) p {
+    font-size: 1.75rem !important;
+  }
+}
+
+/* Söhne Buch (licensed), used by the calendar preview's text only; the browser fetches it only where a rule asks for it. */
+@font-face {
+  font-family: "Sohne";
+  src: url("/fonts/Sohne-Buch.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+  Trial (2026-12-14): rounded corners on the Sirvoy calendar preview only, to judge the look. The page carries
+  `.rounded-preview`; `:has()` on <body> also reaches the portaled popover and dialog. Delete this block to undo.
+  The select dropdowns and the date sheet portal to <body> as well.
+*/
+body:has(.rounded-preview) {
+  --preview-radius-card: var(--tile-radius);
+  --preview-radius-control: calc(var(--tile-radius) * 0.6);
+
+  /* Blocks: cards, photos, map, popover. */
+  :is(main aside:not([aria-label="Rezervacija"]), #kainos li, #pirtys li, #pirtininkai li, #atsiliepimai li, #kainos div.border, #atsiliepimai p, main button.group.overflow-hidden, div:has(> iframe[title*="žemėlapyje"]), [data-slot="popover-content"], [data-slot="sheet-content"], [data-slot="dialog-content"]) {
+    border-radius: var(--preview-radius-card);
+  }
+
+  #kainos li,
+  #pirtys li,
+  #pirtininkai li,
+  #atsiliepimai li {
+    overflow: hidden;
+  }
+
+  /* Paragraph text in Söhne (`@font-face` above; loads only where used), 16 px, small print 14 px (same file, resaved to refresh); headings and bold labels keep Termina. */
+  :is(main p, main li, main dd, #duk summary + *, [data-slot="popover-content"] p):not(.font-bold, [class*="uppercase"]) {
+    font-family: "Sohne", var(--font-termina), system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  /* Sub-headings (h2-h5) take Söhne too; h1 and the display type stay Termina. */
+  :is(main, [data-slot="popover-content"], [data-slot="dialog-content"]) :is(h2, h3, h4, h5) {
+    letter-spacing: -0.01em; /* Termina's tight tracking squashes Söhne, so headings reset it. */
+    font-family: "Sohne", var(--font-termina), system-ui, sans-serif;
+  }
+
+  /* The booking card's fields and every dropdown or calendar popover use it as well. */
+  :is(main aside, [data-slot="popover-content"], [data-slot="sheet-content"], [data-slot="select-content"]) :is(button, span, div, p, li, h2):not(.font-display) {
+    font-family: "Sohne", var(--font-termina), system-ui, sans-serif;
+  }
+
+  /* Card fields and popover rows: 14 px; the main button and dropdown options: 16 px. */
+  :is(main aside, [data-slot="popover-content"], [data-slot="sheet-content"]) :is(button, span):not([data-slot="button"]) {
+    font-size: 0.875rem;
+  }
+  :is(main aside, [data-slot="popover-content"]) [data-slot="button"],
+  [data-slot="select-content"] [data-slot="select-item"] {
+    font-size: 1rem;
+  }
+
+  /* Small print (was text-xs / text-micro): 14 px; text-sm body copy is primary, so 16 px. */
+  :is(main p, main li, main dd, #duk summary + *, [data-slot="popover-content"] p):is(.text-xs, .text-micro, .text-fine):not(.font-bold, [class*="uppercase"]) {
+    font-size: 0.875rem;
+  }
+
+  /* Buttons, fields, badges. */
+  :is([data-slot="button"], [role="group"][aria-label="Datos"], button[data-date], main header a.border, main button.border, body > div header a.border, body > div header button.border, a[href="/paskyra"], [data-slot="select-content"], input:not([type="checkbox"]):not([type="radio"]), [data-slot="party-fields"], main aside fieldset div.grid > div.border, #pirtininkai li > div > :first-child) {
+    border-radius: var(--preview-radius-control);
+  }
+
+  /* Dropdown rows sit inside the padded list, so their corners are smaller than the list's. */
+  [data-slot="select-item"] {
+    border-radius: calc(var(--preview-radius-control) * 0.6);
+  }
+
+  [role="group"][aria-label="Datos"],
+  [data-slot="party-fields"],
+  main aside fieldset div.grid > div.border,
+  #pirtininkai li > div > :first-child {
+    overflow: hidden;
+  }
+
+  /* Nights inside a picked range stay square, so the band reads as one strip. */
+  button[data-date].bg-muted {
+    border-radius: 0;
+  }
+
+  [data-slot="checkbox"] {
+    border-radius: calc(var(--tile-radius) * 0.25);
+  }
+}
+
+/*
+  Article text (ADR-0200): the rich text from /admin/straipsniai, shown on /straipsniai/[slug] and inside the editor.
+  Element selectors only, because the HTML comes from the editor and carries no classes.
+*/
+.article-body {
+  @apply space-y-5 text-sm leading-loose text-copy;
+
+  h2 {
+    @apply mt-10 text-lg font-bold text-ink;
+  }
+  h3 {
+    @apply mt-8 text-base font-bold text-ink;
+  }
+  ul {
+    @apply list-disc space-y-2 pl-6;
+  }
+  ol {
+    @apply list-decimal space-y-2 pl-6;
+  }
+  blockquote {
+    @apply border-l-2 border-rust pl-5 italic;
+  }
+  a {
+    @apply text-rust underline underline-offset-4;
+  }
+  img {
+    @apply h-auto max-w-full;
+  }
+  hr {
+    @apply border-line;
+  }
+  div[data-youtube-video] {
+    @apply aspect-video w-full;
+  }
+  iframe {
+    @apply size-full;
   }
 }

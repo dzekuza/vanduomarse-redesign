@@ -3,6 +3,7 @@ import { MAIN_CONTACT, serviceOfReference } from "@/lib/contacts";
 import { contactFor, requestDate, requestHeading, requestTime, staffCustomer, staffExtras, staffRequestLine, type PaidRequest } from "@/lib/paid-request";
 import { formatHour } from "@/lib/sauna";
 import { paymentTopics, type MessageTopic } from "@/lib/notification-topics";
+import { ascii } from "./ascii";
 import { sendStaffSms } from "./staff-recipients";
 import { sendSms, toE164 } from "./twilio";
 
@@ -64,19 +65,6 @@ export const notifyPaymentRequest = (phone: string | null | undefined, reference
   toE164(phone) === null
     ? Promise.resolve(false)
     : sendSms(phone, `Vanduo Marse: rezervacijai ${reference} apmoketi reikia ${eur(amount)} EUR. Nuoroda (galioja 24 val.): ${url}`);
-
-/** Lithuanian letters to ASCII, so the text stays a 160-character GSM message ("Pirties ritualas" stays, "Nakvynė" becomes "Nakvyne"). */
-const ascii = (text: string) =>
-  text
-    .replace(/[ąĄ]/g, (c) => (c === "ą" ? "a" : "A"))
-    .replace(/[čČ]/g, (c) => (c === "č" ? "c" : "C"))
-    .replace(/[ęĘėĖ]/g, (c) => (c === "ę" || c === "ė" ? "e" : "E"))
-    .replace(/[įĮ]/g, (c) => (c === "į" ? "i" : "I"))
-    .replace(/[šŠ]/g, (c) => (c === "š" ? "s" : "S"))
-    .replace(/[ųŲūŪ]/g, (c) => (c === "ų" || c === "ū" ? "u" : "U"))
-    .replace(/[žŽ]/g, (c) => (c === "ž" ? "z" : "Z"))
-    .replace(/[„“"]/g, "'")
-    .replace(/[–—]/g, "-");
 
 /** The confirmation text of a paid, auto-confirmed reservation: what, when, and who to ask. */
 export function paidConfirmationText(requests: PaidRequest[]): string {
