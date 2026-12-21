@@ -85,6 +85,11 @@ export function contactPageSchema(): Record<string, unknown> {
   };
 }
 
+/** The day after a yyyy-mm-dd key, as yyyy-mm-dd (UTC arithmetic, so daylight-saving changes cannot shift it). */
+function nextDay(key: string): string {
+  return new Date(Date.parse(`${key}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+}
+
 /** The upcoming events listed on /renginiai (the same ones the visitor sees there), as schema.org Event items. Dates are Vilnius local time. */
 export function eventsSchema(events: readonly ParkEventData[]): Record<string, unknown> | null {
   if (events.length === 0) return null;
@@ -94,7 +99,12 @@ export function eventsSchema(events: readonly ParkEventData[]): Record<string, u
       "@type": "Event",
       name: e.title,
       description: e.blurb,
+      image: `${SITE_URL}/og/renginiai.jpg`,
       startDate: e.time ? `${e.date}T${e.time}:00` : e.date,
+      // Only a real end (start + the event's duration); an end clock earlier than the start means it ends after midnight.
+      ...(e.time && e.endTime ? { endDate: `${e.endTime < e.time ? nextDay(e.date) : e.date}T${e.endTime}:00` } : {}),
+      // The sauna master leading the event, when staff set one; otherwise the organizer below stands alone.
+      ...(e.host ? { performer: { "@type": "Person", name: e.host } } : {}),
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       location: {
