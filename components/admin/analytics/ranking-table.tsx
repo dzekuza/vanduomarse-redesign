@@ -33,7 +33,7 @@ export function RankingTable({ caption, labelHeader, valueHeaders, rows }: Ranki
       <TableBody>
         {rows.map((row) => (
           <TableRow key={row.key}>
-            <TableCell className="max-w-48 truncate font-medium sm:max-w-80">{row.label}</TableCell>
+            <TableCell className="max-w-48 font-medium break-words whitespace-normal sm:max-w-80">{row.label}</TableCell>
             {row.values.map((value, i) => (
               <TableCell key={valueHeaders[i]} className="text-right tabular-nums">
                 {value}

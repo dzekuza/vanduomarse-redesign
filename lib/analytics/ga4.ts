@@ -1,6 +1,7 @@
 import "server-only";
 import { describeGoogleError, googlePost } from "./google-api";
 import { googleCredentials, missingGoogleEnv } from "./google-auth";
+import { fillDays } from "./range";
 import type { Metric, Range, SeriesPoint, SourceResult } from "./types";
 
 /** Google Analytics 4 (Data API). Needs `GA4_PROPERTY_ID`, the numeric property id (not the G- measurement id). */
@@ -73,7 +74,7 @@ export async function fetchGa4(range: Range): Promise<SourceResult<Ga4Report>> {
     const answer = await googlePost<BatchAnswer>(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertyId)}:batchRunReports`, {
       requests: [
         { dateRanges: [current, previous], metrics: TOTAL_METRICS.map((name) => ({ name })) },
-        { dateRanges: window, dimensions: [{ name: "date" }], metrics: [{ name: "sessions" }], orderBys: [{ dimension: { dimensionName: "date" } }] },
+        { dateRanges: window, dimensions: [{ name: "date" }], metrics: [{ name: "sessions" }], orderBys: [{ dimension: { dimensionName: "date" } }], keepEmptyRows: true },
         {
           dateRanges: window,
           dimensions: [{ name: "sessionDefaultChannelGroup" }],
@@ -95,7 +96,7 @@ export async function fetchGa4(range: Range): Promise<SourceResult<Ga4Report>> {
       status: "ok",
       data: {
         ...parseTotals(totals?.rows),
-        daily: (daily?.rows ?? []).map((row) => ({ date: gaDate(dim(row)), value: met(row, 0) })),
+        daily: fillDays(range.current, (daily?.rows ?? []).map((row) => ({ date: gaDate(dim(row)), value: met(row, 0) }))),
         channels: (channels?.rows ?? []).map((row) => ({ name: dim(row) || "(nenurodyta)", sessions: met(row, 0), keyEvents: met(row, 1) })),
         pages: (pages?.rows ?? []).map((row) => ({ path: dim(row), views: met(row, 0), users: met(row, 1) })),
       },

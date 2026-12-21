@@ -1,5 +1,5 @@
 import "server-only";
-import { GoogleApiError, googleAccessToken, googleCredentials } from "./google-auth";
+import { GoogleApiError, REQUEST_TIMEOUT_MS, googleAccessToken, googleCredentials } from "./google-auth";
 
 /** Reports change slowly and each page view makes several calls: keep answers for 15 minutes. */
 const REVALIDATE_SECONDS = 900;
@@ -14,6 +14,7 @@ export async function googlePost<T>(url: string, body: unknown): Promise<T> {
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify(body),
     next: { revalidate: REVALIDATE_SECONDS },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!res.ok) throw new GoogleApiError(res.status, `Google API ${res.status}`);
   return (await res.json()) as T;

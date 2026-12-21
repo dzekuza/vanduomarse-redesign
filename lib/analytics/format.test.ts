@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeDelta, pathOf } from "./format";
+import { describeDelta, formatPosition, pathOf } from "./format";
 
 describe("describeDelta", () => {
   it("is good when a normal metric rises", () => {
@@ -13,6 +13,11 @@ describe("describeDelta", () => {
   it("treats a falling search position as good", () => {
     expect(describeDelta({ current: 8, previous: 10 }, true)).toMatchObject({ percent: -20, tone: "good" });
     expect(describeDelta({ current: 12, previous: 10 }, true).tone).toBe("bad");
+  });
+
+  it("does not call a missing search position an improvement", () => {
+    expect(describeDelta({ current: 0, previous: 10 }, true)).toMatchObject({ percent: null, tone: "flat" });
+    expect(formatPosition(0)).toBe("Nėra duomenų");
   });
 
   it("has nothing to compare with when the previous window is empty", () => {

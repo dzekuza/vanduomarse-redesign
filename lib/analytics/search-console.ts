@@ -1,6 +1,7 @@
 import "server-only";
 import { describeGoogleError, googlePost } from "./google-api";
 import { googleCredentials, missingGoogleEnv } from "./google-auth";
+import { fillDays } from "./range";
 import type { Metric, Range, SeriesPoint, SourceResult } from "./types";
 
 /**
@@ -41,8 +42,8 @@ interface Answer {
 
 const toRow = (row: ApiRow): GscRow => ({ key: row.keys?.[0] ?? "", clicks: row.clicks ?? 0, impressions: row.impressions ?? 0, ctr: row.ctr ?? 0, position: row.position ?? 0 });
 
-/** Search Console is final about two days behind, so its window ends earlier than Analytics'. */
-export const GSC_LAG_DAYS = 2;
+/** Search Console is final about two days behind and counts days in Pacific Time, so its window ends three days back. */
+export const GSC_LAG_DAYS = 3;
 
 export async function fetchSearchConsole(range: Range): Promise<SourceResult<GscReport>> {
   const siteUrl = process.env.GSC_SITE_URL?.trim();
@@ -70,7 +71,7 @@ export async function fetchSearchConsole(range: Range): Promise<SourceResult<Gsc
         impressions: pair((r) => r.impressions),
         ctr: pair((r) => r.ctr),
         position: pair((r) => r.position),
-        daily: (daily.rows ?? []).map((row) => ({ date: row.keys?.[0] ?? "", value: row.clicks ?? 0 })),
+        daily: fillDays(range.current, (daily.rows ?? []).map((row) => ({ date: row.keys?.[0] ?? "", value: row.clicks ?? 0 }))),
         queries: (queries.rows ?? []).map(toRow),
         pages: (pages.rows ?? []).map(toRow),
       },

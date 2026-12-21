@@ -9,6 +9,8 @@ import { createSign } from "node:crypto";
  */
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
+/** A stalled connection ends in this source's error block instead of holding the whole page. */
+export const REQUEST_TIMEOUT_MS = 10_000;
 const SCOPES = ["https://www.googleapis.com/auth/analytics.readonly", "https://www.googleapis.com/auth/webmasters.readonly"];
 
 export class GoogleApiError extends Error {
@@ -29,16 +31,20 @@ export interface GoogleCredentials {
 /** Env values may arrive wrapped in quotes and with `\n` written out; normalise both. */
 const cleanKey = (raw: string) => raw.trim().replace(/^"|"$/g, "").replace(/\\n/g, "\n");
 
+const configuredKey = () => cleanKey(process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY ?? "");
+
 export function googleCredentials(): GoogleCredentials | null {
   const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL?.trim();
-  const key = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY;
-  if (!email || !key) return null;
-  return { email, privateKey: cleanKey(key) };
+  const privateKey = configuredKey();
+  if (!email || !privateKey) return null;
+  return { email, privateKey };
 }
 
 /** Names of the shared Google env vars that are not set, for the setup hint. */
-export const missingGoogleEnv = (): string[] =>
-  ["GOOGLE_SERVICE_ACCOUNT_EMAIL", "GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY"].filter((name) => !process.env[name]);
+export const missingGoogleEnv = (): string[] => [
+  ...(process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL?.trim() ? [] : ["GOOGLE_SERVICE_ACCOUNT_EMAIL"]),
+  ...(configuredKey() ? [] : ["GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY"]),
+];
 
 const base64Url = (value: string) => Buffer.from(value).toString("base64url");
 
@@ -62,6 +68,7 @@ export async function googleAccessToken(credentials: GoogleCredentials): Promise
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${header}.${claims}.${signature}` }),
     cache: "no-store",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!res.ok) throw new GoogleApiError(res.status, "Nepavyko prisijungti prie Google paskyros");
   const json = (await res.json()) as { access_token?: string; expires_in?: number };
