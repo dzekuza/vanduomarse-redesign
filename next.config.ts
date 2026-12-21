@@ -55,6 +55,18 @@ const nextConfig: NextConfig = {
     return [
       // The Black Friday page is gone (the offer ended): old ad and shared links land on the season pass.
       { source: "/registracija/wake/black-friday", destination: "/registracija?abonementas=52e95927-7591-4feb-99b4-1b92c878ca6c", permanent: true },
+      // Old WordPress URLs that Google still crawls (404 / 5xx in Search Console): send them to the closest live page.
+      { source: "/nameliu-rezervacija", destination: "/nakvyne", permanent: true },
+      { source: "/vaiku-stovykla-sportuok-marse", destination: "/renginiai", permanent: true },
+      { source: "/varzybu-taisykles", destination: "/", permanent: true },
+      { source: "/atsiliepimai", destination: "/", permanent: true },
+      // The old English site is gone: its pages land on the nearest Lithuanian page, any other /en path on the home page.
+      { source: "/en/room-reservation", destination: "/nakvyne", permanent: true },
+      { source: "/en/room-and-accommodation-rules-and-regulations", destination: "/nakvyne", permanent: true },
+      { source: "/en/childrens-camp-play-sports-on-mars", destination: "/renginiai", permanent: true },
+      { source: "/en/feedback", destination: "/kontaktai", permanent: true },
+      { source: "/en/:path*", destination: "/", permanent: true },
+      { source: "/en", destination: "/", permanent: true },
     ];
   },
   async headers() {
