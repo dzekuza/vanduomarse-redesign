@@ -15,7 +15,8 @@ export interface Ga4Channel {
 export interface Ga4Page {
   path: string;
   views: number;
-  users: number;
+  /** Null for a merged row: the same visitor on several links would be counted more than once. */
+  users: number | null;
 }
 
 export interface Ga4Report {
@@ -47,6 +48,28 @@ const met = (row: Row, i: number) => num(row.metricValues?.[i]?.value);
 
 /** GA's "20261220" to "2026-12-20". */
 export const gaDate = (value: string) => `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}`;
+
+/** Pages whose last segment is a per-customer code (ticket link, review link): one row each would bury the real pages. */
+const CODE_PAGE_PREFIXES = ["/a/", "/atsiliepimas/"] as const;
+/** Page rows fetched before merging, so the top list is not eaten by one-off codes. */
+const PAGE_ROWS_FETCHED = 100;
+const PAGES_SHOWN = 10;
+
+/** Merges per-customer links into one "/a/*" style row and keeps the busiest `limit` pages. */
+export function groupPages(pages: Ga4Page[], limit = PAGES_SHOWN): Ga4Page[] {
+  const merged = new Map<string, Ga4Page>();
+  for (const page of pages) {
+    const prefix = CODE_PAGE_PREFIXES.find((p) => page.path.startsWith(p) && page.path.length > p.length);
+    if (!prefix) {
+      merged.set(page.path, page);
+      continue;
+    }
+    const key = `${prefix}*`;
+    const existing = merged.get(key);
+    merged.set(key, { path: key, views: (existing?.views ?? 0) + page.views, users: null });
+  }
+  return [...merged.values()].sort((a, b) => b.views - a.views).slice(0, limit);
+}
 
 const TOTAL_METRICS = ["activeUsers", "sessions", "screenPageViews", "engagementRate", "keyEvents"] as const;
 
@@ -87,7 +110,7 @@ export async function fetchGa4(range: Range): Promise<SourceResult<Ga4Report>> {
           dimensions: [{ name: "pagePath" }],
           metrics: [{ name: "screenPageViews" }, { name: "activeUsers" }],
           orderBys: [{ metric: { metricName: "screenPageViews" }, desc: true }],
-          limit: 10,
+          limit: PAGE_ROWS_FETCHED,
         },
       ],
     });
@@ -98,7 +121,7 @@ export async function fetchGa4(range: Range): Promise<SourceResult<Ga4Report>> {
         ...parseTotals(totals?.rows),
         daily: fillDays(range.current, (daily?.rows ?? []).map((row) => ({ date: gaDate(dim(row)), value: met(row, 0) }))),
         channels: (channels?.rows ?? []).map((row) => ({ name: dim(row) || "(nenurodyta)", sessions: met(row, 0), keyEvents: met(row, 1) })),
-        pages: (pages?.rows ?? []).map((row) => ({ path: dim(row), views: met(row, 0), users: met(row, 1) })),
+        pages: groupPages((pages?.rows ?? []).map((row) => ({ path: dim(row), views: met(row, 0), users: met(row, 1) }))),
       },
     };
   } catch (error) {

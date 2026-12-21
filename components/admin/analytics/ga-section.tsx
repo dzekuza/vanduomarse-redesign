@@ -64,7 +64,7 @@ export function GaSection({ result }: { result: SourceResult<Ga4Report> }) {
                   caption="Populiariausi puslapiai"
                   labelHeader="Puslapis"
                   valueHeaders={["Peržiūros", "Lankytojai"]}
-                  rows={data.pages.map((p) => ({ key: p.path, label: p.path, values: [formatCount(p.views), formatCount(p.users)] }))}
+                  rows={data.pages.map((p) => ({ key: p.path, label: p.path, values: [formatCount(p.views), p.users === null ? "–" : formatCount(p.users)] }))}
                 />
               </CardContent>
             </Card>
