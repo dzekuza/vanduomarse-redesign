@@ -11,6 +11,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0153 — Admin analytics reads Google Analytics and Search Console server-side through one service account
+
+- **Status:** Accepted (built; not yet run against live Google data).
+- **Date:** 2026-12-21
+- **Context:** the owner wants an analytics page in /admin with Google Analytics, Search Console "and other" sources. GA4 already runs on the public site behind the cookie banner (ADR-0085), but only for visitors who accepted it, and nothing could be read back into the admin. The admin rules say screens read Supabase data through `useAdmin()`; this data is not in Supabase.
+- **Decision:** `/admin/analitika` is an owner-only server component (`requirePermission("owner")`), so it needs no new `staff_roles` permission or migration. `lib/analytics/` calls the GA4 Data API (`batchRunReports`) and the Search Console `searchAnalytics.query` with `fetch`, authenticated by one Google service account whose JWT is signed with `node:crypto` (no SDK, like the Meta and Omnisend integrations). Read-only scopes; answers are cached for 15 minutes with `next.revalidate`. Every source returns a `SourceResult` (`ok` / `not-configured` / `error`), so a missing or failing source shows its setup hint or error and the others still render. The window is 7, 28 or 90 days (`?dienos=`) and every figure is compared with the window right before it; Search Console's window ends two days earlier because its data lags. The chart is a small SVG, no chart library.
+- **Consequences:** works with no env vars (each block says what to add). GA numbers undercount real traffic because only consenting visitors are measured; the page says so. Adding another source (Meta Ads, Omnisend, Stripe revenue) means one more `lib/analytics/<source>.ts` returning `SourceResult` and one more section; the Meta Pixel and Omnisend need their own read tokens and were left out. Because the page is owner-only and external, it bypasses `useAdmin()` on purpose.
+
+---
+
 ## ADR-0152 — Link-only sauna sessions: published, left out of public listings, opened by id
 
 - **Status:** Accepted 2026-11-29. Migration `20261129150000_unlisted_sauna_sessions.sql` applied to the live "Vanduo" project by the owner (SQL editor). Verified with the anon key: `events.unlisted` readable, anon sees 0 unlisted rows, `shared_sauna_session` answers. `database.types.ts` is hand-edited to match (no Supabase connector for this project in that session); regenerate it next time one is connected.

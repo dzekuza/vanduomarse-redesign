@@ -36,6 +36,10 @@ updated: 2026-11-16
 | `SHOW_HIDDEN_PAGES` | server, local dev only | no | `1` opens service pages switched off in /admin/puslapiai under `next dev` (ADR-0137 pages otherwise 404). Ignored in production |
 | `META_CAPI_ACCESS_TOKEN` | server, **secret** | for the Meta Conversions API | Events Manager access token for Pixel `NEXT_PUBLIC_META_PIXEL_ID`; read only by `lib/meta-capi.ts`. Never `NEXT_PUBLIC_`. Without it nothing is sent server-side (ADR-0107) |
 | `OMNISEND_API_KEY` | server, **secret** | for sales in Omnisend reports | Omnisend → Store settings → API keys (needs Contacts read and Events write). Read only by `lib/omnisend-order.ts`; without it no orders are sent to Omnisend (ADR-0150) |
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | server | for `/admin/analitika` | E-mail of a Google Cloud service account that has been added as Viewer in GA4 and as a user in Search Console. Read only by `lib/analytics/google-auth.ts` (ADR-0153) |
+| `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | server, **secret** | for `/admin/analitika` | The JSON key's `private_key`; `\n` escapes and wrapping quotes are accepted. Signs the token request in `lib/analytics/google-auth.ts`. Never `NEXT_PUBLIC_` |
+| `GA4_PROPERTY_ID` | server | for the Analytics block | Numeric GA4 property id (not the `G-` measurement id) |
+| `GSC_SITE_URL` | server | for the Search Console block | `sc-domain:vanduomarse.lt` or `https://www.vanduomarse.lt/`, exactly as Search Console lists it |
 | `META_CAPI_TEST_EVENT_CODE` | server | no, **leave unset in production** | Events Manager → Test events code, for local development: events from `localhost` go to Test events only, and `localhost` sends nothing without it. Ignored for events from the live site |
 | `SITE_URL` | server | no | Public origin for the Stripe return URLs (e.g. `https://vanduomarse.lt`); defaults to the request's own origin. Also the `/paskyra` and `/admin` links in emails, which are left out (customer) or relative (staff) without it |
 

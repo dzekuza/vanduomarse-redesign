@@ -38,6 +38,9 @@ export const SITE_SETTINGS_HREF = "/admin/svetaine";
 /** Where owners edit the texts, FAQ and photos of the public service pages. Owner-only. */
 export const PAGE_CONTENT_HREF = "/admin/puslapiai";
 
+/** Where owners read Google Analytics and Search Console. Owner-only: it is outside the Supabase permission model. */
+export const ANALYTICS_HREF = "/admin/analitika";
+
 /** Where owners choose which phone numbers get staff SMS. Owner-only, like staff management. */
 export const NOTIFICATIONS_HREF = "/admin/pranesimai";
 

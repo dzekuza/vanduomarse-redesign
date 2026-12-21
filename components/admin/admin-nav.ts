@@ -3,6 +3,7 @@ import {
   AddressBookIcon,
   BedIcon,
   BellRingingIcon,
+  ChartLineUpIcon,
   CalendarBlankIcon,
   ChartPieSliceIcon,
   ConfettiIcon,
@@ -19,7 +20,7 @@ import {
   TentIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react";
-import { hasPermission, NOTIFICATIONS_HREF, PAGE_CONTENT_HREF, SITE_SETTINGS_HREF, STAFF_HREF, type PermissionId, type StaffAccess } from "@/lib/admin/permissions";
+import { ANALYTICS_HREF, hasPermission, NOTIFICATIONS_HREF, PAGE_CONTENT_HREF, SITE_SETTINGS_HREF, STAFF_HREF, type PermissionId, type StaffAccess } from "@/lib/admin/permissions";
 
 export type AdminNavGroup = "apzvalga" | "pardavimai" | "turinys" | "nustatymai";
 
@@ -75,6 +76,7 @@ export const ADMIN_NAV: AdminNavEntry[] = [
   { href: "/admin/klientai", label: "Klientai", icon: AddressBookIcon, group: "apzvalga", permission: "klientai", primary: true },
   { href: "/admin/uzklausos", label: "Užklausos", icon: EnvelopeSimpleIcon, group: "apzvalga", permission: "uzklausos", badge: "newInquiries" },
   { href: "/admin/kalendorius", label: "Kalendorius", icon: CalendarBlankIcon, group: "apzvalga", permission: "rezervacijos", badge: "pendingBookings", primary: true },
+  { href: ANALYTICS_HREF, label: "Analitika", icon: ChartLineUpIcon, group: "apzvalga", permission: "owner" },
   { href: "/admin/pirtis", label: "Pirtis", icon: FireIcon, group: "pardavimai", permission: "pirtis" },
   { href: "/admin/namukai", label: "Namukai", icon: BedIcon, group: "pardavimai", permission: "owner" },
   { href: "/admin/keturraciai", label: "Keturračiai", icon: MotorcycleIcon, group: "pardavimai", permission: "keturraciai", badge: "pendingQuads" },
