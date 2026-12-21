@@ -1,3 +1,9 @@
+## 2026-12-21: Direct answers on the event pages
+
+- **Changed:** capacity and price FAQ on the four celebration pages, built from the calculator sheet (`lib/event-answers.ts`); verified in the browser at 375 px (FAQ opens, no horizontal overflow) and in the rendered JSON-LD. `/pirtis` review-snippet error: the live page already has no Review markup (fixed by PR 233); Google's inspection was a crawl from before it, so nothing to change.
+- **Status:** PR open on `feat/event-page-answers`; not deployed; the live site is unchanged until merged.
+- **Next:** merge, then re-inspect `/pirtis` in Search Console after Google re-crawls; fix mobile LCP; complete directory listings.
+
 ## 2026-12-19: Instructor reviews on the profile
 
 - **Changed:** `my_lesson_reviews()` + card on "Mano profilis" for linked instructors; one rolled-back-free smoke call (no user returns 0 rows). `tsc`, eslint, 463 tests pass.
