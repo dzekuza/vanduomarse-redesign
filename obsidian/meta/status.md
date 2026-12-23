@@ -1,4 +1,6 @@
-**Latest (2026-12-23): SEO audit fixes are in PR #246 (dashboard publish webhook, hero photo priority, WOFF2 brand font, shorter article titles); not merged. Next: merge, apply `20261219120000_publish_article_from_seo.sql`, set `SEO_PUBLISH_SECRET`, mark `generate_lead` as a GA4 key event. Mobile LCP is still about 4.6 to 5 s in a throttled test.**
+**Latest (2026-12-23): mobile speed fix in PR #247 (AVIF photos, two font weights no longer preloaded, booking code split per activity); not merged. Throttled LCP: /pirtis 4.9 to 3.2 s, /imoniu-renginiai 5.0 to 3.6 s, /nakvyne 3.7 to 2.3 s. PR #246 is merged and live. Next: merge #247 and re-measure; apply `20261219120000_publish_article_from_seo.sql`, set `SEO_PUBLISH_SECRET`, mark `generate_lead` as a GA4 key event.**
+
+**Earlier (2026-12-23): SEO audit fixes are in PR #246 (dashboard publish webhook, hero photo priority, WOFF2 brand font, shorter article titles); not merged. Next: merge, apply `20261219120000_publish_article_from_seo.sql`, set `SEO_PUBLISH_SECRET`, mark `generate_lead` as a GA4 key event. Mobile LCP is still about 4.6 to 5 s in a throttled test.**
 
 **Earlier (2026-12-21): the event pages carry a capacity and price answer built from the calculator sheet; PR open on `feat/event-page-answers`, checked locally only.**
 
