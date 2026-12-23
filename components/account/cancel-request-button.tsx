@@ -34,6 +34,11 @@ export function CancelRequestButton({ request }: { request: MyRequest }) {
     );
   }
 
+  const back = [
+    ...(request.refund > 0 ? [`${euro(request.refund)} į kortelę, kuria mokėjai (kelios darbo dienos)`] : []),
+    ...(request.refundCoupon > 0 ? [`${euro(request.refundCoupon)} į dovanų kuponą`] : []),
+  ].join(" ir ");
+
   async function confirm() {
     setBusy(true);
     setError(null);
@@ -45,7 +50,7 @@ export function CancelRequestButton({ request }: { request: MyRequest }) {
       result.data.refundFailed
         ? `${request.reference} atšaukta. Pinigus grąžinsime ranka, susisieksime.`
         : result.data.refunded > 0
-          ? `${request.reference} atšaukta. Grąžiname ${euro(result.data.refunded)} į tavo kortelę.`
+          ? `${request.reference} atšaukta. Grąžiname ${euro(result.data.refunded)} į tavo ${result.data.toCoupon ? "dovanų kuponą" : "kortelę"}.`
           : `${request.reference} atšaukta.`,
     );
     router.refresh();
@@ -61,7 +66,7 @@ export function CancelRequestButton({ request }: { request: MyRequest }) {
           <DialogHeader>
             <DialogTitle>Atšaukti {request.reference}?</DialogTitle>
             <DialogDescription>
-              {request.title}, {request.date}. {request.refund > 0 ? `Grąžinsime ${euro(request.refund)} į kortelę, kuria mokėjai (kelios darbo dienos).` : "Šio veiksmo atšaukti negalėsi."}
+              {request.title}, {request.date}. {back ? `Grąžinsime ${back}.` : "Šio veiksmo atšaukti negalėsi."}
             </DialogDescription>
           </DialogHeader>
           {error ? <p className="text-sm text-destructive">{error}</p> : null}

@@ -86,11 +86,24 @@ export function spendPreview(points: SpendablePoints | null | undefined, payable
   return { points: used, euros: Math.round(used * points.pointValueEur * 100) / 100 };
 }
 
+/** What paid for a payment: cash (`amount`), points and a gift coupon. */
+interface PaymentParts {
+  amount: number;
+  pointsDiscount: number;
+  couponDiscount: number;
+}
+
 /**
- * The cash part of a request's total when its payment was partly paid with points: total x cash / (cash + points), to the cent.
+ * The cash part of a request's total when its payment was partly paid with points or a gift coupon: total x cash / everything, to the cent.
  * Matches the share `begin_request_refund` refunds, so the cancel button promises what the database returns.
  */
-export function cashShare(total: number, payment: { amount: number; pointsDiscount: number } | null | undefined): number {
-  if (!payment || payment.pointsDiscount <= 0) return total;
-  return Math.round(((total * payment.amount) / (payment.amount + payment.pointsDiscount)) * 100) / 100;
+export function cashShare(total: number, payment: PaymentParts | null | undefined): number {
+  if (!payment || payment.pointsDiscount + payment.couponDiscount <= 0) return total;
+  return Math.round(((total * payment.amount) / (payment.amount + payment.pointsDiscount + payment.couponDiscount)) * 100) / 100;
+}
+
+/** The part of a request's total its gift coupon paid: what a refund puts back on the coupon (ADR-0206). */
+export function couponShare(total: number, payment: PaymentParts | null | undefined): number {
+  if (!payment || payment.couponDiscount <= 0) return 0;
+  return Math.round(((total * payment.couponDiscount) / (payment.amount + payment.pointsDiscount + payment.couponDiscount)) * 100) / 100;
 }

@@ -2,7 +2,8 @@
 
 import type { ActionResult } from "@/app/admin/actions";
 import { couponOrderSchema, type CouponOrderInput } from "@/lib/coupon-schema";
-import { normalizeCode, COUPON_CODE_LENGTH, type CheckedCoupon, type RedeemableService, couponApplies } from "@/lib/coupons";
+import { couponApplies, type CheckedCoupon, type RedeemableService } from "@/lib/coupons";
+import { lookupCoupon } from "@/lib/coupon-lookup";
 import { openCouponCheckout } from "@/lib/coupon-checkout";
 import { SESSION_ID_PATTERN, voucherUrl } from "@/lib/coupon-voucher";
 import { sendCouponEmail } from "@/lib/email/send-coupon";
@@ -84,33 +85,14 @@ export async function createCouponOrder(input: CouponOrderInput): Promise<Action
   return { data: { reference: row.reference, amount: row.amount, productName: row.product_name, checkoutUrl } };
 }
 
-/**
- * Looks a code up for a booking flow; says nothing about unknown, unpaid, spent or expired codes. A visitor who
- * keeps missing is refused for a while: the database counts misses per hashed IP (ADR-0171), so, as for coupon
- * orders, the hash is computed here and the call needs the service role.
- */
+/** Looks a gift coupon up for one of the stand-alone booking forms (`lookupCoupon`), and refuses one meant for another service. */
 export async function checkCoupon(code: string, flow: RedeemableService): Promise<ActionResult<CheckedCoupon>> {
-  const normalized = normalizeCode(code);
-  if (normalized.length !== COUPON_CODE_LENGTH) return fail("Kodą sudaro 12 simbolių.", "format");
-
-  const checkFailed = "Nepavyko patikrinti kupono. Bandykite dar kartą.";
-  let lookup;
-  try {
-    lookup = await createAdminClient().rpc("check_coupon_limited", { p_code: normalized, p_ip_hash: hashIp(await clientIp()) });
-  } catch (e) {
-    console.error("Coupon check: not configured", e);
-    return fail(checkFailed, "setup");
-  }
-  const { data, error } = lookup;
-  if (error?.hint === "too_many_checks") return fail("Per daug neteisingų kodų. Pabandykite po 10 minučių arba skambinkite.", "rate_limit");
-  if (error) return fail(checkFailed, "db");
-
-  const row = data[0];
-  if (!row) return fail("Toks galiojantis kuponas nerastas.", "not_found");
-  if (!couponApplies(row.service, flow)) {
+  const found = await lookupCoupon(code);
+  if ("error" in found) return found;
+  if (!couponApplies(found.data.service, flow)) {
     return fail(flow === "pirtis" ? "Šis kuponas skirtas kitai paslaugai, ne pirčiai." : "Šis kuponas skirtas kitai paslaugai, ne nakvynei.", "wrong_service");
   }
-  return { data: { code: normalized, balance: row.balance, service: row.service, expiresAt: row.expires_at, productName: row.product_name } };
+  return found;
 }
 
 /**

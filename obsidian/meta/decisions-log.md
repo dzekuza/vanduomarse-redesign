@@ -1,12 +1,21 @@
 ---
 tags: [meta, decision]
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 
 # Decisions Log (ADRs)
 
 Architecture Decision Records. Each entry captures a choice, its context, and its
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
+
+---
+
+## ADR-0206 — One code field at checkout; a gift coupon is a payment method
+
+- **Date:** 2026-12-23
+- **Context:** the checkout dialog took only discount codes. The owner wants gift coupon codes in the same field, for every booking form that signs the customer in. The older coupon path (`p_coupon` on the booking RPCs, embed forms) lowers the request's price but never deducts the balance: staff do that by hand, so with instant online payment one coupon could be used many times.
+- **Decision:** one field (`CheckoutCodeField`). `checkCheckoutCode` tries the discount code first and looks for a gift coupon only when the text has the shape of one, so typos do not use up the visitor's coupon misses (ADR-0171). A gift coupon **pays**, it does not discount: requests keep their full price, `payments.amount` stays the cash charged, `payments.coupon_discount` is what the coupon paid. Order: discount code, gift coupon, points, card. The balance is taken when the payment is created (`redeem_coupon_on_payment`) and given back when it expires, fails or is refunded. If the coupon cannot pay, the checkout stops instead of charging the card in full. A coupon that covers everything confirms the reservation at once without Stripe (`settlePayment`); its refund goes back to the coupon (`refund_request_to_coupon`), and a mixed payment is split pro rata.
+- **Consequences:** the migration must be live before the code (the account and admin read `coupon_discount`). What is left on a coupon stays usable, which does not match the published rule in `lib/coupon-rules.ts` ("tik vieno pirkimo metu"): the owner has to pick one. Embed forms have no sign-in or payment and keep the old coupon field with the manual deduction. Without online payment the field takes discount codes only.
 
 ---
 

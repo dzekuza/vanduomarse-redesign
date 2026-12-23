@@ -34,6 +34,8 @@ export interface MyRequest {
   cancel: CancelState;
   /** What a cancel refunds, in euros (0 when nothing was paid online). */
   refund: number;
+  /** What a cancel puts back on the gift coupon that paid it, in euros. */
+  refundCoupon: number;
 }
 
 export const REQUEST_STATUS_LABEL: Record<MyRequest["status"], string> = {

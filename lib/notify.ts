@@ -127,24 +127,29 @@ export const notifyPaymentReceived = (
   review: boolean,
   requests: PaidRequest[] = [],
   confirmed = false,
+  /** Euros a gift coupon paid on top of `amount`, the card charge (ADR-0206). */
+  couponPaid = 0,
 ) => {
+  // The customer paid all of it; staff see how much came from a coupon, because Stripe shows only the card part.
+  const paid = Math.round((amount + couponPaid) * 100) / 100;
+  const paidText = `${Number.isInteger(paid) ? paid : paid.toFixed(2)} €${couponPaid > 0 ? ` (dovanų kuponu ${Number.isInteger(couponPaid) ? couponPaid : couponPaid.toFixed(2)} €)` : ""}`;
   return settle("payment-received",
-    notifyPaid(contact.phone, references, amount, requests, confirmed),
-    emailPaid(contact.email, references, amount, requests, confirmed),
-    notifyStaffPaid(references, amount, review, requests, contact),
-    emailStaffPaid(references, amount, review, requests, contact),
+    notifyPaid(contact.phone, references, paid, requests, confirmed),
+    emailPaid(contact.email, references, paid, requests, confirmed),
+    notifyStaffPaid(references, paid, review, requests, contact, couponPaid),
+    emailStaffPaid(references, paid, review, requests, contact, couponPaid),
     recordStaffNotification({
       kind: review ? "mokejimas_patikrinti" : "mokejimas",
       permissions: permissionsOfServices(references.map(serviceOfReference)),
       title: review ? `Patikrinti apmokėjimą · ${references.join(", ")}` : `Apmokėta rezervacija · ${references.join(", ")}`,
-      body: [`${Number.isInteger(amount) ? amount : amount.toFixed(2)} €`, ...requests.map(staffRequestLine)].join("\n"),
+      body: [paidText, ...requests.map(staffRequestLine)].join("\n"),
       reference: references[0],
       href: hrefOfServices(references.map(serviceOfReference)),
     }),
     sendStaffPush("mokejimai", {
       title: review ? "Patikrinti apmokėjimą" : "Apmokėta rezervacija",
       // No name, phone or e-mail here: the push passes through a third-party provider and shows on lock screens.
-      body: [`${references.join(", ")} · ${Number.isInteger(amount) ? amount : amount.toFixed(2)} €`, ...requests.map(staffRequestLine)].join("\n"),
+      body: [`${references.join(", ")} · ${paidText}`, ...requests.map(staffRequestLine)].join("\n"),
       data: { references: references.join(",") },
     }),
     notifySessionCreator(references, "apmoketa"),

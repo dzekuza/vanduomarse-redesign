@@ -31,6 +31,13 @@ beforeEach(() => {
 });
 
 describe("refundRequest", () => {
+  it("puts a fully coupon-paid request back on the coupon and never calls Stripe", async () => {
+    rpc.mockImplementation(async (name: string) => (name === "refund_request_to_coupon" ? { data: 80, error: null } : { error: null }));
+    expect(await refundRequest("booking", "id-1", "staff-1")).toEqual({ ok: true, amount: 80, toCoupon: true });
+    expect(calls("begin_request_refund")).toHaveLength(0);
+    expect(refundsCreate).not.toHaveBeenCalled();
+  });
+
   it("refunds the reserved amount in cents with a key that is stable per reservation, then records it", async () => {
     refundsCreate.mockResolvedValue({ id: "re_1", status: "succeeded" });
     expect(await refundRequest("booking", "id-1", "staff-1")).toEqual({ ok: true, amount: 80 });

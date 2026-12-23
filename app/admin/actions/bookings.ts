@@ -216,7 +216,7 @@ export async function createBooking(input: NewBookingInput): Promise<ActionResul
     : describeRequest([v.kind === "kemperis" ? "Kemperio aikštelė" : "Namelis", v.date, `${v.nights} n.`, `${v.total} EUR`]);
   const paymentRequest = await requestStaffPayment({ reference: row.reference, email: v.customer.email, phone: v.customer.phone, summary });
   if (!paymentRequest.ok) return removeFailedRequest(supabase, "bookings", row.id, row.reference, paymentRequest);
-  booking.payment = { id: paymentRequest.paymentId, status: "laukia", amount: paymentRequest.amount, refunded: 0, pointsDiscount: 0, needsReview: false };
+  booking.payment = { id: paymentRequest.paymentId, status: "laukia", amount: paymentRequest.amount, refunded: 0, pointsDiscount: 0, couponDiscount: 0, needsReview: false };
   return done({ booking, emailSent: paymentRequest.emailSent, smsSent: paymentRequest.smsSent, paymentUrl: paymentRequest.url });
 }
 
@@ -341,7 +341,7 @@ export async function createSaunaBookings(input: SaunaGroupInput): Promise<Actio
     return fail(paymentRequest.message, paymentRequest.code);
   }
   for (const booking of bookings) {
-    booking.payment = { id: paymentRequest.paymentId, status: "laukia", amount: paymentRequest.amount, refunded: 0, pointsDiscount: 0, needsReview: false };
+    booking.payment = { id: paymentRequest.paymentId, status: "laukia", amount: paymentRequest.amount, refunded: 0, pointsDiscount: 0, couponDiscount: 0, needsReview: false };
   }
   return done({ bookings, emailSent: paymentRequest.emailSent, smsSent: paymentRequest.smsSent, paymentUrl: paymentRequest.url });
 }
@@ -481,7 +481,7 @@ export async function setTourTicketStatus(id: string, status: BookingStatus): Pr
   return done(null);
 }
 
-export type CancelledRequest = { refunded: number; refundError?: string };
+export type CancelledRequest = { refunded: number; /** Back to the gift coupon that paid, not a card. */ toCoupon?: boolean; refundError?: string };
 
 /**
  * Cancels a booking, quad rental or event ticket and, when asked, refunds what it paid through Stripe (ADR-0081).
@@ -511,7 +511,7 @@ export async function cancelRequest(kind: "booking" | "rental" | "ticket", id: s
   if (check.data?.status !== "atsaukta") return fail("Užklausos atšaukti nepavyko, todėl pinigai negrąžinti.", "not_cancelled");
 
   const outcome = await refundRequest(kind, id, ctx.userId);
-  return done(outcome.ok ? { refunded: outcome.amount } : { refunded: 0, refundError: outcome.message });
+  return done(outcome.ok ? { refunded: outcome.amount, toCoupon: outcome.toCoupon } : { refunded: 0, refundError: outcome.message });
 }
 
 /**

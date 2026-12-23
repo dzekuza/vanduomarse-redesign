@@ -22,7 +22,7 @@ vi.mock("@/lib/plan-payment", () => ({
 vi.mock("@/lib/meta-purchase", () => ({ reportPurchaseFromWebhook: () => reportPurchase() }));
 vi.mock("@/lib/omnisend-order", () => ({ reportOrderToOmnisend: () => reportOmnisend() }));
 vi.mock("@/lib/notify", () => ({ notifyPaymentReceived: (...a: unknown[]) => notifyPaymentReceived(...(a as [])), notifyDuplicatePayment: (...a: unknown[]) => notifyDuplicatePayment(...(a as [])) }));
-vi.mock("@/lib/payment-notice", () => ({ loadPaidRequests: async () => [] }));
+vi.mock("@/lib/payment-notice", () => ({ loadCouponPaid: async () => 0, loadPaidRequests: async () => [] }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc }) }));
 
 const { handleStripeEvent } = await import("@/lib/stripe-events");

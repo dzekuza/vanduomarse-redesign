@@ -254,7 +254,7 @@ export async function POST(request: NextRequest) {
 
       if (!body.refund) return done({ refunded: 0 });
       const outcome = await refundRequest(body.kind, body.id, ctx.userId);
-      return done(outcome.ok ? { refunded: outcome.amount } : { refunded: 0, refundError: outcome.message });
+      return done(outcome.ok ? { refunded: outcome.amount, toCoupon: outcome.toCoupon } : { refunded: 0, refundError: outcome.message });
     }
 
     case "activateCoupon": {

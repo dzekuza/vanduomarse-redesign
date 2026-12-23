@@ -189,12 +189,14 @@ export const emailStaffPaid = (
   review: boolean,
   requests: PaidRequest[] = [],
   contact: { phone?: string | null; email?: string | null } = {},
+  couponPaid = 0,
 ) => {
   const customer = staffCustomer(requests, contact);
   const { discountCodes, notes } = staffExtras(requests);
   return toStaff(paymentTopics(servicesOf(references)), servicesOf(references), `${review ? "PATIKRINTI APMOKĖJIMĄ" : "Apmokėta ir patvirtinta"} ${references.join(", ")}`, [
     { strong: `${formatEuro(amount)} už ${references.join(", ")}` },
     ...(review ? ["Apmokėta pavėluotai arba kita suma: patikrinkite ir, jei reikia, grąžinkite per Stripe."] : []),
+    ...(couponPaid > 0 ? [`Iš jų dovanų kuponu: ${formatEuro(couponPaid)} (iš kupono jau nuskaityta)`] : []),
     `Apmokėjimo laikas: ${vilniusNow()}`,
     ...(customer
       ? [["Klientas:", customer.name, customer.phone ? `Tel.: ${customer.phone}` : null, customer.email ? `El. paštas: ${customer.email}` : null].filter(Boolean).join("\n")]

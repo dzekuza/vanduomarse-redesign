@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjustPointsSchema, cashShare, earnedPoints, formatPoints, kindLabel, pointsValueEur, spendPreview } from "@/lib/points";
+import { adjustPointsSchema, cashShare, couponShare, earnedPoints, formatPoints, kindLabel, pointsValueEur, spendPreview } from "@/lib/points";
 
 describe("points helpers", () => {
   it("earns whole points on the euros paid", () => {
@@ -58,7 +58,26 @@ describe("spendPreview", () => {
 describe("cashShare", () => {
   it("is the whole total without points and the cash part with them", () => {
     expect(cashShare(30, null)).toBe(30);
-    expect(cashShare(30, { amount: 20, pointsDiscount: 0 })).toBe(30);
-    expect(cashShare(15, { amount: 10, pointsDiscount: 20 })).toBe(5);
+    expect(cashShare(30, { amount: 20, pointsDiscount: 0, couponDiscount: 0 })).toBe(30);
+    expect(cashShare(15, { amount: 10, pointsDiscount: 20, couponDiscount: 0 })).toBe(5);
+  });
+});
+
+describe("a request paid partly with a gift coupon", () => {
+  it("splits the refund the way the database does", () => {
+    const payment = { amount: 50, pointsDiscount: 0, couponDiscount: 30 };
+    expect(cashShare(80, payment)).toBe(50);
+    expect(couponShare(80, payment)).toBe(30);
+  });
+
+  it("puts everything on the coupon when it covered the whole price", () => {
+    const payment = { amount: 0, pointsDiscount: 0, couponDiscount: 80 };
+    expect(cashShare(80, payment)).toBe(0);
+    expect(couponShare(80, payment)).toBe(80);
+  });
+
+  it("has no coupon share without a coupon", () => {
+    expect(couponShare(80, null)).toBe(0);
+    expect(couponShare(80, { amount: 60, pointsDiscount: 20, couponDiscount: 0 })).toBe(0);
   });
 });

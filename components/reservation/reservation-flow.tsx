@@ -15,7 +15,7 @@ import { ServiceBookingHelp } from "@/components/services/service-booking-help";
 import { useWakeBooking, WakeBookingChoices, WakeBookingSummary } from "@/components/services/wake-service-booking";
 import { useReleaseOnBrowserBack } from "@/hooks/use-release-on-back";
 import { ACADEMY_CONTACT, MAIN_CONTACT } from "@/lib/contacts";
-import type { WakeOffer } from "@/lib/coupons";
+import { couponCoversActivity, couponPayment, type CheckedCoupon, type WakeOffer } from "@/lib/coupons";
 import { CiongoPackageProvider } from "@/components/quads/ciongo-package-state";
 import { quadTourPlan, type QuadTourPick } from "@/components/quads/quad-tour-plan";
 import { SaunaServiceBooking, saunaHasSessions, type SaunaMode } from "@/components/services/sauna-service-booking";
@@ -60,7 +60,7 @@ const QuadServiceBooking = dynamic(() => import("@/components/quads/quad-service
 const StayServiceBooking = dynamic(() => import("./stay-service-booking").then((m) => m.StayServiceBooking));
 
 /** Selection, then verified contact and final submission inside the dialog. */
-const accountSchema = z.object({ customerName: customerNameSchema, discountCode: z.string().trim().max(40, "Per ilgas kodas.") });
+const accountSchema = z.object({ customerName: customerNameSchema, code: z.string().trim().max(40, "Per ilgas kodas.") });
 
 /** Database hints that mean the applied code no longer holds: shown on the code field. */
 const DISCOUNT_HINTS = new Set(["discount_invalid", "discount_used_up"]);
@@ -156,7 +156,7 @@ export function ReservationFlow({
   const points = wallet && wallet.customerId === customerId ? wallet.points : null;
   const form = useForm<AccountValues>({
     resolver: zodResolver(accountSchema),
-    defaultValues: { customerName: initialCustomer?.name ?? "", discountCode: "" },
+    defaultValues: { customerName: initialCustomer?.name ?? "", code: "" },
   });
   // Cached service pages learn who is signed in after they load, so a customer can arrive later than the first render.
   const [seenCustomer, setSeenCustomer] = useState(initialCustomer);
@@ -165,6 +165,7 @@ export function ReservationFlow({
     if (initialCustomer) setCustomer((current) => current ?? initialCustomer);
   }
   const [appliedDiscount, setDiscount] = useState<CheckedDiscount | null>(null);
+  const [coupon, setCoupon] = useState<CheckedCoupon | null>(null);
   const [checkingCode, setCheckingCode] = useState(false);
   const onCheckingCode = useCallback((checking: boolean) => setCheckingCode(checking), []);
 
@@ -188,12 +189,14 @@ export function ReservationFlow({
   const total = totalOf(lines);
   const discount = appliedDiscount;
   // Preview only: each request's database function prices the code again.
-  const discountAmount = discount
-    ? Math.round(lines.reduce((sum, line) => sum + (isDiscountService(line.id) ? discountFor(discount, line.id, line.price) : 0), 0) * 100) / 100
-    : 0;
+  const discountOn = (line: (typeof lines)[number]) => (discount && isDiscountService(line.id) ? discountFor(discount, line.id, line.price) : 0);
+  const discountAmount = Math.round(lines.reduce((sum, line) => sum + discountOn(line), 0) * 100) / 100;
+  // A gift coupon pays an online payment, after the discount code and before points (ADR-0206).
+  const couponCovered = coupon ? lines.reduce((sum, line) => sum + (couponCoversActivity(coupon.service, line.id) ? line.price - discountOn(line) : 0), 0) : 0;
+  const couponAmount = payments && coupon ? couponPayment(total - discountAmount, couponCovered, coupon.balance) : 0;
   // Points only pay an online payment, and never take the card charge under the Stripe minimum.
-  const spend = payments && usePoints ? spendPreview(points, total - discountAmount) : { points: 0, euros: 0 };
-  const onlineTotal = Math.max(Math.round((total - discountAmount - spend.euros) * 100) / 100, 0);
+  const spend = payments && usePoints ? spendPreview(points, total - discountAmount - couponAmount) : { points: 0, euros: 0 };
+  const onlineTotal = Math.max(Math.round((total - discountAmount - couponAmount - spend.euros) * 100) / 100, 0);
   const selectionReady = tourPick === null
     ? bookable(plans)
     : Boolean(quadTour?.ok && (chosen(plans).length === 0 || bookable(plans)));
@@ -324,12 +327,18 @@ export function ReservationFlow({
     }
     // Pay at submit: the server files every request and opens Checkout, or files nothing.
     form.clearErrors("root");
-    const result = await startReservationCheckout({ contact: { customerName, discountCode: discount?.code, usePoints: spend.points > 0 }, requests: requestsFor(plans, when, tourPick) });
+    const result = await startReservationCheckout({ contact: { customerName, discountCode: discount?.code, couponCode: couponAmount > 0 ? coupon?.code : undefined, usePoints: spend.points > 0 }, requests: requestsFor(plans, when, tourPick) });
     if ("error" in result) {
       if (DISCOUNT_HINTS.has(result.error.code ?? "")) {
         // The code stopped holding between the check and the payment (used up, expired): ask again.
         setDiscount(null);
-        form.setError("discountCode", { message: result.error.message });
+        form.setError("code", { message: result.error.message });
+        return;
+      }
+      if (result.error.code === "coupon") {
+        // Used up, expired or cancelled since the check: nothing was booked, ask again.
+        setCoupon(null);
+        form.setError("code", { message: result.error.message });
         return;
       }
       form.setError("root", { message: result.error.message });
@@ -369,7 +378,8 @@ export function ReservationFlow({
             setStayDatePhase("idle");
             setStep(0);
             setDiscount(null);
-            form.reset({ customerName: customer?.name ?? "", discountCode: "" });
+            setCoupon(null);
+            form.reset({ customerName: customer?.name ?? "", code: "" });
           }}
         />
       </div>
@@ -530,8 +540,14 @@ export function ReservationFlow({
         usePoints={usePoints}
         onUsePoints={setUsePoints}
         onDiscount={(next) => {
-          form.clearErrors("discountCode");
+          form.clearErrors("code");
           setDiscount(next);
+        }}
+        coupon={payments ? coupon : null}
+        couponAmount={couponAmount}
+        onCoupon={(next) => {
+          form.clearErrors("code");
+          setCoupon(next);
         }}
         checkingCode={checkingCode}
         onCheckingCode={onCheckingCode}

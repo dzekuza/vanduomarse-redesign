@@ -25,6 +25,18 @@ async function loadStaffDetails(paymentId: string): Promise<Map<string, PaidStaf
   return out;
 }
 
+/** Euros a gift coupon paid of a payment (ADR-0206), on top of the card charge. 0 when it could not be read: only a message uses it. */
+export async function loadCouponPaid(paymentId: string): Promise<number> {
+  try {
+    const { data, error } = await createAdminClient().from("payments").select("coupon_discount").eq("id", paymentId).maybeSingle();
+    if (error) console.error("Stripe webhook: could not read the coupon part of a payment", paymentId, error.message);
+    return Number(data?.coupon_discount ?? 0);
+  } catch (e) {
+    console.error("Stripe webhook: could not read the coupon part of a payment", paymentId, e);
+    return 0;
+  }
+}
+
 /**
  * What a paid reservation consists of, for the customer's confirmation message. A failed read gives an empty list
  * (the message then falls back to the references): a notification must never fail the webhook.

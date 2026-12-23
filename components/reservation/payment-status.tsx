@@ -9,6 +9,7 @@ import { PaymentRequests, type PaymentRequestView } from "./payment-requests";
 export interface PaymentView {
   id: string;
   status: string;
+  /** The card charge: 0 when a gift coupon covered everything. */
   amount: number;
   refs: string[];
   needsReview: boolean;
@@ -42,6 +43,7 @@ export function PaymentStatus({ payment, cancelled }: { payment: PaymentView | n
   // The same contact as the booking summary showed (ADR-0147): the sauna's for a sauna booking, and so on.
   const help = bookingHelpFor(serviceOfReference(payment.refs[0] ?? ""));
   const open = payment.status === "laukia";
+  const byCoupon = payment.amount === 0;
   const copy = cancelled && payment.status === "pasibaige"
     ? { title: "Mokėjimas nebaigtas", text: "Mokėjimas nebuvo atliktas, todėl vietų nelaikome. Gali rezervuoti iš naujo." }
     : open && cancelled
@@ -49,10 +51,14 @@ export function PaymentStatus({ payment, cancelled }: { payment: PaymentView | n
     : payment.status === "apmoketa" && payment.needsReview
     // Held for review: paid, but not confirmed until staff look at it.
     ? { title: "Apmokėta. Gavom.", text: "Mokėjimą gavome. Rezervaciją patvirtinsime, kai darbuotojai peržiūrės mokėjimą, ir pranešime SMS žinute arba el. paštu." }
+    : byCoupon && payment.status === "apmoketa"
+    ? { ...COPY.apmoketa, title: "Apmokėta dovanų kuponu.", text: "Rezervacija patvirtinta. Patvirtinimą su detalėmis atsiųsime SMS žinute arba el. paštu." }
+    : byCoupon && payment.status === "grazinta"
+    ? { ...COPY.grazinta, text: "Pinigus grąžinome į dovanų kuponą." }
     : (COPY[payment.status] ?? COPY.laukia);
 
   return (
-    <PaymentCard title={copy.title} text={copy.text} refs={payment.refs} amount={payment.amount} details={<PaymentRequests requests={payment.requests} />}>
+    <PaymentCard title={copy.title} text={copy.text} refs={payment.refs} amount={byCoupon ? undefined : payment.amount} details={<PaymentRequests requests={payment.requests} />}>
       {payment.status === "apmoketa" ? <TrackPurchase kind={tracked.kind} itemName={tracked.itemName} transactionId={payment.id} value={payment.amount} /> : null}
       {open && !cancelled ? <PaymentPoller /> : null}
       {open && cancelled ? <PayAgain paymentId={payment.id} /> : null}

@@ -351,7 +351,9 @@ export type Database = {
           created_at: string
           id: string
           note: string
+          payment_id: string | null
           redeemed_by: string | null
+          returned: number
         }
         Insert: {
           amount: number
@@ -360,7 +362,9 @@ export type Database = {
           created_at?: string
           id?: string
           note?: string
+          payment_id?: string | null
           redeemed_by?: string | null
+          returned?: number
         }
         Update: {
           amount?: number
@@ -369,7 +373,9 @@ export type Database = {
           created_at?: string
           id?: string
           note?: string
+          payment_id?: string | null
           redeemed_by?: string | null
+          returned?: number
         }
         Relationships: [
           {
@@ -384,6 +390,13 @@ export type Database = {
             columns: ["coupon_id"]
             isOneToOne: false
             referencedRelation: "coupons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coupon_redemptions_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
             referencedColumns: ["id"]
           },
         ]
@@ -1231,6 +1244,8 @@ export type Database = {
       payments: {
         Row: {
           amount: number
+          coupon_discount: number
+          coupon_id: string | null
           created_at: string
           customer_email: string | null
           customer_phone: string | null
@@ -1251,6 +1266,8 @@ export type Database = {
         }
         Insert: {
           amount: number
+          coupon_discount?: number
+          coupon_id?: string | null
           created_at?: string
           customer_email?: string | null
           customer_phone?: string | null
@@ -1271,6 +1288,8 @@ export type Database = {
         }
         Update: {
           amount?: number
+          coupon_discount?: number
+          coupon_id?: string | null
           created_at?: string
           customer_email?: string | null
           customer_phone?: string | null
@@ -1290,6 +1309,13 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "payments_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "coupons"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "payments_points_rider_id_fkey"
             columns: ["points_rider_id"]
@@ -4211,6 +4237,13 @@ export type Database = {
           sold_at: string
         }[]
       }
+      redeem_coupon_on_payment: {
+        Args: { p_code: string; p_payment_id: string; p_user: string }
+        Returns: {
+          amount: number
+          coupon_discount: number
+        }[]
+      }
       redeem_points_on_payment: {
         Args: { p_payment_id: string; p_points: number; p_user: string }
         Returns: {
@@ -4218,6 +4251,10 @@ export type Database = {
           points_discount: number
           points_spent: number
         }[]
+      }
+      refund_request_to_coupon: {
+        Args: { p_id: string; p_kind: string; p_staff: string }
+        Returns: number
       }
       refund_coupon_payment: {
         Args: { p_payment_intent: string; p_refunded: number }

@@ -4,6 +4,8 @@
  * types and the pure helpers used by the shop, the booking flows and the admin.
  */
 
+import { MIN_CASH_CHARGE_EUR } from "@/lib/points";
+
 /** "verte" = a euro value spendable anywhere; "paslauga" = an experience tied to one service. */
 export type CouponKind = "verte" | "paslauga";
 export type CouponService = "visi" | "kabelis" | "pirtis" | "miegas";
@@ -69,6 +71,9 @@ export const COUPON_VALID_MONTHS = 12;
 
 export const COUPON_CODE_LENGTH = 12;
 
+/** The database's code alphabet (no 0, 1, I or O): anything else is not a gift coupon. */
+export const looksLikeCouponCode = (input: string) => /^[2-9A-HJ-NP-Z]{12}$/.test(normalizeCode(input));
+
 /** Strips everything but letters and digits and uppercases, so "ab12-cd34 ef56" matches "AB12CD34EF56". */
 export const normalizeCode = (input: string) => input.replace(/[^a-z0-9]/gi, "").toUpperCase();
 
@@ -80,6 +85,23 @@ export function formatCode(code: string): string {
 /** Whether a coupon issued for `couponService` can pay for a booking in `flow`. */
 export const couponApplies = (couponService: CouponService, flow: RedeemableService) =>
   couponService === "visi" || couponService === flow;
+
+/** Whether a coupon can pay for a reservation activity: quads only with a coupon for any service (`private.coupon_covered_total`). */
+export const couponCoversActivity = (service: CouponService, activity: string) =>
+  service === "visi" || (service === "pirtis" && activity === "pirtis") || (service === "miegas" && activity === "nakvyne");
+
+/**
+ * Euros a coupon pays of an online payment (preview of `redeem_coupon_on_payment`): up to its balance and the price of what it
+ * covers. A rest under Stripe's minimum charge is raised to it, so the coupon pays a little less.
+ */
+export function couponPayment(payable: number, covered: number, balance: number): number {
+  const cents = (euros: number) => Math.round(euros * 100);
+  const total = cents(payable);
+  const minimum = cents(MIN_CASH_CHARGE_EUR);
+  let off = Math.min(total, cents(covered), cents(balance));
+  if (total - off > 0 && total - off < minimum) off = total - minimum;
+  return Math.max(off, 0) / 100;
+}
 
 /** Euros a coupon takes off `total`: never more than the balance or the total. */
 export const couponDiscount = (total: number, balance: number) => Math.max(0, Math.min(total, balance));

@@ -3,16 +3,20 @@ import { formatEuro } from "@/lib/coupons";
 import { saleSaving, type PlanLine } from "@/lib/reservation";
 import { PriceWas } from "@/components/price-was";
 
-/** An applied discount code and the euros it takes off the plan. */
+/** An applied discount code or gift coupon and the euros it takes off the plan. */
 export interface SummaryDiscount {
   code: string;
   amount: number;
 }
 
 /** Static review reused before registration and after completing a design preview. */
-export function PlanSummary({ lines, total, discount, compact = false }: { lines: PlanLine[]; total: number; discount?: SummaryDiscount; compact?: boolean }) {
-  const discounted = discount && discount.amount > 0 ? discount : null;
-  const totalInLine = lines.length === 1 && !discounted;
+export function PlanSummary({ lines, total, discount, coupon, compact = false }: { lines: PlanLine[]; total: number; discount?: SummaryDiscount; coupon?: SummaryDiscount; compact?: boolean }) {
+  const reductions = [
+    { label: "Nuolaida", applied: discount },
+    { label: "Dovanų kuponas", applied: coupon },
+  ].flatMap(({ label, applied }) => (applied && applied.amount > 0 ? [{ label, ...applied }] : []));
+  const toPay = Math.round((total - reductions.reduce((sum, r) => sum + r.amount, 0)) * 100) / 100;
+  const totalInLine = lines.length === 1 && reductions.length === 0;
   const saving = saleSaving(lines);
   return (
     <div className={compact ? "space-y-3" : "space-y-5"}>
@@ -37,16 +41,16 @@ export function PlanSummary({ lines, total, discount, compact = false }: { lines
           </li>
         ))}
       </ul>
-      {discounted ? (
-        <div className={`flex items-baseline justify-between gap-4 ${compact ? "text-xs" : "text-sm"}`}>
-          <span>Nuolaida ({discounted.code})</span>
-          <span className="shrink-0 font-bold">−{formatEuro(discounted.amount)}</span>
+      {reductions.map((r) => (
+        <div key={r.label} className={`flex items-baseline justify-between gap-4 ${compact ? "text-xs" : "text-sm"}`}>
+          <span>{r.label} ({r.code})</span>
+          <span className="shrink-0 font-bold">−{formatEuro(r.amount)}</span>
         </div>
-      ) : null}
+      ))}
       {totalInLine ? null : (
         <div className="text-right">
           <BookingPrice
-            amount={saving > 0 ? <><PriceWas>{formatEuro(total + saving)}</PriceWas>{formatEuro(total - (discounted?.amount ?? 0))}</> : formatEuro(total - (discounted?.amount ?? 0))}
+            amount={saving > 0 ? <><PriceWas>{formatEuro(total + saving)}</PriceWas>{formatEuro(toPay)}</> : formatEuro(toPay)}
           />
         </div>
       )}

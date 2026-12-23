@@ -22,7 +22,7 @@ import type { Block, Booking, ManagedEventPreset, SpaceBooking, ExternalBlock, E
  */
 
 type BookingRow = Tables<"bookings"> & { booking_extras: Pick<Tables<"booking_extras">, "name" | "unit" | "quantity">[] };
-type CouponRow = Tables<"coupons"> & { coupon_redemptions: Pick<Tables<"coupon_redemptions">, "id" | "amount" | "note" | "created_at">[] };
+type CouponRow = Tables<"coupons"> & { coupon_redemptions: Pick<Tables<"coupon_redemptions">, "id" | "amount" | "returned" | "note" | "created_at">[] };
 type TicketRow = Tables<"event_tickets"> & { events: Pick<Tables<"events">, "title" | "date" | "start_time"> };
 type InquiryRow = Tables<"inquiries"> & { inquiry_notes: Pick<Tables<"inquiry_notes">, "text" | "created_at">[] };
 type QuadRentalRow = Tables<"quad_rentals"> & { quad_rental_items?: Pick<Tables<"quad_rental_items">, "quad_type_id" | "units">[] };
@@ -32,7 +32,7 @@ const isPaymentStatus = (value: string): value is PaymentStatus => PAYMENT_STATU
 
 export function toPaymentInfo(r: Tables<"payments">): PaymentInfo | null {
   if (!isPaymentStatus(r.status)) return null;
-  return { id: r.id, status: r.status, amount: r.amount, refunded: r.refunded, pointsDiscount: r.points_discount, paidAt: r.paid_at ?? undefined, needsReview: r.needs_review };
+  return { id: r.id, status: r.status, amount: r.amount, refunded: r.refunded, pointsDiscount: r.points_discount, couponDiscount: r.coupon_discount, paidAt: r.paid_at ?? undefined, needsReview: r.needs_review };
 }
 
 /** "19:00:00" -> "19:00" */
@@ -354,7 +354,9 @@ export function toCoupon(r: CouponRow): Coupon {
     expiresAt: r.expires_at ?? undefined,
     redemptions: r.coupon_redemptions
       .toSorted((a, b) => a.created_at.localeCompare(b.created_at))
-      .map((x) => ({ id: x.id, amount: x.amount, note: x.note, at: x.created_at })),
+      // What stayed spent: a redemption given back in full (unpaid or refunded reservation) is not a use of the coupon.
+      .map((x) => ({ id: x.id, amount: Math.round((x.amount - x.returned) * 100) / 100, note: x.note, at: x.created_at }))
+      .filter((x) => x.amount > 0),
     paidOnline: !!r.stripe_payment_intent_id,
     paidAmount: r.paid_amount ?? Math.round((r.face_value - r.discount_amount) * 100) / 100,
     refundedAmount: r.refunded_amount,

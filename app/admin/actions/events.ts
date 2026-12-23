@@ -290,6 +290,6 @@ export async function createEventTicket(input: NewEventTicketInput): Promise<Act
   const paymentRequest = await requestStaffPayment({ reference: data.reference, email: v.customer.email, phone: v.customer.phone, summary });
   if (!paymentRequest.ok) return removeFailedRequest(supabase, "event_tickets", data.id, data.reference, paymentRequest);
   after(() => notifySessionCreator([data.reference], "nauja"));
-  ticket.payment = { id: paymentRequest.paymentId, status: "laukia", amount: paymentRequest.amount, refunded: 0, pointsDiscount: 0, needsReview: false };
+  ticket.payment = { id: paymentRequest.paymentId, status: "laukia", amount: paymentRequest.amount, refunded: 0, pointsDiscount: 0, couponDiscount: 0, needsReview: false };
   return done({ ticket, emailSent: paymentRequest.emailSent, smsSent: paymentRequest.smsSent, paymentUrl: paymentRequest.url });
 }

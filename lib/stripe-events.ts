@@ -7,7 +7,7 @@ import { reportPurchaseFromWebhook, type PurchaseKind } from "@/lib/meta-purchas
 import { reportOrderToOmnisend } from "@/lib/omnisend-order";
 import { TAP_TO_PAY_SOURCE } from "@/lib/tap-to-pay";
 import { notifyDuplicatePayment, notifyPaymentReceived } from "@/lib/notify";
-import { loadPaidRequests } from "@/lib/payment-notice";
+import { loadCouponPaid, loadPaidRequests } from "@/lib/payment-notice";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -82,8 +82,11 @@ interface Settlement {
   report?: (proof: string) => Promise<void>;
 }
 
-/** The shared tail of a paid reservation: the database confirms it, then staff and the customer are told once. */
-async function settlePayment({ sessionId, intentId, amount, paymentId, report }: Settlement) {
+/**
+ * The shared tail of a paid reservation: the database confirms it, then staff and the customer are told once. Also called by the
+ * checkout for a payment a gift coupon covered in full, which Stripe never sees (ADR-0206).
+ */
+export async function settlePayment({ sessionId, intentId, amount, paymentId, report }: Settlement) {
   const admin = createAdminClient();
   const { data, error } = await admin.rpc("complete_payment", {
     p_session_id: sessionId,
@@ -113,8 +116,8 @@ async function settlePayment({ sessionId, intentId, amount, paymentId, report }:
   // The database confirmed the paid requests itself (`confirmed`): the customer gets what was booked, no staff step.
   // Loaded for every payment: staff need who booked and what, also when the payment needs a look. The customer
   // messages only use the list when `confirmed`.
-  const requests = await loadPaidRequests(paid.payment_id);
-  await notifyPaymentReceived({ phone: paid.phone, email: email ?? null }, paid.refs, paid.amount, paid.needs_review, requests, paid.confirmed);
+  const [requests, couponPaid] = await Promise.all([loadPaidRequests(paid.payment_id), loadCouponPaid(paid.payment_id)]);
+  await notifyPaymentReceived({ phone: paid.phone, email: email ?? null }, paid.refs, paid.amount, paid.needs_review, requests, paid.confirmed, couponPaid);
   // The sale for Meta's Conversions API (ADR-0111), except a payment that needs a look (wrong amount): its value is not settled.
   if (!paid.needs_review) await report?.(paid.payment_id);
 }

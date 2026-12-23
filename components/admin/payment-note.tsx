@@ -21,10 +21,14 @@ export function PaymentNote({ payment, paidAt, method }: PaymentNoteProps) {
   if (payment?.status !== "apmoketa") {
     return paidAt ? <p className="border border-line bg-card p-3 text-sm">Sumokėta{method ? ` ${METHOD_LABEL[method]}` : ""} įvedant rezervaciją.</p> : null;
   }
+  const parts = [
+    ...(payment.amount > 0 ? [`${payment.amount} €${payment.couponDiscount > 0 ? " kortele" : ""}`] : []),
+    ...(payment.couponDiscount > 0 ? [`${payment.couponDiscount} € dovanų kuponu`] : []),
+  ].join(" ir ");
   return (
     <p className="border border-line bg-card p-3 text-sm">
-      Apmokėta internetu: {payment.amount} € už visą rezervaciją (kartu su kitomis jos užklausomis).
-      {payment.needsReview ? " Mokėjimą reikia patikrinti Stripe." : ""} Atšaukiant užklausą galėsite iškart grąžinti jos sumą per Stripe.
+      Apmokėta internetu: {parts} už visą rezervaciją (kartu su kitomis jos užklausomis).
+      {payment.needsReview ? " Mokėjimą reikia patikrinti Stripe." : ""} Atšaukiant užklausą galėsite iškart grąžinti jos sumą{payment.couponDiscount > 0 ? "" : " per Stripe"}.
       {payment.refunded > 0 ? ` Jau grąžinta: ${payment.refunded} €.` : ""}
     </p>
   );

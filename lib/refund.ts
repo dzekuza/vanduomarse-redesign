@@ -15,10 +15,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
  *   payment's refunds are listed and matched on `metadata.request_refund_id`.
  * - A pending reservation is picked up again on the next attempt (`resumed`): reconcile first, create only if nothing
  *   is found and the key is still within its 24-hour window, never after that.
+ * A payment that a gift coupon covered in full has no Stripe charge: the database puts the money back on the coupon and
+ * Stripe is never called (ADR-0206). With a cash part, the coupon's share follows the recorded cash refund.
  * The `charge.refunded` webhook records the refund on the payment, as it does for a refund made in the Dashboard.
  */
 
-export type RefundOutcome = { ok: true; amount: number } | { ok: false; message: string };
+/** `toCoupon`: the money went back to the gift coupon that paid for all of it, not to a card. */
+export type RefundOutcome = { ok: true; amount: number; toCoupon?: boolean } | { ok: false; message: string };
 export type RefundKind = "booking" | "rental" | "ticket";
 
 const BY_HINT: Record<string, string> = {
@@ -62,6 +65,13 @@ export async function refundRequest(kind: RefundKind, id: string, staffId: strin
 
 async function refund(kind: RefundKind, id: string, staffId: string): Promise<RefundOutcome> {
   const admin = createAdminClient();
+  const coupon = await admin.rpc("refund_request_to_coupon", { p_kind: kind, p_id: id, p_staff: staffId });
+  if (coupon.error) {
+    if (!(coupon.error.hint in BY_HINT)) console.error("Refund: refund_request_to_coupon failed", kind, id, coupon.error.message);
+    return { ok: false, message: BY_HINT[coupon.error.hint] ?? "Nepavyko pradėti grąžinimo. Bandykite dar kartą." };
+  }
+  if (coupon.data) return { ok: true, amount: Number(coupon.data), toCoupon: true };
+
   const { data, error } = await admin.rpc("begin_request_refund", { p_kind: kind, p_id: id, p_staff: staffId });
   const row = data?.[0];
   if (error || !row) {

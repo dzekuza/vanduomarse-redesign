@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useAdmin } from "./admin-store";
 import { CancelRefundDialog } from "./cancel-refund-dialog";
-import { refundableAmount } from "@/lib/admin/refund";
+import { refundableAmount, refundableToCoupon } from "@/lib/admin/refund";
 import type { PaymentInfo } from "@/lib/admin/types";
 
 export type CancelKind = "booking" | "rental" | "ticket";
@@ -26,7 +26,7 @@ export function useCancelRequest(kind: CancelKind): { cancel: (target: CancelTar
   const [busy, setBusy] = useState(false);
 
   const cancel = async (next: CancelTarget) => {
-    if (refundableAmount(next.payment, next.total) > 0) {
+    if (refundableAmount(next.payment, next.total) > 0 || refundableToCoupon(next.payment, next.total) > 0) {
       setTarget(next);
       return;
     }
@@ -48,7 +48,7 @@ export function useCancelRequest(kind: CancelKind): { cancel: (target: CancelTar
   };
 
   const dialog = target ? (
-    <CancelRefundDialog open reference={target.reference} refundable={refundableAmount(target.payment, target.total)} busy={busy} onChoose={(refund) => void choose(refund)} onClose={() => setTarget(null)} />
+    <CancelRefundDialog open reference={target.reference} refundable={refundableAmount(target.payment, target.total)} toCoupon={refundableToCoupon(target.payment, target.total)} busy={busy} onChoose={(refund) => void choose(refund)} onClose={() => setTarget(null)} />
   ) : null;
 
   return { cancel, dialog };

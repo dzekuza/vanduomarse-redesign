@@ -27,7 +27,7 @@ const CALL_US = `Atšaukti internetu galima likus bent ${CANCEL_REFUND_HOURS} va
 
 const input = z.object({ kind: z.enum(["booking", "rental", "ticket"]), id: z.uuid() });
 
-export type CancelledByCustomer = { refunded: number; refundFailed: boolean };
+export type CancelledByCustomer = { refunded: number; refundFailed: boolean; /** The money went back to a gift coupon, not a card. */ toCoupon: boolean };
 
 /** What the action needs of a request, whichever table it lives in. */
 interface Found {
@@ -121,13 +121,16 @@ export async function cancelMyRequest(raw: unknown): Promise<ActionResult<Cancel
   // Refund what it paid; a failed refund never undoes the cancellation, staff are told to refund in Stripe.
   let refunded = 0;
   let refundFailed = false;
+  let toCoupon = false;
   if (refund > 0) {
     const outcome = await refundRequest(kind, id, customer.id);
-    if (outcome.ok) refunded = outcome.amount;
-    else refundFailed = true;
+    if (outcome.ok) {
+      refunded = outcome.amount;
+      toCoupon = outcome.toCoupon === true;
+    } else refundFailed = true;
   }
 
-  const money = refund === 0 ? "Apmoketa nebuvo." : refundFailed ? "GRAZINIMAS NEPAVYKO: grazinkite pinigus per Stripe." : `Grazinta ${refunded} EUR.`;
+  const money = refund === 0 ? "Apmoketa nebuvo." : refundFailed ? "GRAZINIMAS NEPAVYKO: grazinkite pinigus per Stripe." : `Grazinta ${refunded} EUR${toCoupon ? " i dovanu kupona" : ""}.`;
   after(() => notifyCancelledByCustomer(request.service, { phone: customer.phone, email: customer.email }, request.reference, request.summary, money));
-  return { data: { refunded, refundFailed } };
+  return { data: { refunded, refundFailed, toCoupon } };
 }

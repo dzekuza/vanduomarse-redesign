@@ -47,6 +47,8 @@ export interface PaymentInfo {
   refunded: number;
   /** Euros of this payment paid with points (ADR-0122); `amount` is the cash charged after it. */
   pointsDiscount: number;
+  /** Euros of this payment paid with a gift coupon (ADR-0206); all of it when `amount` is 0. */
+  couponDiscount: number;
   paidAt?: string;
   /** Paid late or for an unexpected amount: staff should check it in Stripe. */
   needsReview: boolean;

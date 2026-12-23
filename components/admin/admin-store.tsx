@@ -689,7 +689,7 @@ function useAdminReducer(initial: AdminData) {
           if (kind === "rental") dispatch({ type: "rental/status", id, status: "atsaukta" });
           if (kind === "ticket") dispatch({ type: "ticket/status", id, status: "atsaukta" });
           if (result.data.refundError) toast.error(`Atšaukta, bet pinigų grąžinti nepavyko. ${result.data.refundError}`);
-          else if (result.data.refunded > 0) toast.success(`Atšaukta. Klientui grąžinama ${formatEuro(result.data.refunded)} (Stripe).`);
+          else if (result.data.refunded > 0) toast.success(result.data.toCoupon ? `Atšaukta. Į dovanų kuponą grąžinta ${formatEuro(result.data.refunded)}.` : `Atšaukta. Klientui grąžinama ${formatEuro(result.data.refunded)} (Stripe).`);
         }
         return result;
       },

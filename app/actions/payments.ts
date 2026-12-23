@@ -3,6 +3,7 @@
 import { trackingMetadata } from "@/lib/meta-tracking-context";
 import { z } from "zod";
 import type { ActionResult } from "@/app/admin/actions";
+import { lookupCoupon } from "@/lib/coupon-lookup";
 import { getCustomer } from "@/lib/customer";
 import { fileRequest } from "@/lib/file-request";
 import { discountCovers, isDiscountService, normalizeDiscountCode, type DiscountService } from "@/lib/discount-codes";
@@ -10,6 +11,7 @@ import { MIN_CHARGE_EUR, MIN_CHARGE_MESSAGE, REQUEST_ACTIVITY, checkoutInputSche
 import { closeCheckoutSession, ownsPayment, releaseCancelledPayment } from "@/lib/payment-release";
 import { createClient } from "@/lib/supabase/server";
 import { createPublicClient } from "@/lib/supabase/public";
+import { settlePayment } from "@/lib/stripe-events";
 import { MissingStripeKeyError, getStripe, paymentsEnabled, siteOrigin, toCents } from "@/lib/stripe";
 import { createAdminClient, MissingServiceKeyError } from "@/lib/supabase/admin";
 
@@ -19,7 +21,8 @@ import { createAdminClient, MissingServiceKeyError } from "@/lib/supabase/admin"
  * account, groups them into one
  * payment and opens a Stripe Checkout Session for the stored total. If anything fails the
  * requests it filed are cancelled again, so nothing is left holding a slot unpaid. Paying is
- * confirmed by the webhook (`/api/stripe/webhook`), never by the page the visitor returns to.
+ * confirmed by the webhook (`/api/stripe/webhook`), never by the page the visitor returns to; only a gift coupon
+ * that covers the whole price confirms it here, since there is nothing left to charge (ADR-0206).
  * The admin client only calls the scoped payment functions, never tables.
  */
 
@@ -35,6 +38,12 @@ const BY_HINT: Record<string, string> = {
   payment_exists: "Šios užklausos jau turi mokėjimą. Atnaujinkite puslapį.",
   payment_free: "Nėra ką mokėti.",
   phone_invalid: "Neteisingas telefono numeris.",
+};
+
+/** Why a gift coupon that passed the check could not pay after all (`redeem_coupon_on_payment`). */
+const COUPON_BY_HINT: Record<string, string> = {
+  coupon_invalid: "Dovanų kuponas nebegalioja arba jau panaudotas.",
+  coupon_service: "Šis dovanų kuponas netinka tavo rezervacijai.",
 };
 
 /** "Use as many points as fit": the database caps it at the balance and at the 0.50 EUR minimum charge. */
@@ -53,8 +62,10 @@ class BelowMinimumError extends Error {}
 interface Payable {
   id: string;
   items: PayItem[];
-  /** The cash Stripe charges: the items' total minus what points took off (payments.amount). */
+  /** The cash Stripe charges: the items' total minus what a gift coupon and points paid (payments.amount). */
   amount: number;
+  /** What the difference is called on the Stripe page. */
+  offLabel?: string;
   email: string | null;
   sessionId: string | null;
 }
@@ -73,9 +84,9 @@ async function checkoutUrl(payable: Payable): Promise<string> {
   const gross = payable.items.reduce((sum, item) => sum + toCents(item.amount), 0);
   const total = toCents(payable.amount);
   if (total < toCents(MIN_CHARGE_EUR)) throw new BelowMinimumError();
-  // Points paid part of it: the lines stay gross and a one-off discount takes the points' value off.
-  const pointsOff = gross - total;
-  const coupon = pointsOff > 0 ? await stripe.coupons.create({ amount_off: pointsOff, currency: "eur", duration: "once", max_redemptions: 1, name: "Taškai" }) : null;
+  // A gift coupon or points paid part of it: the lines stay gross and a one-off Stripe discount takes that part off.
+  const paidOff = gross - total;
+  const coupon = paidOff > 0 ? await stripe.coupons.create({ amount_off: paidOff, currency: "eur", duration: "once", max_redemptions: 1, name: payable.offLabel ?? "Dovanų kuponas / taškai" }) : null;
 
   const origin = await siteOrigin();
   const references = payable.items.map((item) => item.reference);
@@ -153,6 +164,14 @@ export async function startReservationCheckout(input: unknown): Promise<ActionRe
     covered = data[0].services.filter(isDiscountService);
   }
 
+  // Checked before anything is filed, through the same per-visitor limit as the code field; the balance is taken below.
+  let couponCode: string | undefined;
+  if (contact.couponCode) {
+    const found = await lookupCoupon(contact.couponCode);
+    if ("error" in found) return fail(found.error.message, "coupon");
+    couponCode = found.data.code;
+  }
+
   const filed: string[] = [];
   const release = async () => {
     if (filed.length === 0) return;
@@ -187,14 +206,37 @@ export async function startReservationCheckout(input: unknown): Promise<ActionRe
     // Paying with points: the database works out how many (balance, setting, the 0.50 EUR minimum). A failure here only means the
     // customer pays the full price in cash; it never blocks the checkout.
     let amount = Number(payment.amount);
-    if (contact.usePoints && !payment.stripe_session_id) {
+    // Named by what paid the difference to the full price, for the Stripe page.
+    const paidWith: string[] = [];
+
+    // The gift coupon goes first. If it cannot pay, stop: never charge the card for what the customer expected the coupon to cover.
+    if (couponCode && !payment.stripe_session_id) {
+      const redeemed = await admin.rpc("redeem_coupon_on_payment", { p_payment_id: payment.payment_id, p_user: customer.id, p_code: couponCode });
+      if (redeemed.error || !redeemed.data?.[0]) {
+        console.error("Payments: the gift coupon could not be used", redeemed.error?.message);
+        await admin.rpc("abandon_payment", { p_payment_id: payment.payment_id });
+        return fail(COUPON_BY_HINT[redeemed.error?.hint ?? ""] ?? "Nepavyko panaudoti dovanų kupono. Bandykite dar kartą.", "coupon");
+      }
+      amount = Number(redeemed.data[0].amount);
+      paidWith.push("Dovanų kuponas");
+    }
+
+    if (contact.usePoints && amount > 0 && !payment.stripe_session_id) {
       const redeemed = await admin.rpc("redeem_points_on_payment", { p_payment_id: payment.payment_id, p_user: customer.id, p_points: MAX_POINTS_REQUEST });
       if (redeemed.error) console.error("Payments: points could not be used", redeemed.error.message);
-      else if (redeemed.data?.[0]) amount = Number(redeemed.data[0].amount);
+      else if (redeemed.data?.[0]) {
+        amount = Number(redeemed.data[0].amount);
+        if (redeemed.data[0].points_spent > 0) paidWith.push("Taškai");
+      }
     }
 
     try {
-      const url = await checkoutUrl({ id: payment.payment_id, items, amount, email: payment.customer_email || null, sessionId: payment.stripe_session_id });
+      if (amount === 0) {
+        // The coupon covered everything: nothing for Stripe to charge, so the reservation is confirmed here.
+        await settlePayment({ sessionId: `coupon_${payment.payment_id}`, intentId: "", amount: 0, paymentId: payment.payment_id });
+        return { data: { url: `/rezervacija/mokejimas?pid=${payment.payment_id}` } };
+      }
+      const url = await checkoutUrl({ id: payment.payment_id, items, amount, offLabel: paidWith.join(" ir ") || undefined, email: payment.customer_email || null, sessionId: payment.stripe_session_id });
       return { data: { url } };
     } catch (e) {
       // Stripe refused a brand-new payment: free what it held so the slots are not blocked for 48 hours.

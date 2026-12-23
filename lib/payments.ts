@@ -41,7 +41,7 @@ export function isReservationRequest(value: unknown): value is ReservationReques
  */
 export const checkoutInputSchema = z
   .object({
-    contact: z.object({ customerName: customerNameSchema, discountCode: z.string().trim().max(40).optional(), /** Pay part of it with points (the server decides how many). */ usePoints: z.boolean().optional() }),
+    contact: z.object({ customerName: customerNameSchema, discountCode: z.string().trim().max(40).optional(), /** Gift coupon that pays part or all of it (ADR-0206). */ couponCode: z.string().trim().max(40).optional(), /** Pay part of it with points (the server decides how many). */ usePoints: z.boolean().optional() }),
     requests: z.array(z.custom<ReservationRequest>(isReservationRequest)).min(1).max(3),
   })
   .refine(({ requests }) => new Set(requests.map((r) => REQUEST_ACTIVITY[r.type])).size === requests.length, {

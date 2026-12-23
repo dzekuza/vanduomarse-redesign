@@ -95,11 +95,11 @@ export const notifyStaffDuplicate = (references: string[], amount: number) =>
   sendStaffSms(paidTopics(references), `DVIGUBAS MOKEJIMAS ${references.join(", ")}: ${eur(amount)} EUR. Grazinkite per Stripe. Zr. /admin`);
 
 /** Heads-up for staff when a reservation is paid; `review` flags a payment that needs a manual look (late or odd amount). */
-export const notifyStaffPaid = (references: string[], amount: number, review: boolean, requests: PaidRequest[] = [], contact: { phone?: string | null; email?: string | null } = {}) =>
-  sendStaffSms(paidTopics(references), staffPaidText(references, amount, review, requests, contact));
+export const notifyStaffPaid = (references: string[], amount: number, review: boolean, requests: PaidRequest[] = [], contact: { phone?: string | null; email?: string | null } = {}, couponPaid = 0) =>
+  sendStaffSms(paidTopics(references), staffPaidText(references, amount, review, requests, contact, couponPaid));
 
 /** The staff text of a paid reservation: headline, who booked (name, phone, e-mail), each request with date, time, people and price, any code. */
-export function staffPaidText(references: string[], amount: number, review: boolean, requests: PaidRequest[], contact: { phone?: string | null; email?: string | null }): string {
+export function staffPaidText(references: string[], amount: number, review: boolean, requests: PaidRequest[], contact: { phone?: string | null; email?: string | null }, couponPaid = 0): string {
   const customer = staffCustomer(requests, contact);
   const { discountCodes } = staffExtras(requests);
   const lines = [
@@ -107,6 +107,7 @@ export function staffPaidText(references: string[], amount: number, review: bool
     ...(customer ? [[customer.name, customer.phone, customer.email].filter(Boolean).join(", ")] : []),
     ...requests.map(staffRequestLine),
     ...(discountCodes.length ? [`Nuolaida: ${discountCodes.join(", ")}`] : []),
+    ...(couponPaid > 0 ? [`Dovanu kuponu: ${eur(couponPaid)} EUR`] : []),
     "Zr. /admin",
   ];
   return ascii(lines.join("\n"));

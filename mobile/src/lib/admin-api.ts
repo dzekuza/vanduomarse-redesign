@@ -177,7 +177,7 @@ export async function fetchMobileAdminData(me: StaffAccess): Promise<AdminData> 
     supabase.from("saunas").select("*, sauna_upsell_links(upsell_id)").order("sort_order").order("created_at"),
     supabase.from("sauna_upsells").select("*").order("sort_order"),
     supabase.from("sauna_programs").select("*").order("sort_order"),
-    supabase.from("coupons").select("*, coupon_redemptions(id, amount, note, created_at)").order("created_at", { ascending: false }),
+    supabase.from("coupons").select("*, coupon_redemptions(id, amount, returned, note, created_at)").order("created_at", { ascending: false }),
     supabase.from("coupon_products").select("*").order("sort_order"),
     supabase.from("stay_types").select("*").order("sort_order"),
     supabase.from("quad_types").select("*").order("sort_order"),
