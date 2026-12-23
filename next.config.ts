@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
     agentUpgrade: "security",
   },
   images: {
+    // AVIF is about a third smaller than WebP for our photos; browsers without it get WebP.
+    formats: ["image/avif", "image/webp"],
     qualities: [75],
     // Optimised copies stay in the CDN for a month instead of the 60 s default.
     minimumCacheTTL: 60 * 60 * 24 * 30,
