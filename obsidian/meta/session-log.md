@@ -4,6 +4,12 @@
 - **Status:** PR open on `feat/event-page-answers`; not deployed; the live site is unchanged until merged.
 - **Next:** merge, then re-inspect `/pirtis` in Search Console after Google re-crawls; fix mobile LCP; complete directory listings.
 
+## 2026-12-23: Article contents as a left column
+
+- **Changed:** `/straipsniai/[slug]` is a two-column grid from `lg` when the article has three or more sections; phones keep the contents above the text.
+- **Status:** tests, type check and lint passed; PR open.
+- **Next:** merge.
+
 ## 2026-12-23: Table of contents on articles
 
 - **Changed:** `lib/article-toc.ts` adds anchor ids to `h2` at render time (nothing is stored), `components/articles/article-toc.tsx` lists them on articles with three or more sections. A weekly cloud task now writes article drafts to seo.gvozdovic.com, with rules for natural Lithuanian.

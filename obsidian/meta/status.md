@@ -1,4 +1,6 @@
-**Latest (2026-12-23): articles get a table of contents ("Turinys"), PR open on `feat/article-table-of-contents`. PR #246 and #247 are merged and live (live LCP: /pirtis 3.2 s, /imoniu-renginiai 3.5 s, /nakvyne 2.3 s); the publish migration, `SEO_PUBLISH_SECRET` and the GA4 `generate_lead` key event are set. Next: merge, publish the wake park article from the dashboard, decide on shop.vanduomarse.lt.**
+**Latest (2026-12-23): the article table of contents is a sticky left column from `lg`; PR open on `feat/article-toc-sidebar`. PR #248 is merged and live. Next: merge, publish the wake park article from the dashboard, decide on shop.vanduomarse.lt.**
+
+**Earlier (2026-12-23): articles get a table of contents ("Turinys"), PR open on `feat/article-table-of-contents`. PR #246 and #247 are merged and live (live LCP: /pirtis 3.2 s, /imoniu-renginiai 3.5 s, /nakvyne 2.3 s); the publish migration, `SEO_PUBLISH_SECRET` and the GA4 `generate_lead` key event are set. Next: merge, publish the wake park article from the dashboard, decide on shop.vanduomarse.lt.**
 
 **Earlier (2026-12-23): mobile speed fix in PR #247 (AVIF photos, two font weights no longer preloaded, booking code split per activity); not merged. Throttled LCP: /pirtis 4.9 to 3.2 s, /imoniu-renginiai 5.0 to 3.6 s, /nakvyne 3.7 to 2.3 s. PR #246 is merged and live. Next: merge #247 and re-measure; apply `20261219120000_publish_article_from_seo.sql`, set `SEO_PUBLISH_SECRET`, mark `generate_lead` as a GA4 key event.**
 
