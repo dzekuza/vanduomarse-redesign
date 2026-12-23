@@ -9,13 +9,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { TrackViewItem } from "@/components/analytics/track-view-item";
-import { ReservationFlow } from "@/components/reservation/reservation-flow";
-import { QuadSchedule } from "@/components/services/quad-schedule";
-import { SaunaServiceSchedule } from "@/components/services/sauna-service-schedule";
 import { ScheduleRequestContext, type ScheduleRequest, useScheduleRequest } from "@/components/services/schedule-request";
-import { StayServiceSchedule } from "@/components/services/stay-service-schedule";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Customer } from "@/lib/customer-types";
 import type {
@@ -23,6 +20,12 @@ import type {
   LiveActivity,
 } from "@/lib/data/availability-response";
 import type { ReservationData } from "@/lib/reservation";
+
+// Each page shows one activity, so only that activity's booking code is loaded.
+const ReservationFlow = dynamic(() => import("@/components/reservation/reservation-flow").then((m) => m.ReservationFlow));
+const QuadSchedule = dynamic(() => import("@/components/services/quad-schedule").then((m) => m.QuadSchedule));
+const SaunaServiceSchedule = dynamic(() => import("@/components/services/sauna-service-schedule").then((m) => m.SaunaServiceSchedule));
+const StayServiceSchedule = dynamic(() => import("@/components/services/stay-service-schedule").then((m) => m.StayServiceSchedule));
 
 /**
  * Service pages are cached (ISR) with the availability they were built with. This provider starts from that

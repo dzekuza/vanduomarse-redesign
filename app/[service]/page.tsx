@@ -1,8 +1,7 @@
 import { SaunaRooms } from "@/components/services/sauna-rooms";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CelebrationCalculator } from "@/components/calculator/celebration-calculator";
-import { CelebrationSchedule } from "@/components/services/celebration-schedule";
+import { CelebrationCalculator, CelebrationSchedule, CiongoPackageBooking, CiongoPackagesSection, WakeServiceBooking } from "@/components/services/split-sections";
 import { TrackViewItem } from "@/components/analytics/track-view-item";
 import { JsonLd } from "@/components/json-ld";
 import { SERVICE_GALLERY, SERVICES } from "@/components/landing/content";
@@ -10,7 +9,6 @@ import { activityPhotos } from "@/components/reservation/activity-photos";
 import { LiveActivityProvider, LiveBooking, LiveSchedule } from "@/components/services/live-activity";
 import { SERVICE_PAGES, isServiceSlug, type ServicePageCopy } from "@/components/services/service-content";
 import { ServicePage } from "@/components/services/service-page";
-import { WakeServiceBooking } from "@/components/services/wake-service-booking";
 import { ACADEMY_CONTACT } from "@/lib/contacts";
 import { getServicePageContent, isServicePageHidden } from "@/lib/data/page-content";
 import { getCabinPageData, getCalculatorCatalog, getCelebrationSchedule, getParkEvents, getQuadPageData, getSaunaPageData, getWakeOffers } from "@/lib/data/public";
@@ -23,8 +21,6 @@ import { SERVICE_OG_IMAGES, metaDescription, pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, faqSchema, serviceSchema } from "@/lib/structured-data";
 import { paymentsEnabled } from "@/lib/stripe";
 import { CiongoPackageProvider } from "@/components/quads/ciongo-package-state";
-import { CiongoPackagesSection } from "@/components/quads/ciongo-packages-section";
-import { CiongoPackageBooking } from "@/components/quads/ciongo-package-booking";
 
 interface Props {
   params: Promise<{ service: string }>;

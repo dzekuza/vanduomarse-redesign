@@ -2,6 +2,7 @@
 
 import { trackCheckout, trackLead } from "@/lib/analytics";
 import { zodResolver } from "@hookform/resolvers/zod";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { z } from "zod";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -15,9 +16,7 @@ import { useWakeBooking, WakeBookingChoices, WakeBookingSummary } from "@/compon
 import { useReleaseOnBrowserBack } from "@/hooks/use-release-on-back";
 import { ACADEMY_CONTACT, MAIN_CONTACT } from "@/lib/contacts";
 import type { WakeOffer } from "@/lib/coupons";
-import { CiongoPackageBooking } from "@/components/quads/ciongo-package-booking";
 import { CiongoPackageProvider } from "@/components/quads/ciongo-package-state";
-import { QuadServiceBooking } from "@/components/quads/quad-service-booking";
 import { quadTourPlan, type QuadTourPick } from "@/components/quads/quad-tour-plan";
 import { SaunaServiceBooking, saunaHasSessions, type SaunaMode } from "@/components/services/sauna-service-booking";
 import { BOOKING_FLASH_CLASS } from "@/components/services/booking-flash";
@@ -54,8 +53,11 @@ import { ReservationTypeChips, type ReservationTab, type ReservationType } from 
 import { ReservationDone } from "./reservation-done";
 import { ReservationAccountDialog } from "./reservation-account-dialog";
 import { requestsFor, submitReservation, type Outcome } from "./submit-reservation";
-import { StayServiceBooking } from "./stay-service-booking";
 import type { StayDatePhase } from "./when-step";
+
+const CiongoPackageBooking = dynamic(() => import("@/components/quads/ciongo-package-booking").then((m) => m.CiongoPackageBooking));
+const QuadServiceBooking = dynamic(() => import("@/components/quads/quad-service-booking").then((m) => m.QuadServiceBooking));
+const StayServiceBooking = dynamic(() => import("./stay-service-booking").then((m) => m.StayServiceBooking));
 
 /** Selection, then verified contact and final submission inside the dialog. */
 const accountSchema = z.object({ customerName: customerNameSchema, discountCode: z.string().trim().max(40, "Per ilgas kodas.") });
