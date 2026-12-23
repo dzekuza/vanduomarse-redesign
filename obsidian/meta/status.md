@@ -1,4 +1,6 @@
-**Latest (2026-12-21): the event pages carry a capacity and price answer built from the calculator sheet; PR open on `feat/event-page-answers`, checked locally only.**
+**Latest (2026-12-23): SEO audit fixes are in PR #246 (dashboard publish webhook, hero photo priority, WOFF2 brand font, shorter article titles); not merged. Next: merge, apply `20261219120000_publish_article_from_seo.sql`, set `SEO_PUBLISH_SECRET`, mark `generate_lead` as a GA4 key event. Mobile LCP is still about 4.6 to 5 s in a throttled test.**
+
+**Earlier (2026-12-21): the event pages carry a capacity and price answer built from the calculator sheet; PR open on `feat/event-page-answers`, checked locally only.**
 
 - **Next:** merge; re-inspect `/pirtis` in Search Console (its review error is already fixed in the live markup); mobile load time.
 

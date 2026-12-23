@@ -43,7 +43,7 @@ export function ServicePhotoMosaic({ photos, label, variant = "grid" }: {
               onClick={(event) => openAt(event.currentTarget, showAll ? 0 : index)}
               className={cn("group relative min-w-0 overflow-hidden bg-dust-soft", !bento && "h-32 sm:h-44 lg:h-52", !bento && wide && "lg:col-span-2", !bento && tiles.length === 1 && "col-span-full lg:col-span-full", bento && (lead ? "h-64 sm:h-80 md:col-span-2 md:row-span-2 md:h-auto" : "hidden md:block"), bento && tiles.length === 1 && "md:col-span-4")}
             >
-              <Image src={src} alt={alt} fill loading={lead ? "eager" : "lazy"} sizes={bento ? (lead ? "(min-width: 768px) 50vw, 100vw" : "25vw") : wide ? "(min-width: 1024px) 34vw, 50vw" : "(min-width: 1024px) 17vw, 50vw"} className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105" />
+              <Image src={src} alt={alt} fill loading={lead ? "eager" : "lazy"} fetchPriority={lead ? "high" : "auto"} sizes={bento ? (lead ? "(min-width: 768px) 50vw, 100vw" : "25vw") : wide ? "(min-width: 1024px) 34vw, 50vw" : "(min-width: 1024px) 17vw, 50vw"} className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105" />
               {showAll ? (
                 <span className="absolute inset-0 grid place-items-center bg-ink/65 p-3 text-center text-xs font-bold text-dust sm:text-sm">
                   Žiūrėti visas nuotraukas ({photos.length})
