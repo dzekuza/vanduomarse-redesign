@@ -4207,6 +4207,10 @@ export type Database = {
           rider_id: string
         }[]
       }
+      publish_article_from_seo: {
+        Args: { p_body: string; p_excerpt: string; p_published_at: string; p_slug: string; p_title: string }
+        Returns: string
+      }
       release_inquiry_stays: { Args: { p_inquiry_id: string }; Returns: number }
       request_phone_code: {
         Args: { p_code_hash: string; p_ip_hash: string; p_phone: string }
