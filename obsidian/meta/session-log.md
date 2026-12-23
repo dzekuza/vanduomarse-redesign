@@ -4,6 +4,12 @@
 - **Status:** PR open on `feat/event-page-answers`; not deployed; the live site is unchanged until merged.
 - **Next:** merge, then re-inspect `/pirtis` in Search Console after Google re-crawls; fix mobile LCP; complete directory listings.
 
+## 2026-12-23: SEO audit and first fixes
+
+- **Changed:** PR #246. On seo.gvozdovic: two tasks closed, three live articles marked published. OpenSEO AI tracker now monthly, with 5 event prompts.
+- **Status:** tests, type check and lint passed; preview deployed; production unchanged. LCP gain is small (about 0.1 to 0.3 s on some pages): script and font weight still delay the hero photo.
+- **Next:** merge, apply the migration, set the secret, mark `generate_lead` as a key event.
+
 ## 2026-12-19: Instructor reviews on the profile
 
 - **Changed:** `my_lesson_reviews()` + card on "Mano profilis" for linked instructors; one rolled-back-free smoke call (no user returns 0 rows). `tsc`, eslint, 463 tests pass.
