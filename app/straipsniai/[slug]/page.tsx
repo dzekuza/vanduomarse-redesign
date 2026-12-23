@@ -18,6 +18,8 @@ export async function generateMetadata({ params }: PageProps<"/straipsniai/[slug
   if (!article) return {};
   return pageMetadata({
     title: article.title,
+    // Search results cut titles near 60 characters, so a long one goes without the brand suffix.
+    absoluteTitle: `${article.title} | ${BRAND}`.length > 60,
     description: metaDescription([articleSummary(article)]),
     path: `/straipsniai/${article.slug}`,
     image: article.coverUrl ? { url: article.coverUrl, alt: article.coverAlt || article.title } : undefined,
