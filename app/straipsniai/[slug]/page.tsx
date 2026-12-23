@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleToc } from "@/components/articles/article-toc";
 import { BookingBreadcrumb } from "@/components/booking/booking-header";
 import { BookingPage } from "@/components/booking/booking-page";
 import { JsonLd } from "@/components/json-ld";
 import { sanitizeArticleHtml } from "@/lib/article-html";
+import { withHeadingAnchors } from "@/lib/article-toc";
 import { articleParagraphs, articleSummary, formatArticleDate, isHtmlBody } from "@/lib/articles";
 import { getPublishedArticle } from "@/lib/data/articles";
 import { BRAND, metaDescription, pageMetadata } from "@/lib/seo";
@@ -29,6 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/straipsniai/[slug
 export default async function ArticlePage({ params }: PageProps<"/straipsniai/[slug]">) {
   const article = await getPublishedArticle((await params).slug);
   if (!article) notFound();
+  const rich = isHtmlBody(article.body) ? withHeadingAnchors(sanitizeArticleHtml(article.body)) : null;
   const schema = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -55,8 +58,9 @@ export default async function ArticlePage({ params }: PageProps<"/straipsniai/[s
               <Image src={article.coverUrl} alt={article.coverAlt} fill priority sizes="(min-width: 768px) 48rem, 100vw" className="object-cover" />
             </div>
           ) : null}
-          {isHtmlBody(article.body) ? (
-            <div className="article-body" dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.body) }} />
+          {rich ? <ArticleToc headings={rich.headings} /> : null}
+          {rich ? (
+            <div className="article-body" dangerouslySetInnerHTML={{ __html: rich.html }} />
           ) : (
             <div className="article-body">
               {articleParagraphs(article.body).map((paragraph, i) => (
