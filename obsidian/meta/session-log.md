@@ -4,6 +4,13 @@
 - **Status:** PR open on `feat/event-page-answers`; not deployed; the live site is unchanged until merged.
 - **Next:** merge, then re-inspect `/pirtis` in Search Console after Google re-crawls; fix mobile LCP; complete directory listings.
 
+## 2026-12-23: Mobile speed of the service pages
+
+- **Changed:** PR #247. `images.formats` has AVIF first; Termina Medium/SemiBold are a second `localFont` with `preload: false` and the same family name `termina`; `components/services/split-sections.tsx` and dynamic imports split the booking code.
+- **Learned:** the main photo was held back by photo and font weight; splitting the scripts alone changed little.
+- **Status:** tests, type check and lint passed; booking types opened on the preview as on live, nothing submitted; not merged.
+- **Next:** merge and re-measure on the live site.
+
 ## 2026-12-23: SEO audit and first fixes
 
 - **Changed:** PR #246. On seo.gvozdovic: two tasks closed, three live articles marked published. OpenSEO AI tracker now monthly, with 5 event prompts.
