@@ -259,6 +259,51 @@ export type Database = {
           },
         ]
       }
+      community_photos: {
+        Row: {
+          approved_at: string | null
+          author_name: string
+          caption: string
+          created_at: string
+          grid_col: number
+          grid_h: number
+          grid_row: number
+          grid_w: number
+          id: string
+          image_path: string
+          user_id: string
+          wall: number
+        }
+        Insert: {
+          approved_at?: string | null
+          author_name: string
+          caption?: string
+          created_at?: string
+          grid_col: number
+          grid_h: number
+          grid_row: number
+          grid_w: number
+          id?: string
+          image_path: string
+          user_id: string
+          wall: number
+        }
+        Update: {
+          approved_at?: string | null
+          author_name?: string
+          caption?: string
+          created_at?: string
+          grid_col?: number
+          grid_h?: number
+          grid_row?: number
+          grid_w?: number
+          id?: string
+          image_path?: string
+          user_id?: string
+          wall?: number
+        }
+        Relationships: []
+      }
       coupon_products: {
         Row: {
           active: boolean
@@ -3245,6 +3290,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      approve_community_photo: { Args: { p_id: string }; Returns: undefined }
+      community_wall_held: {
+        Args: never
+        Returns: { grid_col: number; grid_h: number; grid_row: number; grid_w: number; wall: number }[]
+      }
+      my_community_photos: {
+        Args: never
+        Returns: { approved_at: string | null; author_name: string; caption: string; created_at: string; grid_col: number; grid_h: number; grid_row: number; grid_w: number; id: string; image_path: string; wall: number }[]
+      }
+      place_community_photo: {
+        Args: { p_author: string; p_caption: string; p_col: number; p_ext: string; p_h: number; p_row: number; p_w: number; p_wall: number }
+        Returns: { id: string; image_path: string }[]
+      }
       claim_newsletter_welcome: {
         Args: { p_hash: string; p_limit: number; p_source: string }
         Returns: boolean

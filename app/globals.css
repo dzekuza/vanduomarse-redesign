@@ -403,6 +403,14 @@ html.lenis body {
   color: var(--foam);
 }
 
+/* Community photo wall: the 120 x 64 cells as hairlines, on whatever background colour the element has. */
+@utility bg-wall-cells {
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: calc(100% / 120) calc(100% / 64);
+}
+
 /* Diagonal stripes for slots closed by staff in the admin availability grid. */
 @utility bg-hatch {
   background-image: repeating-linear-gradient(135deg, var(--muted) 0 6px, transparent 6px 12px);

@@ -1,5 +1,6 @@
 import type { PageContentOverride } from "@/lib/page-content";
 import type { DiscountCode } from "@/lib/discount-codes";
+import type { CommunityPhoto } from "@/lib/community-wall";
 import type { ReviewService } from "@/lib/review-text";
 import type { NotificationTopic } from "@/lib/notification-topics";
 import type { CouponKind, CouponProduct, CouponService, CouponStatus } from "@/lib/coupons";
@@ -554,6 +555,8 @@ export interface AdminData {
   discountCodes: DiscountCode[];
   /** Review requests and answers, newest first; empty without the `klientai` permission (or before the reviews migration). */
   reviews: Review[];
+  /** Community wall photos, newest first; empty without the `klientai` permission (or before its migration). */
+  communityPhotos: CommunityPhoto[];
   /** Cabin sizes and camper pitches, hidden ones included (owner-managed at /admin/namukai). */
   stayTypes: StayType[];
   /** Sirvoy room feeds, for staff with Rezervacijos / Užimtumas / Apžvalga; empty before the external calendars migration. */

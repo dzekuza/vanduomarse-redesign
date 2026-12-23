@@ -5,6 +5,7 @@ import type { ServerSupabase } from "@/lib/supabase/server";
 import { toBlock, toBooking, toManagedEventPreset, toSpaceBooking, toSpace, toCoupon, toExternalBlock, toExternalCalendar, toCouponProduct, toDiscountCode, toInquiry, toLessonInstructor, toManagedEvent, toNotificationRecipient, toPaymentInfo, toPriceItem, toQuadTourAccessory, toSaunaMaster, toQuadTourRoute, toPlanPass, toPurchase, toQuadRental, toQuadSettings, toQuadType, toReview, toStayType, toRider, toRiderCard, toRiderComment, toRiderDocument, toRiderSession, toRiderWaiver, toRidePlan, toSauna, toSaunaProgram, toStaffMember, toStaffNotification, toStaffRole, toTourTicket, toUpsell } from "./mappers";
 import { withPhotoUrl } from "@/lib/staff-photo";
 import { supabaseEnv } from "@/lib/supabase/env";
+import { COMMUNITY_PHOTO_COLUMNS, toCommunityPhoto } from "@/lib/community-wall";
 import type { AdminData, OwnReview, SaunaBusySlot, SiteSettings } from "./types";
 
 /**
@@ -163,6 +164,17 @@ async function readOwnReviews(supabase: ServerSupabase, me: StaffAccess): Promis
     }
   }
   return rows.sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)).map((row) => row.review);
+}
+
+/** Community wall photos, for staff with the `klientai` page; empty before the community photos migration. */
+async function readCommunityPhotos(supabase: ServerSupabase, me: StaffAccess) {
+  if (!hasPermission(me, "klientai")) return [];
+  const { data, error } = await supabase.from("community_photos").select(COMMUNITY_PHOTO_COLUMNS).order("created_at", { ascending: false }).limit(500);
+  if (error) {
+    console.error("Admin data: community photos", error.message);
+    return [];
+  }
+  return data.map((r) => toCommunityPhoto(r, supabaseEnv().url));
 }
 
 /** Review requests and answers (newest 500), for staff with the `klientai` page; empty before the reviews migration. */
@@ -357,6 +369,7 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
     couponProducts: couponProducts.data!.map(toCouponProduct),
     discountCodes,
     reviews: await readReviews(supabase, me),
+    communityPhotos: await readCommunityPhotos(supabase, me),
     stayTypes: stayTypes.data!.map(toStayType),
     ...(await readExternalCalendars(supabase)),
     quadTypes: quadTypes.data!.map(toQuadType),

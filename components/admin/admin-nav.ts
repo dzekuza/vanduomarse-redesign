@@ -13,6 +13,7 @@ import {
   NotePencilIcon,
   NewspaperIcon,
   GiftIcon,
+  ImagesSquareIcon,
   PaperPlaneTiltIcon,
   MotorcycleIcon,
   PercentIcon,
@@ -45,7 +46,7 @@ export interface AdminNavItem {
   /** Further permissions that also open the item (the calendar shows a Pirtininkas their own slice). */
   alsoFor?: PermissionId[];
   /** Store-driven count shown as a badge. */
-  badge?: "pendingBookings" | "newInquiries" | "pendingCoupons" | "pendingQuads" | "pendingEvents" | "pendingAll";
+  badge?: "pendingBookings" | "newInquiries" | "pendingCoupons" | "pendingQuads" | "pendingEvents" | "pendingPhotos" | "pendingAll";
   /** Shown directly in the mobile tab bar; the rest live under "Daugiau". */
   primary?: boolean;
 }
@@ -80,6 +81,7 @@ export const ADMIN_NAV: AdminNavEntry[] = [
   { href: "/admin/klientai", label: "Klientai", icon: AddressBookIcon, group: "apzvalga", permission: "klientai", primary: true },
   { href: SUBSCRIBERS_HREF, label: "Prenumeratoriai", icon: PaperPlaneTiltIcon, group: "apzvalga", permission: "owner" },
   { href: "/admin/atsiliepimai", label: "Atsiliepimai", icon: StarIcon, group: "apzvalga", permission: "klientai" },
+  { href: "/admin/bendruomene", label: "Bendruomenė", icon: ImagesSquareIcon, group: "apzvalga", permission: "klientai", badge: "pendingPhotos" },
   { href: "/admin/uzklausos", label: "Užklausos", icon: EnvelopeSimpleIcon, group: "apzvalga", permission: "uzklausos", badge: "newInquiries" },
   { href: "/admin/kalendorius", label: "Kalendorius", icon: CalendarBlankIcon, group: "apzvalga", permission: "rezervacijos", alsoFor: ["pirtis", "instruktorius"], badge: "pendingBookings", primary: true },
   { href: ANALYTICS_HREF, label: "Analitika", icon: ChartLineUpIcon, group: "apzvalga", permission: "owner" },

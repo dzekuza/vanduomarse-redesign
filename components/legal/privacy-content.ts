@@ -21,6 +21,7 @@ export const PRIVACY_SECTIONS: LegalSectionCopy[] = [
       "Rezervacijos, užklausos ir kuponų užsakymo metu: vardas, el. pašto adresas, telefono numeris, pasirinkta paslauga, data, laikas ir žmonių skaičius.",
       "Paskyros metu: el. pašto adresas, telefono numeris (patvirtinamas SMS žinute) ir tavo rezervacijų istorija.",
       "Registracijos metu parke: vardas, kontaktai ir, jei pateiki, nuotrauka, reikalinga saugos instruktažui ir apyrankei.",
+      "Bendruomenės įspūdžių sienoje: tavo įkelta nuotrauka, vardas ir aprašymas. Patvirtinti jie rodomi viešai; savo nuotrauką gali bet kada pašalinti pats.",
       "Techniniai duomenys: slapukai, reikalingi prisijungimui prie paskyros ir svetainės veikimui.",
     ],
   },

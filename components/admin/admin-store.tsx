@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import * as actions from "@/app/admin/actions";
 import * as discountActions from "@/app/admin/discount-actions";
 import * as reviewActions from "@/app/admin/review-actions";
+import * as communityActions from "@/app/admin/community-actions";
 import * as notificationActions from "@/app/admin/notification-actions";
 import * as pageContentActions from "@/app/admin/page-content-actions";
 import * as siteSettingsActions from "@/app/admin/site-settings-actions";
@@ -70,6 +71,8 @@ type Action =
   | { type: "discountCode/active"; id: string; active: boolean }
   | { type: "discountCode/delete"; id: string }
   | { type: "review/show"; id: string; show: boolean }
+  | { type: "communityPhoto/approved"; id: string }
+  | { type: "communityPhoto/delete"; id: string }
   | { type: "siteSettings/comingSoon"; enabled: boolean }
   | { type: "pageContent/set"; slug: string; content: PageContentOverride }
   | { type: "pageContent/hidden"; slug: string; hidden: boolean }
@@ -233,6 +236,10 @@ function reducer(state: AdminData, action: Action): AdminData {
       return { ...state, couponProducts: state.couponProducts.filter((p) => p.id !== action.id) };
     case "discountCode/active":
       return { ...state, discountCodes: state.discountCodes.map((d) => (d.id === action.id ? { ...d, active: action.active } : d)) };
+    case "communityPhoto/approved":
+      return { ...state, communityPhotos: state.communityPhotos.map((p) => (p.id === action.id ? { ...p, approved: true } : p)) };
+    case "communityPhoto/delete":
+      return { ...state, communityPhotos: state.communityPhotos.filter((p) => p.id !== action.id) };
     case "review/show":
       return { ...state, reviews: state.reviews.map((r) => (r.id === action.id ? { ...r, showOnSite: action.show } : r)) };
     case "discountCode/delete":
@@ -558,6 +565,17 @@ function useAdminReducer(initial: AdminData) {
       setDiscountCodeActive: async (id: string, active: boolean) => {
         const result = await report(discountActions.setDiscountCodeActive(id, active));
         if ("data" in result) dispatch({ type: "discountCode/active", id, active });
+        return result;
+      },
+      /** Not optimistic: a photo goes public, or away, only once the database accepted it. */
+      approveCommunityPhoto: async (id: string) => {
+        const result = await report(communityActions.approveCommunityPhoto(id));
+        if ("data" in result) dispatch({ type: "communityPhoto/approved", id });
+        return result;
+      },
+      deleteCommunityPhoto: async (id: string) => {
+        const result = await report(communityActions.deleteCommunityPhoto(id));
+        if ("data" in result) dispatch({ type: "communityPhoto/delete", id });
         return result;
       },
       /** Not optimistic: the review goes public only once the database accepted it. */

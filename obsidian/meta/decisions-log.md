@@ -10,6 +10,15 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0205 — The community photo wall: fixed canvas, members pick the spot, staff approve
+
+- **Date:** 2026-12-23
+- **Context:** the owner wants a full-width page where every member can post a photo, in different sizes, on a grid of 120 x 64 small blocks. Anyone with a phone or e-mail can make an account, and the page shows people, children included.
+- **Decision:** a wall is 120 x 64 cells as wide as the screen; photos have five sizes and start on every 8th cell, so they pack without unusable gaps. A photo keeps its place for good. The member picks size and spot; the spot is held at once, the photo is public only after approval (`klientai` staff, the same people who approve reviews). The next wall opens when the last is 75% full. Rules live in the database: an exclusion constraint makes overlaps impossible, and rows are written only through `place_community_photo` (max 3 per account) and `approve_community_photo`. `user_id` is not a readable column. Files go to the public `community-photos` bucket under random names, only to the path of an own waiting row, so a photo cannot be swapped after review. The browser re-encodes every photo, which drops GPS and other metadata, and there is no fallback to the original.
+- **Consequences:** a waiting photo's file can be opened by someone who has its exact random address (only the member and staff get it). Sizes and limits are in both `lib/community-wall.ts` and the migration: change both. On screens under 960 px the wall pans sideways inside its own frame (an exception to "only date strips scroll sideways"), because 120 cells on a phone would be too small to tap. Grid placement uses literal Tailwind class names (`wall-classes.ts`) instead of inline styles.
+
+---
+
 ## ADR-0201 — Articles can be published from the SEO dashboard through a signed webhook
 
 - **Context:** SEO agents and Rysard write blog posts in seo.gvozdovic.com. Until now they had to be copied into `/admin/straipsniai` by hand.
