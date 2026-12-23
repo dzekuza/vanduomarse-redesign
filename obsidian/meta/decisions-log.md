@@ -10,6 +10,14 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0201 — Articles can be published from the SEO dashboard through a signed webhook
+
+- **Context:** SEO agents and Rysard write blog posts in seo.gvozdovic.com. Until now they had to be copied into `/admin/straipsniai` by hand.
+- **Decision:** `POST /api/seo/publish` accepts the dashboard's signed delivery (HMAC-SHA256 over `timestamp.body` with `SEO_PUBLISH_SECRET`, 5-minute window). `post.publish` calls the service-role-only function `publish_article_from_seo`, which upserts `articles` by slug (published, date kept once set); the route sanitises the HTML with `sanitizeArticleHtml` (h1 becomes h2, h4-h6 become h3) and answers `{ "url": … }`. `ping` only checks the wiring. The route never writes the table directly, in line with the scoped-function rule for the service-role client.
+- **Consequences:** a publish with the slug of an owner-written article overwrites its text. External images in the body and the cover are dropped (the sanitiser keeps only our own bucket; cover upload is not part of v1). Tables become plain text. The dashboard marks the post Published only after it loads the returned URL and finds the title, so the coming-soon gate (`SITE_GATE`) makes a publish report "not live" until the gate is off.
+
+---
+
 ## ADR-0204 — Admin analytics reads Google Analytics and Search Console server-side through one service account
 
 - **Status:** Accepted (built; not yet run against live Google data).

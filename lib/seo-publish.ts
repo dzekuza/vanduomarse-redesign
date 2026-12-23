@@ -24,7 +24,7 @@ export const seoEventSchema = z.discriminatedUnion("event", [
     event: z.literal("post.publish"),
     post: z.object({
       slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(80),
-      title: text(300).min(1),
+      title: z.string().trim().min(1).max(300),
       excerpt: text(2000).nullable(),
       contentHtml: text(400000),
       publishedAt: z.string().datetime({ offset: true }),

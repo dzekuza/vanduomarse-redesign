@@ -30,7 +30,8 @@ describe("seoEventSchema", () => {
   it("parses a ping and a publish, ignoring extra fields", () => {
     expect(seoEventSchema.safeParse({ event: "ping", version: 1, client: "vanduomarse" }).success).toBe(true);
     const post = { slug: "wake-parkas", title: "Wake parkas", excerpt: null, contentHtml: "<p>Hi</p>", publishedAt: "2026-12-19T10:00:00.000Z", keywords: ["a"] };
-    expect(seoEventSchema.safeParse({ event: "post.publish", post }).success).toBe(true);
+    const parsed = seoEventSchema.parse({ event: "post.publish", post });
+    expect(parsed).not.toHaveProperty("post.keywords");
   });
   it("rejects a bad slug and unknown events", () => {
     const post = { slug: "Bad Slug", title: "T", excerpt: null, contentHtml: "", publishedAt: "2026-12-19T10:00:00.000Z" };

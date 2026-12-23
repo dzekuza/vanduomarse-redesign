@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export const runtime = "nodejs";
 
 const MAX_BODY_CHARS = 1_000_000;
+const MAX_ARTICLE_CHARS = 200_000;
 
 /**
  * Receiver for the SEO dashboard's publish webhook (ADR-0201). Signed with SEO_PUBLISH_SECRET; `ping` checks the
@@ -33,11 +34,14 @@ export async function POST(request: Request) {
   if (parsed.data.event === "ping") return Response.json({ ok: true });
 
   const { post } = parsed.data;
+  const articleHtml = sanitizeArticleHtml(normalizeHeadings(post.contentHtml));
+  // The `articles.body` column limit; checked here so the dashboard gets a reason, not a database error.
+  if (articleHtml.length > MAX_ARTICLE_CHARS) return Response.json({ error: "Article too long" }, { status: 413 });
   const { error } = await createAdminClient().rpc("publish_article_from_seo", {
     p_slug: post.slug,
     p_title: post.title,
     p_excerpt: post.excerpt ?? "",
-    p_body: sanitizeArticleHtml(normalizeHeadings(post.contentHtml)),
+    p_body: articleHtml,
     p_published_at: post.publishedAt,
   });
   if (error) return Response.json({ error: "Could not save the article" }, { status: 502 });
