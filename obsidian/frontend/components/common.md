@@ -303,3 +303,11 @@ feature components in `components/<feature>/`. Admin screens build on
 - Public pages: `app/straipsniai/page.tsx` (card list) and `app/straipsniai/[slug]/page.tsx` (article, `Article` JSON-LD).
 - `components/landing/landing-articles.tsx` — `LandingArticles` (`#straipsniai`, last home-page section): newest 3 published articles as cards plus "Visi straipsniai"; renders nothing without articles. Header/menu use `NAV_LINKS`, footer `FooterLinks` (Informacija).
 - `components/admin/articles/article-body-editor.tsx` — `ArticleBodyEditor` (Tiptap, `value` / `onChange` HTML): toolbar with bold, italic, underline, strike, H2/H3, lists, quote, link, image upload (`uploadArticleImage`), YouTube, divider, undo/redo. Text is shown with `.article-body` (globals.css); `lib/article-html.ts` sanitises (ADR-0200).
+
+## Community photo wall (ADR-0205)
+
+- `components/community/community-wall.tsx` — `CommunityWall` (client): header slot, upload button, walls, and the posting flow (dialog → pick a spot → publish).
+- `components/community/wall-canvas.tsx`, `wall-tile.tsx` — one 120 x 64 wall and one photo; `wall-classes.ts` holds the literal grid classes.
+- `components/community/placement-layer.tsx`, `placement-bar.tsx` — free squares with a live preview, and the fixed confirm bar.
+- `components/community/photo-composer.tsx`, `photo-form.tsx`, `size-picker.tsx`, `photo-viewer.tsx` — sign-in or photo details, sizes, the enlarged photo with "Pašalinti" for one's own.
+- `components/admin/community/` — `CommunityView`, `CommunityPhotoCard`: `/admin/bendruomene`, waiting photos first.

@@ -51,6 +51,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/staff-photos/**" },
       // Service page photos uploaded in /admin/puslapiai (public `page-photos` bucket).
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/page-photos/**" },
+      // Community wall photos posted by members at /bendruomenes-ispudziai (public `community-photos` bucket).
+      { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/community-photos/**" },
     ],
   },
   async redirects() {

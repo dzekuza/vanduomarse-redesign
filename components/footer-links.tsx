@@ -28,6 +28,7 @@ const LINK_GROUPS = [
   { title: "Informacija", links: [
     { href: "/kainos", label: "Kainos" },
     { href: "/straipsniai", label: "Straipsniai" },
+    { href: "/bendruomenes-ispudziai", label: "Bendruomenės įspūdžiai" },
     { href: "/kontaktai", label: "Kontaktai" },
     { href: "/privatumo-politika", label: "Privatumo politika" },
   ] },
