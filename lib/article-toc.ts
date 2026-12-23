@@ -9,6 +9,7 @@ const ENTITIES: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": '
 
 const toText = (html: string) =>
   html
+    .replace(/<br\s*\/?>/g, " ")
     .replace(/<[^>]+>/g, "")
     .replace(/&(lt|gt|quot|#39|nbsp|amp);/g, (entity) => ENTITIES[entity])
     .replace(/\s+/g, " ")
@@ -24,7 +25,8 @@ export function withHeadingAnchors(html: string): { html: string; headings: Arti
   const anchored = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (match, inner: string) => {
     const title = toText(inner);
     if (!title) return match;
-    const base = slugify(title) || "skyrius";
+    // The prefix keeps a section called "Turinys" apart from the page's own `main#turinys`.
+    const base = `s-${slugify(title) || "skyrius"}`;
     let id = base;
     for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
     used.add(id);
