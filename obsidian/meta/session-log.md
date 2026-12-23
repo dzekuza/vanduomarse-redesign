@@ -1,3 +1,9 @@
+## 2026-12-23: Sauna seasons
+
+- **Changed:** seasons and a last bookable day per sauna (ADR-0207), branch `feat/sauna-seasons`.
+- **Status:** SQL checks on a local Postgres, tests, lint, type check and build passed; the form and public pages checked in the browser with a sample season. Saving from the real admin is not checked: the table is not live yet.
+- **Next:** run the migration, merge, add the February to June season at `/admin/pirtis`.
+
 ## 2026-12-21: Direct answers on the event pages
 
 - **Changed:** capacity and price FAQ on the four celebration pages, built from the calculator sheet (`lib/event-answers.ts`); verified in the browser at 375 px (FAQ opens, no horizontal overflow) and in the rendered JSON-LD. `/pirtis` review-snippet error: the live page already has no Review markup (fixed by PR 233); Google's inspection was a crawl from before it, so nothing to change.

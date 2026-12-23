@@ -2633,6 +2633,44 @@ export type Database = {
           },
         ]
       }
+      sauna_seasons: {
+        Row: {
+          created_at: string
+          ends_on: string
+          id: string
+          sauna_id: string
+          starts_on: string
+          weekday_prices: Json
+          weekend_prices: Json
+        }
+        Insert: {
+          created_at?: string
+          ends_on: string
+          id?: string
+          sauna_id: string
+          starts_on: string
+          weekday_prices: Json
+          weekend_prices: Json
+        }
+        Update: {
+          created_at?: string
+          ends_on?: string
+          id?: string
+          sauna_id?: string
+          starts_on?: string
+          weekday_prices?: Json
+          weekend_prices?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sauna_seasons_sauna_id_fkey"
+            columns: ["sauna_id"]
+            isOneToOne: false
+            referencedRelation: "saunas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sauna_settings: {
         Row: {
           close_hour: number
@@ -2762,6 +2800,7 @@ export type Database = {
           id: string
           included_guests: number
           large_group_rate: number | null
+          last_bookable_on: string | null
           max_hours: number
           max_party: number
           min_hours: number
@@ -2789,6 +2828,7 @@ export type Database = {
           id: string
           included_guests?: number
           large_group_rate?: number | null
+          last_bookable_on?: string | null
           max_hours: number
           max_party: number
           min_hours: number
@@ -2816,6 +2856,7 @@ export type Database = {
           id?: string
           included_guests?: number
           large_group_rate?: number | null
+          last_bookable_on?: string | null
           max_hours?: number
           max_party?: number
           min_hours?: number
@@ -4318,6 +4359,10 @@ export type Database = {
           day: string
           hour: number
         }[]
+      }
+      save_sauna_seasons: {
+        Args: { p_sauna_id: string; p_seasons: Json }
+        Returns: undefined
       }
       save_stay_type: {
         Args: { p_seasons: Json; p_type: Json }

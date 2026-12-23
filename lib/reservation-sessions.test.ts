@@ -34,7 +34,7 @@ const session = (saunaIds: string[]): SaunaEventData => ({
 
 const page = (events: SaunaEventData[]): SaunaPageData => ({
   today: "2026-12-01",
-  nowHour: 9,
+  days: 60, nowHour: 9,
   saunas: [sauna("malkine"), sauna("pirtis-marse"), sauna("kubilas")],
   comingSoonSaunas: [],
   upsells: [],

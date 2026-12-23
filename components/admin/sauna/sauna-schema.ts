@@ -10,6 +10,8 @@ export const saunaSchema = z.object({
     .array(z.object({ value: z.string().trim().min(1, "Įrašykite arba pašalinkite.").max(40, "Ne ilgiau nei 40 simbolių.") }))
     .max(MAX_SAUNA_FEATURES, `Daugiausia ${MAX_SAUNA_FEATURES} savybių.`),
   rates: ratesSchema,
+  /** "Rezervuoti galima iki" (inclusive), or "" for the automatic window. */
+  lastBookableOn: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pasirinkite datą.")]),
   upsellIds: z.array(z.string().regex(/^[a-z0-9-]+$/).max(60)).max(50),
   status: z.enum(SAUNA_STATUSES),
 });

@@ -38,7 +38,7 @@ import {
   type CelebrationScheduleData,
   type ParkEventData,
 } from "@/lib/park-events";
-import { todayKey, vilniusHour } from "@/lib/sauna";
+import { saunaBookingDays, todayKey, vilniusHour } from "@/lib/sauna";
 import { EVENT_WINDOW_DAYS, saunaSessionHref, sessionSaunaIds } from "@/lib/sauna-events";
 import type { Tables } from "@/lib/supabase/database.types";
 import { withPhotoUrl } from "@/lib/staff-photo";
@@ -149,21 +149,27 @@ export async function getSaunaPageData(
   const supabase = createPublicClient();
   const now = availabilityWindow?.now ?? new Date();
   const today = todayKey(now);
-  const eventDays = availabilityWindow?.days ?? EVENT_WINDOW_DAYS;
+  const { url } = supabaseEnv();
+  // First: the saunas' seasons and end dates decide how many days of availability and sessions are needed.
+  const allSaunas = must(
+    await supabase
+      // RLS limits anon to active and coming-soon saunas.
+      .from("saunas")
+      .select("*, sauna_upsell_links(upsell_id), sauna_seasons(*)")
+      .or("active.eq.true,coming_soon.eq.true")
+      .order("sort_order")
+      .order("created_at"),
+    "Saunas",
+  ).map((r) => toSauna({ ...r, sauna_seasons: r.sauna_seasons.filter((s) => s.ends_on >= today) }, r.sauna_upsell_links, url));
+  const days = availabilityWindow ? Math.max(availabilityWindow.days, saunaBookingDays(allSaunas.filter((s) => s.active), today)) : SAUNA_DAYS;
+  const eventDays = availabilityWindow ? days : EVENT_WINDOW_DAYS;
   const last = addDays(
     today,
-    Math.max(availabilityWindow?.days ?? SAUNA_DAYS, eventDays) - 1,
+    Math.max(days, eventDays) - 1,
   );
 
-  const [saunas, upsells, masters, programs, taken, events, shared] = await Promise.all(
+  const [upsells, masters, programs, taken, events, shared] = await Promise.all(
     [
-      // RLS limits anon to active and coming-soon saunas.
-      supabase
-        .from("saunas")
-        .select("*, sauna_upsell_links(upsell_id)")
-        .or("active.eq.true,coming_soon.eq.true")
-        .order("sort_order")
-        .order("created_at"),
       supabase
         .from("sauna_upsells")
         .select("*")
@@ -222,22 +228,16 @@ export async function getSaunaPageData(
 
   const activeUpsells = must(upsells, "Sauna upsells").map(toUpsell);
   const offered = new Set(activeUpsells.map((u) => u.id));
-  const { url } = supabaseEnv();
-  const allSaunas = must(saunas, "Saunas").map((r) => {
-    const sauna = toSauna(r, r.sauna_upsell_links, url);
-    return {
-      ...sauna,
-      upsellIds: sauna.upsellIds.filter((id) => offered.has(id)),
-    };
-  });
+  const offeredSaunas = allSaunas.map((sauna) => ({ ...sauna, upsellIds: sauna.upsellIds.filter((id) => offered.has(id)) }));
 
   const masterById = new Map(must(masters, "Sauna masters").map((m) => [m.id, withPhotoUrl(toSaunaMaster(m), url)]));
 
   return {
     today,
+    days,
     nowHour: vilniusHour(now),
-    saunas: allSaunas.filter((s) => s.active),
-    comingSoonSaunas: allSaunas.filter((s) => s.comingSoon),
+    saunas: offeredSaunas.filter((s) => s.active),
+    comingSoonSaunas: offeredSaunas.filter((s) => s.comingSoon),
     upsells: activeUpsells,
     masters: must(masters, "Sauna masters").map((m) => withPhotoUrl(toSaunaMaster(m), url)),
     programs: must(programs, "Sauna programs").map(toSaunaProgram),
@@ -298,7 +298,7 @@ async function getActiveSaunas(): Promise<Sauna[]> {
   const rows = must(
     await supabase
       .from("saunas")
-      .select("*, sauna_upsell_links(upsell_id)")
+      .select("*, sauna_upsell_links(upsell_id), sauna_seasons(*)")
       .eq("active", true)
       .order("sort_order")
       .order("created_at"),

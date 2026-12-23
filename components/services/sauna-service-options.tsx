@@ -2,6 +2,7 @@ import { WavesIcon } from "@phosphor-icons/react";
 import { ChoiceStep } from "@/components/booking/choice-step";
 import { BOOKING_CHOICE_CLASS, FilterChip } from "@/components/events/filter-chip";
 import { CONTACTS, MAIN_CONTACT } from "@/lib/contacts";
+import { allLengths } from "@/lib/sauna";
 import type { SaunaPageData } from "@/lib/data/public-types";
 
 export interface SaunaServiceVenue {
@@ -24,7 +25,7 @@ export function saunaServiceVenues(data: SaunaPageData): SaunaServiceVenue[] {
       id,
       label: name,
       maxParty: rates.maxParty,
-      hasPrices: Object.keys(rates.weekdayPrices).length + Object.keys(rates.weekendPrices).length > 0,
+      hasPrices: allLengths(rates).length > 0,
     }));
   const announced = data.comingSoonSaunas.map(({ id, name, rates }) => ({
     id,

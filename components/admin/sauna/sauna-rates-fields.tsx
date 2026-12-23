@@ -1,12 +1,12 @@
 "use client";
 
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
-import { LENGTH_SLOTS, type RatesValues } from "./rates-schema";
+import type { RatesValues } from "./rates-schema";
+import { SaunaPriceGrid } from "./sauna-price-grid";
 import type { SaunaValues } from "./sauna-schema";
 import { UnitAmountInput } from "../unit-amount-input";
-import { hoursLabel } from "@/lib/sauna";
 
-type ScalarField = Exclude<keyof RatesValues, "weekdayPrices" | "weekendPrices">;
+type ScalarField = Exclude<keyof RatesValues, "weekdayPrices" | "weekendPrices" | "seasons">;
 type Field = { name: ScalarField; label: string; unit: string };
 
 const GUEST_FIELDS: Field[] = [
@@ -20,9 +20,6 @@ const RULE_FIELDS: Field[] = [
   { name: "openHour", label: "Atidaroma", unit: "val." },
   { name: "closeHour", label: "Uždaroma", unit: "val." },
 ];
-
-/** Empty box = null = that length is not sold. */
-const emptyToNull = (v: unknown) => (v === "" || v == null ? null : Number(v));
 
 interface SaunaRatesFieldsProps {
   register: UseFormRegister<SaunaValues>;
@@ -59,34 +56,9 @@ export function SaunaRatesFields({ register, errors }: SaunaRatesFieldsProps) {
   return (
     <div className="space-y-6">
       <section>
-        <h3 className="mb-1 text-xs font-bold text-muted-foreground">Kaina pagal trukmę</h3>
+        <h3 className="mb-1 text-xs font-bold text-muted-foreground">Bazinė kaina pagal trukmę</h3>
         <p className="mb-3 text-xs text-muted-foreground">Visai pirčiai. Palikite tuščią, jei tokios trukmės nepardavinėjate (pvz., 2 val. savaitgalį). „Visa diena“ reiškia visą darbo dieną (12 val., 10:00-22:00), pradedama atidarymo valandą.</p>
-        <div className="grid grid-cols-[4rem_1fr_1fr] items-center gap-x-2 gap-y-2 sm:grid-cols-[5rem_1fr_1fr] sm:gap-x-3">
-          <span />
-          <span className="text-xs font-medium">Pr-Kt</span>
-          <span className="text-xs font-medium">Pn-Sk</span>
-          {LENGTH_SLOTS.map((hours, i) => (
-            <div key={hours} className="contents">
-              <span className="text-sm">{hoursLabel(hours)}</span>
-              <UnitAmountInput
-                type="number"
-                unit="€"
-                aria-label={`${hoursLabel(hours)} darbo dienomis`}
-                aria-invalid={!!errors.rates?.weekdayPrices?.[i]}
-                {...register(`rates.weekdayPrices.${i}`, { setValueAs: emptyToNull })}
-              />
-              <UnitAmountInput
-                type="number"
-                unit="€"
-                aria-label={`${hoursLabel(hours)} savaitgalį`}
-                aria-invalid={!!errors.rates?.weekendPrices?.[i]}
-                {...register(`rates.weekendPrices.${i}`, { setValueAs: emptyToNull })}
-              />
-            </div>
-          ))}
-        </div>
-        {errors.rates?.weekdayPrices?.message ? <p className="mt-2 text-xs text-destructive">Darbo dienos: {errors.rates.weekdayPrices.message}</p> : null}
-        {errors.rates?.weekendPrices?.message ? <p className="mt-1 text-xs text-destructive">Savaitgalis: {errors.rates.weekendPrices.message}</p> : null}
+        <SaunaPriceGrid prefix="rates" register={register} errors={errors.rates} />
       </section>
       <section>
         <h3 className="mb-2 text-xs font-bold text-muted-foreground">Svečiai</h3>

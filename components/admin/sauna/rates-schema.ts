@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { FULL_DAY_HOURS, type PriceTable, type SaunaRates } from "@/lib/sauna";
+import { allLengths, FULL_DAY_HOURS, type PriceTable, type SaunaRates } from "@/lib/sauna";
+import { MAX_SEASONS, seasonsProblem } from "@/lib/seasons";
 
 /** Lengths the price tables offer a field for (the last is the full day); an empty field means that length is not sold. */
 export const LENGTH_SLOTS = [1, 2, 3, 4, 5, 6, FULL_DAY_HOURS] as const;
@@ -8,6 +9,14 @@ const whole = (min: number, max: number) => z.number({ error: "Įveskite skaiči
 const money = z.number({ error: "Įveskite sumą." }).min(0, "Kaina negali būti neigiama.").max(100000);
 /** One price per slot; `null` = not offered. */
 const priceSlots = z.array(money.nullable()).length(LENGTH_SLOTS.length);
+
+const NO_LENGTH = "Nurodykite bent vieną trukmę.";
+const soldLengths = priceSlots.refine((slots) => slots.some((price) => price !== null), NO_LENGTH);
+const dateField = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pasirinkite datą.");
+
+const seasonSchema = z
+  .object({ id: z.uuid(), startsOn: dateField, endsOn: dateField, weekdayPrices: soldLengths, weekendPrices: soldLengths })
+  .refine((s) => s.endsOn >= s.startsOn, { path: ["endsOn"], message: "Pabaiga negali būti prieš pradžią." });
 
 /** Sauna pricing and booking rules, with the cross-field checks the booking relies on. */
 export const ratesSchema = z
@@ -20,15 +29,21 @@ export const ratesSchema = z
     maxParty: whole(1, 100),
     openHour: whole(0, 23),
     closeHour: whole(1, 24),
+    seasons: z
+      .array(seasonSchema)
+      .max(MAX_SEASONS, `Daugiausia ${MAX_SEASONS} sezonai.`)
+      .superRefine((seasons, ctx) => {
+        // Only complete rows; a row missing a date already shows its own error.
+        const problem = seasonsProblem(seasons.filter((s) => s.startsOn && s.endsOn));
+        if (problem) ctx.addIssue({ code: "custom", message: problem });
+      }),
   })
   .superRefine((r, ctx) => {
-    const weekday = ratesFromValues(r).weekdayPrices;
-    const weekend = ratesFromValues(r).weekendPrices;
-    if (Object.keys(weekday).length === 0) ctx.addIssue({ code: "custom", path: ["weekdayPrices"], message: "Nurodykite bent vieną trukmę." });
-    if (Object.keys(weekend).length === 0) ctx.addIssue({ code: "custom", path: ["weekendPrices"], message: "Nurodykite bent vieną trukmę." });
+    const rates = ratesFromValues(r);
+    if (Object.keys(rates.weekdayPrices).length === 0) ctx.addIssue({ code: "custom", path: ["weekdayPrices"], message: NO_LENGTH });
+    if (Object.keys(rates.weekendPrices).length === 0) ctx.addIssue({ code: "custom", path: ["weekendPrices"], message: NO_LENGTH });
     if (r.maxParty < r.includedGuests) ctx.addIssue({ code: "custom", path: ["maxParty"], message: "Negali būti mažiau nei kaina apima." });
-    const shortest = Math.min(...Object.keys(weekday).concat(Object.keys(weekend)).map(Number));
-    if (Number.isFinite(shortest) && r.closeHour - r.openHour < shortest)
+    if (rates.minHours > 0 && r.closeHour - r.openHour < rates.minHours)
       ctx.addIssue({ code: "custom", path: ["closeHour"], message: "Darbo laikas trumpesnis už trumpiausią seansą." });
   });
 
@@ -58,24 +73,30 @@ export function ratesToValues(r: SaunaRates): RatesValues {
     maxParty: r.maxParty,
     openHour: r.openHour,
     closeHour: r.closeHour,
+    seasons: (r.seasons ?? []).map((s) => ({
+      id: s.id, startsOn: s.startsOn, endsOn: s.endsOn, weekdayPrices: toSlots(s.weekdayPrices), weekendPrices: toSlots(s.weekendPrices),
+    })),
   };
 }
 
-/** Form values -> model; `minHours` / `maxHours` are the shortest and longest length in either table. */
+/** Form values -> model; `minHours` / `maxHours` are the shortest and longest length in any table, seasons included. */
 export function ratesFromValues(v: RatesValues): SaunaRates {
   const weekdayPrices = fromSlots(v.weekdayPrices);
   const weekendPrices = fromSlots(v.weekendPrices);
-  const lengths = [...Object.keys(weekdayPrices), ...Object.keys(weekendPrices)].map(Number);
-  return {
+  const seasons = v.seasons.map((s) => ({ ...s, weekdayPrices: fromSlots(s.weekdayPrices), weekendPrices: fromSlots(s.weekendPrices) }));
+  const rates = {
     weekdayPrices,
     weekendPrices,
+    seasons,
     includedGuests: v.includedGuests,
     extraGuestFee: v.extraGuestFee,
     turnaroundHours: v.turnaroundHours,
     maxParty: v.maxParty,
-    minHours: lengths.length ? Math.min(...lengths) : 0,
-    maxHours: lengths.length ? Math.max(...lengths) : 0,
+    minHours: 0,
+    maxHours: 0,
     openHour: v.openHour,
     closeHour: v.closeHour,
   };
+  const lengths = allLengths(rates);
+  return { ...rates, minHours: lengths[0] ?? 0, maxHours: lengths.at(-1) ?? 0 };
 }

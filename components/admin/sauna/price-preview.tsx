@@ -14,7 +14,7 @@ export function PricePreview({ rates }: { rates: SaunaRates | null }) {
         <CardTitle>Kaip atrodys kaina</CardTitle>
         <CardDescription>
           {rates
-            ? `Iki ${rates.includedGuests} asm. Kiekvienas svečias virš to: +${formatEur(rates.extraGuestFee)}, iki ${rates.maxParty} asm. (pilna grupė: +${formatEur((rates.maxParty - rates.includedGuests) * rates.extraGuestFee)}). Be priedų.`
+            ? `Bazinės kainos, ne sezono metu. Iki ${rates.includedGuests} asm. Kiekvienas svečias virš to: +${formatEur(rates.extraGuestFee)}, iki ${rates.maxParty} asm. (pilna grupė: +${formatEur((rates.maxParty - rates.includedGuests) * rates.extraGuestFee)}). Be priedų.`
             : "Ištaisykite klaidas formoje, kad matytumėte kainas."}
         </CardDescription>
       </CardHeader>

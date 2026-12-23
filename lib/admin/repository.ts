@@ -284,7 +284,7 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
     supabase.from("inquiries").select("*, inquiry_notes(text, created_at)").order("created_at", { ascending: false }),
     supabase.from("events").select("*").order("date").order("start_time"),
     supabase.from("price_items").select("*").order("sort_order"),
-    supabase.from("saunas").select("*, sauna_upsell_links(upsell_id)").order("sort_order").order("created_at"),
+    supabase.from("saunas").select("*, sauna_upsell_links(upsell_id), sauna_seasons(*)").order("sort_order").order("created_at"),
     supabase.from("sauna_upsells").select("*").order("sort_order"),
     supabase.from("sauna_programs").select("*").order("sort_order"),
     supabase.from("coupons").select("*, coupon_redemptions(id, amount, note, created_at)").order("created_at", { ascending: false }),

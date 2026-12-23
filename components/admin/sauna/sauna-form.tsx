@@ -9,6 +9,7 @@ import { PricePreview } from "./price-preview";
 import { ratesFromValues, ratesSchema, ratesToValues } from "./rates-schema";
 import { SaunaDetailsFields } from "./sauna-details-fields";
 import { SaunaRatesFields } from "./sauna-rates-fields";
+import { SaunaSeasonsCard } from "./sauna-seasons-card";
 import { saunaSchema, type SaunaValues } from "./sauna-schema";
 import { SaunaUpsellsField } from "./sauna-upsells-field";
 import { DEFAULT_SAUNA_RATES, saunaStatus, type Sauna } from "@/lib/sauna";
@@ -20,6 +21,7 @@ const toValues = (s?: Sauna): SaunaValues => ({
   description: s?.description ?? "",
   features: (s?.features ?? []).map((value) => ({ value })),
   rates: ratesToValues(s?.rates ?? DEFAULT_SAUNA_RATES),
+  lastBookableOn: s?.lastBookableOn ?? "",
   upsellIds: s?.upsellIds ?? [],
   // A new sauna starts hidden, so photos can be added before visitors see it.
   status: s ? saunaStatus(s) : "hidden",
@@ -29,12 +31,13 @@ const toValues = (s?: Sauna): SaunaValues => ({
 export function SaunaForm({ sauna }: { sauna?: Sauna }) {
   const { saveSauna } = useAdmin();
   const router = useRouter();
-  const { register, control, handleSubmit, reset, formState } = useForm<SaunaValues>({
+  const { register, control, handleSubmit, reset, setValue, getValues, formState } = useForm<SaunaValues>({
     resolver: zodResolver(saunaSchema),
     defaultValues: toValues(sauna),
   });
   const liveRates = useWatch({ control, name: "rates" });
-  const preview = ratesSchema.safeParse(liveRates);
+  // The table shows the base prices, also while a new season still misses its dates.
+  const preview = ratesSchema.safeParse({ ...liveRates, seasons: [] });
 
   const save = handleSubmit(async (values) => {
     const result = await saveSauna(sauna?.id ?? null, values);
@@ -81,6 +84,7 @@ export function SaunaForm({ sauna }: { sauna?: Sauna }) {
               <SaunaRatesFields register={register} errors={formState.errors} />
             </CardContent>
           </Card>
+          <SaunaSeasonsCard control={control} register={register} setValue={setValue} getValues={getValues} errors={formState.errors} />
           <PricePreview rates={preview.success ? ratesFromValues(preview.data) : null} />
         </div>
       </div>

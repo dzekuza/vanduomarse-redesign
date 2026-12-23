@@ -4,7 +4,7 @@ import { ClockIcon, UsersIcon } from "@phosphor-icons/react";
 import { ChoiceStep } from "@/components/booking/choice-step";
 import { CompactStepper } from "@/components/booking/stepper";
 import { FilterChip } from "@/components/events/filter-chip";
-import { hoursLabel, pricesFor, type Sauna } from "@/lib/sauna";
+import { allLengths, hoursLabel, pricesFor, priceTables, type Sauna } from "@/lib/sauna";
 import { PersonPhoto } from "@/components/person-photo";
 import { SaunaHost } from "@/components/sauna-host";
 import type { SaunaMaster } from "@/lib/sauna-masters";
@@ -35,9 +35,9 @@ export function SaunaServiceHourly({ sauna, masters, day, hours, onHours, master
   const master = masters.find((m) => m.id === masterId) ?? null;
   const floor = master?.minHours ?? 0;
   const { weekdayPrices, weekendPrices } = rates;
-  const lengths = [...new Set([...Object.keys(weekdayPrices), ...Object.keys(weekendPrices)].map(Number))]
-    .filter((hours) => hours >= floor)
-    .sort((a, b) => a - b);
+  const lengths = allLengths(rates).filter((hours) => hours >= floor);
+  /** A length's prices over the whole year: weekday, Fri-Sun and every season. */
+  const yearPrices = (hours: number) => priceTables(rates).map((table) => table[hours]).filter((price) => price !== undefined);
   const dayPrices = day === null ? null : pricesFor(rates, day);
   const offered = (hours: number) => dayPrices === null || dayPrices[hours] !== undefined;
   const availableLengths = lengths.filter(offered);
@@ -53,7 +53,7 @@ export function SaunaServiceHourly({ sauna, masters, day, hours, onHours, master
         legend={<><ClockIcon size={18} aria-hidden /> Trukmė</>}
         gridClassName={`grid gap-2 ${LENGTH_COLUMNS[Math.min(lengths.length, LENGTH_COLUMNS.length - 1)]}`}
         items={lengths.map((hours) => {
-          const tariffs = [weekdayPrices[hours], weekendPrices[hours]].filter((price) => price !== undefined);
+          const tariffs = yearPrices(hours);
           const lowest = Math.min(...tariffs);
           const price = dayPrices === null ? lowest : dayPrices[hours];
           const from = dayPrices === null && tariffs.some((tariff) => tariff !== lowest);
@@ -73,9 +73,16 @@ export function SaunaServiceHourly({ sauna, masters, day, hours, onHours, master
         {/* Before a date the tiles show "nuo" prices, so the weekday / weekend split is spelled out; after it the tile says it all. */}
         {chosen !== undefined && basePrice === undefined ? (
           <p className="mt-2 text-sm text-copy">
-            Bazinė kaina{" "}
-            <strong className="text-ink">{weekday === undefined ? "-" : euro(weekday)}</strong> I-IV ·{" "}
-            <strong className="text-ink">{weekend === undefined ? "-" : euro(weekend)}</strong> V-VII
+            {weekday === undefined && weekend === undefined ? (
+              "Ši trukmė siūloma tik sezono metu, tikslią kainą matysi pasirinkęs datą."
+            ) : (
+              <>
+                Bazinė kaina{" "}
+                <strong className="text-ink">{weekday === undefined ? "-" : euro(weekday)}</strong> I-IV ·{" "}
+                <strong className="text-ink">{weekend === undefined ? "-" : euro(weekend)}</strong> V-VII
+                {yearPrices(chosen).some((price) => price !== weekday && price !== weekend) ? ". Sezono metu kaina kitokia, tikslią matysi pasirinkęs datą." : null}
+              </>
+            )}
           </p>
         ) : null}
       </ChoiceStep>

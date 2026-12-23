@@ -44,6 +44,7 @@ import {
   type When,
 } from "@/lib/reservation";
 import { dateKey, nextDays } from "@/lib/sauna";
+import { addDays } from "@/lib/seasons";
 import type { AccountValues } from "./account-step";
 import { ActivityAbout } from "./activity-about";
 import { activityPhotos } from "./activity-photos";
@@ -114,10 +115,12 @@ export function ReservationFlow({
   const wake = activeTab === "wake" && wakeProducts;
   const wakeBooking = useWakeBooking(wakeProducts);
   const tab = activeTab === "wake" ? tabs[0] : activeTab;
-  /** Cabins can be booked almost a year ahead (summer); the sauna and quads only as far as their loaded availability. */
+  /** Cabins can be booked almost a year ahead (summer); the sauna as far as its seasons reach, quads only as far as their loaded availability. */
   const stayTab = tab === "nakvyne";
   const stayDays = stayBookingDays(data.cabin.stayTypes, today);
-  const days = useMemo(() => nextDays(today, stayTab ? stayDays : RESERVATION_DAYS), [today, stayTab, stayDays]);
+  const saunaDays = data.sauna.days;
+  const dayCount = stayTab ? stayDays : tab === "pirtis" ? saunaDays : RESERVATION_DAYS;
+  const days = useMemo(() => nextDays(today, dayCount), [today, dayCount]);
   /** The sauna's two ways to book are separate chips on /rezervacija; session when there are any, otherwise private hire. */
   const [saunaMode, setSaunaMode] = useState<SaunaMode>(() => initialSaunaMode === "private" ? "private" : sessionId || saunaHasSessions(data.sauna) ? "session" : "private");
   const chipTypes: ReservationType[] = availableTabs.flatMap<ReservationType>((id) => id === "pirtis" ? [...(saunaHasSessions(data.sauna) ? ["session" as const] : []), "private"] : [id]);
@@ -227,13 +230,15 @@ export function ReservationFlow({
     if (busy) return;
     setStep(0);
     const key = dateKey(next);
-    // Sauna and quad availability is only loaded for RESERVATION_DAYS: a cabin date beyond it cannot carry them.
-    if (key > dateKey(nextDays(today, RESERVATION_DAYS).at(-1) ?? next)) {
-      setTourPick(null);
+    // Sauna and quad availability is only loaded for so many days: a cabin date beyond them cannot carry them.
+    const noSauna = key >= addDays(today, saunaDays);
+    const noQuads = key >= addDays(today, RESERVATION_DAYS);
+    if (noQuads) setTourPick(null);
+    if (noSauna || noQuads) {
       setPicks((current) => {
         const rest = { ...current };
-        delete rest.pirtis;
-        delete rest.keturraciai;
+        if (noSauna) delete rest.pirtis;
+        if (noQuads) delete rest.keturraciai;
         return rest;
       });
     }
@@ -412,8 +417,9 @@ export function ReservationFlow({
                 } else {
                   setTab(type);
                 }
-                // A summer cabin date has no sauna or quad availability loaded: start those from today.
-                if (type !== "nakvyne" && dateKey(date) > dateKey(nextDays(today, RESERVATION_DAYS).at(-1) ?? date)) {
+                // A far cabin or sauna date may have no availability loaded for the new type: start it from today.
+                const offeredDays = type === "nakvyne" ? stayDays : type === "session" || type === "private" ? saunaDays : RESERVATION_DAYS;
+                if (dateKey(date) >= addDays(today, offeredDays)) {
                   setDate(nextDays(today, 1)[0]);
                   setStayDatePhase("idle");
                 }

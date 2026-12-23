@@ -1,3 +1,5 @@
+import { addDays, daysBetween, shortestSeasonOn, type SeasonRange } from "@/lib/seasons";
+
 /**
  * Private hire is sold by session length: pick a start, then one of the lengths
  * on offer (2-4 h). Each length has a fixed price for the whole sauna, and Fri-Sun
@@ -28,7 +30,19 @@ export type PriceTable = Record<number, number>;
 export const WEEKDAY_PRICES: PriceTable = { 2: 160, 3: 220, 4: 240 };
 export const WEEKEND_PRICES: PriceTable = { 3: 250, 4: 320 };
 
-/** Everything that prices or bounds a private booking; a `saunas` row. */
+/** Days (counting today) the website sells when a sauna has neither an end date nor a later season. */
+export const SAUNA_DEFAULT_DAYS = 60;
+/** The furthest a sauna can be opened, counting today. `sauna_taken()` reads at most 370 days. */
+export const SAUNA_MAX_DAYS = 350;
+
+/** A date range with its own prices per length; see `sauna_seasons`. */
+export interface SaunaSeason extends SeasonRange {
+  id: string;
+  weekdayPrices: PriceTable;
+  weekendPrices: PriceTable;
+}
+
+/** Everything that prices or bounds a private booking; a `saunas` row with its seasons. */
 export interface SaunaRates {
   /** Mon-Thu. */
   weekdayPrices: PriceTable;
@@ -38,11 +52,13 @@ export interface SaunaRates {
   extraGuestFee: number;
   turnaroundHours: number;
   maxParty: number;
-  /** Shortest and longest length across both tables (the form keeps them in step). */
+  /** Shortest and longest length across all tables, seasons included (the form keeps them in step). */
   minHours: number;
   maxHours: number;
   openHour: number;
   closeHour: number;
+  /** Date ranges with their own tables; days outside every range use the two above. */
+  seasons?: SaunaSeason[];
 }
 
 export const DEFAULT_SAUNA_RATES: SaunaRates = {
@@ -80,6 +96,8 @@ export interface Sauna {
   /** In display order; the first is the cover. */
   photos: SaunaPhoto[];
   rates: SaunaRates;
+  /** "Rezervuoti galima iki", yyyy-mm-dd, INCLUSIVE; null = see `saunaLastDay`. Staff bookings ignore it. */
+  lastBookableOn?: string | null;
   /** `sauna_upsells` ids this sauna offers. */
   upsellIds: string[];
   /** Bookable and shown. */
@@ -101,10 +119,38 @@ export const SAUNA_STATUS_LABELS: Record<SaunaStatus, string> = {
 
 export const saunaStatus = (s: Pick<Sauna, "active" | "comingSoon">): SaunaStatus => (s.active ? "active" : s.comingSoon ? "coming-soon" : "hidden");
 
-/** Lowest session price, for "nuo X €". */
+/** Every price table of a sauna: weekday, Fri-Sun, then each season's two. */
+export const priceTables = (rates: SaunaRates): PriceTable[] =>
+  [rates, ...(rates.seasons ?? [])].flatMap((r) => [r.weekdayPrices, r.weekendPrices]);
+
+/** Every length sold on any day, shortest first. */
+export const allLengths = (rates: SaunaRates): number[] =>
+  [...new Set(priceTables(rates).flatMap((table) => Object.keys(table).map(Number)))].sort((a, b) => a - b);
+
+/** Lowest session price on any day, for "nuo X €". */
 export function fromPrice(rates: SaunaRates): number {
-  return Math.min(...Object.values(rates.weekdayPrices), ...Object.values(rates.weekendPrices));
+  return Math.min(...priceTables(rates).flatMap((table) => Object.values(table)));
 }
+
+/**
+ * Last day (yyyy-mm-dd, inclusive) the website sells this sauna: the owner's date, else the default window or the end
+ * of the last season when that is later. Never past `SAUNA_MAX_DAYS`. Mirrors `private.sauna_last_day()`.
+ */
+export function saunaLastDay(sauna: { rates: Pick<SaunaRates, "seasons">; lastBookableOn?: string | null }, today: string): string {
+  const furthest = addDays(today, SAUNA_MAX_DAYS - 1);
+  const last = sauna.lastBookableOn
+    || [addDays(today, SAUNA_DEFAULT_DAYS - 1), ...(sauna.rates.seasons ?? []).map((s) => s.endsOn)].sort().at(-1)
+    || furthest;
+  return last < furthest ? last : furthest;
+}
+
+/** Days the sauna calendar offers, counting today: up to the last day any sauna sells, at least the default window (sessions). */
+export function saunaBookingDays(saunas: readonly Sauna[], today: string): number {
+  return Math.max(SAUNA_DEFAULT_DAYS, ...saunas.map((s) => daysBetween(today, saunaLastDay(s, today)) + 1));
+}
+
+/** Every hour of a day: what a sauna has taken on a day past its last bookable one. */
+export const ALL_HOURS: readonly number[] = Array.from({ length: 24 }, (_, hour) => hour);
 
 /** Public URL of a photo in the sauna bucket. */
 export function saunaPhotoUrl(supabaseUrl: string, path: string): string {
@@ -129,9 +175,14 @@ export function isWeekendDay(day: string): boolean {
   return weekday === 0 || weekday >= 5;
 }
 
-/** The price table for a day; no day means a weekday (quotes without a date). */
+/**
+ * The price table for a day: the season it falls in, else the sauna's own; no day means a weekday outside every season
+ * (quotes without a date). Mirrors `private.sauna_prices()`.
+ */
 export function pricesFor(rates: SaunaRates, day?: string): PriceTable {
-  return day && isWeekendDay(day) ? rates.weekendPrices : rates.weekdayPrices;
+  if (!day) return rates.weekdayPrices;
+  const tables = shortestSeasonOn(rates.seasons, day) ?? rates;
+  return isWeekendDay(day) ? tables.weekendPrices : tables.weekdayPrices;
 }
 
 /**

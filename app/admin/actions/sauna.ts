@@ -27,7 +27,8 @@ export async function saveSauna(id: string | null, input: SaunaValues): Promise<
   if (!parsed.success || (id !== null && !saunaIdSchema.safeParse(id).success)) return fail("Netinkamos reikšmės.", "invalid");
   const v = parsed.data;
   const { supabase } = ctx;
-  const row = { name: v.name, description: v.description, features: v.features.map((f) => f.value), active: v.status === "active", coming_soon: v.status === "coming-soon", ...fromSaunaRates(ratesFromValues(v.rates)) };
+  const rates = ratesFromValues(v.rates);
+  const row = { name: v.name, description: v.description, features: v.features.map((f) => f.value), active: v.status === "active", coming_soon: v.status === "coming-soon", last_bookable_on: v.lastBookableOn || null, ...fromSaunaRates(rates) };
 
   let saunaId = id;
   if (saunaId) {
@@ -46,6 +47,13 @@ export async function saveSauna(id: string | null, input: SaunaValues): Promise<
     const { error } = await supabase.from("saunas").insert({ id: saunaId, ...row, sort_order: sortOrder });
     if (error) return dbError(error);
   }
+
+  // One call replaces the whole set, so visitors never see half of it.
+  const { error: seasonError } = await supabase.rpc("save_sauna_seasons", {
+    p_sauna_id: saunaId,
+    p_seasons: (rates.seasons ?? []).map((s) => ({ id: s.id, starts_on: s.startsOn, ends_on: s.endsOn, weekday_prices: s.weekdayPrices, weekend_prices: s.weekendPrices })),
+  });
+  if (seasonError) return dbError(seasonError);
 
   const drop = supabase.from("sauna_upsell_links").delete().eq("sauna_id", saunaId);
   const { error: dropError } = v.upsellIds.length ? await drop.not("upsell_id", "in", `(${v.upsellIds.join(",")})`) : await drop;

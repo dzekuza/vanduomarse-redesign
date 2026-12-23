@@ -24,6 +24,8 @@ import {
   sessionPrice,
   type Sauna,
   dateLineLabel,
+  ALL_HOURS,
+  saunaLastDay,
 } from "@/lib/sauna";
 import { SESSION_BUFFER_MINUTES, SESSION_LEAD_MINUTES, sessionBlockedHours, type SaunaEventData } from "@/lib/sauna-events";
 import type { SaunaMaster } from "@/lib/sauna-masters";
@@ -219,9 +221,11 @@ function sessionMinutes(event: SaunaEventData, program?: SaunaProgram | null): n
  * Hours of one sauna that are taken on `day`: bookings and closed hours from `sauna_taken` (a booking or session in either
  * sauna takes both, ADR-0196), plus the public sessions of any sauna, which occupy it even when every ticket is sold and for
  * `SESSION_BUFFER_MINUTES` after and `SESSION_LEAD_MINUTES` before (ADR-0162). `sauna_taken` already lists those hours; the events are added again in case the
- * availability RPC lags behind (an older database).
+ * availability RPC lags behind (an older database). Past the sauna's last bookable day every hour is taken.
  */
-function saunaTaken(data: SaunaPageData, saunaId: string, day: string): number[] {
+function saunaTaken(data: SaunaPageData, saunaId: string, day: string): readonly number[] {
+  const sauna = data.saunas.find((s) => s.id === saunaId);
+  if (sauna && day > saunaLastDay(sauna, data.today)) return ALL_HOURS;
   const taken = data.takenBySauna[saunaId]?.[day] ?? [];
   const sessionHours = data.events
     // A session in either sauna keeps both closed: the saunas are used one at a time.
