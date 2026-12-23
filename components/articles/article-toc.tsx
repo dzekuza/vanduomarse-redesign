@@ -1,14 +1,11 @@
 import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr";
 import type { ArticleHeading } from "@/lib/article-toc";
-
-/** Short articles do not need a table of contents. */
-const MIN_HEADINGS = 3;
+import { cn } from "@/lib/utils";
 
 /** "Turinys": links to the article's sections. A native `details`, so it folds without any script. */
-export function ArticleToc({ headings }: { headings: ArticleHeading[] }) {
-  if (headings.length < MIN_HEADINGS) return null;
+export function ArticleToc({ headings, className }: { headings: ArticleHeading[]; className?: string }) {
   return (
-    <nav aria-label="Straipsnio turinys">
+    <nav aria-label="Straipsnio turinys" className={cn("min-w-0", className)}>
       <details open className="group border border-line bg-foam">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-base font-bold [&::-webkit-details-marker]:hidden">
           Turinys
