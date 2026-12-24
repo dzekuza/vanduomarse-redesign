@@ -1,4 +1,8 @@
-**Latest (2026-12-19): owners can link an existing login to an instructor record (Wake → Instruktoriai → edit); PR open on `fix/instructor-account-link`, not clicked through.**
+**Latest (2026-12-21): OpenSEO events pass done: events-first positioning saved, 17 event keywords saved, competitor and backlink check, 3 new seo.gvozdovic tasks; docs only, no code changed. Audit ec3029a0 crawl clean, Lighthouse still running when this was written.**
+
+- **Next:** owner confirms prices and capacity; then event page copy; fix `/pirtis` review-snippet schema errors (GSC FAIL); complete sventes.lt and kelionessuvaikais.lt listings.
+
+**Earlier:** **Latest (2026-12-19): owners can link an existing login to an instructor record (Wake → Instruktoriai → edit); PR open on `fix/instructor-account-link`, not clicked through.**
 
 **Earlier:** **Latest (2026-12-19): the Instruktorius has their own screen on `/admin/wake` (scan, own lessons, history); on `feat/instructor-dashboard`, migration applied. Not clicked through as an instructor.**
 

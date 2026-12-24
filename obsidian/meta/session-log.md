@@ -1,3 +1,10 @@
+## 2026-12-21: OpenSEO events setup and research
+
+- **Changed:** OpenSEO project context got positioning (events-first, owner choice) and writing preferences; 17 event keywords saved (tags `topic:events`); competitors gocrazy.lt, sventes.lt, kelionessuvaikais.lt added; 3 tasks on seo.gvozdovic; audit ec3029a0 started with JS rendering and Lighthouse. No app code changed.
+- **Findings:** exact event terms are small (sodybos nuoma kauno rajone 720, sodyba vestuvėms 590, gimtadienio šventė kaune 110, krikštynos kaune 30); SERPs are activity firms and directories. GSC now has data: home 87 clicks in 28 days, event pages 0 clicks. `/pirtis` fails rich results (review snippets). Audit crawl: no critical or warning issues, 3 titles too long on articles.
+- **Status:** ~1,250 credits spent est.; Lighthouse results not read yet.
+- **Next:** read audit Lighthouse, save the report, owner confirms prices and capacity.
+
 ## 2026-12-19: Link an existing login to an instructor
 
 - **Changed:** the instructor edit dialog has an owner-only "Paskyra" select; `saveLessonInstructor` writes `user_id` for owners. Cause: the two Instruktorius logins (Rysard Gvo, ben) had no instructor record, so the dashboard showed "profilis dar nesusietas". `tsc` and eslint clean.

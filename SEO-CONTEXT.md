@@ -44,6 +44,13 @@ Directories that own sauna and stay results (list the park on each): prieezero.l
 - Docs and decisions live in `obsidian/`; the code never edits `.env*`.
 - Fixed locally 2026-12-18, not yet deployed: two H1 on `/rezervacija` (Suspense placeholder header; `placeholder` prop on `BookingHeader`).
 
+## Events research (OpenSEO, 2026-12-21, lt)
+- Positioning: events-first, chosen by Rysard 2026-12-21 (saved in OpenSEO project context). Prices and capacity still unconfirmed: TODO(Rysard).
+- Volumes: sodybos nuoma kauno rajone 720, sodyba vestuvėms 590, krikštynos 320 (30 with Kaunas), mergvakaris 390 (70 with Kaunas), sodyba šventėms 140, gimtadienio šventė kaune 110, vieta vestuvėms 70, įmonių renginiai 10. Small pools: win with direct-answer pages, directory listings and AI answers.
+- SERP for mergvakaris and gimtadienis Kaune: gocrazy.lt, gimtadieniomuge.lt, lazertronas.lt, sventes.lt, kelionessuvaikais.lt. No venue ranks.
+- Backlinks: vanduomarse.lt 110 referring domains (33 a year ago); Kairiūkščių dvaras 132.
+- Search Console (28 days to 2026-12-18): home 87 clicks, /pirtis 12, /kainos 7, /renginiai 7; /vestuves, /imoniu-renginiai, /gimtadieniai 0 clicks. All money pages indexed. `/pirtis` rich results FAIL (review snippets).
+
 ## Agency audit (Whatabout, Dec 2026; figures are theirs, not re-measured)
 - Search demand: brand ~8,100/mo, ~18,100 summer, 1,900-2,400 winter. Events are the revenue gap: 12 target searches (2,960/mo) have no top-10 result; niche map 63 searches, visible for 5.
 - ChatGPT names the park in 3 of 24 event answers (always via CIONGO) and never cites vanduomarse.lt. It quotes Breezit prices, which differ from the site (kupolas, restoranas). Owner must confirm real prices and capacity before any copy or listing change.

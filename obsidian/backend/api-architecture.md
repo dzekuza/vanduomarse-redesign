@@ -108,6 +108,10 @@ Staff SMS go to the numbers owners keep in `/admin/pranesimai`, per topic, throu
 
 Booking and payment notifications go only through `lib/notify.ts` (ADR-0028); coupon emails are the exception (`sendCouponEmail`, same Resend sender). Customer SMS goes to a verified phone; customer email to only a signed-in account's confirmed email (read from `auth.users` via `account_notify_email` / `payment_notify_email` for outcomes and payments) (ADR-0027); the anonymous phone-code forms prove the phone, not the typed email, so they get SMS only; calculator inquiries notify staff only. Staff SMS goes to `STAFF_NOTIFY_PHONE`; staff email to the service inbox from `STAFF_INBOX` in `lib/contacts.ts` (sauna and quads → renginiai@vanduomarse.lt, stays → miegas@vanduomarse.lt), with `STAFF_NOTIFY_EMAIL` only as the fallback for other services; new-request and paid emails are also copied to `marketingas@vanduomarse.lt` (`STAFF_BOOKING_COPY`). Sends run in `after()` (or after the DB write in the webhook) and never fail the request.
 
+## SEO dashboard publish webhook (ADR-0201)
+
+`POST /api/seo/publish`, called by seo.gvozdovic.com when a post is published. Headers `X-SEO-Timestamp` (unix seconds, within 5 minutes) and `X-SEO-Signature` (`sha256=` + HMAC-SHA256 of `${timestamp}.${raw body}` with `SEO_PUBLISH_SECRET`). Body `{ event: "ping" }` or `{ event: "post.publish", post: { slug, title, excerpt, contentHtml, publishedAt, … } }`. Answers `{ ok: true }` for a ping and `{ url }` for a publish (the article's live address); 401 bad or stale signature, 400 bad payload, 413 over 1 MB, 502 database error, 503 secret unset. Writes go through `publish_article_from_seo` only.
+
 ## Newsletter welcome cron (ADR-0180)
 
 `GET /api/cron/newsletter-welcome`, every 5 minutes (`vercel.json`), `Authorization: Bearer $CRON_SECRET`. Greets Omnisend website signups of the last 24 hours through `welcomeSubscriber`; answers `{ welcomed }`; 401 wrong secret, 503 `CRON_SECRET` unset, 502 when Omnisend is unavailable.
