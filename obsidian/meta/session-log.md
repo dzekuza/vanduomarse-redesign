@@ -1,3 +1,8 @@
+## 2026-12-03: Coupon check limit shipped
+
+- PR #206 merged and deployed; `20261203130000` and `20261203140000` applied live and checked (anon cannot call either function).
+- These note updates sit uncommitted on `docs/coupon-limit-live` in `_worktrees/vanduomarse-coupon-limit`.
+
 ## 2026-12-03: Coupon check limit
 
 - **Asked:** close the coupon-check gap.
