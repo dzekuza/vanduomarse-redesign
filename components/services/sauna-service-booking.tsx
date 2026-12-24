@@ -12,7 +12,7 @@ import type { SaunaPageData } from "@/lib/data/public-types";
 import { UpsellPicker } from "@/components/booking/upsell-picker";
 import { OptionGroupLabel } from "@/components/reservation/option-card";
 import { hourlyStartHours, MAX_PEOPLE, pickForRow, sessionRows, type PirtisPlan, type SaunaPick, type SessionRow } from "@/lib/reservation";
-import { dateKey, FULL_DAY_HOURS, longDateLabel } from "@/lib/sauna";
+import { dateKey, FULL_DAY_HOURS, longDateLabel, saunaLastDay } from "@/lib/sauna";
 import { BookingDatePicker } from "@/components/reservation/booking-date-picker";
 import { bookingDayAvailability } from "@/components/reservation/booking-day-availability";
 import { StartTimePicker } from "@/components/reservation/start-time-picker";
@@ -72,6 +72,10 @@ export function SaunaServiceBooking({
   const hasSessions = saunaHasSessions(data);
   const venue = venues.find(({ id }) => id === venueId);
   const sauna = data.saunas.find(({ id }) => id === venueId);
+  /** Private hire ends at the chosen sauna's own last bookable day; the shared sessions run through the whole window. */
+  const lastDay = mode === "private" && sauna ? saunaLastDay(sauna, data.today) : null;
+  const openDays = lastDay === null ? days : days.filter((day) => dateKey(day) <= lastDay);
+  const pickerDays = openDays.length > 0 ? openDays : days.slice(0, 1);
   const hourly = plan?.mode === "hourly" ? plan : null;
   const masterId = hourly ? pick.masterId : draft.masterId;
   const draftMaster = data.masters.find(({ id }) => id === masterId) ?? null;
@@ -194,7 +198,7 @@ export function SaunaServiceBooking({
       ) : null}
       {/* The month calendar (or the day strip, switchable), once the type (and for private hire the sauna) is chosen. */}
       {canPickDate ? (
-        <BookingDatePicker wide={false} initialView="calendar" disabled={busy} days={days} selected={date} dayDetails={dayDetails} onSelect={chooseDate}
+        <BookingDatePicker wide={false} initialView="calendar" disabled={busy} days={pickerDays} selected={date} dayDetails={dayDetails} onSelect={chooseDate}
           footer={mode === "session" ? <SessionSeatsKey /> : undefined} />
       ) : null}
       {mode === "session" && date ? (

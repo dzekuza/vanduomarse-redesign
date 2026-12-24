@@ -1,7 +1,7 @@
 import { SPACES } from "@/lib/event-pricing";
 import type { Money } from "@/lib/event-pricing";
 import { DEFAULT_QUAD_TOUR_MAX_UNITS, quadTourUnitPrice, type QuadTourRoute } from "@/lib/quads";
-import { guestSurcharge, hoursLabel, isWeekendDay, type PriceTable, type SaunaRates } from "@/lib/sauna";
+import { guestSurcharge, hoursLabel, isWeekendDay, pricesFor, type PriceTable, type SaunaRates } from "@/lib/sauna";
 
 /**
  * CIONGO x Vanduo Marse packages (ADR-0142), from the offer sheet the owner sent on 2026-11-27 (Mergvakaris, Draugų savaitgalis and
@@ -433,8 +433,12 @@ export function ciongoSaunaPrice(choice: CiongoSaunaChoice, people: number, sour
   const extra = guestSurcharge(Math.min(people, rates.maxParty || people), rates);
   const weekday = tablePrice(rates.weekdayPrices, hours);
   const weekend = tablePrice(rates.weekendPrices, hours);
+  if (day) {
+    // The day's own table, so a season's price applies.
+    const price = tablePrice(pricesFor(rates, day), hours);
+    return price === null ? null : range(price + extra, price + extra);
+  }
   if (weekday === null || weekend === null) return null;
-  if (day) return isWeekendDay(day) ? range(weekend + extra, weekend + extra) : range(weekday + extra, weekday + extra);
   if (weekendOnly) return range(weekend + extra, weekend + extra);
   return range(Math.min(weekday, weekend) + extra, Math.max(weekday, weekend) + extra);
 }

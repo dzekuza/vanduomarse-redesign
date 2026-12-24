@@ -1,4 +1,7 @@
 import { dateKey, nextDays } from "@/lib/sauna";
+import { seasonDays, shortestSeasonOn, type SeasonRange } from "@/lib/seasons";
+
+export { seasonsProblem } from "@/lib/seasons";
 
 /**
  * Stay types (cabin sizes and camper pitches) live in `public.stay_types` and are
@@ -76,39 +79,10 @@ export function stayNightRate(type: StayRates, nights: number): number {
 }
 
 /** Nights in a season (both ends inclusive). */
-export const seasonNights = (s: Pick<StaySeason, "startsOn" | "endsOn">): number =>
-  Math.round((Date.parse(`${s.endsOn}T00:00:00Z`) - Date.parse(`${s.startsOn}T00:00:00Z`)) / 86_400_000) + 1;
+export const seasonNights = (s: SeasonRange): number => seasonDays(s);
 
-/**
- * The season that prices a night (`yyyy-mm-dd`), if any. Seasons may nest (Christmas inside the winter season): the
- * shortest one containing the night wins, a tie goes to the later start. Mirrors `private.stay_night_rate()`.
- */
-export function seasonOn(type: Pick<StayPriced, "seasons">, day: string): StaySeason | undefined {
-  let best: StaySeason | undefined;
-  for (const s of type.seasons ?? []) {
-    if (s.startsOn > day || day > s.endsOn) continue;
-    if (!best || seasonNights(s) < seasonNights(best) || (seasonNights(s) === seasonNights(best) && s.startsOn > best.startsOn)) best = s;
-  }
-  return best;
-}
-
-/**
- * Why a set of seasons cannot be saved, or null when it can: two seasons may not have the same dates, and two that
- * overlap must nest (one wholly inside the other), so it is always clear which one prices a night.
- */
-export function seasonsProblem(seasons: readonly Pick<StaySeason, "startsOn" | "endsOn">[]): string | null {
-  for (let i = 0; i < seasons.length; i++) {
-    for (let j = i + 1; j < seasons.length; j++) {
-      const a = seasons[i];
-      const b = seasons[j];
-      if (a.startsOn === b.startsOn && a.endsOn === b.endsOn) return `Du sezonai turi tas pačias datas (${a.startsOn} - ${a.endsOn}).`;
-      const overlap = a.startsOn <= b.endsOn && b.startsOn <= a.endsOn;
-      const nested = (a.startsOn <= b.startsOn && b.endsOn <= a.endsOn) || (b.startsOn <= a.startsOn && a.endsOn <= b.endsOn);
-      if (overlap && !nested) return `Sezonai ${a.startsOn} - ${a.endsOn} ir ${b.startsOn} - ${b.endsOn} kertasi. Trumpesnis sezonas turi būti visas ilgesniojo viduje.`;
-    }
-  }
-  return null;
-}
+/** The season that prices a night (`yyyy-mm-dd`), if any; the shortest one wins. Mirrors `private.stay_night_rate()`. */
+export const seasonOn = (type: Pick<StayPriced, "seasons">, day: string): StaySeason | undefined => shortestSeasonOn(type.seasons, day);
 
 /** Whether every night of a stay is before the type's "bookable until" date (always true without one). */
 export function stayBookable(type: Pick<StayType, "bookableUntil">, checkIn: string | Date, nights: number): boolean {

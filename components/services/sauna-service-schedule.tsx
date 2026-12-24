@@ -7,8 +7,8 @@ import { useMemo, useRef, useState } from "react";
 import { DatePicker } from "@/components/reservation/date-picker";
 import { openSessionInfo, SessionInfoLink } from "@/components/reservation/session-info-link";
 import type { SaunaPageData } from "@/lib/data/public-types";
-import { hourlyStartHours, RESERVATION_DAYS, sessionRows, type SessionRow } from "@/lib/reservation";
-import { dateKey, nextDays } from "@/lib/sauna";
+import { hourlyStartHours, sessionRows, type SessionRow } from "@/lib/reservation";
+import { dateKey, nextDays, saunaLastDay } from "@/lib/sauna";
 import { cn } from "@/lib/utils";
 import { AvailabilityCount } from "./availability-count";
 import { scrollToBooking, useScheduleRequest } from "./schedule-request";
@@ -119,7 +119,7 @@ function ScheduleDayLinks({ sessions }: { sessions: PublishedSession[] }) {
 }
 
 export function SaunaServiceSchedule({ data, initialDay }: SaunaServiceScheduleProps) {
-  const days = useMemo(() => nextDays(data.today, RESERVATION_DAYS), [data.today]);
+  const days = useMemo(() => nextDays(data.today, data.days), [data.today, data.days]);
   const sessionsByDay = useMemo(() => publishedSessionsByDay(data), [data]);
   const [day, setDay] = useState(initialDay);
   // A visitor arriving on a session link (?seansas=) sees the sessions; everyone else starts on private rental.
@@ -171,7 +171,9 @@ export function SaunaServiceSchedule({ data, initialDay }: SaunaServiceScheduleP
         dayDetails={(date, view) => {
           if (kind === "private") {
             const key = dateKey(date);
-            const free = rentable.map((sauna) => ({ id: sauna.id, name: sauna.name, starts: hourlyStartHours(data, sauna, key).length }));
+            // A sauna past its last bookable day is left out rather than shown as taken.
+            const free = rentable.filter((sauna) => key <= saunaLastDay(sauna, data.today)).map((sauna) => ({ id: sauna.id, name: sauna.name, starts: hourlyStartHours(data, sauna, key).length }));
+            if (free.length === 0) return { label: "Nerezervuojama", available: false };
             return {
               label: free.map(({ name, starts }) => `${name}: ${starts > 0 ? `laisva, laisvų laikų ${starts}` : "užimta"}`).join(". "),
               available: free.some(({ starts }) => starts > 0),

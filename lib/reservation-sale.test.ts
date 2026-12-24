@@ -38,6 +38,7 @@ const ritual: SaunaProgram = {
 
 const page = (events: SaunaEventData[], programs: SaunaProgram[] = []): SaunaPageData => ({
   today: "2026-11-16",
+  days: 60,
   nowHour: 10,
   saunas: [],
   comingSoonSaunas: [],

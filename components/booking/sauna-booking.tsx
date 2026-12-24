@@ -17,6 +17,7 @@ import { StepLabel } from "./step-label";
 import { UpsellPicker } from "./upsell-picker";
 import { Stepper } from "./stepper";
 import {
+  ALL_HOURS,
   dateKey,
   formatHour,
   FULL_DAY_HOURS,
@@ -28,6 +29,7 @@ import {
   minHoursFor,
   nextDays,
   pastHourOn,
+  saunaLastDay,
   sessionLengths,
   sessionPrice,
   startHours,
@@ -58,11 +60,14 @@ interface SaunaBookingProps {
 export function SaunaBooking({ today, nowHour, days: dayCount, sauna, upsells, takenByDay, firstStep = 1, lead }: SaunaBookingProps) {
   const rates = sauna.rates;
   const days = useMemo(() => nextDays(today, dayCount), [today, dayCount]);
+  const lastDay = saunaLastDay(sauna, today);
+  /** Past the last day the sauna sells online, every hour is taken. */
+  const takenOn = (k: string): readonly number[] => (k > lastDay ? ALL_HOURS : (takenByDay[k] ?? []));
   /** A day is bookable when at least one start has not passed and fits the minimum session. */
   const hasOpenStart = (d: Date) => {
     const k = dateKey(d);
     const min = minHoursFor(rates, k);
-    return startHours(rates, min).some((h) => isOpenStart(takenByDay[k] ?? [], h, rates, pastHourOn(k, today, nowHour), min));
+    return startHours(rates, min).some((h) => isOpenStart(takenOn(k), h, rates, pastHourOn(k, today, nowHour), min));
   };
   const allStartsPassed = (d: Date) => startHours(rates, minHoursFor(rates, dateKey(d))).every((h) => h <= pastHourOn(dateKey(d), today, nowHour));
   // Late in the day today has nothing left: open on the first day that does.
@@ -82,7 +87,7 @@ export function SaunaBooking({ today, nowHour, days: dayCount, sauna, upsells, t
   });
 
   const dateK = dateKey(selectedDate);
-  const taken = takenByDay[dateK] ?? [];
+  const taken = takenOn(dateK);
   const pastHour = pastHourOn(dateK, today, nowHour);
   const maxHours = startHour === null ? 0 : maxHoursFrom(taken, startHour, rates);
   /** Some extras (the sauna master) set a minimum session. */

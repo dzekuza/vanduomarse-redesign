@@ -10,6 +10,15 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0207 — Saunas have seasons like cabins, and a season opens its dates for booking
+
+- **Date:** 2026-12-23
+- **Context:** cabins have seasons with their own prices, saunas had one price table and could be booked only 60 days ahead on the site (120 in the database). The owner wants to open February to June, with the same or different prices.
+- **Decision:** `sauna_seasons` holds date ranges per sauna, each with a full weekday and Fri-Sun price table. The rules are the cabins' (ADR-0126, ADR-0132) and live in `lib/seasons.ts`: nested seasons allowed, crossing refused, the shortest one prices the day. A season also opens its dates: without a set date the last bookable day is 60 days ahead or the end of the last season, whichever is later, at most 350 days. `saunas.last_bookable_on` overrides it, so staff can open dates at base prices or close them earlier. The database enforces price and last day in the booking functions; staff bookings have no limit.
+- **Consequences:** a season's end date extends the calendar, so a season created far ahead also opens the days before it, at base prices. A length priced only in a season is offered all year in the list but bookable only on season days. `last_bookable_on` is inclusive, while the cabins' `bookable_until` is exclusive. The database's own floor stays 120 days, the site's is 60. ADR-0206 is on the gift-card branch.
+
+---
+
 ## ADR-0205 — The community photo wall: fixed canvas, members pick the spot, staff approve
 
 - **Date:** 2026-12-23

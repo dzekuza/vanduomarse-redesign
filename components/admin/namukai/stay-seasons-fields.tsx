@@ -15,7 +15,8 @@ import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { nightsLabel, seasonNights } from "@/lib/cabin";
+import { nightsLabel } from "@/lib/cabin";
+import { MAX_SEASONS, seasonRowInfo } from "@/lib/seasons";
 import type { StayTypeValues } from "./stay-type-schema";
 
 const SEASON_TIERS = [
@@ -24,35 +25,12 @@ const SEASON_TIERS = [
   { name: "price3", label: "3+" },
 ] as const;
 
-const MAX_SEASONS = 24;
-
 interface StaySeasonsFieldsProps {
   control: Control<StayTypeValues>;
   register: UseFormRegister<StayTypeValues>;
   setValue: UseFormSetValue<StayTypeValues>;
   getValues: UseFormGetValues<StayTypeValues>;
   errors: FieldErrors<StayTypeValues>;
-}
-
-type SeasonRow = StayTypeValues["seasons"][number];
-
-/** Nights of a complete row, and whether it sits inside another row (then its prices win on its nights). */
-function rowInfo(
-  rows: readonly SeasonRow[],
-  i: number,
-): { nights: number; nested: boolean } | null {
-  const s = rows[i];
-  if (!s?.startsOn || !s.endsOn || s.endsOn < s.startsOn) return null;
-  const nested = rows.some(
-    (o, j) =>
-      j !== i &&
-      o.startsOn &&
-      o.endsOn &&
-      o.startsOn <= s.startsOn &&
-      s.endsOn <= o.endsOn &&
-      !(o.startsOn === s.startsOn && o.endsOn === s.endsOn),
-  );
-  return { nights: seasonNights(s), nested };
 }
 
 /**
@@ -98,7 +76,7 @@ export function StaySeasonsFields({
       ) : null}
       {fields.map((field, i) => {
         const rowErrors = errors.seasons?.[i];
-        const info = rowInfo(rows, i);
+        const info = seasonRowInfo(rows, i);
         const startsOn = rows[i]?.startsOn ?? "";
         const message =
           rowErrors?.startsOn?.message ??
@@ -178,7 +156,7 @@ export function StaySeasonsFields({
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs text-muted-foreground">
                 {info
-                  ? `${nightsLabel(info.nights)}${info.nested ? " · kito sezono viduje, taikoma ši kaina" : ""}`
+                  ? `${nightsLabel(info.days)}${info.nested ? " · kito sezono viduje, taikoma ši kaina" : ""}`
                   : "Pasirinkite datas"}
               </p>
               <Button

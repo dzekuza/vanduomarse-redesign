@@ -6,7 +6,7 @@ import { isDiscountService, type DiscountCode } from "@/lib/discount-codes";
 import { PASS_STATUS, type PassStatus } from "@/lib/plan-pass";
 import { DEFAULT_QUAD_TOUR_MAX_UNITS, type QuadSettings, type QuadTourAccessory, type QuadTourRoute, type QuadType } from "@/lib/quads";
 import type { Tables } from "@/lib/supabase/database.types";
-import { saunaPhotoUrl, type PriceTable, type Sauna, type SaunaRates } from "@/lib/sauna";
+import { allLengths, saunaPhotoUrl, type PriceTable, type Sauna, type SaunaRates, type SaunaSeason } from "@/lib/sauna";
 import type { SaunaProgram } from "@/lib/sauna-programs";
 import type { LessonInstructor } from "@/lib/lessons";
 import type { SaunaMaster } from "@/lib/sauna-masters";
@@ -217,7 +217,11 @@ function toPriceTable(value: Tables<"saunas">["weekday_prices"]): PriceTable {
   return table;
 }
 
-export function toSaunaRates(r: RatesRow): SaunaRates {
+export function toSaunaSeason(r: Tables<"sauna_seasons">): SaunaSeason {
+  return { id: r.id, startsOn: r.starts_on, endsOn: r.ends_on, weekdayPrices: toPriceTable(r.weekday_prices), weekendPrices: toPriceTable(r.weekend_prices) };
+}
+
+export function toSaunaRates(r: RatesRow, seasons: Tables<"sauna_seasons">[] = []): SaunaRates {
   return {
     weekdayPrices: toPriceTable(r.weekday_prices),
     weekendPrices: toPriceTable(r.weekend_prices),
@@ -229,12 +233,13 @@ export function toSaunaRates(r: RatesRow): SaunaRates {
     maxHours: r.max_hours,
     openHour: r.open_hour,
     closeHour: r.close_hour,
+    seasons: seasons.map(toSaunaSeason).toSorted((a, b) => a.startsOn.localeCompare(b.startsOn)),
   };
 }
 
-/** Model -> `saunas` rate columns. The shortest and longest length are derived from the tables. */
+/** Model -> `saunas` rate columns (seasons are saved apart). The shortest and longest length are derived from all tables. */
 export function fromSaunaRates(r: SaunaRates): RatesRow {
-  const lengths = [...Object.keys(r.weekdayPrices), ...Object.keys(r.weekendPrices)].map(Number);
+  const lengths = allLengths(r);
   return {
     weekday_prices: r.weekdayPrices,
     weekend_prices: r.weekendPrices,
@@ -250,14 +255,15 @@ export function fromSaunaRates(r: SaunaRates): RatesRow {
 }
 
 /** `links` are the sauna's rows of `sauna_upsell_links`; photo paths become public URLs of `supabaseUrl`. */
-export function toSauna(r: Tables<"saunas">, links: Pick<Tables<"sauna_upsell_links">, "upsell_id">[], supabaseUrl: string): Sauna {
+export function toSauna(r: Tables<"saunas"> & { sauna_seasons?: Tables<"sauna_seasons">[] }, links: Pick<Tables<"sauna_upsell_links">, "upsell_id">[], supabaseUrl: string): Sauna {
   return {
     id: r.id,
     name: r.name,
     description: r.description,
     features: r.features,
     photos: r.photos.map((path) => ({ path, url: saunaPhotoUrl(supabaseUrl, path) })),
-    rates: toSaunaRates(r),
+    rates: toSaunaRates(r, r.sauna_seasons),
+    lastBookableOn: r.last_bookable_on,
     upsellIds: links.map((l) => l.upsell_id),
     active: r.active,
     comingSoon: r.coming_soon,

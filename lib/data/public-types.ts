@@ -11,6 +11,8 @@ import type { Upsell } from "@/lib/sauna-upsells";
 export interface SaunaPageData {
   /** Park date, yyyy-mm-dd. */
   today: string;
+  /** Days the calendar offers, counting today; availability and sessions are loaded for all of them. */
+  days: number;
   /** Park hour (0-23) when the page was rendered; today's starts at or before it are gone. */
   nowHour: number;
   /** Active saunas in display order; `upsellIds` only lists active extras. */

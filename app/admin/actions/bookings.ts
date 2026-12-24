@@ -260,7 +260,7 @@ export async function createSaunaBookings(input: SaunaGroupInput): Promise<Actio
   const { supabase } = ctx;
 
   const [saunaRows, upsellRows] = await Promise.all([
-    supabase.from("saunas").select("*, sauna_upsell_links(upsell_id)").in("id", v.saunaIds),
+    supabase.from("saunas").select("*, sauna_upsell_links(upsell_id), sauna_seasons(*)").in("id", v.saunaIds),
     supabase.from("sauna_upsells").select("*"),
   ]);
   if (saunaRows.error) return dbError(saunaRows.error);
