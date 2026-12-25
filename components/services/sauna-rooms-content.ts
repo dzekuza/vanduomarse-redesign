@@ -63,7 +63,7 @@ export const SAUNA_ROOMS: readonly SaunaRoomCopy[] = [
     id: "suomiska-sauna",
     title: "Panoraminė elektrinė pirtis",
     kicker: "Panoraminė pirtis",
-    lead: "Moderni elektrinė pirtis su vaizdu į vandenį, vos 10 min. nuo Kauno centro. Panoraminis langas atveria vaizdą į vandenį ir gamtą, o natūrali mediena, subtilus apšvietimas ir erdvūs kelių lygių plautai kuria jaukią, šiuolaikišką erdvę ramiam poilsiui ir pirties programoms.",
+    lead: "Moderni elektrinė pirtis su vaizdu į vandenį, 17–20 min. nuo Kauno. Panoraminis langas atveria vaizdą į vandenį ir gamtą, o natūrali mediena, subtilus apšvietimas ir erdvūs kelių lygių plautai kuria jaukią, šiuolaikišką erdvę ramiam poilsiui ir pirties programoms.",
     highlights: [
       { icon: SunHorizonIcon, label: "Gamta už lango", value: "Pro panoraminį langą matome raminantį vandenį, saulėlydžius ir žiemos peizažą. Vanduo už lango ir garas garinėje tampa viena patirtimi." },
       { icon: LightningIcon, label: "Krosnelė „HUUM HIVE“", value: "Estijos gamintojo elektrinė krosnelė su iki 250 kg pirties akmenų: švelnus, sodrus ir ilgai išliekantis garas net per ilgesnes programas." },
