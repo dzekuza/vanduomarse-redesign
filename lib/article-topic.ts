@@ -68,7 +68,7 @@ const TOPICS: readonly { match: RegExp; topic: ArticleTopic }[] = [
     },
   },
   {
-    match: /svent|gimtadien|renginy|imon|krikstyn/,
+    match: /svent|gimtadien|rengin|imon|krikstyn/,
     topic: {
       label: "Šventės",
       service: "party",

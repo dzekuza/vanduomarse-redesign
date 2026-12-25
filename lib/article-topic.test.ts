@@ -9,6 +9,7 @@ describe("articleTopic", () => {
     expect(label("wake-parkas-pradedantiesiems-kabeline-trasa")).toBe("Vandenlentės");
     expect(label("pirties-nauda-ir-saugus-lankymasis")).toBe("Pirtis");
     expect(label("vestuves-prie-ezero-kaune")).toBe("Vestuvės");
+    expect(label("renginio-planavimas")).toBe("Šventės");
     expect(label("mergvakario-idejos")).toBe("Mergvakariai ir bernvakariai");
   });
   it("falls back to the general topic", () => {

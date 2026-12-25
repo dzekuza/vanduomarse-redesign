@@ -25,11 +25,13 @@ Jei esi stovėjęs ant snieglentės, riedlentės ar banglentės, greičiausiai a
 
 ## Kaip pasiruošti pirmam plaukimui
 
+Kam vandenlentės tinka ir ką veikti parke po plaukimo, papasakojome straipsnyje [Vandenlenčių sportas](/straipsniai/vandenlenciu-sportas-pradedantiesiems).
+
 Pasiimk maudymosi drabužius, rankšluostį ir ką nors sauso bei šilto persirengti. Vėsesnę dieną pravers hidrokostiumas, jį gali išsinuomoti pas mus.
 
 Savo lentos pirkti nereikia, įrangą gali išsinuomoti vietoje. Išsirinkti padės Marso Akademija, ji ir paaiškins, nuo ko pradėti. Šalmą ir gelbėjimo liemenę privalo dėvėti visi, tad jei turi savo, pasiimk.
 
-Amžiaus ar svorio ribos neturime. Vaikai iki 14 metų pas mus lankosi su suaugusiuoju, o 14–18 metų paaugliai gali atvykti vieni, jei turi vieno iš tėvų pasirašytą sutikimą. Jei turi sveikatos problemų, parašyk ar paskambink dar prieš atvykdamas.
+Amžiaus ar svorio ribos neturime, bet jei darbuotojas mato, kad plaukti būtų nesaugu, gali to neleisti. Vaikai iki 14 metų pas mus lankosi su suaugusiuoju, o 14-18 metų paaugliai gali atvykti vieni, jei turi vieno iš tėvų pasirašytą mūsų formos sutikimą. Jei turi sveikatos problemų, parašyk ar paskambink dar prieš atvykdamas.
 
 Išklausyk instruktažą, net jei jau esi plaukęs kitur. Kiekviename parke startuojama ir į krantą grįžtama šiek tiek kitaip.
 
@@ -70,7 +72,7 @@ Atvažiavai su draugais? Tegul pirmas plaukia drąsiausias, o kiti iš kranto pa
 
 ## Kur mus rasti ir ką veikti po plaukimo
 
-Vanduo Marse įsikūręs Žemaitkiemyje, Sausinės g. 20, 17–20 minučių nuo Kauno. Valanda plaukimo kainuoja 15 €, įrangos nuoma skaičiuojama atskirai. WAKE sezono abonementą rasi [vandenlenčių puslapyje](/vandenlentes), o dėl plaukimų ir treniruočių laikų kreipkis į Marso Akademiją.
+Vanduo Marse įsikūręs Žemaitkiemyje, Sausinės g. 20, 17-20 minučių nuo Kauno. Valanda plaukimo kainuoja 15 €, įrangos nuoma skaičiuojama atskirai. WAKE sezono abonementą rasi [vandenlenčių puslapyje](/vandenlentes), o dėl plaukimų ir treniruočių laikų kreipkis į Marso Akademiją.
 
 Po plaukimo smagu sušilti [pirtyje](/pirtis). Turime lietuvišką malkinę ir panoraminę elektrinę pirtį. Jei nesinori važiuoti namo, pasilik [namelyje prie vandens](/nakvyne) ir pratęsk savaitgalį.
 

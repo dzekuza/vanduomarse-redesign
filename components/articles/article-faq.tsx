@@ -8,8 +8,8 @@ export function ArticleFaq({ questions }: { questions: ArticleQuestion[] }) {
   return (
     <section aria-labelledby={ARTICLE_FAQ.id} className="border-t border-line pt-8">
       <h2 id={ARTICLE_FAQ.id} className="mb-5 text-heading font-bold">{ARTICLE_FAQ.title}</h2>
-      {questions.map(({ question, answerHtml }) => (
-        <details key={question} className="group border-b border-line">
+      {questions.map(({ question, answerHtml }, i) => (
+        <details key={`${i}-${question}`} className="group border-b border-line">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
             <h3 className="text-item font-bold">{question}</h3>
             <PlusIcon aria-hidden className="size-5 shrink-0 group-open:rotate-45 motion-safe:transition-transform motion-safe:duration-200" />

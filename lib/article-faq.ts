@@ -18,8 +18,8 @@ function readQuestions(section: string): ArticleQuestion[] {
     .replace(/<h3>([\s\S]*?)<\/h3>/g, "\u0000$1\u0001")
     .replace(/<p><strong>((?:(?!<\/strong>)[\s\S])*?\?)\s*<\/strong>\s*(?:<br\s*\/?>)?\s*/g, "\u0000$1\u0001<p>");
   const [before, ...parts] = marked.split("\u0000");
-  // Text before the first question would be lost, so such a section stays as written.
-  if (toText(before)) return [];
+  // Anything (text, a photo) before the first question would be lost, so such a section stays as written.
+  if (before.replace(/<p>\s*<\/p>/g, "").trim()) return [];
   return parts.map((part) => {
     const [question, answer = ""] = part.split("\u0001");
     return { question: toText(question), answerHtml: answer.replace(/<p>\s*<\/p>/g, "").trim(), answerText: toText(answer) };

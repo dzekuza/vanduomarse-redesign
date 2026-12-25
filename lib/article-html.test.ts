@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { sanitizeArticleHtml } from "./article-html";
+import { SITE_URL } from "./site";
 
 beforeAll(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://x.supabase.co");
@@ -15,7 +16,11 @@ describe("sanitizeArticleHtml", () => {
   });
   it("opens our own pages in the same tab and others in a new one", () => {
     expect(sanitizeArticleHtml('<a href="/pirtis" target="_blank">P</a>')).toBe('<a href="/pirtis">P</a>');
-    expect(sanitizeArticleHtml('<a href="https://www.vanduomarse.lt/pirtis">P</a>')).toBe('<a href="https://www.vanduomarse.lt/pirtis">P</a>');
-    for (const href of ["https://kitas.lt/", "//kitas.lt/"]) expect(sanitizeArticleHtml(`<a href="${href}">K</a>`)).toContain('target="_blank"');
+    expect(sanitizeArticleHtml(`<a href="${SITE_URL}/pirtis">P</a>`)).toBe(`<a href="${SITE_URL}/pirtis">P</a>`);
+    for (const href of ["https://kitas.lt/", "//kitas.lt/"]) {
+      const link = sanitizeArticleHtml(`<a href="${href}">K</a>`);
+      expect(link).toContain(`href="${href}"`);
+      expect(link).toContain('target="_blank"');
+    }
   });
 });

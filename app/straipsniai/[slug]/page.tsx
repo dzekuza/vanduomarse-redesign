@@ -58,7 +58,7 @@ export default async function ArticlePage({ params }: PageProps<"/straipsniai/[s
   const hasToc = headings.length >= MIN_TOC_HEADINGS;
   const photos = SERVICE_GALLERY[topic.service];
   // An article with its own photos does not need the park's.
-  const showGallery = !rich?.html.includes("<img");
+  const showGallery = ![rich?.html ?? "", ...questions.map(({ answerHtml }) => answerHtml)].some((html) => html.includes("<img"));
   const related = all.filter(({ id }) => id !== article.id).slice(0, RELATED_COUNT);
   const path = `/straipsniai/${article.slug}`;
   const schema = {
@@ -68,7 +68,7 @@ export default async function ArticlePage({ params }: PageProps<"/straipsniai/[s
     description: articleSummary(article),
     datePublished: article.publishedAt,
     dateModified: article.updatedAt,
-    image: new URL(article.coverUrl ?? photos[0].src, SITE_URL).href,
+    image: new URL(article.coverUrl || photos[0].src, SITE_URL).href,
     inLanguage: "lt",
     mainEntityOfPage: `${SITE_URL}${path}`,
     author: { "@type": "Organization", name: BRAND, url: SITE_URL },
@@ -92,7 +92,7 @@ export default async function ArticlePage({ params }: PageProps<"/straipsniai/[s
               </header>
               <div className="relative aspect-3/2 bg-muted">
                 <Image
-                  src={article.coverUrl ?? photos[0].src}
+                  src={article.coverUrl || photos[0].src}
                   alt={article.coverUrl ? article.coverAlt : photos[0].alt}
                   fill
                   priority

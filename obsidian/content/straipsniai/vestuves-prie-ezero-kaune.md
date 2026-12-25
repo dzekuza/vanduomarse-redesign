@@ -5,7 +5,7 @@ excerpt: "Vestuvės prie vandens netoli Kauno: kokią erdvę rinktis, ko paklaus
 cover: keep
 cover_alt: "Vestuvėms padengti stalai kupole Vanduo Marse parke Žemaitkiemyje"
 ---
-Prie vandens gražu fotografuotis, svečiai turi kur pasivaikščioti, o po vakarienės niekam nesinori skirstytis. Kad tokia diena pavyktų, iš anksto atsakyk į tris klausimus: kur vyks ceremonija, jei lis, kur visi šoks ir kur miegos. Papasakosime, kaip juos išspręsti ir ką tam turime Vanduo Marse parke, Žemaitkiemyje, 17–20 minučių nuo Kauno.
+Prie vandens gražu fotografuotis, svečiai turi kur pasivaikščioti, o po vakarienės niekam nesinori skirstytis. Kad tokia diena pavyktų, iš anksto atsakyk į tris klausimus: kur vyks ceremonija, jei lis, kur visi šoks ir kur miegos. Papasakosime, kaip juos išspręsti ir ką tam turime Vanduo Marse parke, Žemaitkiemyje, 17-20 minučių nuo Kauno.
 
 ## Pradėk nuo svečių skaičiaus
 
@@ -17,7 +17,7 @@ Antras dalykas yra metų laikas. Vasarą šventė lengvai persikelia į lauką, 
 
 - **Kupolas.** Šildomas, su scena ir vieta didžėjui, telpa iki 250 svečių. Čia patogu ir vakarieniauti, ir šokti, todėl oras šventės nesugadins.
 - **Lauko terasa su baseinu.** Turi atskirą barą, minkštasuolius ir didžėjaus zoną. Didelėms vasaros vestuvėms ją galima sujungti su kupolu.
-- **Restoranas su terasa.** Iki 45 svečių, tinka jaukiai vakarienei. Privačiai jį išnuomojame spalio–gegužės mėnesiais.
+- **Restoranas su terasa.** Iki 45 svečių, tinka jaukiai vakarienei. Privačiai jį išnuomojame spalio-gegužės mėnesiais.
 - **Įstiklinta terasa.** Šildoma, iki 30 svečių, kai švenčia tik artimiausi.
 - **Visas parkas.** Kai norisi, kad tą dieną čia būtų tik jūsų žmonės.
 
@@ -90,7 +90,7 @@ Taip, vietą ir įrengimą suderiname pagal tavo planą ir svečių skaičių. I
 
 ### Ar tinkate mažoms vestuvėms?
 
-Taip. Iki 30 žmonių telpa įstiklintoje terasoje, iki 45 restorane su terasa. Restoraną privačiai išnuomojame spalio–gegužės mėnesiais.
+Taip. Iki 30 žmonių telpa įstiklintoje terasoje, iki 45 restorane su terasa. Restoraną privačiai išnuomojame spalio-gegužės mėnesiais.
 
 ### Ar svečiai gali likti nakvoti?
 

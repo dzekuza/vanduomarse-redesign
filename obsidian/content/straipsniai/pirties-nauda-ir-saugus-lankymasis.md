@@ -11,7 +11,7 @@ cover_alt: "Pirtys Marse iš išorės: terasa su gultais prie vandens"
 
 ## Ką duoda pirtis
 
-Karštyje atsipalaiduoja raumenys, paspartėja odos kraujotaka, kūnas ima prakaituoti. Po sunkios savaitės ar treniruotės daugelis pajunta lengvumą, o atsigaivinę vėsiu vandeniu ir žvalumą.
+Karštyje atsipalaiduoja raumenys, paspartėja odos kraujotaka, kūnas ima prakaituoti. Po sunkios savaitės ar treniruotės daugelis pajunta lengvumą, o atsigaivinę vėsiu vandeniu pasijunta ir žvalesni.
 
 Kita nauda paprastesnė: pirtyje niekas neskuba. Nėra ekrano, nėra skambučių, yra pokalbis arba tyla. Kai kam dėl to ir verta atvažiuoti.
 
@@ -39,7 +39,7 @@ Jei pirtyje esi pirmą kartą, sėsk žemiau. Karštis kyla aukštyn, tad ant ap
 
 ## Kaip lankytis pirtyje saugiai
 
-1. **Pradėk trumpai.** Pirmam užėjimui užtenka 5–10 minučių. Geriau išeiti per anksti negu apsvaigus.
+1. **Pradėk trumpai.** Pirmam užėjimui užtenka 5-10 minučių. Geriau išeiti per anksti negu apsvaigus.
 2. **Gerk vandenį.** Prieš pirtį, tarp užėjimų ir po jos. Tinka ir žolelių arbata.
 3. **Neik nei alkanas, nei prisivalgęs.** Lengvas užkandis likus porai valandų yra pats tas.
 4. **Ilsėkis tarp užėjimų.** Pasėdėk priepirtyje, kol kvėpavimas nurims, ir tik tada grįžk.
@@ -68,7 +68,7 @@ Vakarą dažniausiai sugadina ne pirtis, o skubėjimas: vieni vėluoja, kiti pam
 
 ## Pirtis prie Kauno, šalia vandens
 
-Pirtys Marse stovi Žemaitkiemyje, 17–20 minučių nuo Kauno. Abi pirtys turi bendrą priepirtį su virtuve, persirengimo kambarį ir dušus, yra ir masažo kabinetas. Nuo durų iki vandens vos keli žingsniai, todėl atsigaivinti gali ir vasarą, ir žiemą, kai maudytis saugu.
+Pirtys Marse stovi Žemaitkiemyje, 17-20 minučių nuo Kauno. Abi pirtys turi bendrą priepirtį su virtuve, persirengimo kambarį ir dušus, yra ir masažo kabinetas. Nuo durų iki vandens vos keli žingsniai, todėl atsigaivinti gali ir vasarą, ir žiemą, kai maudytis saugu.
 
 Po pirties sunku prisiversti sėsti prie vairo. Jei nori, vakarą pratęsk [namelyje prie vandens](/nakvyne).
 
@@ -76,7 +76,7 @@ Po pirties sunku prisiversti sėsti prie vairo. Jei nori, vakarą pratęsk [name
 
 ### Kiek laiko būti pirtyje?
 
-Pradėk nuo 5–10 minučių ir žiūrėk, kaip jautiesi. Pertrauka turi būti bent tokia pat ilga kaip užėjimas, o skaičiuoti, kiek kartų užėjai, nebūtina.
+Pradėk nuo 5-10 minučių ir žiūrėk, kaip jautiesi. Pertrauka turi būti bent tokia pat ilga kaip užėjimas, o skaičiuoti, kiek kartų užėjai, nebūtina.
 
 ### Ar galima pirtyje gerti alkoholį?
 

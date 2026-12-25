@@ -1,4 +1,4 @@
-**Latest (2026-12-25): article pages finished on `feat/article-pages-polish`, uncommitted; improved copy for five articles in `obsidian/content/straipsniai/`, not published. Next: owner approves, deploy the template, then publish the copy.**
+**Latest (2026-12-25): article pages finished (PR #252); improved copy for five articles in `obsidian/content/straipsniai/`, approved by the owner. Next: merge, wait for the deploy, then publish the copy to `articles` and the SEO dashboard.**
 
 **Earlier (2026-12-23): the article table of contents is a sticky left column from `lg`; PR open on `feat/article-toc-sidebar`. PR #248 is merged and live. Next: merge, publish the wake park article from the dashboard, decide on shop.vanduomarse.lt.**
 

@@ -5,7 +5,7 @@ excerpt: "Nuo ko pradėti planuojant mergvakarį, kaip susitarti su merginomis i
 cover: /quads/marse/riders-cabins-chat.webp
 cover_alt: "Dvi vairuotojos ant keturračių kalbasi prie Vanduo Marse namelių"
 ---
-Mergvakario idėjos lengviausiai gimsta, kai galvoji apie nuotaką, o ne apie internete matytus sąrašus. Viena draugė mielai lėks per mišką keturračiu, kita norės visą vakarą šildytis pirtyje ir plepėti. Kai žinai, kas jai patinka, programa susidėlioja daug greičiau. Pas mus, Vanduo Marse parke Žemaitkiemyje, 17–20 minučių nuo Kauno, judrią dieną ir ramų vakarą gali sujungti vienoje vietoje, tad po pramogų niekur važiuoti nereikės.
+Mergvakario idėjos lengviausiai gimsta, kai galvoji apie nuotaką, o ne apie internete matytus sąrašus. Viena draugė mielai lėks per mišką keturračiu, kita norės visą vakarą šildytis pirtyje ir plepėti. Kai žinai, kas jai patinka, programa susidėlioja daug greičiau. Pas mus, Vanduo Marse parke Žemaitkiemyje, 17-20 minučių nuo Kauno, judrią dieną ir ramų vakarą gali sujungti vienoje vietoje, tad po pramogų niekur važiuoti nereikės.
 
 ## Pirmiausia pagalvok apie nuotaką
 
@@ -80,7 +80,7 @@ Kai jau žinai apytikslę datą ir kiek merginų atvyks, atsiųsk mums užklaus�
 
 ### Ar reikia mokėti vairuoti keturratį?
 
-Patirties nereikia: prieš turą išklausysi instruktažą, o kelią rodys gidas. Vairuoti gali nuo 18 metų.
+Patirties nereikia: prieš turą išklausysi instruktažą, o kelią rodys gidas. Vairuoti gali nuo 18 metų, turint B arba TR1 kategorijos pažymėjimą. Pasiimk ir asmens dokumentą.
 
 ### Ar visos turi važiuoti keturračiais?
 

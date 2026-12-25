@@ -14,8 +14,8 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 - **Date:** 2026-12-25
 - **Context:** the client called the articles bare: one text column, no photos after the cover, no way to book, an abrupt end. The dashboard sends only title, excerpt and body.
-- **Decision:** `lib/article-topic.ts` maps the slug to a service (label, photos, call to action), with a general fallback, so no new column or editor field is needed. `sanitizeArticleHtml` also keeps images under `/landing/` and `/quads/`. A closing "…klausimai" section is pulled out of the body by `lib/article-faq.ts` and shown as an accordion with FAQPage JSON-LD.
-- **Consequences:** a slug without a known word gets the general call to action. Moving a photo in `public/landing` or `public/quads` can break an article. A hidden service page is never linked. Only the FAQ heading ending in "klausimai" is recognised.
+- **Decision:** `lib/article-topic.ts` maps the slug to a service (label, photos, call to action), with a general fallback, so no new column or editor field is needed. `sanitizeArticleHtml` also keeps images under `/landing/` and `/quads/`. The first section titled "…klausimai…" or "D. U. K." (up to the next h2) is pulled out of the body by `lib/article-faq.ts` and shown as an accordion with FAQPage JSON-LD.
+- **Consequences:** a slug without a known word gets the general call to action. Moving a photo in `public/landing` or `public/quads` can break an article. A hidden service page is never linked. A section with anything before its first question, or fewer than two questions, stays in the text.
 
 ---
 

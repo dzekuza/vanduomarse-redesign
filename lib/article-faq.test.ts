@@ -15,7 +15,7 @@ describe("splitArticleFaq", () => {
     expect(questions.map(({ question, answerText }) => [question, answerText])).toEqual([["Ar galima?", "Taip."], ["Kiek?", "Du. Arba trys."]]);
   });
   it("leaves the body alone without a readable questions section", () => {
-    for (const html of ["<h2>A</h2><p>a</p>", "<h2>Dažni klausimai</h2><p>Rašyk mums.</p>", "<h2>Dažni klausimai</h2><p>Įžanga.</p><h3>Ar?</h3><p>Taip.</p><h3>Kiek?</h3><p>Du.</p>"]) {
+    for (const html of ["<h2>A</h2><p>a</p>", "<h2>Dažni klausimai</h2><p>Rašyk mums.</p>", '<h2>Dažni klausimai</h2><img src="/landing/a.webp" alt="" /><h3>Ar?</h3><p>Taip.</p><h3>Kiek?</h3><p>Du.</p>', "<h2>Dažni klausimai</h2><p>Įžanga.</p><h3>Ar?</h3><p>Taip.</p><h3>Kiek?</h3><p>Du.</p>"]) {
       expect(splitArticleFaq(html)).toEqual({ html, questions: [] });
     }
   });
