@@ -1,3 +1,9 @@
+## 2026-12-25: Article pages finished
+
+- **Changed:** article list and article template (ADR-0208); improved copy for five articles as files.
+- **Status:** checked locally at 375, 768 and 1280 px; not committed, nothing published.
+- **Next:** owner's OK, then deploy the template before publishing the copy.
+
 ## 2026-12-23: Sauna seasons
 
 - **Changed:** seasons and a last bookable day per sauna (ADR-0207), branch `feat/sauna-seasons`.

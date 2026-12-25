@@ -1,4 +1,6 @@
-**Latest (2026-12-23): the article table of contents is a sticky left column from `lg`; PR open on `feat/article-toc-sidebar`. PR #248 is merged and live. Next: merge, publish the wake park article from the dashboard, decide on shop.vanduomarse.lt.**
+**Latest (2026-12-25): article pages finished on `feat/article-pages-polish`, uncommitted; improved copy for five articles in `obsidian/content/straipsniai/`, not published. Next: owner approves, deploy the template, then publish the copy.**
+
+**Earlier (2026-12-23): the article table of contents is a sticky left column from `lg`; PR open on `feat/article-toc-sidebar`. PR #248 is merged and live. Next: merge, publish the wake park article from the dashboard, decide on shop.vanduomarse.lt.**
 
 **Earlier (2026-12-23): articles get a table of contents ("Turinys"), PR open on `feat/article-table-of-contents`. PR #246 and #247 are merged and live (live LCP: /pirtis 3.2 s, /imoniu-renginiai 3.5 s, /nakvyne 2.3 s); the publish migration, `SEO_PUBLISH_SECRET` and the GA4 `generate_lead` key event are set. Next: merge, publish the wake park article from the dashboard, decide on shop.vanduomarse.lt.**
 

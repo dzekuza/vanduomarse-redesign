@@ -1,9 +1,8 @@
-import Image from "next/image";
-import Link from "next/link";
 import { ArrowLink } from "@/components/arrow-link";
+import { ArticleTile } from "@/components/articles/article-tile";
 import { Reveal } from "@/components/reveal";
 import { SectionKicker } from "@/components/section-kicker";
-import { articleSummary, formatArticleDate, type Article } from "@/lib/articles";
+import type { Article } from "@/lib/articles";
 
 /** `#straipsniai`: the latest published articles, last section of the home page. Left out while there are none. */
 export function LandingArticles({ articles }: { articles: Article[] }) {
@@ -22,18 +21,7 @@ export function LandingArticles({ articles }: { articles: Article[] }) {
         {articles.map((article, i) => (
           <li key={article.id}>
             <Reveal className={i === 1 ? "delay-150" : i === 2 ? "delay-300" : undefined}>
-              <Link href={`/straipsniai/${article.slug}`} className="group block space-y-4">
-                {article.coverUrl ? (
-                  <div className="relative aspect-video bg-muted">
-                    <Image src={article.coverUrl} alt={article.coverAlt} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover" />
-                  </div>
-                ) : null}
-                <div className="space-y-2">
-                  {article.publishedAt ? <p className="text-micro uppercase">{formatArticleDate(article.publishedAt)}</p> : null}
-                  <h3 className="text-lg font-bold group-hover:text-rust">{article.title}</h3>
-                  <p className="text-xs leading-loose">{articleSummary(article)}</p>
-                </div>
-              </Link>
+              <ArticleTile article={article} heading="h3" />
             </Reveal>
           </li>
         ))}

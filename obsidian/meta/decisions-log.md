@@ -1,12 +1,21 @@
 ---
 tags: [meta, decision]
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 # Decisions Log (ADRs)
 
 Architecture Decision Records. Each entry captures a choice, its context, and its
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
+
+---
+
+## ADR-0208 — Articles take their topic from the slug and may show the site's own photos
+
+- **Date:** 2026-12-25
+- **Context:** the client called the articles bare: one text column, no photos after the cover, no way to book, an abrupt end. The dashboard sends only title, excerpt and body.
+- **Decision:** `lib/article-topic.ts` maps the slug to a service (label, photos, call to action), with a general fallback, so no new column or editor field is needed. `sanitizeArticleHtml` also keeps images under `/landing/` and `/quads/`. A closing "…klausimai" section is pulled out of the body by `lib/article-faq.ts` and shown as an accordion with FAQPage JSON-LD.
+- **Consequences:** a slug without a known word gets the general call to action. Moving a photo in `public/landing` or `public/quads` can break an article. A hidden service page is never linked. Only the FAQ heading ending in "klausimai" is recognised.
 
 ---
 

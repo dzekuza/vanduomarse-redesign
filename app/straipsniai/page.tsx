@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
+import { ArticleCta } from "@/components/articles/article-cta";
+import { ArticleTile } from "@/components/articles/article-tile";
 import { BookingHeader } from "@/components/booking/booking-header";
 import { BookingPage } from "@/components/booking/booking-page";
 import { JsonLd } from "@/components/json-ld";
-import { articleSummary, formatArticleDate } from "@/lib/articles";
+import { GENERAL_TOPIC } from "@/lib/article-topic";
 import { getPublishedArticles } from "@/lib/data/articles";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/structured-data";
+import { cn } from "@/lib/utils";
 
 export const revalidate = 300;
 
@@ -25,35 +26,29 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ArticlesPage() {
-  const articles = await getPublishedArticles();
+  const [newest, ...older] = await getPublishedArticles();
   return (
     <BookingPage>
       <JsonLd data={breadcrumbSchema({ name: "Straipsniai", path: "/straipsniai" })} />
       <div className="theme-reservation px-gutter pt-10 pb-16 md:pt-14 md:pb-24">
-        <div className="space-y-10">
-          <BookingHeader crumb="Straipsniai" title={["Marso", "straipsniai"]} intro="Patarimai, istorijos ir naujienos iš Vanduo Marse parko." />
-          {articles.length === 0 ? (
-            <p className="text-sm text-copy">Straipsnių kol kas nėra. Užsukite netrukus.</p>
-          ) : (
-            <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {articles.map((article) => (
+        <div className="space-y-12 md:space-y-16">
+          <BookingHeader
+            crumb="Straipsniai"
+            title={["Marso", "straipsniai"]}
+            intro="Kaip pasiruošti pirmam plaukimui, kaip lankytis pirtyje ir ko paklausti prieš renkantis vietą šventei."
+            introClassName="max-w-2xl"
+          />
+          {newest ? <ArticleTile article={newest} featured /> : <p className="text-sm text-copy">Straipsnių kol kas nėra. Užsuk netrukus.</p>}
+          {older.length > 0 ? (
+            <ul className={cn("grid gap-x-8 gap-y-12 border-t border-line pt-12 sm:grid-cols-2", older.length > 2 && "lg:grid-cols-3")}>
+              {older.map((article) => (
                 <li key={article.id}>
-                  <Link href={`/straipsniai/${article.slug}`} className="group block space-y-4">
-                    {article.coverUrl ? (
-                      <div className="relative aspect-video bg-muted">
-                        <Image src={article.coverUrl} alt={article.coverAlt} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover" />
-                      </div>
-                    ) : null}
-                    <div className="space-y-2">
-                      {article.publishedAt ? <p className="text-micro uppercase">{formatArticleDate(article.publishedAt)}</p> : null}
-                      <h2 className="text-lg font-bold group-hover:text-rust">{article.title}</h2>
-                      <p className="text-xs leading-loose text-copy md:text-sm">{articleSummary(article)}</p>
-                    </div>
-                  </Link>
+                  <ArticleTile article={article} />
                 </li>
               ))}
             </ul>
-          )}
+          ) : null}
+          <ArticleCta topic={GENERAL_TOPIC} />
         </div>
       </div>
     </BookingPage>
