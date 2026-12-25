@@ -31,7 +31,7 @@ Pasiimk maudymosi drabužius, rankšluostį ir ką nors sauso bei šilto persire
 
 Savo lentos pirkti nereikia, įrangą gali išsinuomoti vietoje. Išsirinkti padės Marso Akademija, ji ir paaiškins, nuo ko pradėti. Šalmą ir gelbėjimo liemenę privalo dėvėti visi, tad jei turi savo, pasiimk.
 
-Amžiaus ar svorio ribos neturime, bet jei darbuotojas mato, kad plaukti būtų nesaugu, gali to neleisti. Vaikai iki 14 metų pas mus lankosi su suaugusiuoju, o 14-18 metų paaugliai gali atvykti vieni, jei turi vieno iš tėvų pasirašytą mūsų formos sutikimą. Jei turi sveikatos problemų, parašyk ar paskambink dar prieš atvykdamas.
+Amžiaus ar svorio ribos neturime, bet jei darbuotojas mato, kad plaukti būtų nesaugu, gali to neleisti. Vaikai iki 14 metų pas mus lankosi su suaugusiuoju, o 14-18 metų paaugliai gali atvykti vieni, jei turi vieno iš tėvų pasirašytą mūsų formos sutikimą. Jis galioja vieną apsilankymą. Jei turi sveikatos problemų, parašyk ar paskambink dar prieš atvykdamas.
 
 Išklausyk instruktažą, net jei jau esi plaukęs kitur. Kiekviename parke startuojama ir į krantą grįžtama šiek tiek kitaip.
 

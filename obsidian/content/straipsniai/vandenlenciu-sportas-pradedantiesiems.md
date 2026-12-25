@@ -25,13 +25,13 @@ Pas mus dažniausiai atvažiuoja trejopi žmonės:
 - **Kompanijos**, ieškančios judrios pramogos bernvakariui, mergvakariui, gimtadieniui ar kolegų dienai.
 - **Tie, kurie jau užsikabino** ir plaukia visą sezoną, kol pavyksta vis sunkesnis triukas.
 
-Amžiaus ar svorio ribos neturime, bet jei darbuotojas mato, kad plaukti būtų nesaugu, gali to neleisti. Vaikai iki 14 metų pas mus lankosi su suaugusiuoju, o 14-18 metų paaugliai gali atvykti vieni, jei turi vieno iš tėvų pasirašytą mūsų formos sutikimą. Jei nerimauji dėl sveikatos, pasikalbėk su mumis dar prieš atvykdamas.
+Amžiaus ar svorio ribos neturime, bet jei darbuotojas mato, kad plaukti būtų nesaugu, gali to neleisti. Vaikai iki 14 metų pas mus lankosi su suaugusiuoju, o 14-18 metų paaugliai gali atvykti vieni, jei turi vieno iš tėvų pasirašytą mūsų formos sutikimą. Jis galioja vieną apsilankymą. Jei nerimauji dėl sveikatos, pasikalbėk su mumis dar prieš atvykdamas.
 
 ## Kaip atrodo pirmoji diena
 
 Pirmiausia susitinki su Marso Akademija. Ji padeda išsirinkti įrangą ir ant kranto paaiškina, kaip laikyti rankeną, kaip startuoti ir ką daryti įkritus. Tada eini prie starto.
 
-Pirmi bandymai dažniausiai baigiasi vandenyje, ir taip būna beveik visiems. Po kelių kartų pajunti, kada lynas ima traukti, ir nustoji su juo kovoti. Kaip stotis žingsnis po žingsnio, rasi straipsnyje [Wake parkas pradedantiesiems](/straipsniai/wake-parkas-pradedantiesiems-kabeline-trasa).
+Pirmi bandymai dažniausiai baigiasi vandenyje, ir taip būna beveik visiems. Po kelių kartų pajunti, kada lynas ima traukti, ir nustoji su juo kovoti. Kaip atsistoti žingsnis po žingsnio, rasi straipsnyje [Wake parkas pradedantiesiems](/straipsniai/wake-parkas-pradedantiesiems-kabeline-trasa).
 
 ![Grupė su šalmais ir vandenlentėmis po parko stogine](/landing/vandenlentes/grupe-su-vandenlentemis-po-stogine.webp)
 
@@ -84,7 +84,7 @@ Nebūtina. Visi plaukia su gelbėjimo liemene, ji privaloma. Jei plaukti nemoki 
 
 ### Nuo kiek metų galima plaukti?
 
-Amžiaus ar svorio ribos neturime, bet jei darbuotojas mato, kad plaukti būtų nesaugu, gali to neleisti. Vaikai iki 14 metų pas mus lankosi su suaugusiuoju, o 14-18 metų paaugliai gali atvykti vieni, jei turi vieno iš tėvų pasirašytą mūsų formos sutikimą.
+Amžiaus ar svorio ribos neturime, bet jei darbuotojas mato, kad plaukti būtų nesaugu, gali to neleisti. Vaikai iki 14 metų pas mus lankosi su suaugusiuoju, o 14-18 metų paaugliai gali atvykti vieni, jei turi vieno iš tėvų pasirašytą mūsų formos sutikimą. Jis galioja vieną apsilankymą.
 
 ### Ar įrangą galima išsinuomoti?
 
