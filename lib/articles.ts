@@ -94,5 +94,13 @@ export function articleSummary({ excerpt, body }: Pick<Article, "excerpt" | "bod
   return first.length > 160 ? `${first.slice(0, 157).trimEnd()}…` : first;
 }
 
+const WORDS_PER_MINUTE = 180;
+
+/** Rounded reading time of a body, at least one minute. */
+export function readingMinutes(body: string): number {
+  const words = (isHtmlBody(body) ? htmlToParagraphs(body).join(" ") : body).split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
+}
+
 export const formatArticleDate = (iso: string): string =>
   new Intl.DateTimeFormat("lt-LT", { year: "numeric", month: "long", day: "numeric", timeZone: "Europe/Vilnius" }).format(new Date(iso));

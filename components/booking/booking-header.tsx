@@ -19,11 +19,17 @@ interface BookingHeaderProps {
   placeholder?: boolean;
 }
 
-export function BookingBreadcrumb({ crumb }: { crumb: string }) {
+export function BookingBreadcrumb({ crumb, parent }: { crumb: string; /** Page between the home page and this one. */ parent?: { label: string; href: string } }) {
   return (
-    <nav aria-label="Naršymo kelias" className="flex items-center gap-3 text-micro text-copy">
+    <nav aria-label="Naršymo kelias" className="flex flex-wrap items-center gap-3 text-micro text-copy">
       <Link href="/" className="hover:text-rust">Marsas</Link>
       <span aria-hidden>/</span>
+      {parent ? (
+        <>
+          <Link href={parent.href} className="-my-3 inline-flex min-h-11 items-center hover:text-rust">{parent.label}</Link>
+          <span aria-hidden>/</span>
+        </>
+      ) : null}
       <span aria-current="page">{crumb}</span>
     </nav>
   );

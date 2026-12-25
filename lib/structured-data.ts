@@ -62,15 +62,17 @@ export function faqSchema(items: readonly { q: string; a: string }[]): Record<st
   };
 }
 
-/** Home > page trail for a page one level below the home page. */
-export function breadcrumbSchema({ name, path }: { name: string; path: string }): Record<string, unknown> {
+/** Home > page trail; `parent` adds the page in between for a second-level page. */
+export function breadcrumbSchema({ name, path, parent }: { name: string; path: string; parent?: { name: string; path: string } }): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: BRAND, item: SITE_URL },
-      { "@type": "ListItem", position: 2, name, item: `${SITE_URL}${path}` },
-    ],
+    itemListElement: [{ name: BRAND, path: "" }, ...(parent ? [parent] : []), { name, path }].map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: `${SITE_URL}${item.path}`,
+    })),
   };
 }
 

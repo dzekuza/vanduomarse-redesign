@@ -14,7 +14,7 @@ export function ArticleToc({ headings, className }: { headings: ArticleHeading[]
         <ol className="px-5 pb-4 text-sm">
           {headings.map(({ id, title }) => (
             <li key={id} className="border-t border-line">
-              <a href={`#${id}`} className="block py-3 leading-snug hover:text-rust">
+              <a href={`#${id}`} className="flex min-h-11 items-center py-3 leading-snug hover:text-rust">
                 {title}
               </a>
             </li>

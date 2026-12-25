@@ -765,28 +765,35 @@ body:has(.rounded-preview) {
   Element selectors only, because the HTML comes from the editor and carries no classes.
 */
 .article-body {
-  @apply space-y-5 text-sm leading-loose text-copy;
+  @apply space-y-5 text-sm leading-loose text-copy md:text-base md:leading-loose;
 
   h2 {
-    @apply mt-10 text-lg font-bold text-ink;
+    @apply mt-12 border-t border-line pt-8 text-heading font-bold text-ink;
   }
   h3 {
-    @apply mt-8 text-base font-bold text-ink;
+    @apply mt-8 text-item font-bold text-ink;
+  }
+  strong {
+    @apply text-ink;
   }
   ul {
-    @apply list-disc space-y-2 pl-6;
+    @apply list-disc space-y-2 pl-6 marker:text-rust;
   }
   ol {
-    @apply list-decimal space-y-2 pl-6;
+    @apply list-decimal space-y-3 pl-7 marker:font-bold marker:text-ink;
   }
   blockquote {
-    @apply border-l-2 border-rust pl-5 italic;
+    @apply border-l-4 border-rust bg-foam px-5 py-4 text-ink;
   }
   a {
-    @apply text-rust underline underline-offset-4;
+    @apply font-bold text-ink underline decoration-rust decoration-2 underline-offset-4 hover:decoration-ink;
   }
   img {
     @apply h-auto max-w-full;
+  }
+  /* The site's own photos come in mixed shapes: one frame keeps the text from jumping while they load. */
+  img[src^="/"] {
+    @apply my-8 aspect-3/2 w-full object-cover;
   }
   hr {
     @apply border-line;
