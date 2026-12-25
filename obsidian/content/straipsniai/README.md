@@ -5,9 +5,9 @@ updated: 2026-12-25
 
 # Straipsnių tekstai peržiūrai
 
-Improved copy for the articles, **not published**. Each file is one article: frontmatter (slug, title, excerpt, cover, cover_alt) and the body in Markdown. `cover: keep` means the cover already in the database stays; only its alt text changes.
+Source copy of the articles. The owner approved publishing on 2026-12-25, once PR #252 is deployed; the live text is in Supabase `articles` and the SEO dashboard. Each file is one article: frontmatter (slug, title, excerpt, cover, cover_alt) and the body in Markdown. `cover: keep` means the cover already in the database stays; only its alt text changes.
 
-| File | In Supabase now | Change |
+| File | In Supabase before | Change |
 |------|-----------------|--------|
 | `vandenlenciu-sportas-pradedantiesiems.md` | published | rewritten |
 | `vestuves-prie-ezero-kaune.md` | published | rewritten |
@@ -19,7 +19,7 @@ Improved copy for the articles, **not published**. Each file is one article: fro
 
 1. Deploy the article template first: the sanitiser now live removes `/landing/…` and `/quads/…` photos from the body (ADR-0208).
 2. The dashboard (seo.gvozdovic) must get the same text, otherwise its next publish overwrites the article by slug (ADR-0201). It does not send covers; set those in `/admin/straipsniai`.
-3. The two wake articles cover close topics. Once both are live, link them to each other.
+3. The two wake articles cover close topics. They link to each other, so publish both together.
 
 ## Confirmed by the owner (2026-12-25)
 
