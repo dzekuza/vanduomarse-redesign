@@ -10,13 +10,23 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0214 — Klientai is split into service tabs and holds the subscribers
+
+**Date:** 2026-12-28 · **Status:** accepted
+
+**Context.** The owner wants one clients page with tabs per service. Klientai had multi-select activity chips, and newsletter subscribers sat on their own owner-only page.
+
+**Decision.** `/admin/klientai` has tabs in `?skiltis=`: Visi, Pirtis, Nameliai, Wake, Keturračiai and Omnisend. Membership is computed in `lib/admin/customer-segments.ts` from data already in the admin store; cancelled orders do not count. Omnisend is read by the page only for an active owner and only on that tab. `/admin/prenumeratoriai` redirects there.
+
+**Consequences.** The Omnisend tab lists website signups, not `riders`, so it has its own columns and no bulk actions. Two services can no longer be OR'd together.
+
 ## ADR-0213 — Referral links pay the sharer in points
 
 **Date** 2026-12-28. **Context.** The owner wants customers to share a link and get points when a friend buys.
 
 **Decision.** A signed-in customer takes a link on /paskyra (Taškai): `/kvietimas/<code>` sets the `mm_ref` cookie for 30 days and opens /rezervacija. The server puts the sharer on the unpaid payment or plan order (`attach_referral`); database triggers pay `loyalty_settings.referral_points_per_euro` (default 5, owner-editable, 0 = off) per euro of cash when it is paid. Only a new customer's first purchase counts (no other paid online order, nothing bought at the till), once per invited customer, never the sharer's own phone or e-mail. A refund takes the points back in proportion, capped at the balance. The friend gets only their normal points.
 
-**Consequences.** Gift coupons, plan passes, staff payment links and cash earn no invitation points. A friend who switches device or clears cookies is not credited. A sharer who uses a second phone and e-mail can still invite themselves (it costs a real paid order). The privacy page names the cookie. A customer matched only by a second phone cannot get a link.
+**Consequences.** Gift coupons, anonymous plan passes (`plan_passes`; a registered rider's plan order does count), staff payment links and cash earn no invitation points. A friend who switches device or clears cookies is not credited. A sharer who uses a second phone and e-mail can still invite themselves (it costs a real paid order). The privacy page names the cookie. A customer matched only by a second phone cannot get a link.
 
 ## ADR-0212 — The overview lists every cancelled order
 

@@ -2,15 +2,20 @@
 
 import { AddressBookIcon, CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useOptimistic, useState, useTransition } from "react";
 import { AdminPage } from "../admin-page";
 import { useAdmin } from "../admin-store";
+import { AdminTabsList } from "../admin-toolbar";
+import { SubscribersPanel } from "../subscribers/subscribers-view";
 import { KlientaiBulkBar } from "./klientai-bulk-bar";
 import { KlientaiTable } from "./klientai-table";
 import { RebindBracelet } from "../apyrankes/rebind-bracelet";
+import { CUSTOMER_SEGMENTS, segmentRiders, type CustomerSegment } from "@/lib/admin/customer-segments";
 import type { Rider } from "@/lib/admin/types";
+import type { Subscriber } from "@/lib/subscribers";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 
 const PAGE_SIZE = 25;
 
@@ -21,53 +26,55 @@ function customerWord(n: number) {
   return last === 1 ? "klientas" : last === 0 ? "klientų" : "klientai";
 }
 
-const ACTIVITY_FILTERS = [
-  { id: "apyrankes", label: "Apyrankės" },
-  { id: "pirtis", label: "Pirtis" },
-  { id: "namukai", label: "Namukai" },
-  { id: "keturraciai", label: "Keturračiai" },
-] as const;
-type ActivityFilter = (typeof ACTIVITY_FILTERS)[number]["id"];
+const RIDER_TABS = [{ id: "visi", label: "Visi" }, ...CUSTOMER_SEGMENTS] as const;
+type Tab = (typeof RIDER_TABS)[number]["id"] | "omnisend";
 
-const isActivityFilter = (value: string): value is ActivityFilter => (ACTIVITY_FILTERS as readonly { id: string }[]).some((f) => f.id === value);
+const DESCRIPTION = "Visi klientai: kontaktai, rezervacijos, pirkimai, dokumentai ir komentarai.";
 
-/** `/admin/klientai`: every customer (riders, incl. bulk-imported Grabby contacts). Search, paginate, open a profile. ADR-0042 */
-export function KlientaiView() {
-  const { riders, riderCards, riderAccountIds, purchases, bookings, quadRentals, eventTickets, coupons } = useAdmin();
+interface KlientaiViewProps {
+  isOwner: boolean;
+  /** Loaded by the page only on the Omnisend tab; null when Omnisend did not answer. */
+  subscribers: Subscriber[] | null | undefined;
+}
+
+/**
+ * `/admin/klientai`: every customer (riders, incl. bulk-imported Grabby contacts), split into tabs by the service used,
+ * plus the owner's Omnisend subscribers. The tab lives in `?skiltis=`. ADR-0042, ADR-0214
+ */
+export function KlientaiView({ isOwner, subscribers }: KlientaiViewProps) {
+  const { riders, riderCards, riderAccountIds, purchases, bookings, quadRentals, tourTickets, eventTickets, events, coupons } = useAdmin();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  // Pre-filtered from a domain page's "Žr. klientus" link (`?activity=`, ADR-0045), comma-separated for more than one.
-  const [activityFilters, setActivityFilters] = useState<ActivityFilter[]>(() =>
-    (searchParams.get("activity")?.split(",") ?? []).filter(isActivityFilter),
-  );
   const [rebinding, setRebinding] = useState<Rider | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  // Ticked customers. Cleared whenever the visible list changes (search, filter, page), so nothing out of sight can be removed.
+  // Ticked customers. Cleared whenever the visible list changes (search, tab, page), so nothing out of sight can be removed.
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+
+  const requested = searchParams.get("skiltis");
+  const urlTab: Tab =
+    requested === "omnisend" && isOwner ? "omnisend" : (RIDER_TABS.find((t) => t.id === requested)?.id ?? "visi");
+  const [tab, setOptimisticTab] = useOptimistic(urlTab);
+  const [loading, startTransition] = useTransition();
 
   const accountIds = useMemo(() => new Set(riderAccountIds), [riderAccountIds]);
 
-  const activityRiders = useMemo(() => {
-    const apyrankes = new Set(purchases.map((p) => p.riderId));
-    const pirtis = new Set(bookings.filter((b) => b.kind === "pirtis" && b.riderId).map((b) => b.riderId!));
-    const namukai = new Set(bookings.filter((b) => b.kind === "namelis" && b.riderId).map((b) => b.riderId!));
-    const keturraciai = new Set(quadRentals.filter((q) => q.riderId).map((q) => q.riderId!));
-    return { apyrankes, pirtis, namukai, keturraciai } satisfies Record<ActivityFilter, Set<string>>;
-  }, [purchases, bookings, quadRentals]);
+  const segments = useMemo(
+    () => segmentRiders({ riders, riderCards, purchases, bookings, quadRentals, tourTickets, eventTickets, events }),
+    [riders, riderCards, purchases, bookings, quadRentals, tourTickets, eventTickets, events],
+  );
+  const count = (id: "visi" | CustomerSegment) => (id === "visi" ? riders.length : riders.filter((r) => segments[id].has(r.id)).length);
 
-  function toggleActivityFilter(id: ActivityFilter) {
-    const next = activityFilters.includes(id) ? activityFilters.filter((f) => f !== id) : [...activityFilters, id];
-    setActivityFilters(next);
+  function selectTab(next: string) {
     setPage(1);
     setSelected(new Set());
-    const params = new URLSearchParams(searchParams);
-    if (next.length) params.set("activity", next.join(","));
-    else params.delete("activity");
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    // The subscriber list comes from the server, so switching there takes a moment: highlight the tab straight away.
+    startTransition(() => {
+      setOptimisticTab(next as Tab);
+      router.replace(next === "visi" ? pathname : `${pathname}?skiltis=${next}`, { scroll: false });
+    });
   }
 
   const lastActivity = useMemo(() => {
@@ -80,21 +87,20 @@ export function KlientaiView() {
     for (const p of purchases) bump(p.riderId, p.soldAt);
     for (const b of bookings) bump(b.riderId, b.createdAt);
     for (const q of quadRentals) bump(q.riderId, q.createdAt);
-    for (const t of eventTickets) bump(t.riderId, t.createdAt);
+    for (const t of [...tourTickets, ...eventTickets]) bump(t.riderId, t.createdAt);
     for (const c of coupons) bump(c.riderId, c.createdAt);
     return byRider;
-  }, [purchases, bookings, quadRentals, eventTickets, coupons]);
+  }, [purchases, bookings, quadRentals, tourTickets, eventTickets, coupons]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const rows = riders.filter((r) => {
       const matchesQuery =
         q === "" || `${r.name} ${r.surname}`.toLowerCase().includes(q) || (r.phone ?? "").includes(q) || (r.email ?? "").toLowerCase().includes(q);
-      const matchesActivity = activityFilters.length === 0 || activityFilters.some((f) => activityRiders[f].has(r.id));
-      return matchesQuery && matchesActivity;
+      return matchesQuery && (tab === "visi" || tab === "omnisend" || segments[tab].has(r.id));
     });
     return rows.toSorted((a, b) => (lastActivity.get(b.id) ?? b.createdAt).localeCompare(lastActivity.get(a.id) ?? a.createdAt));
-  }, [riders, query, lastActivity, activityFilters, activityRiders]);
+  }, [riders, query, lastActivity, tab, segments]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   // Clamp rather than reset on every filtered-length change: a page past the end (e.g. after a search) just snaps back to the last one.
@@ -120,7 +126,7 @@ export function KlientaiView() {
 
   if (rebinding) {
     return (
-      <AdminPage title="Klientai" description="Visi klientai: kontaktai, rezervacijos, pirkimai, dokumentai ir komentarai.">
+      <AdminPage title="Klientai" description={DESCRIPTION}>
         <RebindBracelet
           rider={rebinding}
           onDone={(message) => {
@@ -132,90 +138,104 @@ export function KlientaiView() {
     );
   }
 
+  const tabs = isOwner ? [...RIDER_TABS, { id: "omnisend", label: "Omnisend" } as const] : RIDER_TABS;
+
   return (
-    <AdminPage title="Klientai" description="Visi klientai: kontaktai, rezervacijos, pirkimai, dokumentai ir komentarai.">
+    <AdminPage title="Klientai" description={DESCRIPTION}>
       {notice ? <p className="rounded-xl bg-secondary px-3 py-2 text-sm text-secondary-foreground">{notice}</p> : null}
-      <p className="text-sm text-muted-foreground">
-        {filtered.length} {customerWord(filtered.length)}
-      </p>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {ACTIVITY_FILTERS.map((f) => (
-            <Button
-              key={f.id}
-              type="button"
-              size="sm"
-              variant={activityFilters.includes(f.id) ? "default" : "outline"}
-              className="min-h-11"
-              onClick={() => toggleActivityFilter(f.id)}
-            >
-              {f.label}
-            </Button>
+      <Tabs value={tab} onValueChange={selectTab}>
+        <AdminTabsList>
+          {tabs.map((t) => (
+            <TabsTrigger key={t.id} value={t.id} className="min-h-11 flex-none px-4">
+              {t.label}
+              {t.id === "omnisend" ? null : <span className="tabular-nums text-muted-foreground">{count(t.id)}</span>}
+            </TabsTrigger>
           ))}
-        </div>
-        <Input
-          placeholder="Paieška"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setPage(1);
-            setSelected(new Set());
-          }}
-          className="min-h-11 w-full sm:w-56"
-        />
-      </div>
+        </AdminTabsList>
 
-      {filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 py-12 text-center">
-          <div className="flex size-14 items-center justify-center rounded-full bg-muted">
-            <AddressBookIcon size={28} className="text-muted-foreground" />
-          </div>
-          <p className="text-sm font-bold">Klientų nėra</p>
-        </div>
-      ) : (
-        <>
-          {selected.size > 0 ? <KlientaiBulkBar ids={[...selected]} onClear={() => setSelected(new Set())} /> : null}
-          <KlientaiTable
-            riders={paged}
-            riderCards={riderCards}
-            accountIds={accountIds}
-            lastActivity={lastActivity}
-            onRebind={setRebinding}
-            selected={selected}
-            onToggle={toggle}
-            onToggleAll={toggleAll}
-          />
-
-          {pageCount > 1 ? (
-            <div className="flex items-center justify-between gap-3 pt-2">
-              <Button
-                variant="outline"
-                size="icon"
-                className="min-h-11 min-w-11"
-                aria-label="Ankstesnis puslapis"
-                disabled={currentPage <= 1}
-                onClick={() => changePage(currentPage - 1)}
-              >
-                <CaretLeftIcon size={18} />
-              </Button>
-              <p className="text-sm text-muted-foreground">
-                {currentPage} / {pageCount}
+        <TabsContent value={tab} className="mt-4 space-y-4">
+          {tab === "omnisend" ? (
+            loading || subscribers === undefined ? (
+              <p role="status" className="py-12 text-center text-sm text-muted-foreground">
+                Kraunama iš Omnisend…
               </p>
-              <Button
-                variant="outline"
-                size="icon"
-                className="min-h-11 min-w-11"
-                aria-label="Kitas puslapis"
-                disabled={currentPage >= pageCount}
-                onClick={() => changePage(currentPage + 1)}
-              >
-                <CaretRightIcon size={18} />
-              </Button>
-            </div>
-          ) : null}
-        </>
-      )}
+            ) : (
+              <SubscribersPanel subscribers={subscribers} />
+            )
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-muted-foreground">
+                  {filtered.length} {customerWord(filtered.length)}
+                </p>
+                <Input
+                  aria-label="Paieška"
+                  placeholder="Paieška"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setPage(1);
+                    setSelected(new Set());
+                  }}
+                  className="min-h-11 w-full sm:w-56"
+                />
+              </div>
+
+              {filtered.length === 0 ? (
+                <div className="flex flex-col items-center gap-3 py-12 text-center">
+                  <div className="flex size-14 items-center justify-center rounded-full bg-muted">
+                    <AddressBookIcon size={28} className="text-muted-foreground" />
+                  </div>
+                  <p className="text-sm font-bold">Klientų nėra</p>
+                </div>
+              ) : (
+                <>
+                  {selected.size > 0 ? <KlientaiBulkBar ids={[...selected]} onClear={() => setSelected(new Set())} /> : null}
+                  <KlientaiTable
+                    riders={paged}
+                    riderCards={riderCards}
+                    accountIds={accountIds}
+                    lastActivity={lastActivity}
+                    onRebind={setRebinding}
+                    selected={selected}
+                    onToggle={toggle}
+                    onToggleAll={toggleAll}
+                  />
+
+                  {pageCount > 1 ? (
+                    <div className="flex items-center justify-between gap-3 pt-2">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="min-h-11 min-w-11"
+                        aria-label="Ankstesnis puslapis"
+                        disabled={currentPage <= 1}
+                        onClick={() => changePage(currentPage - 1)}
+                      >
+                        <CaretLeftIcon size={18} />
+                      </Button>
+                      <p className="text-sm text-muted-foreground">
+                        {currentPage} / {pageCount}
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="min-h-11 min-w-11"
+                        aria-label="Kitas puslapis"
+                        disabled={currentPage >= pageCount}
+                        onClick={() => changePage(currentPage + 1)}
+                      >
+                        <CaretRightIcon size={18} />
+                      </Button>
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </>
+          )}
+        </TabsContent>
+      </Tabs>
     </AdminPage>
   );
 }

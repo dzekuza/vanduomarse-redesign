@@ -2,7 +2,6 @@
 
 import { CaretLeftIcon, CaretRightIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { AdminPage } from "../admin-page";
 import { SubscribersTable } from "./subscribers-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,27 +11,23 @@ import { todayKey } from "@/lib/sauna";
 import { SOURCE_LABEL, subscribersToCsv, type Subscriber, type SubscriberSource } from "@/lib/subscribers";
 
 const PAGE_SIZE = 50;
-const TITLE = "Prenumeratoriai";
-const DESCRIPTION = "Kas užsiprenumeravo naujienas svetainėje: poraštės ir pop-up formos. Duomenys iš Omnisend.";
 const FILTERS: { id: SubscriberSource | "all"; label: string }[] = [
   { id: "all", label: "Visi" },
   { id: "footer", label: SOURCE_LABEL.footer },
   { id: "popup", label: SOURCE_LABEL.popup },
 ];
 
-/** `/admin/prenumeratoriai` (owner): website newsletter signups with a source filter, search and CSV export. ADR-0179 */
-export function SubscribersView({ subscribers }: { subscribers: Subscriber[] | null }) {
+/** Klientai → Omnisend (owner): website newsletter signups with a source filter, search and CSV export. ADR-0179, ADR-0214 */
+export function SubscribersPanel({ subscribers }: { subscribers: Subscriber[] | null }) {
   const [source, setSource] = useState<SubscriberSource | "all">("all");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
 
   if (!subscribers) {
     return (
-      <AdminPage title={TITLE} description={DESCRIPTION}>
-        <p role="alert" className="text-sm font-bold">
-          Nepavyko gauti sąrašo iš Omnisend. Pabandyk perkrauti puslapį.
-        </p>
-      </AdminPage>
+      <p role="alert" className="text-sm font-bold">
+        Nepavyko gauti sąrašo iš Omnisend. Pabandyk perkrauti puslapį.
+      </p>
     );
   }
 
@@ -43,10 +38,9 @@ export function SubscribersView({ subscribers }: { subscribers: Subscriber[] | n
   const currentPage = Math.min(page, pageCount);
 
   return (
-    <AdminPage
-      title={TITLE}
-      description={DESCRIPTION}
-      actions={
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">Svetainės naujienų prenumeratoriai iš poraštės ir pop-up formų. Duomenys iš Omnisend.</p>
         <Button
           type="button"
           variant="outline"
@@ -57,8 +51,8 @@ export function SubscribersView({ subscribers }: { subscribers: Subscriber[] | n
           <DownloadSimpleIcon size={18} aria-hidden />
           Eksportuoti CSV
         </Button>
-      }
-    >
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {FILTERS.map((f) => (
@@ -108,6 +102,6 @@ export function SubscribersView({ subscribers }: { subscribers: Subscriber[] | n
           </Button>
         </div>
       ) : null}
-    </AdminPage>
+    </div>
   );
 }

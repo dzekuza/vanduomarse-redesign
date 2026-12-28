@@ -12,7 +12,10 @@ export async function attachReferral(order: { paymentId: string } | { planOrderI
     const code = parseReferralCode((await cookies()).get(REFERRAL_COOKIE)?.value);
     if (!code) return;
     const target = "paymentId" in order ? { p_payment_id: order.paymentId } : { p_order_id: order.planOrderId };
-    const { error } = await createAdminClient().rpc("attach_referral", { p_code: code, ...target });
+    const attach = () => createAdminClient().rpc("attach_referral", { p_code: code, ...target });
+    let { error } = await attach();
+    // One retry for a passing failure; a lost invitation is better than a blocked checkout.
+    if (error) ({ error } = await attach());
     if (error) console.error("Referral: could not be attached", error.message);
   } catch (e) {
     console.error("Referral: could not be attached", e);

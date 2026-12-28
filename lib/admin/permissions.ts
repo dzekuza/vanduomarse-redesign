@@ -47,8 +47,8 @@ export const ANALYTICS_HREF = "/admin/analitika";
 /** Where owners choose which phone numbers get staff SMS. Owner-only, like staff management. */
 export const NOTIFICATIONS_HREF = "/admin/pranesimai";
 
-/** Website newsletter signups, read from Omnisend. Owner-only: personal data no database rule covers. */
-export const SUBSCRIBERS_HREF = "/admin/prenumeratoriai";
+/** Website newsletter signups (a Klientai tab), read from Omnisend. Owner-only: personal data no database rule covers. */
+export const SUBSCRIBERS_HREF = "/admin/klientai?skiltis=omnisend";
 
 /** The signed-in staff member and what they may open. */
 export interface StaffAccess {
