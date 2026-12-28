@@ -43,7 +43,7 @@ export function QuadsView() {
           <QuadTypesCard />
           <TourAccessoriesCard />
           <QuadSettingsCard />
-          <Link href="/admin/klientai?activity=keturraciai" className="text-sm underline underline-offset-4 hover:text-rust">
+          <Link href="/admin/klientai?skiltis=keturraciai" className="text-sm underline underline-offset-4 hover:text-rust">
             Žr. klientus →
           </Link>
         </TabsContent>

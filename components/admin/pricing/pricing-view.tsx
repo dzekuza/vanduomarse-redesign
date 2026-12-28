@@ -23,7 +23,7 @@ export function PricingView() {
             skiltyje „Pirtis“
           </Link>
           .{" "}
-          <Link href="/admin/klientai?activity=namukai" className="underline underline-offset-4 hover:text-rust">
+          <Link href="/admin/klientai?skiltis=nameliai" className="underline underline-offset-4 hover:text-rust">
             Žr. namukų klientus →
           </Link>
         </p>
