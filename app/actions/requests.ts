@@ -1,5 +1,6 @@
 "use server";
 
+import { paymentsEnabled } from "@/lib/stripe";
 import { after } from "next/server";
 import type { ActionResult } from "@/app/admin/actions";
 import {
@@ -207,6 +208,12 @@ export async function createEventTicket(input: EventTicketInput): Promise<Action
   if (!who) return UNVERIFIED;
   const { supabase, phone, email, notifyEmail } = who;
 
+  // A priced ticket is filed only by the paid checkout while online payment is on (ADR-0210).
+  if (paymentsEnabled() && !v.awaitingPayment) {
+    const { data: event } = await supabase.from("events").select("price").eq("id", v.eventId).maybeSingle();
+    if ((event?.price ?? 0) > 0) return fail("Ši registracija apmokama internetu. Atnaujinkite puslapį ir bandykite dar kartą.", "payment_required");
+  }
+
   const { data, error } = await supabase.rpc("create_event_ticket", {
     p_event_id: v.eventId,
     p_people: v.people,
@@ -215,7 +222,7 @@ export async function createEventTicket(input: EventTicketInput): Promise<Action
     p_phone: phone ?? undefined,
   });
   if (error) return dbFail(error, BY_HINT.event_full);
-  notify("kita", phone, notifyEmail, data[0].reference, describeRequest(["Bilietai", `${v.people} asm.`]));
+  if (!v.awaitingPayment) notify("kita", phone, notifyEmail, data[0].reference, describeRequest(["Bilietai", `${v.people} asm.`]));
   return { data: { reference: data[0].reference, total: data[0].total } };
 }
 
@@ -278,6 +285,10 @@ export async function registerForEvent(input: EventRegistrationInput): Promise<A
   const who = await requester(v);
   if (!who) return UNVERIFIED;
   const { supabase, phone, email, notifyEmail } = who;
+
+  // A registration is free and confirmed at once, so a priced event (no seat limit) cannot use it.
+  const { data: priced } = await supabase.from("events").select("price").eq("id", v.eventId).maybeSingle();
+  if ((priced?.price ?? 0) > 0) return fail("Ši veikla mokama, registracijai susisiekite su mumis.", "payment_required");
 
   const { data, error } = await supabase.rpc("register_for_event", {
     p_event_id: v.eventId,

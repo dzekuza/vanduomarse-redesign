@@ -150,6 +150,11 @@ export async function startReservationCheckout(input: unknown): Promise<ActionRe
     awaitingPayment: true,
   };
 
+  // Trainings have no codes yet: a sauna coupon must not pay one, and a discount code would be silently ignored.
+  if (requests.some((request) => request.type === "eventTicket") && (contact.discountCode?.trim() || contact.couponCode?.trim())) {
+    return fail("Treniruotėms nuolaidos kodai ir dovanų kuponai netaikomi.", "invalid");
+  }
+
   // The code goes only with the requests whose activity it covers; each request's database
   // function then checks and prices it again (ADR-0036).
   let covered: DiscountService[] = [];

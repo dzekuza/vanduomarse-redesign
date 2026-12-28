@@ -1,0 +1,75 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
+import { z } from "zod";
+import { loadCurrentCustomer, saveCustomerName } from "@/app/actions/customer";
+import { startReservationCheckout } from "@/app/actions/payments";
+import { ArrowButton } from "@/components/booking/arrow-button";
+import { BookingPrice } from "@/components/booking/booking-price";
+import { Stepper } from "@/components/booking/stepper";
+import { AccountStep, type AccountValues } from "@/components/reservation/account-step";
+import { ReservationSubmitDetails } from "@/components/reservation/reservation-submit-details";
+import { useReleaseOnBrowserBack } from "@/hooks/use-release-on-back";
+import { trackCheckout } from "@/lib/analytics";
+import { formatEuro } from "@/lib/coupons";
+import type { Customer } from "@/lib/customer-types";
+import { customerNameSchema } from "@/lib/customer-schema";
+import type { ParkEventData } from "@/lib/park-events";
+
+const schema = z.object({ customerName: customerNameSchema, discountCode: z.string() });
+
+/** A priced training, paid online like a sauna session (ADR-0210): sign in, pick the people, pay at Stripe. */
+export function PaidLessonForm({ lesson, max }: { lesson: ParkEventData; max: number }) {
+  const [customer, setCustomer] = useState<Customer | null>(null);
+  const [people, setPeople] = useState(1);
+  const [redirecting, setRedirecting] = useState(false);
+  const form = useForm<AccountValues>({ resolver: zodResolver(schema), defaultValues: { customerName: "", discountCode: "" } });
+  const total = (lesson.price ?? 0) * people;
+  const busy = form.formState.isSubmitting || redirecting;
+
+  useEffect(() => {
+    let current = true;
+    void loadCurrentCustomer()
+      .catch(() => null)
+      .then((signedIn) => {
+        if (!current || !signedIn) return;
+        setCustomer(signedIn);
+        if (!form.getValues("customerName") && signedIn.name) form.setValue("customerName", signedIn.name);
+      });
+    return () => {
+      current = false;
+    };
+  }, [form]);
+
+  // Back from Stripe with the browser's Back button: the unpaid payment is cancelled and the form works again.
+  useReleaseOnBrowserBack(() => setRedirecting(false));
+
+  const submit = form.handleSubmit(async ({ customerName }) => {
+    if (!customer) return;
+    void saveCustomerName(customerName).catch(() => null);
+    const result = await startReservationCheckout({ contact: { customerName }, requests: [{ type: "eventTicket", input: { eventId: lesson.key, people } }] });
+    if ("error" in result) {
+      if (result.error.code === "unauthorized") setCustomer(null);
+      return form.setError("root", { message: result.error.message });
+    }
+    trackCheckout("event_registration", { itemName: lesson.title, value: total });
+    setRedirecting(true);
+    window.location.assign(result.data.url);
+  });
+
+  return (
+    <FormProvider {...form}>
+      <form onSubmit={submit} noValidate aria-label={`Registracija: ${lesson.title}`} className="space-y-5">
+        <AccountStep customer={customer} onCustomer={setCustomer} />
+        <Stepper label="Žmonių" value={people} onChange={setPeople} min={1} max={max} />
+        <BookingPrice amount={formatEuro(total)} note="Kaina su PVM." />
+        <ReservationSubmitDetails payments />
+        <ArrowButton fullWidth type="submit" disabled={!customer || busy}>
+          {redirecting ? "Nukreipiame į mokėjimą..." : busy ? "Siunčiama..." : `Mokėti ${formatEuro(total)}`}
+        </ArrowButton>
+      </form>
+    </FormProvider>
+  );
+}
