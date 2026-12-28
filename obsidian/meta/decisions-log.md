@@ -10,6 +10,14 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0212 — The overview lists every cancelled order
+
+**Date** 2026-12-28. **Context.** The Pardavimai list hid orders cancelled by staff or by an expired payment (ADR-0181 kept only the customer's own cancellations), so the owner had to open each event or booking to see them.
+
+**Decision.** The list's default state is "visos". A cancelled row has the "Atšaukta" badge (also on phones) and a struck-through, muted sum.
+
+**Consequences.** Money and count stats are unchanged: they count valid sales only. The CSV export now includes cancelled rows, marked in "Būsena". Abandoned checkouts appear too.
+
 ## ADR-0211 — Only the server files event tickets
 
 **Date** 2026-12-28. **Context.** `create_event_ticket` and `create_program_ticket` were executable with the public key, so a direct call could hold a seat without the site's payment gate; `register_for_event` accepted a priced event.

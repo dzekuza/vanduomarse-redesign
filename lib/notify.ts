@@ -97,7 +97,8 @@ export const notifyRequestOutcome = (
   reference: string,
   outcome: "patvirtinta" | "atsaukta",
   summary: string,
-) => settle("request-outcome", notifyOutcome(contact.phone, reference, outcome, summary), emailOutcome(contact.email, reference, outcome, summary));
+  sauna?: boolean,
+) => settle("request-outcome", notifyOutcome(contact.phone, reference, outcome, summary), emailOutcome(contact.email, reference, outcome, summary, sauna));
 
 /**
  * The customer cancelled their own request on /paskyra: they get the usual "atšaukta" message, staff are told who

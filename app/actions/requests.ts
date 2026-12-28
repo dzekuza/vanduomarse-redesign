@@ -63,7 +63,7 @@ function notify(
 ) {
   // Confirmed on the spot (free registration): staff still hear of it, the customer gets the confirmation instead of "received".
   if (confirmed && reference) {
-    after(() => Promise.all([notifyRequestFiled(service, { phone: null, email: null }, reference, summary, variant), notifyRequestOutcome({ phone, email }, reference, "patvirtinta", summary)]));
+    after(() => Promise.all([notifyRequestFiled(service, { phone: null, email: null }, reference, summary, variant), notifyRequestOutcome({ phone, email }, reference, "patvirtinta", summary, service === "pirtis")]));
     return;
   }
   after(() => notifyRequestFiled(service, { phone, email }, reference, summary, variant));

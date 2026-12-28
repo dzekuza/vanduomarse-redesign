@@ -7,7 +7,8 @@ import { computeSalesStats } from "@/lib/admin/sales-stats";
 
 const initialFilters = (): SaleFilters => ({
   category: "visos",
-  state: "galiojancios",
+  // Cancelled orders are listed with the rest; the money stats count only valid sales.
+  state: "visos",
   origin: "visi",
   from: "",
   to: "",

@@ -219,6 +219,12 @@ export function SalesTable({ all, filters }: SalesTableProps) {
                     <div className="mt-1 lg:hidden">
                       <SaleOriginBadge source={s.source} />
                     </div>
+                    {/* The status column is hidden on phones, where a cancelled order must still be told apart. */}
+                    {s.state === "atsaukta" ? (
+                      <div className="mt-1 sm:hidden">
+                        <SaleStatusBadge state={s.state} label={saleBadgeLabel(s)} />
+                      </div>
+                    ) : null}
                   </TableCell>
                   <TableCell className="hidden max-w-48 lg:table-cell">
                     <p className="truncate">{cleanName(s.customer)}</p>
@@ -226,7 +232,7 @@ export function SalesTable({ all, filters }: SalesTableProps) {
                       <SaleOriginBadge source={s.source} />
                     </div>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-right tabular-nums">
+                  <TableCell className={`whitespace-nowrap text-right tabular-nums ${s.state === "atsaukta" ? "text-muted-foreground line-through" : ""}`}>
                     {formatEur(s.total)}
                   </TableCell>
                   <TableCell className="hidden whitespace-nowrap sm:table-cell">
