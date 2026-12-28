@@ -1,6 +1,6 @@
 ---
 tags: [meta, decision]
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 
 # Decisions Log (ADRs)
@@ -9,6 +9,14 @@ Architecture Decision Records. Each entry captures a choice, its context, and it
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
+
+## ADR-0209 — A gift coupon is a way of paying a reservation at checkout
+
+**Date** 2026-12-28. **Context.** The checkout's only code field was for discount codes, so a paid gift coupon was rejected as "not found"; sessions, programs and quads had no coupon input at all.
+
+**Decision.** The same field takes a discount code or a gift coupon (one per checkout). Like points (ADR-0122), the coupon pays part of the payment: `payments.amount` stays the card money, `coupon_discount` holds the coupon's part, requests keep gross totals. `redeem_coupon_on_payment` (service role) takes the balance for the lines of the coupon's service, leaves a card charge of 0 or at least 0.50 €, and confirms the requests itself when nothing is left to pay. An expired or failed payment returns the money; cancelling a paid request returns its share to the coupon, whoever cancels.
+
+**Consequences.** Staff cancelling without a refund still returns the coupon share (deduct it again in `/admin/kuponai`). With online payments off a coupon cannot be used in this checkout. `kabelis` coupons are not redeemable here. A coupon-paid order sends no `Purchase` event: the money was counted when the coupon was bought.
 
 ## ADR-0208 — Articles take their topic from the slug and may show the site's own photos
 

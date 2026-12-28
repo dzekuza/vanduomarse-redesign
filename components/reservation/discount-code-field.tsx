@@ -2,10 +2,12 @@
 
 import { useEffect, useId, useRef, useTransition, type KeyboardEvent } from "react";
 import { useFormContext } from "react-hook-form";
+import { checkCheckoutCoupon } from "@/app/actions/coupons";
 import { checkDiscountCode } from "@/app/actions/discount-codes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { COUPON_CODE_LENGTH, COUPON_SERVICE_LABEL, formatCode, formatEuro, normalizeCode, type CheckedCoupon } from "@/lib/coupons";
 import { discountServicesLabel, discountValueLabel, type CheckedDiscount } from "@/lib/discount-codes";
 import type { AccountValues } from "./account-step";
 
@@ -13,6 +15,13 @@ interface DiscountCodeFieldProps {
   discount: CheckedDiscount | null;
   /** Euros the code takes off the plan; 0 when it covers none of the picked activities. */
   amount: number;
+  /** An applied gift coupon; a checkout takes one code, a discount or a coupon. */
+  coupon: CheckedCoupon | null;
+  /** Euros the coupon pays of the plan; 0 when it covers none of the picked activities. */
+  couponAmount: number;
+  onCoupon: (coupon: CheckedCoupon | null) => void;
+  /** Online payment is on: without it a coupon cannot be spent here. */
+  payments: boolean;
   disabled: boolean;
   onChange: (discount: CheckedDiscount | null) => void;
   /** True while a check runs: the dialog holds back the final submit until it answers. */
@@ -24,7 +33,7 @@ interface DiscountCodeFieldProps {
  * `setError`. The database validates and prices the code again on every request.
  * Sits inside the reservation form, so Enter applies the code instead of submitting.
  */
-export function DiscountCodeField({ discount, amount, disabled, onChange, onPending }: DiscountCodeFieldProps) {
+export function DiscountCodeField({ discount, amount, coupon, couponAmount, onCoupon, payments, disabled, onChange, onPending }: DiscountCodeFieldProps) {
   const id = useId();
   const { register, getValues, setValue, setError, clearErrors, formState } = useFormContext<AccountValues>();
   const [pending, startTransition] = useTransition();
@@ -36,14 +45,24 @@ export function DiscountCodeField({ discount, amount, disabled, onChange, onPend
 
   function apply() {
     const code = getValues("discountCode").trim();
-    if (!code) return setError("discountCode", { message: "Įvesk nuolaidos kodą." });
+    if (!code) return setError("discountCode", { message: "Įvesk kodą." });
     clearErrors("discountCode");
     const attempt = ++latest.current;
     startTransition(async () => {
       const result = await checkDiscountCode(code);
       if (attempt !== latest.current) return;
       if ("error" in result) {
-        setError("discountCode", { message: result.error.message });
+        // Not a discount code: a 12-character one may be a gift coupon.
+        if (result.error.code !== "not_found" || normalizeCode(code).length !== COUPON_CODE_LENGTH) {
+          setError("discountCode", { message: result.error.message });
+          return;
+        }
+        const gift = await checkCheckoutCoupon(code);
+        if (attempt !== latest.current) return;
+        if ("error" in gift) return setError("discountCode", { message: gift.error.code === "not_found" ? "Toks galiojantis kodas nerastas." : gift.error.message });
+        if (!payments) return setError("discountCode", { message: "Dovanų kuponas čia priimamas tik mokant internetu. Skambink mums." });
+        setValue("discountCode", "");
+        onCoupon(gift.data);
         return;
       }
       setValue("discountCode", result.data.code);
@@ -55,6 +74,24 @@ export function DiscountCodeField({ discount, amount, disabled, onChange, onPend
     if (e.key !== "Enter") return;
     e.preventDefault();
     apply();
+  }
+
+  if (coupon) {
+    return (
+      <div className="space-y-1 border border-line p-4 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <p>
+            Dovanų kuponas <span className="font-bold">{formatCode(coupon.code)}</span>
+          </p>
+          <button type="button" disabled={disabled} onClick={() => onCoupon(null)} className="inline-flex min-h-11 items-center text-xs font-bold underline underline-offset-4 disabled:opacity-50">
+            Pašalinti
+          </button>
+        </div>
+        <p className="text-copy">
+          {couponAmount > 0 ? `Apmoka ${formatEuro(couponAmount)}, kupone liks ${formatEuro(Math.round((coupon.balance - couponAmount) * 100) / 100)}.` : `Šis kuponas skirtas: ${COUPON_SERVICE_LABEL[coupon.service]}. Jo čia panaudoti negalima.`}
+        </p>
+      </div>
+    );
   }
 
   if (discount) {
@@ -86,7 +123,7 @@ export function DiscountCodeField({ discount, amount, disabled, onChange, onPend
   // Always open (owner): no "Turiu nuolaidos kodą" link to reveal it first.
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={`${id}-discount`}>Nuolaidos kodas</Label>
+      <Label htmlFor={`${id}-discount`}>Nuolaidos arba dovanų kupono kodas</Label>
       <div className="flex gap-2">
         <Input
           id={`${id}-discount`}

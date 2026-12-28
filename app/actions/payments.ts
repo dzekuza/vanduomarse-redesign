@@ -1,8 +1,11 @@
 "use server";
 
 import { trackingMetadata } from "@/lib/meta-tracking-context";
+import { after } from "next/server";
 import { z } from "zod";
 import type { ActionResult } from "@/app/admin/actions";
+import { checkCheckoutCoupon } from "@/app/actions/coupons";
+import { announcePayment } from "@/lib/announce-paid";
 import { getCustomer } from "@/lib/customer";
 import { fileRequest } from "@/lib/file-request";
 import { discountCovers, isDiscountService, normalizeDiscountCode, type DiscountService } from "@/lib/discount-codes";
@@ -34,6 +37,11 @@ const BY_HINT: Record<string, string> = {
   payment_requests: "Užklausų nepavyko susieti su mokėjimu. Bandykite dar kartą.",
   payment_exists: "Šios užklausos jau turi mokėjimą. Atnaujinkite puslapį.",
   payment_free: "Nėra ką mokėti.",
+  coupon_invalid: "Toks galiojantis kuponas nerastas.",
+  coupon_inactive: "Toks galiojantis kuponas nerastas.",
+  coupon_expired: "Kupono galiojimas baigėsi.",
+  coupon_balance: "Kupono likutis pasikeitė. Pritaikykite kodą iš naujo.",
+  coupon_service: "Šis kuponas skirtas kitai paslaugai.",
   phone_invalid: "Neteisingas telefono numeris.",
 };
 
@@ -73,9 +81,9 @@ async function checkoutUrl(payable: Payable): Promise<string> {
   const gross = payable.items.reduce((sum, item) => sum + toCents(item.amount), 0);
   const total = toCents(payable.amount);
   if (total < toCents(MIN_CHARGE_EUR)) throw new BelowMinimumError();
-  // Points paid part of it: the lines stay gross and a one-off discount takes the points' value off.
-  const pointsOff = gross - total;
-  const coupon = pointsOff > 0 ? await stripe.coupons.create({ amount_off: pointsOff, currency: "eur", duration: "once", max_redemptions: 1, name: "Taškai" }) : null;
+  // A coupon or points paid part of it: the lines stay gross and a one-off discount takes their value off.
+  const paidOff = gross - total;
+  const coupon = paidOff > 0 ? await stripe.coupons.create({ amount_off: paidOff, currency: "eur", duration: "once", max_redemptions: 1, name: "Dovanų kuponas / taškai" }) : null;
 
   const origin = await siteOrigin();
   const references = payable.items.map((item) => item.reference);
@@ -153,6 +161,13 @@ export async function startReservationCheckout(input: unknown): Promise<ActionRe
     covered = data[0].services.filter(isDiscountService);
   }
 
+  // Looked up before anything is filed (rate limited, ADR-0171); the database checks it again as it spends it.
+  const couponCode = contact.couponCode?.trim();
+  if (couponCode) {
+    const coupon = await checkCheckoutCoupon(couponCode);
+    if ("error" in coupon) return fail(coupon.error.message, "coupon_invalid");
+  }
+
   const filed: string[] = [];
   const release = async () => {
     if (filed.length === 0) return;
@@ -187,7 +202,24 @@ export async function startReservationCheckout(input: unknown): Promise<ActionRe
     // Paying with points: the database works out how many (balance, setting, the 0.50 EUR minimum). A failure here only means the
     // customer pays the full price in cash; it never blocks the checkout.
     let amount = Number(payment.amount);
-    if (contact.usePoints && !payment.stripe_session_id) {
+    if (couponCode) {
+      const spent = await admin.rpc("redeem_coupon_on_payment", { p_payment_id: payment.payment_id, p_user: customer.id, p_code: couponCode });
+      const row = spent.data?.[0];
+      if (spent.error || !row) {
+        console.error("Payments: the coupon could not be used", spent.error?.message);
+        await admin.rpc("abandon_payment", { p_payment_id: payment.payment_id });
+        const hint = (spent.error as { hint?: string } | null)?.hint ?? "";
+        return fail(BY_HINT[hint] ?? FAILED, hint in BY_HINT ? hint : "payment");
+      }
+      amount = Number(row.amount);
+      // The coupon paid everything: the database has confirmed the requests, there is nothing for Stripe to do.
+      if (row.paid) {
+        const paid = { payment_id: payment.payment_id, phone: row.phone, amount, refs: row.refs, needs_review: false, confirmed: true };
+        after(() => announcePayment(paid).catch((e) => console.error("Payments: could not send the confirmation", e)));
+        return { data: { url: `/rezervacija/mokejimas?pid=${payment.payment_id}` } };
+      }
+    }
+    if (contact.usePoints && amount > 0 && !payment.stripe_session_id) {
       const redeemed = await admin.rpc("redeem_points_on_payment", { p_payment_id: payment.payment_id, p_user: customer.id, p_points: MAX_POINTS_REQUEST });
       if (redeemed.error) console.error("Payments: points could not be used", redeemed.error.message);
       else if (redeemed.data?.[0]) amount = Number(redeemed.data[0].amount);

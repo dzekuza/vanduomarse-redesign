@@ -16,9 +16,10 @@ async function loadPayment(raw: string | undefined): Promise<PaymentView | null>
   if (!id.success) return null;
   try {
     const admin = createAdminClient();
-    const [{ data }, { data: rows }] = await Promise.all([
+    const [{ data }, { data: rows }, { data: coupon }] = await Promise.all([
       admin.rpc("payment_state", { p_payment_id: id.data }),
       admin.rpc("payment_requests", { p_payment_id: id.data }),
+      admin.from("payments").select("coupon_discount").eq("id", id.data).maybeSingle(),
     ]);
     const state = data?.[0];
     if (!state) return null;
@@ -36,7 +37,7 @@ async function loadPayment(raw: string | undefined): Promise<PaymentView | null>
       startTime: r.start_time,
       total: r.total,
     }));
-    return { id: id.data, status: state.status, amount: state.amount, refs: state.refs, needsReview: state.needs_review, requests };
+    return { id: id.data, status: state.status, amount: state.amount, couponDiscount: coupon?.coupon_discount ?? 0, refs: state.refs, needsReview: state.needs_review, requests };
   } catch (e) {
     console.error("Payment page: could not read the payment", e);
     return null;

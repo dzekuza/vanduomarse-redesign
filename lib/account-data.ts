@@ -7,7 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 const PAYMENTS = Object.keys(REQUEST_PAYMENT_LABEL);
-const cashOf = (total: number, row: { amount: number; points_discount: number } | null) => cashShare(total, row ? { amount: row.amount, pointsDiscount: row.points_discount } : null);
+const cashOf = (total: number, row: { amount: number; points_discount: number; coupon_discount: number } | null) =>
+  cashShare(total, row ? { amount: row.amount, pointsDiscount: row.points_discount, couponDiscount: row.coupon_discount } : null);
 const paymentOf = (row: { status: string } | null): MyRequest["payment"] =>
   row && PAYMENTS.includes(row.status) ? (row.status as NonNullable<MyRequest["payment"]>) : null;
 
@@ -25,9 +26,9 @@ const policy = (input: Parameters<typeof cancelPolicy>[0]) => {
 export async function loadMyRequests(): Promise<MyRequest[]> {
   const supabase = await createClient();
   const [bookings, rentals, tickets] = await Promise.all([
-    supabase.from("bookings").select("id, reference, kind, date, start_hour, hours, nights, stay_units, total, status, payments(id, status, amount, points_discount)"),
-    supabase.from("quad_rentals").select("id, reference, date, start_hour, hours, units, total, status, payments(id, status, amount, points_discount)"),
-    supabase.from("event_tickets").select("id, reference, people, total, status, payments(id, status, amount, points_discount), events(title, date, start_time)"),
+    supabase.from("bookings").select("id, reference, kind, date, start_hour, hours, nights, stay_units, total, status, payments(id, status, amount, points_discount, coupon_discount)"),
+    supabase.from("quad_rentals").select("id, reference, date, start_hour, hours, units, total, status, payments(id, status, amount, points_discount, coupon_discount)"),
+    supabase.from("event_tickets").select("id, reference, people, total, status, payments(id, status, amount, points_discount, coupon_discount), events(title, date, start_time)"),
   ]);
   for (const result of [bookings, rentals, tickets]) {
     if (result.error) throw new Error(`Account data: ${result.error.message}`);
@@ -48,7 +49,8 @@ export async function loadMyRequests(): Promise<MyRequest[]> {
       status: b.status,
       payment: paymentOf(b.payments),
       paymentId: b.payments?.id ?? null,
-      ...policy({ status: b.status, payment: paymentOf(b.payments), date: b.date, startHour: b.kind === "pirtis" ? (b.start_hour ?? 0) : 0, total: cashOf(b.total, b.payments) }),
+      ...policy({ status: b.status, payment: paymentOf(b.payments), date: b.date, startHour: b.kind === "pirtis" ? (b.start_hour ?? 0) : 0, total: b.total, cash: cashOf(b.total, b.payments) }),
+      coupon: (b.payments?.coupon_discount ?? 0) > 0,
     })),
     ...rentals.data!.map((r): MyRequest => ({
       id: r.id,
@@ -61,7 +63,8 @@ export async function loadMyRequests(): Promise<MyRequest[]> {
       status: r.status,
       payment: paymentOf(r.payments),
       paymentId: r.payments?.id ?? null,
-      ...policy({ status: r.status, payment: paymentOf(r.payments), date: r.date, startHour: r.start_hour, total: cashOf(r.total, r.payments) }),
+      ...policy({ status: r.status, payment: paymentOf(r.payments), date: r.date, startHour: r.start_hour, total: r.total, cash: cashOf(r.total, r.payments) }),
+      coupon: (r.payments?.coupon_discount ?? 0) > 0,
     })),
     ...tickets.data!.map((t): MyRequest => ({
       id: t.id,
@@ -74,7 +77,8 @@ export async function loadMyRequests(): Promise<MyRequest[]> {
       status: t.status,
       payment: paymentOf(t.payments),
       paymentId: t.payments?.id ?? null,
-      ...policy({ status: t.status, payment: paymentOf(t.payments), date: t.events?.date ?? "", startHour: Number(t.events?.start_time.slice(0, 2) ?? 0), total: cashOf(t.total, t.payments) }),
+      ...policy({ status: t.status, payment: paymentOf(t.payments), date: t.events?.date ?? "", startHour: Number(t.events?.start_time.slice(0, 2) ?? 0), total: t.total, cash: cashOf(t.total, t.payments) }),
+      coupon: (t.payments?.coupon_discount ?? 0) > 0,
     })),
   ];
   return all.toSorted((a, b) => b.date.localeCompare(a.date) || b.reference.localeCompare(a.reference));

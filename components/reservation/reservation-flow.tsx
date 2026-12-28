@@ -15,7 +15,7 @@ import { ServiceBookingHelp } from "@/components/services/service-booking-help";
 import { useWakeBooking, WakeBookingChoices, WakeBookingSummary } from "@/components/services/wake-service-booking";
 import { useReleaseOnBrowserBack } from "@/hooks/use-release-on-back";
 import { ACADEMY_CONTACT, MAIN_CONTACT } from "@/lib/contacts";
-import type { WakeOffer } from "@/lib/coupons";
+import { checkoutCouponAmount, type CheckedCoupon, type WakeOffer } from "@/lib/coupons";
 import { CiongoPackageProvider } from "@/components/quads/ciongo-package-state";
 import { quadTourPlan, type QuadTourPick } from "@/components/quads/quad-tour-plan";
 import { SaunaServiceBooking, saunaHasSessions, type SaunaMode } from "@/components/services/sauna-service-booking";
@@ -65,6 +65,7 @@ const accountSchema = z.object({ customerName: customerNameSchema, discountCode:
 
 /** Database hints that mean the applied code no longer holds: shown on the code field. */
 const DISCOUNT_HINTS = new Set(["discount_invalid", "discount_used_up"]);
+const COUPON_HINTS = new Set(["coupon_invalid", "coupon_inactive", "coupon_expired", "coupon_balance", "coupon_service"]);
 
 const LAST = 1;
 
@@ -168,6 +169,7 @@ export function ReservationFlow({
     if (initialCustomer) setCustomer((current) => current ?? initialCustomer);
   }
   const [appliedDiscount, setDiscount] = useState<CheckedDiscount | null>(null);
+  const [coupon, setCoupon] = useState<CheckedCoupon | null>(null);
   const [checkingCode, setCheckingCode] = useState(false);
   const onCheckingCode = useCallback((checking: boolean) => setCheckingCode(checking), []);
 
@@ -194,9 +196,11 @@ export function ReservationFlow({
   const discountAmount = discount
     ? Math.round(lines.reduce((sum, line) => sum + (isDiscountService(line.id) ? discountFor(discount, line.id, line.price) : 0), 0) * 100) / 100
     : 0;
+  // A gift coupon is a way of paying (ADR-0209): only online, and before points.
+  const couponAmount = payments && coupon ? checkoutCouponAmount(coupon, lines, Math.round((total - discountAmount) * 100) / 100) : 0;
   // Points only pay an online payment, and never take the card charge under the Stripe minimum.
-  const spend = payments && usePoints ? spendPreview(points, total - discountAmount) : { points: 0, euros: 0 };
-  const onlineTotal = Math.max(Math.round((total - discountAmount - spend.euros) * 100) / 100, 0);
+  const spend = payments && usePoints ? spendPreview(points, total - discountAmount - couponAmount) : { points: 0, euros: 0 };
+  const onlineTotal = Math.max(Math.round((total - discountAmount - couponAmount - spend.euros) * 100) / 100, 0);
   const selectionReady = tourPick === null
     ? bookable(plans)
     : Boolean(quadTour?.ok && (chosen(plans).length === 0 || bookable(plans)));
@@ -329,11 +333,16 @@ export function ReservationFlow({
     }
     // Pay at submit: the server files every request and opens Checkout, or files nothing.
     form.clearErrors("root");
-    const result = await startReservationCheckout({ contact: { customerName, discountCode: discount?.code, usePoints: spend.points > 0 }, requests: requestsFor(plans, when, tourPick) });
+    const result = await startReservationCheckout({ contact: { customerName, discountCode: discount?.code, couponCode: couponAmount > 0 ? coupon?.code : undefined, usePoints: spend.points > 0 }, requests: requestsFor(plans, when, tourPick) });
     if ("error" in result) {
       if (DISCOUNT_HINTS.has(result.error.code ?? "")) {
         // The code stopped holding between the check and the payment (used up, expired): ask again.
         setDiscount(null);
+        form.setError("discountCode", { message: result.error.message });
+        return;
+      }
+      if (COUPON_HINTS.has(result.error.code ?? "")) {
+        setCoupon(null);
         form.setError("discountCode", { message: result.error.message });
         return;
       }
@@ -374,6 +383,7 @@ export function ReservationFlow({
             setStayDatePhase("idle");
             setStep(0);
             setDiscount(null);
+            setCoupon(null);
             form.reset({ customerName: customer?.name ?? "", discountCode: "" });
           }}
         />
@@ -532,6 +542,12 @@ export function ReservationFlow({
         total={total}
         discount={discount}
         discountAmount={discountAmount}
+        coupon={coupon}
+        couponAmount={couponAmount}
+        onCoupon={(next) => {
+          form.clearErrors("discountCode");
+          setCoupon(next);
+        }}
         points={points}
         usePoints={usePoints}
         onUsePoints={setUsePoints}

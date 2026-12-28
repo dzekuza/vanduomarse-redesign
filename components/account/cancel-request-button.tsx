@@ -61,7 +61,7 @@ export function CancelRequestButton({ request }: { request: MyRequest }) {
           <DialogHeader>
             <DialogTitle>Atšaukti {request.reference}?</DialogTitle>
             <DialogDescription>
-              {request.title}, {request.date}. {request.refund > 0 ? `Grąžinsime ${euro(request.refund)} į kortelę, kuria mokėjai (kelios darbo dienos).` : "Šio veiksmo atšaukti negalėsi."}
+              {request.title}, {request.date}. {request.refund > 0 ? `Grąžinsime ${euro(request.refund)} į kortelę, kuria mokėjai (kelios darbo dienos).` : "Šio veiksmo atšaukti negalėsi."}{request.coupon ? " Kuponu apmokėta dalis grįš į kuponą." : ""}
             </DialogDescription>
           </DialogHeader>
           {error ? <p className="text-sm text-destructive">{error}</p> : null}

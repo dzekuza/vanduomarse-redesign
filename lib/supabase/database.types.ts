@@ -351,6 +351,8 @@ export type Database = {
           created_at: string
           id: string
           note: string
+          payment_id: string | null
+          request_id: string | null
           redeemed_by: string | null
         }
         Insert: {
@@ -360,6 +362,8 @@ export type Database = {
           created_at?: string
           id?: string
           note?: string
+          payment_id?: string | null
+          request_id?: string | null
           redeemed_by?: string | null
         }
         Update: {
@@ -369,6 +373,8 @@ export type Database = {
           created_at?: string
           id?: string
           note?: string
+          payment_id?: string | null
+          request_id?: string | null
           redeemed_by?: string | null
         }
         Relationships: [
@@ -1231,6 +1237,8 @@ export type Database = {
       payments: {
         Row: {
           amount: number
+          coupon_discount: number
+          coupon_id: string | null
           created_at: string
           customer_email: string | null
           customer_phone: string | null
@@ -1251,6 +1259,8 @@ export type Database = {
         }
         Insert: {
           amount: number
+          coupon_discount?: number
+          coupon_id?: string | null
           created_at?: string
           customer_email?: string | null
           customer_phone?: string | null
@@ -1271,6 +1281,8 @@ export type Database = {
         }
         Update: {
           amount?: number
+          coupon_discount?: number
+          coupon_id?: string | null
           created_at?: string
           customer_email?: string | null
           customer_phone?: string | null
@@ -4250,6 +4262,16 @@ export type Database = {
           price: number
           purchase_id: string
           sold_at: string
+        }[]
+      }
+      redeem_coupon_on_payment: {
+        Args: { p_code: string; p_payment_id: string; p_user: string }
+        Returns: {
+          amount: number
+          coupon_discount: number
+          paid: boolean
+          phone: string
+          refs: string[]
         }[]
       }
       redeem_points_on_payment: {

@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import type { Customer } from "@/lib/customer-types";
 import type { CheckedDiscount } from "@/lib/discount-codes";
 import { MIN_CHARGE_EUR, MIN_CHARGE_MESSAGE } from "@/lib/payments";
-import { formatEuro } from "@/lib/coupons";
+import { formatCode, formatEuro, type CheckedCoupon } from "@/lib/coupons";
 import { formatPoints, spendPreview, type SpendablePoints } from "@/lib/points";
 import type { PlanLine } from "@/lib/reservation";
 import { AccountStep } from "./account-step";
@@ -28,6 +28,10 @@ interface ReservationAccountDialogProps {
   /** Euros the applied code takes off `total`. */
   discountAmount: number;
   onDiscount: (discount: CheckedDiscount | null) => void;
+  coupon: CheckedCoupon | null;
+  /** Euros the applied gift coupon pays. */
+  couponAmount: number;
+  onCoupon: (coupon: CheckedCoupon | null) => void;
   /** Points the signed-in customer can spend, when there are any. */
   points: SpendablePoints | null;
   usePoints: boolean;
@@ -43,10 +47,10 @@ interface ReservationAccountDialogProps {
 }
 
 /** Contact verification and final reservation stay in one popup above the selected plan. */
-export function ReservationAccountDialog({ open, onClose, onReturnToPlan, customer, onCustomer, lines, total, discount, discountAmount, onDiscount, points, usePoints, onUsePoints, checkingCode, onCheckingCode, payments, ready, busy, redirecting, onSubmit }: ReservationAccountDialogProps) {
+export function ReservationAccountDialog({ open, onClose, onReturnToPlan, customer, onCustomer, lines, total, discount, discountAmount, onDiscount, coupon, couponAmount, onCoupon, points, usePoints, onUsePoints, checkingCode, onCheckingCode, payments, ready, busy, redirecting, onSubmit }: ReservationAccountDialogProps) {
   const returnFocus = useRef<HTMLElement | null>(null);
   const contactForm = useRef<HTMLFormElement>(null);
-  const afterCode = Math.round((total - discountAmount) * 100) / 100;
+  const afterCode = Math.round((total - discountAmount - couponAmount) * 100) / 100;
   const spend = payments ? spendPreview(points, afterCode) : { points: 0, euros: 0 };
   const payTotal = usePoints ? Math.round((afterCode - spend.euros) * 100) / 100 : afterCode;
   const belowMinimum = payments && payTotal > 0 && payTotal < MIN_CHARGE_EUR;
@@ -87,11 +91,11 @@ export function ReservationAccountDialog({ open, onClose, onReturnToPlan, custom
           <div className="space-y-3">
             <section aria-label="Rezervacijos suvestinė" className="space-y-3">
               <p className="text-micro uppercase text-copy">02 / Rezervacijos suvestinė</p>
-              <DiscountCodeField discount={discount} amount={discountAmount} disabled={busy} onChange={onDiscount} onPending={onCheckingCode} />
+              <DiscountCodeField discount={discount} amount={discountAmount} disabled={busy} onChange={onDiscount} coupon={coupon} couponAmount={couponAmount} onCoupon={onCoupon} payments={payments} onPending={onCheckingCode} />
               {spend.points > 0 ? (
                 <UsePointsField checked={usePoints} disabled={busy} points={spend.points} euros={spend.euros} balance={formatPoints(points?.balance ?? 0)} onChange={onUsePoints} />
               ) : null}
-              <PlanSummary lines={lines} total={total} discount={discount ? { code: discount.code, amount: discountAmount } : undefined} compact />
+              <PlanSummary lines={lines} total={total} discount={discount ? { code: discount.code, amount: discountAmount } : undefined} coupon={coupon ? { code: formatCode(coupon.code), amount: couponAmount } : undefined} compact />
             </section>
             <ReservationSubmitDetails payments={payments && payTotal > 0} />
             {belowMinimum ? (

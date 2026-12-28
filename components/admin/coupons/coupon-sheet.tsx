@@ -117,7 +117,7 @@ export function CouponSheet({ coupon, onOpenChange }: CouponSheetProps) {
                           <span className="block text-xs text-muted-foreground">{formatDateTime(r.at)}</span>
                           {r.note || "Be pastabos"}
                         </span>
-                        <span className="font-display font-bold">−{formatEuro(r.amount)}</span>
+                        <span className="font-display font-bold">{r.amount < 0 ? "+" : "−"}{formatEuro(Math.abs(r.amount))}</span>
                       </li>
                     ))}
                   </ul>
