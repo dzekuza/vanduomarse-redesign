@@ -379,6 +379,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "coupon_redemptions_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "coupon_redemptions_booking_id_fkey"
             columns: ["booking_id"]
             isOneToOne: false
@@ -1302,6 +1309,13 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "payments_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "coupons"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "payments_points_rider_id_fkey"
             columns: ["points_rider_id"]

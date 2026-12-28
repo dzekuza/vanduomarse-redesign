@@ -418,7 +418,7 @@ Migrations `20261119170000_points_spend.sql` and `20261119180000_my_spendable_po
 
 ## Gift coupons at checkout (ADR-0209)
 
-Migration `20261228120000_coupon_checkout.sql`, NOT applied yet. `payments` gains `coupon_id` and `coupon_discount` (`amount` may be 0 when the coupon pays all); `coupon_redemptions` gains `payment_id` and `request_id`, and a negative row is money returned to the coupon (system only). `public.redeem_coupon_on_payment(payment, user, code)` (service role) spends it after `start_payment`. Trigger `payments_coupon_lifecycle` returns the money when a payment expires or fails and takes it again if it is paid after all; `private.request_coupon_share` on `bookings`, `quad_rentals` and `event_tickets` returns a cancelled request's share. `begin_request_refund` refunds the card share only.
+Migration `20261228113128_coupon_checkout.sql`, APPLIED to the live project 2026-12-28 after a rolled-back run on the real tables (full and partial cover, cancel, expiry, late payment, refund share). `payments` gains `coupon_id` and `coupon_discount` (`amount` may be 0 when the coupon pays all); `coupon_redemptions` gains `payment_id` and `request_id`, and a negative row is money returned to the coupon (system only). `public.redeem_coupon_on_payment(payment, user, code)` (service role) spends it after `start_payment`. Trigger `payments_coupon_lifecycle` returns the money when a payment expires or fails and takes it again if it is paid after all; `private.request_coupon_share` on `bookings`, `quad_rentals` and `event_tickets` returns a cancelled request's share. `begin_request_refund` refunds the card share only.
 
 ## Space bookings (ADR-0124)
 
