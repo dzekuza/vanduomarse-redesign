@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { done, fail, staffClient, type ActionResult } from "@/lib/admin/action-helpers";
+import { fail, staffClient, type ActionResult } from "@/lib/admin/action-helpers";
 import type { ContactPage } from "@/lib/omnisend-contact-list";
 import { loadContactPage, loadWebsiteSubscribers } from "@/lib/omnisend-subscribers";
 import type { Subscriber } from "@/lib/subscribers";
@@ -20,12 +20,13 @@ export async function listOmnisendContacts(input: { after?: string; email?: stri
   const parsed = pageSchema.safeParse(input);
   if (!parsed.success) return fail("Įveskite visą el. pašto adresą.", "invalid");
   const page = await loadContactPage(parsed.data);
-  return page ? done(page) : fail(UNAVAILABLE, "db");
+  // Plain `{ data }`, not `done()`: a read must not revalidate the admin pages.
+  return page ? { data: page } : fail(UNAVAILABLE, "db");
 }
 
 export async function listWebsiteSubscribers(): Promise<ActionResult<Subscriber[]>> {
   const ctx = await staffClient("owner");
   if (!ctx.ok) return ctx.error;
   const subscribers = await loadWebsiteSubscribers();
-  return subscribers ? done(subscribers) : fail(UNAVAILABLE, "db");
+  return subscribers ? { data: subscribers } : fail(UNAVAILABLE, "db");
 }

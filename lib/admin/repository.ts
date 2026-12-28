@@ -280,19 +280,21 @@ async function readEventPresets(supabase: ServerSupabase) {
 const API_PAGE = 1000;
 
 /**
- * Every customer. `riders` is far past the API's per-response cap (ADR-0041's Grabby import), so it is read in pages:
- * the first also asks for the row count, the rest load together. `id` breaks ties, as imported rows share `created_at`.
+ * Every customer, newest first. `riders` is far past the API's per-response cap (ADR-0041's Grabby import), so it is read
+ * in pages: the first also asks for the row count, the rest load together. They are read oldest first, so a signup during
+ * the load lands after the last row instead of pushing rows onto the next page; `id` breaks ties, as imported rows share
+ * `created_at`.
  */
 async function readRiders(supabase: ServerSupabase) {
-  const page = (from: number) =>
-    supabase.from("riders").select("*", { count: "exact" }).order("created_at", { ascending: false }).order("id").range(from, from + API_PAGE - 1);
-  const first = await page(0);
+  const page = (from: number, count?: "exact") =>
+    supabase.from("riders").select("*", { count }).order("created_at").order("id").range(from, from + API_PAGE - 1);
+  const first = await page(0, "exact");
   if (first.error) return first;
   const offsets = Array.from({ length: Math.max(0, Math.ceil((first.count ?? 0) / API_PAGE) - 1) }, (_, i) => (i + 1) * API_PAGE);
-  const rest = await Promise.all(offsets.map(page));
+  const rest = await Promise.all(offsets.map((from) => page(from)));
   const failed = rest.find((r) => r.error);
   if (failed) return failed;
-  return { ...first, data: [...first.data, ...rest.flatMap((r) => r.data ?? [])] };
+  return { ...first, data: [...first.data, ...rest.flatMap((r) => r.data ?? [])].reverse() };
 }
 
 /** All dashboard data, read as the signed-in staff user. Throws if any query fails. */
