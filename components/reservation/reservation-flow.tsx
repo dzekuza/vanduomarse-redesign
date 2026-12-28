@@ -15,6 +15,7 @@ import { ServiceBookingHelp } from "@/components/services/service-booking-help";
 import { useWakeBooking, WakeBookingChoices, WakeBookingSummary } from "@/components/services/wake-service-booking";
 import { useReleaseOnBrowserBack } from "@/hooks/use-release-on-back";
 import { ACADEMY_CONTACT, MAIN_CONTACT } from "@/lib/contacts";
+import type { ParkEventData } from "@/lib/park-events";
 import { checkoutCouponAmount, type CheckedCoupon, type WakeOffer } from "@/lib/coupons";
 import { CiongoPackageProvider } from "@/components/quads/ciongo-package-state";
 import { quadTourPlan, type QuadTourPick } from "@/components/quads/quad-tour-plan";
@@ -77,6 +78,7 @@ export function ReservationFlow({
   initialSaunaMode,
   initialSaunaVenue,
   wakeProducts,
+  wakeLessons,
   initialDay,
   activity,
   wide = false,
@@ -91,6 +93,8 @@ export function ReservationFlow({
   /** The sauna a service page's form opens on (a day picked in its private-hire calendar). */
   initialSaunaVenue?: string;
   wakeProducts?: WakeOffer[];
+  /** Published group trainings for the Wake tab ("Pamokos"). */
+  wakeLessons?: ParkEventData[];
   initialDay?: string;
   /** On a service page the booking is limited to that activity. */
   activity?: "pirtis" | "nakvyne" | "keturraciai";
@@ -114,7 +118,7 @@ export function ReservationFlow({
   const sessionId = useSearchParams().get("seansas");
   const activeTab = activity ?? (sessionId && offer.pirtis ? "pirtis" : selectedTab);
   const wake = activeTab === "wake" && wakeProducts;
-  const wakeBooking = useWakeBooking(wakeProducts);
+  const wakeBooking = useWakeBooking(wakeProducts, { lessons: wakeLessons });
   const tab = activeTab === "wake" ? tabs[0] : activeTab;
   /** Cabins can be booked almost a year ahead (summer); the sauna as far as its seasons reach, quads only as far as their loaded availability. */
   const stayTab = tab === "nakvyne";
@@ -520,8 +524,8 @@ export function ReservationFlow({
               <ServiceBookingHelp contact={MAIN_CONTACT} />
             </BookingPanel>
           ) : wake ? (
-            <BookingPanel title="Pirkti" label="WAKE pirkimas" photos={SERVICE_GALLERY.wake} photoLabel="WAKE nuotraukos" showOnMobile className={panelOrder}>
-              <WakeBookingSummary product={wakeBooking.product} contact={ACADEMY_CONTACT} />
+            <BookingPanel title={wakeBooking.lesson ? "Registracija" : "Pirkti"} label={wakeBooking.lesson ? "Registracija į pamoką" : "WAKE pirkimas"} photos={SERVICE_GALLERY.wake} photoLabel="WAKE nuotraukos" showOnMobile className={panelOrder}>
+              <WakeBookingSummary product={wakeBooking.product} lesson={wakeBooking.lesson} contact={ACADEMY_CONTACT} payments={payments} />
             </BookingPanel>
           ) : ciongo ? (
             <BookingPanel title="Rezervuoti" label="CIONGO paketo užklausa" photos={photos} photoLabel="CIONGO keturračių nuotraukos" showOnMobile className={panelOrder}>

@@ -61,7 +61,13 @@ export function PaidLessonForm({ lesson, max }: { lesson: ParkEventData; max: nu
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={submit} noValidate aria-label={`Registracija: ${lesson.title}`} className="space-y-5">
+      <form
+        // The dialog is portalled, but React still bubbles its submit to a reservation form around the panel.
+        onSubmit={(event) => {
+          event.stopPropagation();
+          void submit(event);
+        }}
+        noValidate aria-label={`Registracija: ${lesson.title}`} className="space-y-5">
         <AccountStep customer={customer} onCustomer={setCustomer} />
         <Stepper label="Žmonių" value={people} onChange={setPeople} min={1} max={max} />
         <BookingPrice amount={formatEuro(total)} note="Kaina su PVM." />

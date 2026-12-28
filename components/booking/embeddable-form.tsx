@@ -29,6 +29,8 @@ export function EmbeddableForm({
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          // A portalled dialog's submit still bubbles through React to a form around it.
+          e.stopPropagation();
           void onSubmit();
         }}
         noValidate

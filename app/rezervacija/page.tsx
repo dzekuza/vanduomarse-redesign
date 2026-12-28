@@ -6,7 +6,7 @@ import { BookingPage } from "@/components/booking/booking-page";
 import { ReservationFlow } from "@/components/reservation/reservation-flow";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ACTIVITY_ORDER, RESERVATION_DAYS } from "@/lib/reservation";
-import { getCabinPageData, getQuadPageData, getSaunaPageData, getWakeOffers } from "@/lib/data/public";
+import { getCabinPageData, getParkEvents, getQuadPageData, getSaunaPageData, getWakeOffers } from "@/lib/data/public";
 import { getCustomer } from "@/lib/customer";
 import { paymentsEnabled } from "@/lib/stripe";
 import { parseSaunaMode } from "@/lib/reservation-links";
@@ -58,13 +58,14 @@ async function ReservationContent({ searchParams }: { searchParams: SearchParams
   const sessionId = Array.isArray(seansas) ? seansas[0] : seansas;
   const initialTab = sessionId ? "pirtis" : veikla === "wake" ? "wake" : ACTIVITY_ORDER.find((id) => id === veikla);
   const availabilityWindow = { days: RESERVATION_DAYS, now: new Date() };
-  const [sauna, cabin, quads, customer, wakeOffers] = await Promise.all([
+  const [sauna, cabin, quads, customer, wakeOffers, parkEvents] = await Promise.all([
     // A link-only session (ADR-0152) is loaded only for the visitor whose link names it.
     getSaunaPageData(availabilityWindow, sessionId),
     getCabinPageData(availabilityWindow),
     getQuadPageData(availabilityWindow),
     getCustomer(),
     getWakeOffers(),
+    getParkEvents(),
   ]);
 
   return (
@@ -76,6 +77,7 @@ async function ReservationContent({ searchParams }: { searchParams: SearchParams
       initialTab={initialTab}
       initialSaunaMode={parseSaunaMode(tipas)}
       wakeProducts={wakeOffers}
+      wakeLessons={parkEvents.filter(({ category }) => category === "akademija")}
       initialDay={sauna.events.find((event) => event.key === sessionId)?.date}
       payments={paymentsEnabled()}
       initialCustomer={customer}
