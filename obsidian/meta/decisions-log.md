@@ -20,6 +20,14 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 **Consequences.** The Omnisend tab lists website signups, not `riders`, so it has its own columns and no bulk actions. Two services can no longer be OR'd together.
 
+## ADR-0213 — Referral links pay the sharer in points
+
+**Date** 2026-12-28. **Context.** The owner wants customers to share a link and get points when a friend buys.
+
+**Decision.** A signed-in customer takes a link on /paskyra (Taškai): `/kvietimas/<code>` sets the `mm_ref` cookie for 30 days and opens /rezervacija. The server puts the sharer on the unpaid payment or plan order (`attach_referral`); database triggers pay `loyalty_settings.referral_points_per_euro` (default 5, owner-editable, 0 = off) per euro of cash when it is paid. Only a new customer's first purchase counts (no other paid online order, nothing bought at the till), once per invited customer, never the sharer's own phone or e-mail. A refund takes the points back in proportion, capped at the balance. The friend gets only their normal points.
+
+**Consequences.** Gift coupons, anonymous plan passes (`plan_passes`; a registered rider's plan order does count), staff payment links and cash earn no invitation points. A friend who switches device or clears cookies is not credited. A sharer who uses a second phone and e-mail can still invite themselves (it costs a real paid order). The privacy page names the cookie. A customer matched only by a second phone cannot get a link.
+
 ## ADR-0212 — The overview lists every cancelled order
 
 **Date** 2026-12-28. **Context.** The Pardavimai list hid orders cancelled by staff or by an expired payment (ADR-0181 kept only the customer's own cancellations), so the owner had to open each event or booking to see them.

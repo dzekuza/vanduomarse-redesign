@@ -1131,6 +1131,7 @@ export type Database = {
           enabled: boolean
           id: boolean
           point_value_eur: number
+          referral_points_per_euro: number
           updated_at: string
         }
         Insert: {
@@ -1138,6 +1139,7 @@ export type Database = {
           enabled?: boolean
           id?: boolean
           point_value_eur?: number
+          referral_points_per_euro?: number
           updated_at?: string
         }
         Update: {
@@ -1145,6 +1147,7 @@ export type Database = {
           enabled?: boolean
           id?: boolean
           point_value_eur?: number
+          referral_points_per_euro?: number
           updated_at?: string
         }
         Relationships: []
@@ -1258,6 +1261,7 @@ export type Database = {
           points_spent: number
           refunded: number
           staff_created: boolean
+          referrer_rider_id: string | null
           status: string
           stripe_payment_intent_id: string | null
           stripe_session_id: string | null
@@ -1280,6 +1284,7 @@ export type Database = {
           points_spent?: number
           refunded?: number
           staff_created?: boolean
+          referrer_rider_id?: string | null
           status?: string
           stripe_payment_intent_id?: string | null
           stripe_session_id?: string | null
@@ -1302,6 +1307,7 @@ export type Database = {
           points_spent?: number
           refunded?: number
           staff_created?: boolean
+          referrer_rider_id?: string | null
           status?: string
           stripe_payment_intent_id?: string | null
           stripe_session_id?: string | null
@@ -2238,6 +2244,7 @@ export type Database = {
           purchase_id: string | null
           reference: string
           rider_id: string
+          referrer_rider_id: string | null
           status: string
           stripe_payment_intent_id: string | null
           stripe_session_id: string | null
@@ -2256,6 +2263,7 @@ export type Database = {
           purchase_id?: string | null
           reference: string
           rider_id: string
+          referrer_rider_id?: string | null
           status?: string
           stripe_payment_intent_id?: string | null
           stripe_session_id?: string | null
@@ -2274,6 +2282,7 @@ export type Database = {
           purchase_id?: string | null
           reference?: string
           rider_id?: string
+          referrer_rider_id?: string | null
           status?: string
           stripe_payment_intent_id?: string | null
           stripe_session_id?: string | null
@@ -3510,6 +3519,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      attach_referral: {
+        Args: { p_code: string; p_order_id?: string; p_payment_id?: string }
+        Returns: undefined
+      }
       attach_plan_order_session: {
         Args: { p_order_id: string; p_session_id: string }
         Returns: undefined
@@ -4122,6 +4135,7 @@ export type Database = {
           rider_name: string
         }[]
       }
+      my_referral_code: { Args: never; Returns: string }
       my_riders: {
         Args: never
         Returns: {

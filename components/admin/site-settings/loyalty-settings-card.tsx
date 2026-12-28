@@ -48,7 +48,7 @@ export function LoyaltySettingsCard() {
       <CardHeader>
         <CardTitle className="text-item">Taškai (kreditai)</CardTitle>
         <CardDescription>
-          Klientai gauna taškų už apmokėtus pirkinius internetu. Taškų panaudojimas atsiskaitant bus įjungtas vėliau; vertė žemiau jam jau paruošta.
+          Klientai gauna taškų už apmokėtus pirkinius internetu. Jais galima atsiskaityti rezervuojant.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -67,6 +67,13 @@ export function LoyaltySettingsCard() {
               <Label htmlFor="loyalty-value">Vieno taško vertė, €</Label>
               <Input id="loyalty-value" type="number" step="any" min={0} className="min-h-11" disabled={!loaded} aria-invalid={Boolean(form.formState.errors.pointValueEur)} aria-describedby={form.formState.errors.pointValueEur ? "loyalty-value-error" : undefined} {...form.register("pointValueEur", { valueAsNumber: true })} />
               {form.formState.errors.pointValueEur ? <p id="loyalty-value-error" className="text-sm text-destructive">Įveskite skaičių didesnį už 0.</p> : null}
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="loyalty-referral">Taškų kvietėjui už 1 € draugo pirmo pirkinio</Label>
+              <Input id="loyalty-referral" type="number" step="any" min={0} className="min-h-11" disabled={!loaded} aria-invalid={Boolean(form.formState.errors.referralPointsPerEuro)} aria-describedby="loyalty-referral-help" {...form.register("referralPointsPerEuro", { valueAsNumber: true })} />
+              <p id="loyalty-referral-help" className={form.formState.errors.referralPointsPerEuro ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
+                {form.formState.errors.referralPointsPerEuro ? "Įveskite skaičių nuo 0 iki 1000." : "0 išjungia pakvietimus."}
+              </p>
             </div>
           </div>
           <p className="text-sm text-muted-foreground">

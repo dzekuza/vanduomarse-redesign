@@ -49,11 +49,11 @@ export async function loadRiderPoints(riderId: string): Promise<ActionResult<Poi
 export async function loadLoyaltySettings(): Promise<ActionResult<LoyaltySettings>> {
   const ctx = await staffClient("owner");
   if (!ctx.ok) return ctx.error;
-  const { data, error } = await ctx.supabase.from("loyalty_settings").select("enabled, earn_points_per_euro, point_value_eur").maybeSingle();
+  const { data, error } = await ctx.supabase.from("loyalty_settings").select("enabled, earn_points_per_euro, point_value_eur, referral_points_per_euro").maybeSingle();
   // A failed read must not look like the defaults (the owner could then save over the real values); only a missing row does.
   if (error) return dbError(error);
   if (!data) return { data: DEFAULT_LOYALTY };
-  return { data: { enabled: data.enabled, earnPointsPerEuro: Number(data.earn_points_per_euro), pointValueEur: Number(data.point_value_eur) } };
+  return { data: { enabled: data.enabled, earnPointsPerEuro: Number(data.earn_points_per_euro), pointValueEur: Number(data.point_value_eur), referralPointsPerEuro: Number(data.referral_points_per_euro) } };
 }
 
 export async function saveLoyaltySettings(settings: LoyaltySettings): Promise<ActionResult<LoyaltySettings>> {
@@ -62,11 +62,11 @@ export async function saveLoyaltySettings(settings: LoyaltySettings): Promise<Ac
   const parsed = loyaltySettingsSchema.safeParse(settings);
   if (!parsed.success) return fail("Netinkamos reikšmės.", "invalid");
   // Stored with the database's precision, and shown back the same way: 2 decimals for points per euro, 4 for a point's value.
-  const v = { enabled: parsed.data.enabled, earnPointsPerEuro: Math.round(parsed.data.earnPointsPerEuro * 100) / 100, pointValueEur: Math.round(parsed.data.pointValueEur * 10000) / 10000 };
+  const v = { enabled: parsed.data.enabled, earnPointsPerEuro: Math.round(parsed.data.earnPointsPerEuro * 100) / 100, pointValueEur: Math.round(parsed.data.pointValueEur * 10000) / 10000, referralPointsPerEuro: Math.round(parsed.data.referralPointsPerEuro * 100) / 100 };
   if (v.pointValueEur <= 0) return fail("Taško vertė per maža.", "invalid");
   const { error } = await ctx.supabase
     .from("loyalty_settings")
-    .update({ enabled: v.enabled, earn_points_per_euro: v.earnPointsPerEuro, point_value_eur: v.pointValueEur })
+    .update({ enabled: v.enabled, earn_points_per_euro: v.earnPointsPerEuro, point_value_eur: v.pointValueEur, referral_points_per_euro: v.referralPointsPerEuro })
     .eq("id", true);
   if (error) return dbError(error);
   return done(v);

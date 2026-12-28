@@ -3,6 +3,7 @@
 import { CouponList } from "./coupon-list";
 import { InquiryList } from "./inquiry-list";
 import { PointsList } from "./points-list";
+import { ReferralCard } from "./referral-card";
 import { RequestList } from "./request-list";
 import { RiderPlans } from "./rider-plans";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -20,7 +21,7 @@ const TABS: { id: string; label: string; kinds?: readonly RequestKind[] }[] = [
 ];
 
 /** The account's lists by category: every reservation, one category, or the calculator quotes. */
-export function AccountTabs({ requests, inquiries, riders, coupons, points }: { requests: MyRequest[]; inquiries: MyInquiry[]; riders: MyRider[]; coupons: MyCoupon[]; points: MyPoints[] }) {
+export function AccountTabs({ requests, inquiries, riders, coupons, points, referralRate }: { requests: MyRequest[]; inquiries: MyInquiry[]; riders: MyRider[]; coupons: MyCoupon[]; points: MyPoints[]; referralRate: number }) {
   const count = (id: string, kinds?: readonly RequestKind[]) =>
     id === "pasiulymai" ? inquiries.length : id === "kuponai" ? coupons.length : id === "taskai" ? points.reduce((sum, p) => sum + p.balance, 0) : id === "vandenlentes" ? riders.length : kinds ? requests.filter((r) => kinds.includes(r.kind)).length : requests.length;
 
@@ -40,7 +41,10 @@ export function AccountTabs({ requests, inquiries, riders, coupons, points }: { 
       {TABS.map(({ id, kinds }) => (
         <TabsContent key={id} value={id}>
           {id === "taskai" ? (
-            <PointsList points={points} />
+            <div className="space-y-4">
+              {referralRate > 0 ? <ReferralCard pointsPerEuro={referralRate} /> : null}
+              <PointsList points={points} />
+            </div>
           ) : id === "kuponai" ? (
             <CouponList coupons={coupons} />
           ) : id === "pasiulymai" ? (
