@@ -37,8 +37,12 @@ export async function loadPaidRequests(paymentId: string): Promise<PaidRequest[]
       return [];
     }
     const staff = await loadStaffDetails(paymentId);
-    return data.map((row) => ({
-      staff: staff.get(row.reference),
+    const { data: payment } = await createAdminClient().from("payments").select("coupon_discount").eq("id", paymentId).maybeSingle();
+    const couponEur = Number(payment?.coupon_discount ?? 0);
+    const couponNote = (note: string | null | undefined) => [note, `Dovanų kuponu apmokėta ${couponEur} EUR`].filter(Boolean).join(". ");
+    return data.map((row, index) => ({
+      staff: index === 0 && couponEur > 0 && staff.has(row.reference) ? { ...staff.get(row.reference)!, note: couponNote(staff.get(row.reference)!.note) } : staff.get(row.reference),
+      couponEur: index === 0 ? couponEur : 0,
       reference: row.reference,
       service: row.service as PaidRequest["service"],
       title: row.title,

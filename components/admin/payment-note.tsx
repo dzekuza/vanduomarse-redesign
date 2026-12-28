@@ -23,7 +23,7 @@ export function PaymentNote({ payment, paidAt, method }: PaymentNoteProps) {
   }
   return (
     <p className="border border-line bg-card p-3 text-sm">
-      Apmokėta internetu: {payment.amount} € už visą rezervaciją (kartu su kitomis jos užklausomis).
+      Apmokėta internetu: {payment.amount} € už visą rezervaciją (kartu su kitomis jos užklausomis).{payment.couponDiscount > 0 ? ` Dar ${payment.couponDiscount} € apmokėta dovanų kuponu; atšaukus ši dalis grįžta į kuponą.` : ""}
       {payment.needsReview ? " Mokėjimą reikia patikrinti Stripe." : ""} Atšaukiant užklausą galėsite iškart grąžinti jos sumą per Stripe.
       {payment.refunded > 0 ? ` Jau grąžinta: ${payment.refunded} €.` : ""}
     </p>

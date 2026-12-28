@@ -26,6 +26,8 @@ interface PolicyInput {
   date: string;
   startHour: number;
   total: number;
+  /** What of `total` was paid by card, when a coupon or points paid part of it. */
+  cash?: number;
 }
 
 /**
@@ -38,5 +40,5 @@ export function cancelPolicy(r: PolicyInput, now: Date = new Date()): { state: C
   if (hours <= 0) return { state: "no", refund: 0 };
   const paid = r.payment === "apmoketa" && r.total > 0;
   if (paid && hours < CANCEL_REFUND_HOURS) return { state: "late", refund: 0 };
-  return { state: "yes", refund: paid ? r.total : 0 };
+  return { state: "yes", refund: paid ? (r.cash ?? r.total) : 0 };
 }

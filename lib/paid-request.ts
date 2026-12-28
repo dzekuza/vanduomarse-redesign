@@ -12,6 +12,8 @@ export interface PaidRequest {
   startTime: string;
   endTime: string;
   nights: number | null;
+  /** Euros a gift coupon paid of the whole payment; set on the first request only. */
+  couponEur?: number;
   /** Who booked and what it cost; read for the staff notification only (`paid_staff_details`). */
   staff?: PaidStaffInfo;
 }

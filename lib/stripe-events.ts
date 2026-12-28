@@ -6,8 +6,8 @@ import { onPlanOrderPaid, onPlanOrderRefund, onPlanPassPaid, onPlanSessionClosed
 import { reportPurchaseFromWebhook, type PurchaseKind } from "@/lib/meta-purchase";
 import { reportOrderToOmnisend } from "@/lib/omnisend-order";
 import { TAP_TO_PAY_SOURCE } from "@/lib/tap-to-pay";
-import { notifyDuplicatePayment, notifyPaymentReceived } from "@/lib/notify";
-import { loadPaidRequests } from "@/lib/payment-notice";
+import { announcePayment } from "@/lib/announce-paid";
+import { notifyDuplicatePayment } from "@/lib/notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -105,16 +105,8 @@ async function settlePayment({ sessionId, intentId, amount, paymentId, report }:
     return;
   }
   if (!paid.newly_paid) return;
-  // complete_payment returns the phone only. The email comes from the paying account's confirmed address
-  // (payment_notify_email reads auth.users), never from the request rows, whose email the form sent.
-  // A failed lookup only drops the customer email: notifications must never fail the webhook.
-  const { data: email, error: emailError } = await admin.rpc("payment_notify_email", { p_payment_id: paid.payment_id });
-  if (emailError) console.error("Stripe webhook: payment_notify_email failed, customer email skipped", paid.payment_id);
   // The database confirmed the paid requests itself (`confirmed`): the customer gets what was booked, no staff step.
-  // Loaded for every payment: staff need who booked and what, also when the payment needs a look. The customer
-  // messages only use the list when `confirmed`.
-  const requests = await loadPaidRequests(paid.payment_id);
-  await notifyPaymentReceived({ phone: paid.phone, email: email ?? null }, paid.refs, paid.amount, paid.needs_review, requests, paid.confirmed);
+  await announcePayment(paid);
   // The sale for Meta's Conversions API (ADR-0111), except a payment that needs a look (wrong amount): its value is not settled.
   if (!paid.needs_review) await report?.(paid.payment_id);
 }

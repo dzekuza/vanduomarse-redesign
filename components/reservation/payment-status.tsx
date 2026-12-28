@@ -9,7 +9,10 @@ import { PaymentRequests, type PaymentRequestView } from "./payment-requests";
 export interface PaymentView {
   id: string;
   status: string;
+  /** What the card paid. */
   amount: number;
+  /** What a gift coupon paid. */
+  couponDiscount: number;
   refs: string[];
   needsReview: boolean;
   /** What the payment is for: service, date, time, nights, guests. */
@@ -52,8 +55,10 @@ export function PaymentStatus({ payment, cancelled }: { payment: PaymentView | n
     : (COPY[payment.status] ?? COPY.laukia);
 
   return (
-    <PaymentCard title={copy.title} text={copy.text} refs={payment.refs} amount={payment.amount} details={<PaymentRequests requests={payment.requests} />}>
-      {payment.status === "apmoketa" ? <TrackPurchase kind={tracked.kind} itemName={tracked.itemName} transactionId={payment.id} value={payment.amount} /> : null}
+    <PaymentCard title={copy.title} text={copy.text} refs={payment.refs} amount={payment.amount + payment.couponDiscount} details={<PaymentRequests requests={payment.requests} />}>
+      {payment.couponDiscount > 0 && payment.status === "apmoketa" ? <p className="text-sm text-copy">Dovanų kuponu apmokėta {formatEuro(payment.couponDiscount)}.</p> : null}
+      {/* A coupon was paid for when it was bought: only card money counts as a sale here. */}
+      {payment.status === "apmoketa" && payment.amount > 0 ? <TrackPurchase kind={tracked.kind} itemName={tracked.itemName} transactionId={payment.id} value={payment.amount} /> : null}
       {open && !cancelled ? <PaymentPoller /> : null}
       {open && cancelled ? <PayAgain paymentId={payment.id} /> : null}
       {payment.needsReview ? (

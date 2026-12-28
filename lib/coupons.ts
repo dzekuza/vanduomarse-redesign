@@ -84,6 +84,20 @@ export const couponApplies = (couponService: CouponService, flow: RedeemableServ
 /** Euros a coupon takes off `total`: never more than the balance or the total. */
 export const couponDiscount = (total: number, balance: number) => Math.max(0, Math.min(total, balance));
 
+/**
+ * What a coupon pays of a reservation checkout: the lines of its service ("visi" covers all), up to its balance. The card
+ * charge is 0 or at least 0.50 € (Stripe's minimum). Mirrors `redeem_coupon_on_payment`; only a preview.
+ */
+export function checkoutCouponAmount(coupon: Pick<CheckedCoupon, "service" | "balance">, lines: { id: string; price: number }[], payable: number): number {
+  const eligible = lines
+    .filter((line) => coupon.service === "visi" || coupon.service === (line.id === "nakvyne" ? "miegas" : line.id))
+    .reduce((sum, line) => sum + Math.round(line.price * 100), 0);
+  const total = Math.round(payable * 100);
+  let use = Math.min(Math.round(coupon.balance * 100), eligible, total);
+  if (total - use > 0 && total - use < 50) use = total - 50;
+  return Math.max(use, 0) / 100;
+}
+
 /** "2027-10-27" -> "2027 m. spalio 27 d." for emails and receipts. */
 export function formatExpiry(date: string): string {
   const [y, m, d] = date.split("-").map(Number);

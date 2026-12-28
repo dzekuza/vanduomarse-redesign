@@ -87,10 +87,13 @@ export function spendPreview(points: SpendablePoints | null | undefined, payable
 }
 
 /**
- * The cash part of a request's total when its payment was partly paid with points: total x cash / (cash + points), to the cent.
- * Matches the share `begin_request_refund` refunds, so the cancel button promises what the database returns.
+ * The cash part of a request's total when its payment was partly paid with points or a gift coupon: total x cash /
+ * (cash + points + coupon), to the cent. Matches the share `begin_request_refund` refunds, so the cancel button promises
+ * what the database returns.
  */
-export function cashShare(total: number, payment: { amount: number; pointsDiscount: number } | null | undefined): number {
-  if (!payment || payment.pointsDiscount <= 0) return total;
-  return Math.round(((total * payment.amount) / (payment.amount + payment.pointsDiscount)) * 100) / 100;
+export function cashShare(total: number, payment: { amount: number; pointsDiscount: number; couponDiscount?: number } | null | undefined): number {
+  if (!payment) return total;
+  const other = payment.pointsDiscount + (payment.couponDiscount ?? 0);
+  if (other <= 0) return total;
+  return Math.round(((total * payment.amount) / (payment.amount + other)) * 100) / 100;
 }

@@ -216,7 +216,7 @@ export async function createBooking(input: NewBookingInput): Promise<ActionResul
     : describeRequest([v.kind === "kemperis" ? "Kemperio aikštelė" : "Namelis", v.date, `${v.nights} n.`, `${v.total} EUR`]);
   const paymentRequest = await requestStaffPayment({ reference: row.reference, email: v.customer.email, phone: v.customer.phone, summary });
   if (!paymentRequest.ok) return removeFailedRequest(supabase, "bookings", row.id, row.reference, paymentRequest);
-  booking.payment = { id: paymentRequest.paymentId, status: "laukia", amount: paymentRequest.amount, refunded: 0, pointsDiscount: 0, needsReview: false };
+  booking.payment = { id: paymentRequest.paymentId, status: "laukia", amount: paymentRequest.amount, refunded: 0, pointsDiscount: 0, couponDiscount: 0, needsReview: false };
   return done({ booking, emailSent: paymentRequest.emailSent, smsSent: paymentRequest.smsSent, paymentUrl: paymentRequest.url });
 }
 
@@ -341,7 +341,7 @@ export async function createSaunaBookings(input: SaunaGroupInput): Promise<Actio
     return fail(paymentRequest.message, paymentRequest.code);
   }
   for (const booking of bookings) {
-    booking.payment = { id: paymentRequest.paymentId, status: "laukia", amount: paymentRequest.amount, refunded: 0, pointsDiscount: 0, needsReview: false };
+    booking.payment = { id: paymentRequest.paymentId, status: "laukia", amount: paymentRequest.amount, refunded: 0, pointsDiscount: 0, couponDiscount: 0, needsReview: false };
   }
   return done({ bookings, emailSent: paymentRequest.emailSent, smsSent: paymentRequest.smsSent, paymentUrl: paymentRequest.url });
 }
@@ -526,12 +526,13 @@ export async function deleteRequest(kind: "booking" | "rental" | "ticket", id: s
   if (!ctx.ok) return ctx.error;
 
   const table = kind === "booking" ? "bookings" : kind === "rental" ? "quad_rentals" : "event_tickets";
-  const { data: row, error } = await ctx.supabase.from(table).select("status, payment_id, payments(status)").eq("id", id).maybeSingle();
+  const { data: row, error } = await ctx.supabase.from(table).select("status, payment_id, payments(status, amount)").eq("id", id).maybeSingle();
   if (error) return dbError(error);
   if (!row) return fail("Užklausa nerasta.", "invalid");
   if (row.status !== "atsaukta") return fail("Pašalinti galima tik atšauktą užklausą.", "not_cancelled");
 
-  if (row.payment_id && row.payments?.status === "apmoketa") {
+  // Nothing was charged when a gift coupon paid it all, and the coupon got its money back on cancel.
+  if (row.payment_id && row.payments?.status === "apmoketa" && row.payments.amount > 0) {
     const { data: refund } = await createAdminClient().from("request_refunds").select("status").eq("kind", kind).eq("request_id", id).maybeSingle();
     if (refund?.status !== "done") return fail("Užklausa apmokėta internetu ir pinigai negrąžinti. Pirmiausia grąžinkite pinigus Stripe paskyroje.", "not_refunded");
   }

@@ -10,9 +10,11 @@ export interface SummaryDiscount {
 }
 
 /** Static review reused before registration and after completing a design preview. */
-export function PlanSummary({ lines, total, discount, compact = false }: { lines: PlanLine[]; total: number; discount?: SummaryDiscount; compact?: boolean }) {
+export function PlanSummary({ lines, total, discount, coupon, compact = false }: { lines: PlanLine[]; total: number; discount?: SummaryDiscount; /** A gift coupon paying part of it. */ coupon?: SummaryDiscount; compact?: boolean }) {
   const discounted = discount && discount.amount > 0 ? discount : null;
-  const totalInLine = lines.length === 1 && !discounted;
+  const gift = coupon && coupon.amount > 0 ? coupon : null;
+  const due = Math.round((total - (discounted?.amount ?? 0) - (gift?.amount ?? 0)) * 100) / 100;
+  const totalInLine = lines.length === 1 && !discounted && !gift;
   const saving = saleSaving(lines);
   return (
     <div className={compact ? "space-y-3" : "space-y-5"}>
@@ -43,10 +45,16 @@ export function PlanSummary({ lines, total, discount, compact = false }: { lines
           <span className="shrink-0 font-bold">−{formatEuro(discounted.amount)}</span>
         </div>
       ) : null}
+      {gift ? (
+        <div className={`flex items-baseline justify-between gap-4 ${compact ? "text-xs" : "text-sm"}`}>
+          <span>Dovanų kuponas ({gift.code})</span>
+          <span className="shrink-0 font-bold">−{formatEuro(gift.amount)}</span>
+        </div>
+      ) : null}
       {totalInLine ? null : (
         <div className="text-right">
           <BookingPrice
-            amount={saving > 0 ? <><PriceWas>{formatEuro(total + saving)}</PriceWas>{formatEuro(total - (discounted?.amount ?? 0))}</> : formatEuro(total - (discounted?.amount ?? 0))}
+            amount={saving > 0 ? <><PriceWas>{formatEuro(total + saving)}</PriceWas>{formatEuro(due)}</> : formatEuro(due)}
           />
         </div>
       )}

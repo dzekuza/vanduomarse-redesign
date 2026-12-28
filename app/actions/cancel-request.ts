@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { ActionResult } from "@/app/admin/actions";
 import { MAIN_CONTACT, type NotifyService } from "@/lib/contacts";
 import { getCustomer } from "@/lib/customer";
+import { cashShare } from "@/lib/points";
 import { notifyCancelledByCustomer } from "@/lib/notify";
 import { refundRequest, type RefundKind } from "@/lib/refund";
 import { cancelPolicy, CANCEL_REFUND_HOURS } from "@/lib/request-cancel";
@@ -39,7 +40,10 @@ interface Found {
   payment: "laukia" | "apmoketa" | "pasibaige" | "nepavyko" | "grazinta" | null;
   service: NotifyService;
   summary: string;
+  money: PaidParts;
 }
+
+type PaidParts = { amount: number; points_discount: number; coupon_discount: number } | null;
 
 const PAYMENTS = ["laukia", "apmoketa", "pasibaige", "nepavyko", "grazinta"] as const;
 const paymentOf = (row: { status: string } | null): Found["payment"] => PAYMENTS.find((p) => p === row?.status) ?? null;
@@ -47,7 +51,7 @@ const paymentOf = (row: { status: string } | null): Found["payment"] => PAYMENTS
 async function findOwn(kind: RefundKind, id: string): Promise<Found | null> {
   const supabase = await createClient();
   if (kind === "booking") {
-    const { data: b } = await supabase.from("bookings").select("reference, kind, date, start_hour, hours, total, status, payments(status)").eq("id", id).maybeSingle();
+    const { data: b } = await supabase.from("bookings").select("reference, kind, date, start_hour, hours, total, status, payments(status, amount, points_discount, coupon_discount)").eq("id", id).maybeSingle();
     if (!b) return null;
     const sauna = b.kind === "pirtis";
     return {
@@ -57,12 +61,13 @@ async function findOwn(kind: RefundKind, id: string): Promise<Found | null> {
       startHour: sauna ? (b.start_hour ?? 0) : 0,
       total: b.total,
       payment: paymentOf(b.payments),
+      money: b.payments,
       service: sauna ? "pirtis" : "nakvyne",
       summary: sauna && b.start_hour !== null && b.hours !== null ? saunaSummary({ date: b.date, startHour: b.start_hour, hours: b.hours }) : describeRequest(["Nakvyne", b.date]),
     };
   }
   if (kind === "rental") {
-    const { data: r } = await supabase.from("quad_rentals").select("reference, date, start_hour, total, status, payments(status)").eq("id", id).maybeSingle();
+    const { data: r } = await supabase.from("quad_rentals").select("reference, date, start_hour, total, status, payments(status, amount, points_discount, coupon_discount)").eq("id", id).maybeSingle();
     if (!r) return null;
     return {
       reference: r.reference,
@@ -71,11 +76,12 @@ async function findOwn(kind: RefundKind, id: string): Promise<Found | null> {
       startHour: r.start_hour,
       total: r.total,
       payment: paymentOf(r.payments),
+      money: r.payments,
       service: "keturraciai",
       summary: describeRequest(["Keturraciai", r.date, `${String(r.start_hour).padStart(2, "0")}:00`]),
     };
   }
-  const { data: t } = await supabase.from("event_tickets").select("reference, people, total, status, payments(status), events(date, start_time)").eq("id", id).maybeSingle();
+  const { data: t } = await supabase.from("event_tickets").select("reference, people, total, status, payments(status, amount, points_discount, coupon_discount), events(date, start_time)").eq("id", id).maybeSingle();
   if (!t) return null;
   return {
     reference: t.reference,
@@ -84,6 +90,7 @@ async function findOwn(kind: RefundKind, id: string): Promise<Found | null> {
     startHour: Number(t.events?.start_time.slice(0, 2) ?? 0),
     total: t.total,
     payment: paymentOf(t.payments),
+      money: t.payments,
     service: "keturraciai",
     summary: describeRequest(["Bilietai", `${t.people} asm.`]),
   };
@@ -100,7 +107,8 @@ export async function cancelMyRequest(raw: unknown): Promise<ActionResult<Cancel
 
   const request = await findOwn(kind, id);
   if (!request) return fail("Rezervacija nerasta.", "invalid");
-  const { state, refund } = cancelPolicy({ status: request.status, payment: request.payment, date: request.date, startHour: request.startHour, total: request.total });
+  const paid = request.money;
+  const { state, refund } = cancelPolicy({ status: request.status, payment: request.payment, date: request.date, startHour: request.startHour, total: request.total, cash: cashShare(request.total, paid && { amount: paid.amount, pointsDiscount: paid.points_discount, couponDiscount: paid.coupon_discount }) });
   if (state === "late") return fail(CALL_US, "too_late");
   if (state === "no") return fail("Šios rezervacijos atšaukti nebegalima. Atnaujinkite puslapį.", "closed");
 
@@ -127,7 +135,8 @@ export async function cancelMyRequest(raw: unknown): Promise<ActionResult<Cancel
     else refundFailed = true;
   }
 
-  const money = refund === 0 ? "Apmoketa nebuvo." : refundFailed ? "GRAZINIMAS NEPAVYKO: grazinkite pinigus per Stripe." : `Grazinta ${refunded} EUR.`;
-  after(() => notifyCancelledByCustomer(request.service, { phone: customer.phone, email: customer.email }, request.reference, request.summary, money));
+  const coupon = (paid?.coupon_discount ?? 0) > 0 && request.payment === "apmoketa" ? " Kupono dalis grazinta i kupona." : "";
+  const money = refund === 0 ? (coupon ? "" : "Apmoketa nebuvo.") : refundFailed ? "GRAZINIMAS NEPAVYKO: grazinkite pinigus per Stripe." : `Grazinta ${refunded} EUR.`;
+  after(() => notifyCancelledByCustomer(request.service, { phone: customer.phone, email: customer.email }, request.reference, request.summary, `${money}${coupon}`.trim()));
   return { data: { refunded, refundFailed } };
 }

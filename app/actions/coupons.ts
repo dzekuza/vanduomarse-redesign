@@ -85,11 +85,11 @@ export async function createCouponOrder(input: CouponOrderInput): Promise<Action
 }
 
 /**
- * Looks a code up for a booking flow; says nothing about unknown, unpaid, spent or expired codes. A visitor who
- * keeps missing is refused for a while: the database counts misses per hashed IP (ADR-0171), so, as for coupon
- * orders, the hash is computed here and the call needs the service role.
+ * Looks a code up; says nothing about unknown, unpaid, spent or expired codes. A visitor who keeps missing is refused
+ * for a while: the database counts misses per hashed IP (ADR-0171), so, as for coupon orders, the hash is computed here
+ * and the call needs the service role.
  */
-export async function checkCoupon(code: string, flow: RedeemableService): Promise<ActionResult<CheckedCoupon>> {
+export async function checkCheckoutCoupon(code: string): Promise<ActionResult<CheckedCoupon>> {
   const normalized = normalizeCode(code);
   if (normalized.length !== COUPON_CODE_LENGTH) return fail("Kodą sudaro 12 simbolių.", "format");
 
@@ -107,10 +107,14 @@ export async function checkCoupon(code: string, flow: RedeemableService): Promis
 
   const row = data[0];
   if (!row) return fail("Toks galiojantis kuponas nerastas.", "not_found");
-  if (!couponApplies(row.service, flow)) {
-    return fail(flow === "pirtis" ? "Šis kuponas skirtas kitai paslaugai, ne pirčiai." : "Šis kuponas skirtas kitai paslaugai, ne nakvynei.", "wrong_service");
-  }
   return { data: { code: normalized, balance: row.balance, service: row.service, expiresAt: row.expires_at, productName: row.product_name } };
+}
+
+/** The same lookup for a single-service booking form. */
+export async function checkCoupon(code: string, flow: RedeemableService): Promise<ActionResult<CheckedCoupon>> {
+  const result = await checkCheckoutCoupon(code);
+  if ("error" in result || couponApplies(result.data.service, flow)) return result;
+  return fail(flow === "pirtis" ? "Šis kuponas skirtas kitai paslaugai, ne pirčiai." : "Šis kuponas skirtas kitai paslaugai, ne nakvynei.", "wrong_service");
 }
 
 /**
