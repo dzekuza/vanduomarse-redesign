@@ -3721,6 +3721,7 @@ export type Database = {
           p_name: string
           p_people: number
           p_phone?: string
+          p_user?: string
         }
         Returns: {
           id: string
@@ -3831,6 +3832,7 @@ export type Database = {
           p_event_id: string
           p_name: string
           p_phone?: string
+          p_user?: string
         }
         Returns: {
           code_discount: number

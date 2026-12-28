@@ -7,7 +7,7 @@ import type { ActionResult } from "@/app/admin/actions";
 import { checkCheckoutCoupon } from "@/app/actions/coupons";
 import { announcePayment } from "@/lib/announce-paid";
 import { getCustomer } from "@/lib/customer";
-import { fileEventTicket } from "@/lib/event-ticket";
+import { fileEventTicket, fileProgramTicket } from "@/lib/event-ticket";
 import { fileRequest } from "@/lib/file-request";
 import { discountCovers, isDiscountService, normalizeDiscountCode, type DiscountService } from "@/lib/discount-codes";
 import { MIN_CHARGE_EUR, MIN_CHARGE_MESSAGE, REQUEST_ACTIVITY, checkoutInputSchema, payItemsSchema, type PayItem } from "@/lib/payments";
@@ -188,10 +188,12 @@ export async function startReservationCheckout(input: unknown): Promise<ActionRe
     for (const request of requests) {
       const withCode = code && discountCovers({ services: covered }, REQUEST_ACTIVITY[request.type]);
       const contactForRequest = { ...asCustomer, discountCode: withCode ? code : undefined };
-      // A training's ticket is priced, so only this server path may file it unpaid.
+      // Tickets are priced, so only this server path may file one that is still to be paid.
       const result = request.type === "eventTicket"
         ? await fileEventTicket({ ...request.input, ...contactForRequest }, { checkout: true })
-        : await fileRequest(request, contactForRequest);
+        : request.type === "programTicket"
+          ? await fileProgramTicket({ ...request.input, ...contactForRequest }, { checkout: true })
+          : await fileRequest(request, contactForRequest);
       if ("error" in result) {
         await release();
         return result;

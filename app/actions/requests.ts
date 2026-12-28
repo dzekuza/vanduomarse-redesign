@@ -6,7 +6,6 @@ import {
   eventRegistrationSchema,
   inquirySchema,
   programBookingSchema,
-  programTicketSchema,
   saunaBookingSchema,
   stayBookingSchema,
   type EventRegistrationInput,
@@ -18,7 +17,7 @@ import {
   type StayBookingInput,
 } from "@/lib/request-schema";
 import type { Json } from "@/lib/supabase/database.types";
-import { fileEventTicket } from "@/lib/event-ticket";
+import { fileEventTicket, fileProgramTicket } from "@/lib/event-ticket";
 import { UNVERIFIED } from "@/lib/phone-verification";
 import { BY_HINT, dbFail, fail } from "@/lib/request-errors";
 import { requester } from "@/lib/request-identity";
@@ -155,26 +154,10 @@ export async function createEventTicket(input: EventTicketInput): Promise<Action
 }
 
 export async function createProgramTicket(input: ProgramTicketInput): Promise<ActionResult<TicketReceipt>> {
-  const parsed = programTicketSchema.safeParse(input);
-  if (!parsed.success) return fail("Patikrinkite užklausos duomenis.", "invalid");
-  const v = parsed.data;
-  if (v.website) return { data: { reference: "PR-0000", total: 0 } };
-  const who = await requester(v);
-  if (!who) return UNVERIFIED;
-  const { supabase, phone, email, notifyEmail } = who;
-
-  const { data, error } = await supabase.rpc("create_program_ticket", {
-    p_event_id: v.eventId,
-    p_adults: v.adults,
-    p_children: v.children,
-    p_name: v.customerName,
-    p_email: email,
-    p_phone: phone ?? undefined,
-    p_discount_code: v.discountCode || undefined,
-  });
-  if (error) return dbFail(error, BY_HINT.event_full);
-  if (!v.awaitingPayment) notify("pirtis", phone, notifyEmail, data[0].reference, describeRequest(["Pirtis", `${v.adults + v.children} asm.`]));
-  return { data: { reference: data[0].reference, total: data[0].total } };
+  const filed = await fileProgramTicket(input, { checkout: false });
+  if ("error" in filed) return filed;
+  if (filed.who) notify("pirtis", filed.who.phone, filed.who.notifyEmail, filed.data.reference, describeRequest(["Pirtis", `${filed.people} asm.`]));
+  return { data: filed.data };
 }
 
 export async function createProgramBooking(input: ProgramBookingInput): Promise<ActionResult<TicketReceipt>> {

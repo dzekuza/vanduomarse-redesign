@@ -8,6 +8,8 @@ import { createPublicClient } from "@/lib/supabase/public";
 
 export interface Requester {
   supabase: SupabaseClient<Database>;
+  /** The signed-in account, or null on the phone-only path. */
+  userId: string | null;
   /** E.164, or null for an account that signed in with email only. */
   phone: string | null;
   email: string | undefined;
@@ -28,9 +30,9 @@ export async function requester(v: { customerPhone: string; customerEmail: strin
   if (v.viaAccount) {
     const customer = await getCustomer();
     if (!customer) return null;
-    return { supabase: await createClient(), phone: customer.phone, email: customer.email ?? undefined, notifyEmail: customer.email ?? null };
+    return { supabase: await createClient(), userId: customer.id, phone: customer.phone, email: customer.email ?? undefined, notifyEmail: customer.email ?? null };
   }
   const phone = verifiedPhone(v.verificationToken, v.customerPhone);
   if (!phone) return null;
-  return { supabase: createPublicClient(), phone, email: v.customerEmail || undefined, notifyEmail: null };
+  return { supabase: createPublicClient(), userId: null, phone, email: v.customerEmail || undefined, notifyEmail: null };
 }
