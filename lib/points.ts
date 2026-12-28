@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** Points / kreditai (ADR-0121): types, labels and helpers shared by the admin and the customer account. */
 
-export type PointsKind = "earn" | "admin" | "redeem" | "release" | "clawback" | "return";
+export type PointsKind = "earn" | "admin" | "redeem" | "release" | "clawback" | "return" | "referral";
 
 export const POINTS_KIND_LABEL: Record<PointsKind, string> = {
   earn: "Gauta už pirkinį",
@@ -11,6 +11,7 @@ export const POINTS_KIND_LABEL: Record<PointsKind, string> = {
   release: "Grąžinta (mokėjimas neįvyko)",
   clawback: "Atšaukta po pinigų grąžinimo",
   return: "Grąžinta po atšaukimo",
+  referral: "Už pakviestą draugą",
 };
 
 /** One movement of a balance, newest first in lists. */
@@ -29,9 +30,11 @@ export interface LoyaltySettings {
   earnPointsPerEuro: number;
   /** What one point is worth at checkout, in euros. */
   pointValueEur: number;
+  /** Points the sharer of a referral link earns for each euro of the friend's first payment; 0 turns invitations off. */
+  referralPointsPerEuro: number;
 }
 
-export const DEFAULT_LOYALTY: LoyaltySettings = { enabled: true, earnPointsPerEuro: 5, pointValueEur: 0.01 };
+export const DEFAULT_LOYALTY: LoyaltySettings = { enabled: true, earnPointsPerEuro: 5, pointValueEur: 0.01, referralPointsPerEuro: 5 };
 
 export const MAX_ADJUST_POINTS = 1_000_000;
 
@@ -50,6 +53,7 @@ export const loyaltySettingsSchema = z.object({
   enabled: z.boolean(),
   earnPointsPerEuro: z.number().min(0).max(1000),
   pointValueEur: z.number().gt(0).max(100),
+  referralPointsPerEuro: z.number().min(0).max(1000),
 });
 
 export const kindLabel = (kind: string): string => POINTS_KIND_LABEL[kind as PointsKind] ?? kind;

@@ -1,4 +1,5 @@
 - 2026-12-25 Panoraminė pirtis lead on `/pirtis` (`components/services/sauna-rooms-content.ts`) says "17-20 min. nuo Kauno" instead of "10 min." (owner confirmed the distance).
+- 2026-12-28 Referral links (ADR-0213): "Pakviesk draugą" on /paskyra, `/kvietimas/<code>`, points to the sharer on a new customer's first paid online order, taken back on refund. Migration `20261228195543_referral_links.sql` (applied live 2026-12-28).
 - 2026-12-28 Apžvalga lists cancelled orders with the rest (struck-through sum, stats unchanged; ADR-0212). The sauna confirmation e-mail (paid, or confirmed by staff) carries the owner's new arrival instructions in place of "Pirties dieną"; a confirmed non-sauna `PR-` ticket no longer gets sauna instructions.
 - 2026-12-28 Training and sauna session tickets (`create_event_ticket`, `create_program_ticket`) are filed only by the server, and free registration refuses priced events (ADR-0211; migration `20261228124420` applied live 2026-12-28; the revoke `20261228125951` applied live 2026-12-28 after the deploy).
 - 2026-12-28 The Wake tab on `/rezervacija` offers published group trainings ("Pamokos"), with the same sign-up as `/vandenlentes`.

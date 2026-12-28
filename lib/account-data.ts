@@ -221,3 +221,11 @@ export async function loadMyPoints(): Promise<MyPoints[]> {
       : [],
   }));
 }
+
+/** Points the customer earns per euro of an invited friend's first payment; 0 when invitations are off. */
+export async function loadReferralRate(): Promise<number> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("loyalty_settings").select("enabled, referral_points_per_euro").maybeSingle();
+  if (error || !data?.enabled) return 0;
+  return Number(data.referral_points_per_euro);
+}

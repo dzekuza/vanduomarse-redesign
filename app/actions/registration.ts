@@ -10,6 +10,7 @@ import { openPlanCheckout } from "@/lib/plan-checkout";
 import { paymentsEnabled } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
+import { attachReferral } from "@/lib/referral-attach";
 
 /**
  * Public self-registration for /registracija: creates a `riders` row and its
@@ -110,6 +111,7 @@ async function startPlanCheckout(riderId: string, planId: string, discountCode?:
     console.error("Plan order: could not create the order", orderError);
     return fail(orderError?.hint === "plan_unavailable" ? "Šio abonemento internetu nebeparduodame. Skambinkite mums." : PLAN_FAILED, "payment");
   }
+  await attachReferral({ planOrderId: row.id });
   const checkoutUrl = await openPlanCheckout({ id: row.id, reference: row.reference, planName: row.plan_name, amount: row.price, buyerEmail: row.rider_email });
   if (!checkoutUrl) {
     try {

@@ -14,6 +14,7 @@ import { MIN_CHARGE_EUR, MIN_CHARGE_MESSAGE, REQUEST_ACTIVITY, checkoutInputSche
 import { closeCheckoutSession, ownsPayment, releaseCancelledPayment } from "@/lib/payment-release";
 import { createClient } from "@/lib/supabase/server";
 import { createPublicClient } from "@/lib/supabase/public";
+import { attachReferral } from "@/lib/referral-attach";
 import { MissingStripeKeyError, getStripe, paymentsEnabled, siteOrigin, toCents } from "@/lib/stripe";
 import { createAdminClient, MissingServiceKeyError } from "@/lib/supabase/admin";
 
@@ -209,6 +210,8 @@ export async function startReservationCheckout(input: unknown): Promise<ActionRe
       return fail(BY_HINT[(error as { hint?: string } | null)?.hint ?? ""] ?? FAILED, "payment");
     }
     const payment = data[0];
+    // Before anything can mark it paid (a coupon covering it all does, below).
+    await attachReferral({ paymentId: payment.payment_id });
     const items = payItemsSchema.parse(payment.items);
 
     // Paying with points: the database works out how many (balance, setting, the 0.50 EUR minimum). A failure here only means the
