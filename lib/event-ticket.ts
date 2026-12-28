@@ -4,6 +4,7 @@ import { BY_HINT, dbFail, fail } from "@/lib/request-errors";
 import { requester, type Requester } from "@/lib/request-identity";
 import { eventTicketSchema, type EventTicketInput } from "@/lib/request-schema";
 import { paymentsEnabled } from "@/lib/stripe";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export type FiledEventTicket =
   | { error: { message: string; code?: string } }
@@ -29,7 +30,9 @@ export async function fileEventTicket(input: EventTicketInput, { checkout }: { c
     if ((event?.price ?? 0) > 0) return fail("Ši registracija apmokama internetu. Atnaujinkite puslapį ir bandykite dar kartą.", "payment_required");
   }
 
-  const { data, error } = await who.supabase.rpc("create_event_ticket", {
+  // Only the server may file a ticket (ADR-0211): `who` above is the proof of who it is for.
+  const { data, error } = await createAdminClient().rpc("create_event_ticket", {
+    p_user: who.userId ?? undefined,
     p_event_id: v.eventId,
     p_people: v.people,
     p_name: v.customerName,

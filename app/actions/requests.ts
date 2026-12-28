@@ -27,6 +27,7 @@ import { notifyRequestFiled, notifyRequestOutcome } from "@/lib/notify";
 import { describeRequest, saunaSummary } from "@/lib/sms/notify";
 import { todayKey, vilniusHour } from "@/lib/sauna";
 import { stayBookable } from "@/lib/cabin";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
 
 /**
@@ -161,9 +162,11 @@ export async function createProgramTicket(input: ProgramTicketInput): Promise<Ac
   if (v.website) return { data: { reference: "PR-0000", total: 0 } };
   const who = await requester(v);
   if (!who) return UNVERIFIED;
-  const { supabase, phone, email, notifyEmail } = who;
+  const { userId, phone, email, notifyEmail } = who;
 
-  const { data, error } = await supabase.rpc("create_program_ticket", {
+  // Only the server may file a ticket (ADR-0211).
+  const { data, error } = await createAdminClient().rpc("create_program_ticket", {
+    p_user: userId ?? undefined,
     p_event_id: v.eventId,
     p_adults: v.adults,
     p_children: v.children,

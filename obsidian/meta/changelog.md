@@ -1,4 +1,5 @@
 - 2026-12-25 Panoraminė pirtis lead on `/pirtis` (`components/services/sauna-rooms-content.ts`) says "17-20 min. nuo Kauno" instead of "10 min." (owner confirmed the distance).
+- 2026-12-28 Event tickets are filed only by the server, and free registration refuses priced events (ADR-0211; migration `20261228124420` applied live 2026-12-28; the revoke `20261228140100` follows the deploy).
 - 2026-12-28 The Wake tab on `/rezervacija` offers published group trainings ("Pamokos"), with the same sign-up as `/vandenlentes`.
 - 2026-12-28 Priced group trainings are paid online before the seat is confirmed (ADR-0210, branch `fix/paid-training-checkout`); with online payments on, the server refuses unpaid sign-ups for priced events; the embed session form links to `/rezervacija` for priced sessions.
 - 2026-12-28 Gift coupons work in the reservation checkout (ADR-0209, branch `feat/coupon-checkout`): the code field takes a discount code or a gift coupon; the coupon pays part or all of the booking, and its money returns if the payment fails or the booking is cancelled. Migration `20261228113128_coupon_checkout.sql` applied live 2026-12-28.
