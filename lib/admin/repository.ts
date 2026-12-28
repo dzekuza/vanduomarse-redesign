@@ -276,6 +276,25 @@ async function readEventPresets(supabase: ServerSupabase) {
   return data.map(toManagedEventPreset);
 }
 
+/** The most rows one REST response holds. */
+const API_PAGE = 1000;
+
+/**
+ * Every customer. `riders` is far past the API's per-response cap (ADR-0041's Grabby import), so it is read in pages:
+ * the first also asks for the row count, the rest load together. `id` breaks ties, as imported rows share `created_at`.
+ */
+async function readRiders(supabase: ServerSupabase) {
+  const page = (from: number) =>
+    supabase.from("riders").select("*", { count: "exact" }).order("created_at", { ascending: false }).order("id").range(from, from + API_PAGE - 1);
+  const first = await page(0);
+  if (first.error) return first;
+  const offsets = Array.from({ length: Math.max(0, Math.ceil((first.count ?? 0) / API_PAGE) - 1) }, (_, i) => (i + 1) * API_PAGE);
+  const rest = await Promise.all(offsets.map(page));
+  const failed = rest.find((r) => r.error);
+  if (failed) return failed;
+  return { ...first, data: [...first.data, ...rest.flatMap((r) => r.data ?? [])] };
+}
+
 /** All dashboard data, read as the signed-in staff user. Throws if any query fails. */
 export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): Promise<AdminData> {
   const [bookings, blocks, inquiries, events, prices, saunas, upsells, programs, coupons, couponProducts, stayTypes, quadTypes, quadSettings, quadRentals, tourTickets, eventTickets, roles, staff, payments, discountCodes, ridePlans, riders, riderCards, riderSessions, purchases, riderComments, riderDocuments, riderWaivers, quadTourRoutes, quadTourAccessories, saunaMasters, lessonInstructors, planPassesWaiting, planPassesDone, saunaMasterLinks] = await Promise.all([
@@ -308,13 +327,7 @@ export async function loadAdminData(supabase: ServerSupabase, me: StaffAccess): 
     supabase.from("payments").select("*"),
     readDiscountCodes(supabase, me),
     supabase.from("ride_plans").select("*").order("sort_order"),
-    // Supabase's REST API caps a response at 1000 rows regardless of table size; riders is
-    // past that (8,900+, ADR-0041's Grabby import). Newest-first so a new signup — a
-    // purchase, a bracelet sale, a /registracija self-registration — is always inside the
-    // loaded window; the trade-off is that very old, never-revisited imported contacts past
-    // row 1000 stop being loaded at all. A real fix is server-side search/pagination instead
-    // of bulk-loading every rider into the client store; this is the stopgap until then.
-    supabase.from("riders").select("*").order("created_at", { ascending: false }),
+    readRiders(supabase),
     supabase.from("rider_cards").select("*"),
     readRiderSessions(supabase, me),
     supabase.from("purchases").select("*").order("sold_at", { ascending: false }),

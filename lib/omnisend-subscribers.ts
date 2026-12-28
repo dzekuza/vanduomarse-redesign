@@ -1,5 +1,6 @@
 import "server-only";
 import { OMNISEND_API, omnisendConfigured, omnisendHeaders } from "@/lib/omnisend";
+import { CONTACTS_PAGE_SIZE, toContactRow, type ContactPage } from "@/lib/omnisend-contact-list";
 import { toSubscriber, type OmnisendContact, type Subscriber } from "@/lib/subscribers";
 
 /** The tags a website signup carries: the footer form sets its own, Omnisend adds "source: form" for its pop-ups. */
@@ -47,6 +48,19 @@ export async function loadWebsiteSubscribers(): Promise<Subscriber[] | null> {
       .toSorted((a, b) => b.signedUpAt.localeCompare(a.signedUpAt));
   } catch (e) {
     console.error("Omnisend subscriber list failed:", e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+
+/** One page of every contact, newest first, or the one with exactly this e-mail. Null as above. Owner-only. */
+export async function loadContactPage({ after, email }: { after?: string; email?: string }): Promise<ContactPage | null> {
+  if (!omnisendConfigured()) return null;
+  try {
+    const query = new URLSearchParams({ limit: String(CONTACTS_PAGE_SIZE), ...(email ? { email } : {}), ...(after ? { after } : {}) });
+    const body = await get<ContactsPage>(`/contacts?${query}`);
+    return { contacts: (body.contacts ?? []).map(toContactRow), next: body.paging?.hasMore ? (body.paging.cursors?.after ?? null) : null };
+  } catch (e) {
+    console.error("Omnisend contact page failed:", e instanceof Error ? e.message : e);
     return null;
   }
 }

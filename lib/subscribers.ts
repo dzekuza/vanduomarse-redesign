@@ -30,7 +30,7 @@ export interface OmnisendContact {
   firstName?: string;
   lastName?: string;
   createdAt: string;
-  identifiers?: { type: string; id: string; channels?: { email?: { status?: string; statusChangedAt?: string } } }[];
+  identifiers?: { type: string; id: string; channels?: { email?: { status?: string; statusChangedAt?: string }; sms?: { status?: string } } }[];
   consents?: { channel: string; source?: string; createdAt: string }[];
 }
 

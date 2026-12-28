@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0215 — Klientai loads all riders and pages through the whole Omnisend list
+
+**Date:** 2026-12-28. **Status:** Accepted.
+
+**Context:** the Visi tab stopped at 1000 (the API's per-response cap, the stopgap from ADR-0041's import), so the other tabs' counts were computed from a part of the customers. The Omnisend tab showed only website-form signups (about a hundred) while the account holds over 14,000 contacts.
+
+**Decision:** `readRiders` reads `riders` in parallel pages of 1000 (count from the first page, ordered by `created_at`, `id`). The Omnisend tab gets two views: every contact, fetched one page of 100 at a time, and the previous website-form list. Both go through owner-only server actions (`app/admin/omnisend-actions.ts`), so a searched e-mail stays out of URLs. Search is by exact e-mail, the only kind Omnisend's API has.
+
+**Consequences:** every admin load now carries all riders, so it is heavier; server-side search and paging for riders is still the proper fix. The contact view has no total: Omnisend's list endpoint returns none.
+
 ## ADR-0214 — Klientai is split into service tabs and holds the subscribers
 
 **Date:** 2026-12-28 · **Status:** accepted
