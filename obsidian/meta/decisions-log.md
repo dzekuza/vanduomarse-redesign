@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0214 — Klientai is split into service tabs and holds the subscribers
+
+**Date:** 2026-12-28 · **Status:** accepted
+
+**Context.** The owner wants one clients page with tabs per service. Klientai had multi-select activity chips, and newsletter subscribers sat on their own owner-only page.
+
+**Decision.** `/admin/klientai` has tabs in `?skiltis=`: Visi, Pirtis, Nameliai, Wake, Keturračiai and Omnisend. Membership is computed in `lib/admin/customer-segments.ts` from data already in the admin store; cancelled orders do not count. Omnisend is read by the page only for an active owner and only on that tab. `/admin/prenumeratoriai` redirects there.
+
+**Consequences.** The Omnisend tab lists website signups, not `riders`, so it has its own columns and no bulk actions. Two services can no longer be OR'd together.
+
 ## ADR-0212 — The overview lists every cancelled order
 
 **Date** 2026-12-28. **Context.** The Pardavimai list hid orders cancelled by staff or by an expired payment (ADR-0181 kept only the customer's own cancellations), so the owner had to open each event or booking to see them.

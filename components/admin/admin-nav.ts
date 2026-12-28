@@ -14,7 +14,6 @@ import {
   NewspaperIcon,
   GiftIcon,
   ImagesSquareIcon,
-  PaperPlaneTiltIcon,
   MotorcycleIcon,
   PercentIcon,
   StarIcon,
@@ -24,7 +23,7 @@ import {
   UserCircleIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react";
-import { ANALYTICS_HREF, hasPermission, NOTIFICATIONS_HREF, PAGE_CONTENT_HREF, SITE_SETTINGS_HREF, STAFF_HREF, SUBSCRIBERS_HREF, type PermissionId, type StaffAccess } from "@/lib/admin/permissions";
+import { ANALYTICS_HREF, hasPermission, NOTIFICATIONS_HREF, PAGE_CONTENT_HREF, SITE_SETTINGS_HREF, STAFF_HREF, type PermissionId, type StaffAccess } from "@/lib/admin/permissions";
 
 export type AdminNavGroup = "apzvalga" | "pardavimai" | "turinys" | "nustatymai";
 
@@ -79,7 +78,6 @@ export const isDomain = (entry: AdminNavEntry): entry is AdminNavDomain => "chil
 export const ADMIN_NAV: AdminNavEntry[] = [
   { href: "/admin", label: "Apžvalga", icon: ChartPieSliceIcon, group: "apzvalga", permission: "apzvalga", badge: "pendingAll", primary: true },
   { href: "/admin/klientai", label: "Klientai", icon: AddressBookIcon, group: "apzvalga", permission: "klientai", primary: true },
-  { href: SUBSCRIBERS_HREF, label: "Prenumeratoriai", icon: PaperPlaneTiltIcon, group: "apzvalga", permission: "owner" },
   { href: "/admin/atsiliepimai", label: "Atsiliepimai", icon: StarIcon, group: "apzvalga", permission: "klientai" },
   { href: "/admin/bendruomene", label: "Bendruomenė", icon: ImagesSquareIcon, group: "apzvalga", permission: "klientai", badge: "pendingPhotos" },
   { href: "/admin/uzklausos", label: "Užklausos", icon: EnvelopeSimpleIcon, group: "apzvalga", permission: "uzklausos", badge: "newInquiries" },
