@@ -16,17 +16,20 @@ import { parseDay } from "@/lib/admin/format";
 import { trackLead } from "@/lib/analytics";
 import { formatEuro } from "@/lib/coupons";
 import type { ParkEventData } from "@/lib/park-events";
+import { PaidLessonForm } from "./paid-lesson-form";
 import { dateLineLabel } from "@/lib/sauna";
 import { messageContactSchema, type MessageContactValues } from "@/lib/request-schema";
 
 const MAX_PEOPLE = 20;
 
 /**
- * Sign-up for one wakeboard lesson (an `akademija` event, ADR-0197): people and contact details behind the phone / account gate.
- * A lesson with a seat limit becomes a ticket the team confirms (`createEventTicket`); one without a limit is a free confirmed
- * registration (`registerForEvent`), like every other event.
+ * Sign-up for one wakeboard lesson (an `akademija` event, ADR-0197). A priced lesson with a seat limit is paid online
+ * (`PaidLessonForm`, ADR-0210). Otherwise: people and contact details behind the phone / account gate; a free lesson with a
+ * limit becomes a ticket the team confirms, one without a limit a confirmed registration.
  */
-export function LessonBookingDialog({ lesson, open, onClose }: { lesson: ParkEventData; open: boolean; onClose: () => void }) {
+export function LessonBookingDialog({ lesson, payments, open, onClose }: { lesson: ParkEventData; /** Online payment is on. */ payments: boolean; open: boolean; onClose: () => void }) {
+  const priced = (lesson.price ?? 0) > 0;
+  const limited = lesson.capacity !== undefined;
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogContent showCloseButton={false} className="flex max-h-9/10 flex-col gap-0 overflow-hidden rounded-none border-line bg-popover p-0 text-ink sm:max-w-xl">
@@ -36,9 +39,16 @@ export function LessonBookingDialog({ lesson, open, onClose }: { lesson: ParkEve
           <DialogDescription className="text-copy">{lesson.title}, {dateLineLabel(parseDay(lesson.date))} {lesson.time}</DialogDescription>
         </header>
         <div className="min-h-0 overflow-y-auto p-6 pt-0">
-          <PhoneGate description="Registracijai patvirtink telefono numerį arba el. paštą: atsiųsime vienkartinį kodą.">
-            <LessonForm lesson={lesson} />
-          </PhoneGate>
+          {priced && !limited ? (
+            // A registration is free, so a priced lesson without a seat limit has no way to be booked online.
+            <p className="text-sm">Dėl registracijos į šią pamoką susisiek su Marso Akademija.</p>
+          ) : priced && payments ? (
+            <PaidLessonForm lesson={lesson} max={Math.max(1, Math.min(MAX_PEOPLE, lesson.spotsLeft ?? MAX_PEOPLE))} />
+          ) : (
+            <PhoneGate description="Registracijai patvirtink telefono numerį arba el. paštą: atsiųsime vienkartinį kodą.">
+              <LessonForm lesson={lesson} />
+            </PhoneGate>
+          )}
         </div>
       </DialogContent>
     </Dialog>

@@ -10,6 +10,14 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0210 — A priced group training is paid online, like a sauna session
+
+**Date** 2026-12-28. **Context.** The training sign-up filed an unpaid ticket for any price ("the team will contact you about payment"), so a 45 € training could be booked and hold a seat without paying.
+
+**Decision.** With online payments on, a priced training with a seat limit is filed only by the reservation checkout (`eventTicket` request: sign-in, `startReservationCheckout`, Stripe, 30 min seat hold). `createEventTicket` refuses a priced ticket that is not awaiting payment, and `registerForEvent` refuses any priced event. Free trainings keep the old sign-up.
+
+**Consequences.** Discount codes and gift coupons do not apply to trainings. Points do not apply in this dialog. A priced training without a seat limit cannot be booked online. With online payments off a seat-limited training falls back to the old unpaid request; one without a limit still cannot be booked. The paid path is a server-only function (`lib/event-ticket.ts`), so a browser cannot claim it; the database functions are unchanged. The `/embed/pirtis` and home-drawer session forms send a priced session to `/rezervacija`.
+
 ## ADR-0209 — A gift coupon is a way of paying a reservation at checkout
 
 **Date** 2026-12-28. **Context.** The checkout's only code field was for discount codes, so a paid gift coupon was rejected as "not found"; sessions, programs and quads had no coupon input at all.

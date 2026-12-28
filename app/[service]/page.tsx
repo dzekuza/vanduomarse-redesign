@@ -121,7 +121,7 @@ export default async function ActivityPage({ params }: Props) {
       <>
         {schema}
         <ServicePage slug={service} wake={lessons}
-          booking={<WakeServiceBooking products={wakeOffers} lessons={lessons} contact={ACADEMY_CONTACT} />} />
+          booking={<WakeServiceBooking payments={paymentsEnabled()} products={wakeOffers} lessons={lessons} contact={ACADEMY_CONTACT} />} />
       </>
     );
   }

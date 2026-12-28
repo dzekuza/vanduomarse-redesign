@@ -7,6 +7,7 @@ import type { ActionResult } from "@/app/admin/actions";
 import { checkCheckoutCoupon } from "@/app/actions/coupons";
 import { announcePayment } from "@/lib/announce-paid";
 import { getCustomer } from "@/lib/customer";
+import { fileEventTicket } from "@/lib/event-ticket";
 import { fileRequest } from "@/lib/file-request";
 import { discountCovers, isDiscountService, normalizeDiscountCode, type DiscountService } from "@/lib/discount-codes";
 import { MIN_CHARGE_EUR, MIN_CHARGE_MESSAGE, REQUEST_ACTIVITY, checkoutInputSchema, payItemsSchema, type PayItem } from "@/lib/payments";
@@ -150,6 +151,11 @@ export async function startReservationCheckout(input: unknown): Promise<ActionRe
     awaitingPayment: true,
   };
 
+  // Trainings have no codes yet: a sauna coupon must not pay one, and a discount code would be silently ignored.
+  if (requests.some((request) => request.type === "eventTicket") && (contact.discountCode?.trim() || contact.couponCode?.trim())) {
+    return fail("Treniruotėms nuolaidos kodai ir dovanų kuponai netaikomi.", "invalid");
+  }
+
   // The code goes only with the requests whose activity it covers; each request's database
   // function then checks and prices it again (ADR-0036).
   let covered: DiscountService[] = [];
@@ -181,7 +187,11 @@ export async function startReservationCheckout(input: unknown): Promise<ActionRe
   try {
     for (const request of requests) {
       const withCode = code && discountCovers({ services: covered }, REQUEST_ACTIVITY[request.type]);
-      const result = await fileRequest(request, { ...asCustomer, discountCode: withCode ? code : undefined });
+      const contactForRequest = { ...asCustomer, discountCode: withCode ? code : undefined };
+      // A training's ticket is priced, so only this server path may file it unpaid.
+      const result = request.type === "eventTicket"
+        ? await fileEventTicket({ ...request.input, ...contactForRequest }, { checkout: true })
+        : await fileRequest(request, contactForRequest);
       if ("error" in result) {
         await release();
         return result;

@@ -148,7 +148,7 @@ export function WakeBookingChoices({ type, setType, offerType, options, product,
   );
 }
 
-export function WakeBookingSummary({ product, contact, lesson }: { product?: WakeOffer; contact: Contact; lesson?: ParkEventData }) {
+export function WakeBookingSummary({ product, contact, lesson, payments = false }: { product?: WakeOffer; contact: Contact; lesson?: ParkEventData; /** Online payment is on. */ payments?: boolean }) {
   const season = product && isWakeSeasonPass(product);
   const [checkout, setCheckout] = useState(false);
   const [signup, setSignup] = useState(false);
@@ -159,11 +159,11 @@ export function WakeBookingSummary({ product, contact, lesson }: { product?: Wak
         <div className="space-y-3 border-t border-line pt-4">
           <BookingPrice
             amount={lesson.price === null ? "Nemokama" : `${formatEuro(lesson.price)} / asm.`}
-            note="Užsiregistruok į pamoką: patvirtinimą gausi SMS žinute arba el. paštu. Dėl apmokėjimo su tavimi susisieks komanda."
+            note={payments && (lesson.price ?? 0) > 0 && lesson.capacity !== undefined ? "Apmokėk internetu: vieta patvirtinama iš karto." : "Užsiregistruok į pamoką: patvirtinimą gausi SMS žinute arba el. paštu."}
           />
           <Cta tone="dark" small className={PLAN_PRIMARY_CLASS} onClick={() => setSignup(true)}>Registruotis į pamoką</Cta>
         </div>
-        <LessonBookingDialog lesson={lesson} open={signup} onClose={() => setSignup(false)} />
+        <LessonBookingDialog lesson={lesson} payments={payments} open={signup} onClose={() => setSignup(false)} />
         <ServiceBookingHelp contact={contact} />
       </>
     );
@@ -194,13 +194,13 @@ export function WakeBookingSummary({ product, contact, lesson }: { product?: Wak
   );
 }
 
-export function WakeServiceBooking({ products, contact, lessons = [] }: { products: WakeOffer[]; contact: Contact; lessons?: ParkEventData[] }) {
+export function WakeServiceBooking({ products, contact, lessons = [], payments }: { products: WakeOffer[]; contact: Contact; lessons?: ParkEventData[]; payments: boolean }) {
   const booking = useWakeBooking(products, { autoSelect: true, lessons });
 
   return (
     <div className="space-y-5">
       <WakeBookingChoices {...booking} />
-      <WakeBookingSummary product={booking.product} lesson={booking.lesson} contact={contact} />
+      <WakeBookingSummary product={booking.product} lesson={booking.lesson} contact={contact} payments={payments} />
     </div>
   );
 }

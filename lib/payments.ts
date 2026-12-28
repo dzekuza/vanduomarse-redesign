@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { QuadRentalInput, MixedQuadRentalInput, QuadTourRentalInput } from "@/lib/quad-schema";
-import type { ContactInput, ProgramBookingInput, ProgramTicketInput, SaunaBookingInput, StayBookingInput } from "@/lib/request-schema";
+import type { ContactInput, EventTicketInput, ProgramBookingInput, ProgramTicketInput, SaunaBookingInput, StayBookingInput } from "@/lib/request-schema";
 import { customerNameSchema } from "@/lib/customer-schema";
 
 /** What a request needs besides the contact details every request of one reservation shares. */
@@ -8,6 +8,7 @@ type WithoutContact<T> = Omit<T, keyof ContactInput>;
 
 /** One request of a paid reservation: the existing public actions file them, one per activity. */
 export type ReservationRequest =
+  | { type: "eventTicket"; input: WithoutContact<EventTicketInput> }
   | { type: "programTicket"; input: WithoutContact<ProgramTicketInput> }
   | { type: "programBooking"; input: WithoutContact<ProgramBookingInput> }
   | { type: "saunaBooking"; input: WithoutContact<SaunaBookingInput> }
@@ -21,6 +22,8 @@ export type ReservationRequestType = ReservationRequest["type"];
 /** A reservation holds at most one request per activity. */
 export const REQUEST_ACTIVITY: Record<ReservationRequestType, "pirtis" | "keturraciai" | "nakvyne"> = {
   programTicket: "pirtis",
+  // A wake training (akademija, ADR-0210). Grouped like a ticket; checkout takes no codes or coupons for it.
+  eventTicket: "pirtis",
   programBooking: "pirtis",
   saunaBooking: "pirtis",
   quadRental: "keturraciai",

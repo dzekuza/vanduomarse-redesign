@@ -4,7 +4,6 @@ import { after } from "next/server";
 import type { ActionResult } from "@/app/admin/actions";
 import {
   eventRegistrationSchema,
-  eventTicketSchema,
   inquirySchema,
   programBookingSchema,
   programTicketSchema,
@@ -19,7 +18,9 @@ import {
   type StayBookingInput,
 } from "@/lib/request-schema";
 import type { Json } from "@/lib/supabase/database.types";
+import { fileEventTicket } from "@/lib/event-ticket";
 import { UNVERIFIED } from "@/lib/phone-verification";
+import { BY_HINT, dbFail, fail } from "@/lib/request-errors";
 import { requester } from "@/lib/request-identity";
 import type { NotifyService } from "@/lib/contacts";
 import { notifyRequestFiled, notifyRequestOutcome } from "@/lib/notify";
@@ -33,57 +34,6 @@ import { createPublicClient } from "@/lib/supabase/public";
  * the database only lets anon file these through security definer functions
  * (price, limits and availability come from the rows), never touch the tables.
  */
-
-const fail = (message: string, code?: string): { error: { message: string; code?: string } } => ({ error: { message, code } });
-
-interface DbError {
-  code?: string;
-  hint?: string | null;
-}
-
-const BY_HINT: Record<string, string> = {
-  sauna_unavailable: "Ši pirtis šiuo metu nerezervuojama. Atnaujinkite puslapį.",
-  sauna_closed: "Pasirinktas laikas už darbo valandų.",
-  sauna_duration: "Tokios trukmės šią dieną pasirinkti negalima. Atnaujinkite puslapį.",
-  master_unavailable: "Šis pirtininkas šiuo metu nepasiekiamas. Atnaujinkite puslapį.",
-  sauna_party: "Netinkamas žmonių skaičius.",
-  sauna_past: "Pasirinkta data jau praėjo arba yra per toli.",
-  sauna_blocked: "Šis laikas pirtyje uždarytas. Pasirinkite kitą.",
-  sauna_booked: "Šis laikas jau užimtas. Pasirinkite kitą.",
-  sauna_other: "Šis laikas jau užimtas. Pasirinkite kitą.",
-  sauna_session: "Šiuo laiku vyksta pirties seansas. Pasirinkite kitą laiką.",
-  session_overlap: "Tuo metu vyksta pirties seansas (ir valandą po jo pirtis ruošiama). Pasirinkite vėlesnį laiką.",
-  extra_unavailable: "Pasirinkto priedo šiuo metu nėra. Atnaujinkite puslapį.",
-  coupon_invalid: "Kuponas negalioja šiai paslaugai.",
-  discount_invalid: "Nuolaidos kodas negalioja šiai paslaugai arba datai.",
-  discount_used_up: "Šis nuolaidos kodas jau išnaudotas.",
-  stay_unavailable: "Šio nakvynės tipo šiuo metu nėra. Atnaujinkite puslapį.",
-  stay_guests: "Per daug svečių pasirinktam nakvynės tipui.",
-  stay_units: "Netinkamas namelių arba kemperių vietų skaičius.",
-  stay_nights: "Netinkamas naktų skaičius.",
-  stay_pet: "Su augintiniu šio nakvynės tipo rezervuoti negalima. Atnaujinkite puslapį.",
-  stay_past: "Pasirinkta data jau praėjo arba yra per toli.",
-  stay_full: "Šioms naktims nepakanka laisvų vietų. Pakeiskite pasirinkimą arba datą.",
-  stay_closed: "Šias naktis rezervuoti internetu dar negalima. Pasirinkite ankstesnes datas arba skambinkite.",
-  event_unavailable: "Šis renginys nebeprieinamas. Atnaujinkite puslapį.",
-  program_unavailable: "Ši programa šiuo metu nerezervuojama. Atnaujinkite puslapį.",
-  event_people: "Netinkamas žmonių skaičius.",
-  event_full: "Renginyje nebeliko tiek vietų.",
-  inquiry_guests: "Netinkamas asmenų skaičius.",
-  inquiry_input: "Per daug duomenų užklausoje.",
-  contact_invalid: "Nurodykite teisingą el. paštą arba telefoną (bent 8 skaitmenys).",
-  too_many_pending: "Jau turite kelias nepatvirtintas užklausas. Palaukite patvirtinimo arba skambinkite.",
-  too_many_requests: "Šiuo metu priimame per daug užklausų. Bandykite vėliau arba skambinkite.",
-  phone_unverified: UNVERIFIED.error.message,
-};
-
-function dbFail(e: DbError, taken?: string) {
-  const message = BY_HINT[e.hint ?? ""];
-  if (message) return fail(message, e.hint ?? undefined);
-  // The sauna overlap exclusion constraint has no hint.
-  if (e.code === "23P01" && taken) return fail(taken, "taken");
-  return fail("Nepavyko pateikti užklausos. Bandykite dar kartą.", "db");
-}
 
 export interface BookingReceipt {
   reference: string;
@@ -198,25 +148,10 @@ export async function createStayBooking(input: StayBookingInput): Promise<Action
 }
 
 export async function createEventTicket(input: EventTicketInput): Promise<ActionResult<TicketReceipt>> {
-  const parsed = eventTicketSchema.safeParse(input);
-  if (!parsed.success) return fail("Patikrinkite užklausos duomenis.", "invalid");
-  const v = parsed.data;
-  if (v.website) return { data: { reference: "PR-0000", total: 0 } };
-  // An SMS-verified phone, or the signed-in account behind the booking gate (ADR-0160).
-  const who = await requester(v);
-  if (!who) return UNVERIFIED;
-  const { supabase, phone, email, notifyEmail } = who;
-
-  const { data, error } = await supabase.rpc("create_event_ticket", {
-    p_event_id: v.eventId,
-    p_people: v.people,
-    p_name: v.customerName,
-    p_email: email,
-    p_phone: phone ?? undefined,
-  });
-  if (error) return dbFail(error, BY_HINT.event_full);
-  notify("kita", phone, notifyEmail, data[0].reference, describeRequest(["Bilietai", `${v.people} asm.`]));
-  return { data: { reference: data[0].reference, total: data[0].total } };
+  const filed = await fileEventTicket(input, { checkout: false });
+  if ("error" in filed) return filed;
+  if (filed.who) notify("kita", filed.who.phone, filed.who.notifyEmail, filed.data.reference, describeRequest(["Bilietai", `${filed.people} asm.`]));
+  return { data: filed.data };
 }
 
 export async function createProgramTicket(input: ProgramTicketInput): Promise<ActionResult<TicketReceipt>> {
@@ -278,6 +213,11 @@ export async function registerForEvent(input: EventRegistrationInput): Promise<A
   const who = await requester(v);
   if (!who) return UNVERIFIED;
   const { supabase, phone, email, notifyEmail } = who;
+
+  // A registration is free and confirmed at once, so a priced event (no seat limit) cannot use it.
+  const { data: priced, error: priceError } = await supabase.from("events").select("price").eq("id", v.eventId).maybeSingle();
+  if (priceError) return dbFail(priceError);
+  if ((priced?.price ?? 0) > 0) return fail("Ši veikla mokama, registracijai susisiekite su mumis.", "payment_required");
 
   const { data, error } = await supabase.rpc("register_for_event", {
     p_event_id: v.eventId,
