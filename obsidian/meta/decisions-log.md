@@ -16,7 +16,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 **Decision.** The two ticket functions run for the service role only and take `p_user`; the server actions call them after proving who the visitor is. `register_for_event` refuses a priced event itself. Two migrations: the first works with old and new code, the second (revoke) runs after the deploy.
 
-**Consequences.** The database's verified-phone trigger does not enforce anything for the service role; the server's `requester` check is the proof. The per-contact pending limits still apply. A priced sauna session is filed unpaid only when a discount code covers it. Quad-tour tickets (`create_tour_ticket`), private sauna, cabin and quad bookings can still be filed unpaid with the public key.
+**Consequences.** The database's verified-phone trigger does not enforce anything for the service role; the server's `requester` check is the proof. The per-contact pending limits still apply. With online payments on, a priced sauna session is filed unpaid only when a discount code covers it; with them off, the old unpaid request returns. Quad-tour tickets (`create_tour_ticket`), private sauna, cabin and quad bookings can still be filed unpaid with the public key.
 
 ## ADR-0210 — A priced group training is paid online, like a sauna session
 
