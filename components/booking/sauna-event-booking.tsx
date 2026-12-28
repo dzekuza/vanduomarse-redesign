@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { createEventTicket } from "@/app/actions/requests";
+import { Cta } from "@/components/cta";
 import { ArrowButton } from "./arrow-button";
 import { BookingCard, BookingTotal } from "./booking-card";
 import { ContactStep } from "./contact-step";
@@ -14,8 +15,9 @@ import { StepLabel } from "./step-label";
 import { Stepper } from "./stepper";
 import { VENUE, at, type CalendarEvent } from "@/lib/calendar";
 import { longDateLabel } from "@/lib/sauna";
+import { SITE_URL } from "@/lib/site";
 import { contactSchema, type ContactInput } from "@/lib/request-schema";
-import type { SaunaEvent } from "@/lib/sauna-events";
+import { saunaSessionHref, type SaunaEvent } from "@/lib/sauna-events";
 
 function eventCalendar(event: SaunaEvent, reference: string, people: number): CalendarEvent {
   const [h, m] = event.time.split(":").map(Number);
@@ -43,6 +45,9 @@ export function SaunaEventBooking({ events }: { events: SaunaEvent[] }) {
   const event = events.find((e) => e.key === selectedKey) ?? null;
   const maxPeople = event ? event.spotsLeft : 1;
   const total = event ? event.pricePerPerson * people : 0;
+  // A priced session is paid online (ADR-0210). This form also runs in the /embed iframe, where the account is blocked,
+  // so payment opens /rezervacija in its own tab.
+  const paidHref = event && event.pricePerPerson > 0 ? saunaSessionHref(event.key, "rezervacija") : null;
 
   function select(key: string) {
     const next = events.find((e) => e.key === key);
@@ -51,7 +56,7 @@ export function SaunaEventBooking({ events }: { events: SaunaEvent[] }) {
   }
 
   const submit = form.handleSubmit(async (contact) => {
-    if (!event) return;
+    if (!event || paidHref) return;
     const result = await createEventTicket({ eventId: event.key, people, ...contact });
     if ("error" in result) return form.setError("root", { message: result.error.message });
     trackLead("sauna_session", { itemName: event.title, value: result.data.total });
@@ -93,9 +98,14 @@ export function SaunaEventBooking({ events }: { events: SaunaEvent[] }) {
         />
       }
       action={
-        <ArrowButton type="submit" disabled={!event || form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? "Siunčiama..." : "Prisijungti"}
-        </ArrowButton>
+        paidHref ? (
+          // `Cta` opens an absolute address in a new tab.
+          <Cta tone="dark" href={`${SITE_URL}${paidHref}`} className="w-full">Apmokėti ir rezervuoti</Cta>
+        ) : (
+          <ArrowButton type="submit" disabled={!event || form.formState.isSubmitting}>
+            {form.formState.isSubmitting ? "Siunčiama..." : "Prisijungti"}
+          </ArrowButton>
+        )
       }
     >
       <div>
@@ -107,7 +117,7 @@ export function SaunaEventBooking({ events }: { events: SaunaEvent[] }) {
         <Stepper label="Žmonių" value={people} onChange={setPeople} min={1} max={Math.max(1, maxPeople)} />
         {event ? <p className="mt-2 text-sm text-ink/60">{event.blurb}</p> : null}
       </div>
-      <ContactStep step={3} idPrefix="event" />
+      {paidHref ? null : <ContactStep step={3} idPrefix="event" />}
     </BookingCard>
     </form>
     </FormProvider>

@@ -44,7 +44,10 @@ export function PaidLessonForm({ lesson, max }: { lesson: ParkEventData; max: nu
   }, [form]);
 
   // Back from Stripe with the browser's Back button: the unpaid payment is cancelled and the form works again.
-  useReleaseOnBrowserBack(() => setRedirecting(false));
+  useReleaseOnBrowserBack((released) => {
+    setRedirecting(false);
+    if (released > 0) form.setError("root", { message: "Mokėjimas nebuvo atliktas, todėl vietos nelaikome. Galite pabandyti dar kartą." });
+  });
 
   const submit = form.handleSubmit(async ({ customerName }) => {
     if (!customer) return;

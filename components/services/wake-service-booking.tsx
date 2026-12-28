@@ -159,7 +159,7 @@ export function WakeBookingSummary({ product, contact, lesson, payments = false 
         <div className="space-y-3 border-t border-line pt-4">
           <BookingPrice
             amount={lesson.price === null ? "Nemokama" : `${formatEuro(lesson.price)} / asm.`}
-            note={payments && (lesson.price ?? 0) > 0 ? "Apmokėk internetu: vieta patvirtinama iš karto." : "Užsiregistruok į pamoką: patvirtinimą gausi SMS žinute arba el. paštu."}
+            note={payments && (lesson.price ?? 0) > 0 && lesson.capacity !== undefined ? "Apmokėk internetu: vieta patvirtinama iš karto." : "Užsiregistruok į pamoką: patvirtinimą gausi SMS žinute arba el. paštu."}
           />
           <Cta tone="dark" small className={PLAN_PRIMARY_CLASS} onClick={() => setSignup(true)}>Registruotis į pamoką</Cta>
         </div>
