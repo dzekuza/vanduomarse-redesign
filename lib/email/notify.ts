@@ -1,6 +1,6 @@
 import "server-only";
 import { contactFor, requestDate, requestHeading, requestTime, staffCustomer, staffExtras, type PaidRequest } from "@/lib/paid-request";
-import { MAIN_CONTACT, STAFF_BOOKING_COPY, STAFF_INBOX, serviceOfReference, type NotifyService } from "@/lib/contacts";
+import { MAIN_CONTACT, SAUNA_CONTACT, STAFF_BOOKING_COPY, STAFF_INBOX, serviceOfReference, type NotifyService } from "@/lib/contacts";
 import { formatEuro } from "@/lib/coupons";
 import { formatPassCode } from "@/lib/plan-pass";
 import { bookingTopics, paymentTopics, type MessageTopic } from "@/lib/notification-topics";
@@ -33,11 +33,21 @@ function body(paragraphs: EmailParagraph[], withFooter = true, cancel = false) {
   return { text: textParts.join("\n\n"), html };
 }
 
-/** Arrival instructions added to the confirmation of a sauna reservation (sauna session or program). */
-const SAUNA_DAY_NOTE: (string | { strong: string })[] = [
-  { strong: "Pirties dieną:" },
-  "Atvykus automobilį palikite pagrindinėje parko automobilių stovėjimo aikštelėje. Įėjus į parką keliaukite tiesiai į pirtį (dešinė parko pusė). Parodykite pirtininkui rezervacijos kodą, papildomai registruotis nereikia.",
-  "Tikimės, kad Jūsų poilsis bus kupinas gerų emocijų, ramybės ir malonių akimirkų! 🌿",
+/** Arrival instructions added to the confirmation of a sauna reservation (sauna session or program); the owner's wording. */
+const SAUNA_DAY_NOTE: EmailParagraph[] = [
+  { strong: "Atvykimas ir parkavimas" },
+  "Prašome atvykti ne anksčiau nei 10 min. iki jūsų rezervuoto laiko pradžios. Automobilį palikite pagrindinėje „Vanduo Marse“ stovėjimo aikštelėje: prie pačios pirties parkuotis negalima.",
+  { strong: "Kelias iki pirties" },
+  "Išėję iš aikštelės, įeikite į parko vidinį kiemą ir eikite tiesiai link vandens telkinio. Priėję vandenį, laikykitės dešinės jo pusės ir taku eikite iki pirties. Įėjimas į pirtį yra iš dešinės vidinės kiemo pusės, durys bus atrakintos.",
+  { strong: "Viduje" },
+  "Vos įėjus į pirties vidų, prašome būtinai nusiauti lauko avalynę ir pasikabinti lauko drabužius (striukes, paltus) tam skirtoje vietoje prie įėjimo. Tik nusiavę batus, eikite toliau į priepirtį: taip išlaikysime švarą.",
+  { strong: "Rūbinė ir persirengimas" },
+  "Praėję prieangį ir įėję į priepirtį, po dešine puse rasite rūbinę.",
+  { strong: "Papildomos paslaugos ir atsiskaitymas" },
+  "Jei pamiršote reikmenis ar norite atsigaivinti, vietoje galite įsigyti arba išsinuomoti gėrimų, rankšluosčių bei šlepečių. Už visas pasirinktas prekes ir nuomą atsiskaitoma savitarnoje per „Greet“ sistemą: nuskenuokite QR kodą (atsiskaitymas galimas tik kortele).",
+  { strong: "Tvarka ir išvykimas" },
+  "Baigiantis jūsų laikui, prašome viską po savęs susitvarkyti, nepalikti asmeninių daiktų (už paliktus daiktus neatsakome) ir išvykti iš pirties ne vėliau nei 10 min. po rezervacijos pabaigos.",
+  `Kilus klausimams ar neradus pirties, skambinkite: ${SAUNA_CONTACT.phone}`,
 ];
 
 const accountLink = () => (siteUrl() ? [`Savo rezervacijas matote paskyroje: ${siteUrl()}/paskyra`] : []);
@@ -66,6 +76,8 @@ export const emailOutcome = (
   reference: string,
   outcome: "patvirtinta" | "atsaukta",
   summary: string,
+  // A `PR-` ticket may be a training, not a sauna, so only the caller knows.
+  sauna = reference.startsWith("PM-"),
 ) =>
   to
     ? sendEmail({
@@ -77,7 +89,7 @@ export const emailOutcome = (
                 "Sveiki,",
                 `jūsų rezervacija ${reference} patvirtinta.`,
                 { strong: summary },
-                ...(serviceOfReference(reference) === "pirtis" ? SAUNA_DAY_NOTE : []),
+                ...(sauna ? SAUNA_DAY_NOTE : []),
                 "Iki pasimatymo Vanduo Marse!",
                 ...accountLink(),
               ]

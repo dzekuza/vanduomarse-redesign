@@ -111,11 +111,12 @@ function notifyCustomer(
   reference: string,
   status: BookingStatus,
   summary: string,
+  sauna?: boolean,
 ) {
   if (source !== "svetaine" || (status !== "patvirtinta" && status !== "atsaukta")) return;
   after(async () => {
     const email = await accountEmailFor(contact.user_id, contact.customer_email);
-    await notifyRequestOutcome({ phone: contact.customer_phone, email }, reference, status, summary);
+    await notifyRequestOutcome({ phone: contact.customer_phone, email }, reference, status, summary, sauna);
   });
 }
 
@@ -189,11 +190,12 @@ export async function POST(request: NextRequest) {
         .from("event_tickets")
         .update({ status: body.status })
         .eq("id", body.id)
-        .select("reference, customer_phone, customer_email, user_id, source, people")
+        .select("reference, customer_phone, customer_email, user_id, source, people, events(category, program_id)")
         .maybeSingle();
       if (error) return NextResponse.json(dbError(error), { status: 400 });
       if (data) {
-        notifyCustomer(data.source, data, data.reference, body.status, describeRequest(["Bilietai", `${data.people} asm.`]));
+        const sauna = data.events?.category === "pirtis" || Boolean(data.events?.program_id);
+        notifyCustomer(data.source, data, data.reference, body.status, describeRequest(["Bilietai", `${data.people} asm.`]), sauna);
       }
       return done(null);
     }
