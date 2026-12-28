@@ -17,19 +17,11 @@ const FILTERS: { id: SubscriberSource | "all"; label: string }[] = [
   { id: "popup", label: SOURCE_LABEL.popup },
 ];
 
-/** Klientai → Omnisend (owner): website newsletter signups with a source filter, search and CSV export. ADR-0179, ADR-0214 */
-export function SubscribersPanel({ subscribers }: { subscribers: Subscriber[] | null }) {
+/** Klientai → Omnisend → "Iš svetainės formų": website newsletter signups with a source filter, search and CSV export. ADR-0179, ADR-0214 */
+export function SubscribersPanel({ subscribers }: { subscribers: Subscriber[] }) {
   const [source, setSource] = useState<SubscriberSource | "all">("all");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-
-  if (!subscribers) {
-    return (
-      <p role="alert" className="text-sm font-bold">
-        Nepavyko gauti sąrašo iš Omnisend. Pabandyk perkrauti puslapį.
-      </p>
-    );
-  }
 
   const q = query.trim().toLowerCase();
   const inSource = (s: Subscriber, id: SubscriberSource | "all") => id === "all" || s.sources.includes(id);

@@ -48,7 +48,7 @@ export const ANALYTICS_HREF = "/admin/analitika";
 export const NOTIFICATIONS_HREF = "/admin/pranesimai";
 
 /** Website newsletter signups (a Klientai tab), read from Omnisend. Owner-only: personal data no database rule covers. */
-export const SUBSCRIBERS_HREF = "/admin/klientai?skiltis=omnisend";
+export const SUBSCRIBERS_HREF = "/admin/klientai?skiltis=omnisend&rodyti=svetaine";
 
 /** The signed-in staff member and what they may open. */
 export interface StaffAccess {

@@ -1,18 +1,17 @@
 "use client";
 
 import { AddressBookIcon, CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useOptimistic, useState, useTransition } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
 import { AdminPage } from "../admin-page";
 import { useAdmin } from "../admin-store";
 import { AdminTabsList } from "../admin-toolbar";
-import { SubscribersPanel } from "../subscribers/subscribers-view";
+import { OmnisendPanel } from "../subscribers/omnisend-panel";
 import { KlientaiBulkBar } from "./klientai-bulk-bar";
 import { KlientaiTable } from "./klientai-table";
 import { RebindBracelet } from "../apyrankes/rebind-bracelet";
 import { CUSTOMER_SEGMENTS, segmentRiders, type CustomerSegment } from "@/lib/admin/customer-segments";
 import type { Rider } from "@/lib/admin/types";
-import type { Subscriber } from "@/lib/subscribers";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
@@ -33,17 +32,14 @@ const DESCRIPTION = "Visi klientai: kontaktai, rezervacijos, pirkimai, dokumenta
 
 interface KlientaiViewProps {
   isOwner: boolean;
-  /** Loaded by the page only on the Omnisend tab; null when Omnisend did not answer. */
-  subscribers: Subscriber[] | null | undefined;
 }
 
 /**
  * `/admin/klientai`: every customer (riders, incl. bulk-imported Grabby contacts), split into tabs by the service used,
  * plus the owner's Omnisend subscribers. The tab lives in `?skiltis=`. ADR-0042, ADR-0214
  */
-export function KlientaiView({ isOwner, subscribers }: KlientaiViewProps) {
+export function KlientaiView({ isOwner }: KlientaiViewProps) {
   const { riders, riderCards, riderAccountIds, purchases, bookings, quadRentals, tourTickets, eventTickets, events, coupons } = useAdmin();
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState("");
@@ -54,10 +50,7 @@ export function KlientaiView({ isOwner, subscribers }: KlientaiViewProps) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 
   const requested = searchParams.get("skiltis");
-  const urlTab: Tab =
-    requested === "omnisend" && isOwner ? "omnisend" : (RIDER_TABS.find((t) => t.id === requested)?.id ?? "visi");
-  const [tab, setOptimisticTab] = useOptimistic(urlTab);
-  const [loading, startTransition] = useTransition();
+  const tab: Tab = requested === "omnisend" && isOwner ? "omnisend" : (RIDER_TABS.find((t) => t.id === requested)?.id ?? "visi");
 
   const accountIds = useMemo(() => new Set(riderAccountIds), [riderAccountIds]);
 
@@ -70,11 +63,8 @@ export function KlientaiView({ isOwner, subscribers }: KlientaiViewProps) {
   function selectTab(next: string) {
     setPage(1);
     setSelected(new Set());
-    // The subscriber list comes from the server, so switching there takes a moment: highlight the tab straight away.
-    startTransition(() => {
-      setOptimisticTab(next as Tab);
-      router.replace(next === "visi" ? pathname : `${pathname}?skiltis=${next}`, { scroll: false });
-    });
+    // Everything the tabs show is already on the page or loads itself, so only the address changes.
+    window.history.replaceState(null, "", next === "visi" ? pathname : `${pathname}?skiltis=${next}`);
   }
 
   const lastActivity = useMemo(() => {
@@ -156,13 +146,7 @@ export function KlientaiView({ isOwner, subscribers }: KlientaiViewProps) {
 
         <TabsContent value={tab} className="mt-4 space-y-4">
           {tab === "omnisend" ? (
-            loading || subscribers === undefined ? (
-              <p role="status" className="py-12 text-center text-sm text-muted-foreground">
-                Kraunama iš Omnisend…
-              </p>
-            ) : (
-              <SubscribersPanel subscribers={subscribers} />
-            )
+            <OmnisendPanel />
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-3">
