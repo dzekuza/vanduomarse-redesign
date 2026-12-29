@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { ServicePhoto } from "@/components/landing/content";
 import { SERVICE_PAGES, type ServicePageCopy, type ServiceSlug } from "@/components/services/service-content";
+import { PAUSED_PAGES } from "@/lib/hidden-pages";
 import { mergeServiceCopy, pageContentSchema, type PageContentOverride } from "@/lib/page-content";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -18,14 +19,14 @@ const readPageRows = cache(async (): Promise<PageRows> => {
   const { data, error } = await createPublicClient().from("page_content").select("slug, content, hidden");
   if (error) {
     console.error("Page content", error.message);
-    return { overrides: new Map(), hidden: new Set() };
+    return { overrides: new Map(), hidden: new Set(PAUSED_PAGES) };
   }
   const overrides = new Map<string, PageContentOverride>();
   for (const row of data) {
     const parsed = pageContentSchema.safeParse(row.content);
     if (parsed.success) overrides.set(row.slug, parsed.data);
   }
-  return { overrides, hidden: new Set(data.filter((row) => row.hidden).map((row) => row.slug)) };
+  return { overrides, hidden: new Set([...PAUSED_PAGES, ...data.filter((row) => row.hidden).map((row) => row.slug)]) };
 });
 
 /** Service pages the owner switched off in /admin/puslapiai: they 404 and every public link to them is left out. */

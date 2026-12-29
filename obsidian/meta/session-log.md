@@ -1,3 +1,9 @@
+## 2026-12-29: Skoniai paused, quads last in the menu
+
+- **Changed:** `lib/hidden-pages.ts`, `lib/data/page-content.ts`, `app/sitemap.ts`, `components/nav-links.ts`.
+- **Status:** tsc, eslint, 542 tests pass; menu checked locally (no `/restoranas` links on the home page). Restaurant contacts still shown in the footer.
+- **Next:** owner's OK to push (with the people slider).
+
 ## 2026-12-29: Private popup people slider
 
 - **Changed:** `private-sauna-dialog.tsx`, `sauna-service-booking.tsx`.

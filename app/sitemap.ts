@@ -4,6 +4,7 @@ import { SERVICE_PAGES } from "@/components/services/service-content";
 import { COMMUNITY_PATH } from "@/lib/community-wall";
 import { getPublishedArticles } from "@/lib/data/articles";
 import { getCommunityWall } from "@/lib/data/community";
+import { PAUSED_PAGES } from "@/lib/hidden-pages";
 import { SITE_URL } from "@/lib/site";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -38,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articleEntries = articles.map((a) => ({ url: `${SITE_URL}/straipsniai/${a.slug}`, lastModified: new Date(a.updatedAt), priority: 0.6 }));
   // /straipsniai and the community wall are noindex while empty, so they stay out of the sitemap too.
   const empty = new Set([...(articles.length === 0 ? ["/straipsniai"] : []), ...(community.photos.length === 0 ? [COMMUNITY_PATH] : [])]);
-  const pages = PAGES.filter(({ path }) => !hidden.has(path.slice(1)) && !empty.has(path)).map(({ path, priority }) => ({
+  const pages = PAGES.filter(({ path }) => !hidden.has(path.slice(1)) && !PAUSED_PAGES.includes(path.slice(1)) && !empty.has(path)).map(({ path, priority }) => ({
     url: `${SITE_URL}${path}`,
     // Only a real date: pages edited in /admin/puslapiai. Others carry none rather than an invented one.
     lastModified: edited.get(path.slice(1)),

@@ -3,6 +3,12 @@
  * work on hrefs, so header, menu, tiles and footer can share them; they never touch the database themselves.
  */
 
+/**
+ * Pages switched off in code, on top of the owner's own switches in /admin/puslapiai. Skoniai Marse is off while the
+ * restaurant arrangements are being settled (owner, 2026-12-29): remove it here to bring the page back.
+ */
+export const PAUSED_PAGES: readonly string[] = ["restoranas"];
+
 /** The first path segment of an internal href (`/pirtis#rezervuoti` → `pirtis`); null for `/`, anchors and outside links. */
 export function hrefSlug(href: string): string | null {
   if (!href.startsWith("/") || href.startsWith("//")) return null;
