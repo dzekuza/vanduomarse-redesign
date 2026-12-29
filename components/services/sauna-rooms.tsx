@@ -6,7 +6,7 @@ import { SAUNA_ROOMS, SAUNA_SHARED_SPACE, type SaunaRoomCopy } from "./sauna-roo
 
 /**
  * "Pirtys" on /pirtis: first the shared spaces (lounge with kitchen, celebrations, massage, the water), then the two steam
- * rooms of Pirtys Marse, all as the same card (photo carousel, label, title, lead, icon list, what it suits, a link to the
+ * rooms of Pirtys Marse, all as the same card (photo carousel, title, lead, icon list, what it suits, a link to the
  * booking panel). Rooms show their capacity from `saunas`; rooms not active in Supabase are left out.
  */
 export function SaunaRooms({ saunas }: { saunas: readonly Sauna[] }) {
@@ -36,8 +36,7 @@ function RoomCard({ room, maxParty }: { room: SaunaRoomCopy; maxParty?: number }
         <ServiceGallery photos={room.photos} variant="card" label={`${room.title}: nuotraukos`} />
       </div>
       <div className="min-w-0">
-        <p className="inline-block border border-line px-2 py-0.5 text-micro uppercase">{room.kicker}</p>
-        <h3 id={`pirtis-${room.id}`} className="mt-2 text-item font-bold">{room.title}</h3>
+        <h3 id={`pirtis-${room.id}`} className="text-item font-bold">{room.title}</h3>
         <p className="mt-1 text-xs leading-relaxed text-copy">{room.lead}{maxParty ? ` Telpa iki ${maxParty} žmonių.` : null}</p>
       </div>
       {/* What sets the space apart: an icon per point, the point in bold, its explanation under it; spacing, no rules. */}

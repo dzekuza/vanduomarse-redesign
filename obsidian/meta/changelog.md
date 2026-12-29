@@ -1,3 +1,4 @@
+- 2026-12-29 The sauna room cards on /pirtis no longer have a label above the title; it repeated the heading (owner).
 - 2026-12-29 The /pirtis bottom booking bar is hidden while the menu is open (owner).
 - 2026-12-29 The sauna schedule calendar is the booking panel's calendar (compact cells, same day marks, no session cards); a pirtininkas card shows one star and the rating on one line; footer contacts sit closer together on phones (owner).
 - 2026-12-29 /pirtis schedule shows sessions first and a private day as just Laisva / Užimta; empty reviews no longer get a card, phones list reviews downwards; footer contacts are one column on phones (owner).
