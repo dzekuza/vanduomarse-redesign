@@ -52,7 +52,6 @@ export function ServiceAvailabilityCalendar({
         days={days}
         selected={selected}
         onSelect={showDay}
-        initialView="calendar"
         dayDetails={(date, view) => {
           const availability = getCount(date);
           if (!availability) return { label: emptyLabel, available: false };

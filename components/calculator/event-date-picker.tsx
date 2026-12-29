@@ -39,7 +39,6 @@ export function EventDatePicker({ today, value, end, onChange, onEnd, stayDetail
       <DatePicker
         compact
         allowFutureDates
-        initialView="strip"
         days={days}
         selected={arrival}
         range={{ end: departure, selectingEnd, lastEnd }}

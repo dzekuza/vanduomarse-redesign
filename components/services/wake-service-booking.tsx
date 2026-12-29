@@ -91,8 +91,6 @@ export function WakeBookingChoices({ type, setType, offerType, options, product,
       {type === "lesson" ? (
         // The same month calendar as the sauna: days with a lesson are open, the rest are not offered.
         <BookingDatePicker
-          wide={false}
-          calendarOnly
           disabled={false}
           days={lessonDays}
           selected={lessonDay ? parseDay(lessonDay) : null}

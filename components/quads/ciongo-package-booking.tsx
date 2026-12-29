@@ -384,7 +384,7 @@ export function CiongoPackageBooking({ data: own, summaryTarget }: {
           </div>
 
           <div className="space-y-2">
-            <BookingDatePicker wide={false} calendarOnly disabled={false} days={days} selected={date} dayDetails={dayDetails} onSelect={setDate} />
+            <BookingDatePicker disabled={false} days={days} selected={date} dayDetails={dayDetails} onSelect={setDate} />
             <p className="text-xs text-copy">Užklausą pateik bent prieš {QUAD_TOUR_LEAD_DAYS} dienas, kad spėtume susiruošti.</p>
           </div>
 

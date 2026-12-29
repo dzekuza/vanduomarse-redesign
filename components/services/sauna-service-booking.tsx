@@ -19,7 +19,7 @@ import { StartTimePicker } from "@/components/reservation/start-time-picker";
 import { SaunaServiceHourly, SaunaServicePeople } from "./sauna-service-hourly";
 import { SaunaServicePrivateOptions, saunaServiceVenues } from "./sauna-service-options";
 import { SaunaServiceSessions } from "./sauna-service-sessions";
-import { SessionSeatsKey, saunaSessionDayDetails } from "./sauna-session-day-details";
+import { saunaSessionDayDetails } from "./sauna-session-day-details";
 
 interface SaunaServiceBookingProps {
   data: SaunaPageData;
@@ -198,8 +198,7 @@ export function SaunaServiceBooking({
       ) : null}
       {/* The month calendar (or the day strip, switchable), once the type (and for private hire the sauna) is chosen. */}
       {canPickDate ? (
-        <BookingDatePicker wide={false} initialView="calendar" disabled={busy} days={pickerDays} selected={date} dayDetails={dayDetails} onSelect={chooseDate}
-          footer={mode === "session" ? <SessionSeatsKey /> : undefined} />
+        <BookingDatePicker disabled={busy} days={pickerDays} selected={date} dayDetails={dayDetails} onSelect={chooseDate} />
       ) : null}
       {mode === "session" && date ? (
         <SaunaServiceSessions rows={rows} selectedKey={registerRow?.key ?? selectedRow?.key} busy={busy} onSelect={(row) => selectSession(row, 1)}

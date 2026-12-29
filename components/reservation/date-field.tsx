@@ -48,7 +48,7 @@ export function DateField({ date, days, disabled, firstDayLabel = "Šiandien", o
       <div id={calendarId} hidden={!isOpen} className="mt-3 min-w-0 space-y-3">
         {isOpen ? (
           <>
-            <DatePicker compact initialView="calendar" days={days} selected={date} range={range} icons={icons} dayDetails={dayDetails} allowFutureDates={allowFutureDates} onSelect={pick} />
+            <DatePicker compact days={days} selected={date} range={range} icons={icons} dayDetails={dayDetails} allowFutureDates={allowFutureDates} onSelect={pick} />
             {footer}
             {range?.end ? (
               <button type="button" onClick={close} className="flex min-h-11 w-full items-center justify-center bg-ink px-3 text-xs font-bold text-dust">

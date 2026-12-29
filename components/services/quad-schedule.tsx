@@ -39,7 +39,6 @@ export function QuadSchedule({ data }: QuadScheduleProps) {
         days={days}
         selected={selected}
         onSelect={(date) => setDay(dateKey(date))}
-        initialView="calendar"
         icons={(date) => {
           const key = dateKey(date);
           const lastHour = pastHourOn(key, today, nowHour);

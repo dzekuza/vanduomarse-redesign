@@ -1,13 +1,15 @@
 import { House, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function AvailabilityCount({ free, capacity, showDot, binary = false, onInk = false, words = false, unit = "person", srLabel = "Laisvų vietų", unlimited = false }: {
+export function AvailabilityCount({ free, capacity, showDot, binary = false, onInk = false, words = false, unit = "person", srLabel = "Laisvų vietų", unlimited = false, left = false }: {
   free: number;
   /** No seat limit (a free-registration session): "Neribota" (with `words`: the person icon and "∞") in the open colour, whatever `free` says. */
   unlimited?: boolean;
   capacity?: number;
   /** A person icon with the free places ("👤 10"), or "Pilna": no fraction to misread (sauna session days). */
   words?: boolean;
+  /** "Liko 12" in words with no icon, or "Pilna" at zero: a calendar cell's seats under the start time (owner, 2026-12-29). */
+  left?: boolean;
   /** With `words`: a person (sauna places) or a house (free cabins and pitches). */
   unit?: "person" | "house";
   /** Screen-reader lead before the count. */
@@ -33,6 +35,8 @@ export function AvailabilityCount({ free, capacity, showDot, binary = false, onI
         </span>
       ) : unlimited ? (
         <span className={cn("whitespace-nowrap", text)}><span className="sr-only">Vietos: </span>Neribota</span>
+      ) : left && free > 0 ? (
+        <span className={cn("whitespace-nowrap", text)}><span className="sr-only">Laisvų vietų: </span>Liko {free}</span>
       ) : words && free > 0 ? (
         <span className={cn("inline-flex items-center gap-0.5 whitespace-nowrap", text)}>
           {/* Lucide's person, since its line can be thicker than Phosphor's boldest (owner). */}
@@ -40,7 +44,7 @@ export function AvailabilityCount({ free, capacity, showDot, binary = false, onI
           <span className="sr-only">{srLabel}: </span>{free}
         </span>
       ) : (
-        <span className={cn("whitespace-nowrap", text)}>{words ? "Pilna" : capacity ? `${free}/${capacity}` : free}</span>
+        <span className={cn("whitespace-nowrap", text)}>{words || left ? "Pilna" : capacity ? `${free}/${capacity}` : free}</span>
       )}
     </span>
   );
