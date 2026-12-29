@@ -18,7 +18,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 **Decision:** "Privati pirtis" shows the month calendar straight away; a day is "Laisva" when either sauna has a free start (`freeStarts`, counting the other sauna's bookings), else "Pilna". A free day opens `PrivateSaunaDialog`: sauna, start, length (only lengths that fit from that start). The wood-fired sauna (`pirtis-marse`) always includes the pirtininkas, the panoramic one by choice; the price uses the cheapest active master (`standardMaster`), the person is agreed later. Group size is not asked.
 
-**Consequences:** the pick still feeds the same hourly plan (`saunaId`, `startHour`, `hours`, `masterId`, people 1), so checkout and admin are unchanged. The plan summary names the cheapest master, which can mislead until the summary says "pirtininkas" only. The popup's rules are in the component, not yet unit-tested.
+**Consequences:** the pick still feeds the same hourly plan (`saunaId`, `startHour`, `hours`, `masterId`, people 1), so checkout and admin are unchanged. The plan summary names the cheapest master, which can mislead until the summary says "pirtininkas" only. The popup's rules are in the component, not yet unit-tested. Update (same day): "Rezervuoti" in the popup confirms the pick and then runs the flow's `onReserve` (next step, the checkout popup); extras are chosen in it with a party size of 1, since group size is not asked.
 
 ---
 
