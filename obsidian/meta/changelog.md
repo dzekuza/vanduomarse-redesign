@@ -1,3 +1,5 @@
+- 2026-12-29 The sauna schedule calendar is the booking panel's calendar (compact cells, same day marks, no session cards); a pirtininkas card shows one star and the rating on one line; footer contacts sit closer together on phones (owner).
+- 2026-12-29 /pirtis schedule shows sessions first and a private day as just Laisva / Užimta; empty reviews no longer get a card, phones list reviews downwards; footer contacts are one column on phones (owner).
 - 2026-12-29 The last spaced-out text (`tracking-wide`/`wider`/`widest`: codes, menu shortcuts, admin labels) is gone too (owner: no letter spacing anywhere).
 - 2026-12-29 Private sauna popup: the header shows the date only, the price line and the on-site note are shorter or quieter, and picking a start scrolls the lengths into view (owner).
 - 2026-12-29 The footer newsletter band is aubergine with a coral button instead of teal; on service pages the breadcrumb sits the same distance from the header and the photo, and on phones the booking card scrolls right up under the header (owner).

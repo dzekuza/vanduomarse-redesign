@@ -1,7 +1,7 @@
 import type { ReservationDayDetails } from "./day-cell";
 
-export function bookingDayAvailability(available: boolean, onInk: boolean, accessibleLabel?: string): ReservationDayDetails {
-  const label = available ? "Laisva" : "Pilna";
+export function bookingDayAvailability(available: boolean, onInk: boolean, accessibleLabel?: string, takenLabel = "Pilna"): ReservationDayDetails {
+  const label = available ? "Laisva" : takenLabel;
   const color = onInk
     ? available ? "text-availability-open-on-ink" : "text-rust"
     : available ? "text-availability-open" : "text-rust-ink";
