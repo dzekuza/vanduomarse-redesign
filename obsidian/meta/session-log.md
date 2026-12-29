@@ -1,3 +1,9 @@
+## 2026-12-29: No letter spacing anywhere (owner)
+
+- **Changed:** removed the remaining `tracking-wide`/`wider`/`widest` classes (codes, menu shortcuts, admin labels).
+- **Status:** tsc and eslint pass. A stale local dev cache had shown the old spacing; live was already correct.
+- **Next:** owner sets the wood-fired sauna's extra-guest fee to 20 EUR in /admin/pirtis.
+
 ## 2026-12-29: Private sauna popup on a phone (owner)
 
 - **Changed:** `private-sauna-dialog.tsx` (shorter texts, lengths scroll into view), `price-with-quantity.tsx` (note line).

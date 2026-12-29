@@ -69,7 +69,7 @@ export function PlanPaymentStatus({ order, cancelled }: { order: PlanPaymentView
         paid && pass && order.passCode ? (
           <div className="border-t border-dashed border-ink px-6 py-4">
             <p className="text-micro uppercase text-copy">Abonemento kodas</p>
-            <p className="mt-1 font-display text-figure font-bold tracking-wider">{formatPassCode(order.passCode)}</p>
+            <p className="mt-1 font-display text-figure font-bold">{formatPassCode(order.passCode)}</p>
           </div>
         ) : null
       }

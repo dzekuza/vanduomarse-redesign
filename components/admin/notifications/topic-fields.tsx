@@ -28,7 +28,7 @@ export function TopicFields({ value, onChange, error }: TopicFieldsProps) {
       <legend className="mb-1 text-sm font-medium">Apie ką pranešti</legend>
       {GROUPS.map((group) => (
         <div key={group.id}>
-          {group.id === "bendri" ? null : <p className="pt-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{group.title}</p>}
+          {group.id === "bendri" ? null : <p className="pt-1 text-xs font-medium text-muted-foreground uppercase">{group.title}</p>}
           {NOTIFICATION_TOPICS.filter((t) => t.group === group.id).map((t) => {
             const checked = t.id === "visi" ? everything : everything || value.includes(t.id);
             return (

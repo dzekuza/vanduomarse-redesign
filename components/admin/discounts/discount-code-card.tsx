@@ -40,7 +40,7 @@ export function DiscountCodeCard({ code, state, onActive, onEdit, onDelete }: Di
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2 font-display tracking-wide">
+        <CardTitle className="flex flex-wrap items-center gap-2 font-display">
           <span className="min-w-0 wrap-anywhere">{code.code}</span>
           <StatusPill tone={DISCOUNT_TONE[state]} label={DISCOUNT_STATE_LABEL[state]} />
         </CardTitle>

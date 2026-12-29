@@ -1,3 +1,4 @@
+- 2026-12-29 The last spaced-out text (`tracking-wide`/`wider`/`widest`: codes, menu shortcuts, admin labels) is gone too (owner: no letter spacing anywhere).
 - 2026-12-29 Private sauna popup: the header shows the date only, the price line and the on-site note are shorter or quieter, and picking a start scrolls the lengths into view (owner).
 - 2026-12-29 The footer newsletter band is aubergine with a coral button instead of teal; on service pages the breadcrumb sits the same distance from the header and the photo, and on phones the booking card scrolls right up under the header (owner).
 - 2026-12-29 No added letter spacing on small labels anywhere (`text-micro`); gallery arrows and thumbnails jump straight to the photo (owner).
