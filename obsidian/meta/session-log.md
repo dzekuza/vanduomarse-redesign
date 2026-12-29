@@ -1,3 +1,9 @@
+## 2026-12-29: Private popup ends in "Rezervuoti"
+
+- **Changed:** `private-sauna-dialog.tsx`, `sauna-service-booking.tsx` (disabled taken times, sauna info, extras in the popup, Rezervuoti runs `onReserve`).
+- **Status:** tsc, eslint clean; checked at 375 px: 13:00-15:00 free, others disabled, Rezervuoti opens "Užbaik rezervaciją" with 520 EUR. Panoramic sauna and a real submit not checked.
+- **Next:** owner's OK; per-unit extras are capped at 1 while group size is not asked.
+
 ## 2026-12-29: Summary says "su pirtininku"
 
 - **Changed:** two summary lines in `lib/reservation.ts`.

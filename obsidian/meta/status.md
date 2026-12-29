@@ -1,4 +1,6 @@
-**Latest (2026-12-29): "Privati pirtis" is chosen in a popup from a free/full calendar (ADR-0216), branch `feat/private-sauna-popup`, checked locally at 375 px only, not committed.**
+**Latest (2026-12-29): the private sauna popup shows taken times disabled, sauna info and extras, and ends in "Rezervuoti" (branch `feat/private-popup-reserve`, checked at 375 px only).**
+
+**Earlier (2026-12-29): "Privati pirtis" is chosen in a popup from a free/full calendar (ADR-0216), branch `feat/private-sauna-popup`, checked locally at 375 px only, not committed.**
 
 **Earlier (2026-12-25): article pages finished (PR #252); improved copy for five articles in `obsidian/content/straipsniai/`, approved by the owner. Next: merge, wait for the deploy, then publish the copy to `articles` and the SEO dashboard.**
 

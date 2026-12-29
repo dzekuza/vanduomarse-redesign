@@ -1,7 +1,7 @@
 "use client";
 
 import { SquaresFourIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChoiceStep } from "@/components/booking/choice-step";
 import { CompactStepper } from "@/components/booking/stepper";
 import { EventRegister } from "@/components/events/event-register";
@@ -9,8 +9,6 @@ import { FilterChip } from "@/components/events/filter-chip";
 import { SaunaSessionDialog } from "@/components/reservation/sauna-session-dialog";
 import { closeSessionInfo } from "@/components/reservation/session-info-link";
 import type { SaunaPageData } from "@/lib/data/public-types";
-import { UpsellPicker } from "@/components/booking/upsell-picker";
-import { OptionGroupLabel } from "@/components/reservation/option-card";
 import { MAX_PEOPLE, pickForRow, sessionRows, type PirtisPlan, type SaunaPick, type SessionRow } from "@/lib/reservation";
 import { dateKey, formatHour, hoursLabel, longDateLabel, saunaLastDay } from "@/lib/sauna";
 import { BookingDatePicker } from "@/components/reservation/booking-date-picker";
@@ -63,6 +61,8 @@ export function SaunaServiceBooking({
   const mode = lockedMode ?? ownMode;
   /** The free day of a private hire the popup is open for (yyyy-mm-dd). */
   const [privateDay, setPrivateDay] = useState<string | null>(null);
+  /** "Rezervuoti" in the popup: once the plan holds the choice, go on to the next step. */
+  const reserveAfter = useRef(false);
   const [dialogQuantity, setDialogQuantity] = useState<{ eventId: string; people: number }>();
   /** A session without a seat limit the visitor chose: it takes a free registration here, not a ticket in the plan. */
   const [registerId, setRegisterId] = useState<string | null>(null);
@@ -133,9 +133,16 @@ export function SaunaServiceBooking({
     return bookingDayAvailability(privateDayFree(key), onInk);
   }
 
+  useEffect(() => {
+    if (!reserveAfter.current || !hourly || hourly.startHour === null) return;
+    reserveAfter.current = false;
+    onReserve();
+  }, [hourly, onReserve]);
+
   function confirmPrivate(choice: PrivateSaunaChoice) {
     onPick({ ...pick, programId: null, eventId: null, children: 0, ...choice }, 1);
     setPrivateDay(null);
+    reserveAfter.current = true;
   }
 
   return (
@@ -203,13 +210,6 @@ export function SaunaServiceBooking({
           <EventRegister embedded key={registerRow.eventId} eventId={registerRow.eventId} title={registerRow.title} />
         </section>
       ) : null}
-      {hourly && hourly.upsells.length ? (
-        <fieldset disabled={busy}>
-          <OptionGroupLabel>Papildomai</OptionGroupLabel>
-          <UpsellPicker upsells={hourly.upsells} quantities={hourly.extras} partySize={people} hours={hourly.hours}
-            onChange={(id, qty) => onPick({ ...pick, extras: { ...hourly.extras, [id]: qty } })} />
-        </fieldset>
-      ) : null}
       {privateDay ? (
         <PrivateSaunaDialog
           key={privateDay}
@@ -218,7 +218,7 @@ export function SaunaServiceBooking({
           data={data}
           day={privateDay}
           initial={hourly && hourly.startHour !== null && date && dateKey(date) === privateDay
-            ? { saunaId: hourly.sauna.id, startHour: hourly.startHour, hours: hourly.hours, masterId: pick.masterId }
+            ? { saunaId: hourly.sauna.id, startHour: hourly.startHour, hours: hourly.hours, masterId: pick.masterId, extras: hourly.extras }
             : { saunaId: initialVenueId }}
           onConfirm={confirmPrivate}
         />
