@@ -140,7 +140,8 @@ export function SaunaServiceBooking({
   }, [hourly, onReserve]);
 
   function confirmPrivate(choice: PrivateSaunaChoice) {
-    onPick({ ...pick, programId: null, eventId: null, children: 0, masterId: null, extras: {}, ...choice }, 1);
+    const { people: count, ...rest } = choice;
+    onPick({ ...pick, programId: null, eventId: null, children: 0, masterId: null, extras: {}, ...rest }, count);
     setPrivateDay(null);
     reserveAfter.current = true;
   }
@@ -218,7 +219,7 @@ export function SaunaServiceBooking({
           data={data}
           day={privateDay}
           initial={hourly && hourly.startHour !== null && date && dateKey(date) === privateDay
-            ? { saunaId: hourly.sauna.id, startHour: hourly.startHour, hours: hourly.hours }
+            ? { saunaId: hourly.sauna.id, startHour: hourly.startHour, hours: hourly.hours, people }
             : { saunaId: initialVenueId }}
           onConfirm={confirmPrivate}
         />
