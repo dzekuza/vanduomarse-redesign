@@ -117,7 +117,7 @@ export function DayCell({ date, active, isToday, disabled, rangePart, previewed,
       {previewed && details?.previewLabel ? (
         <span aria-hidden className="block w-full min-w-0 px-0.5 text-center text-calendar-status font-bold whitespace-nowrap">{details.previewLabel}</span>
       ) : details?.indicator ? (
-        <span aria-hidden className="block w-full min-w-0 px-0.5">{details.indicator}</span>
+        <span aria-hidden className="block w-full min-w-0">{details.indicator}</span>
       ) : null}
       {details ? <span id={descriptionId} className="sr-only">{details.label}</span> : null}
     </button>

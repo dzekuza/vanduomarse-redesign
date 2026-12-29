@@ -1,3 +1,9 @@
+## 2026-12-29: Session day label fits on a phone
+
+- **Changed:** `app/globals.css` (`--text-calendar-seats`), `sauna-session-day-details.tsx`, `day-cell.tsx`.
+- **Status:** measured on /pirtis at 320 and 375 px: every "Liko N" inside its cell (at 320 px the text is 6.8 px, small). Not on a real phone.
+- **Next:** owner's OK to push.
+
 ## 2026-12-29: Session day opens the popup
 
 - **Changed:** `sauna-service-booking.tsx` (`openSession`).
