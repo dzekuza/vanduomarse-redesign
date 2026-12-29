@@ -1,3 +1,9 @@
+## 2026-12-29: Article tile hover (owner)
+
+- **Changed:** `article-tile.tsx` hovers like the home `ActivityTile` (corner arrow, photo zoom, no underline).
+- **Status:** tsc and eslint pass; checked locally in the browser.
+- **Next:** owner sets the wood-fired sauna's extra-guest fee to 20 EUR in /admin/pirtis.
+
 ## 2026-12-29: Sauna room cards without labels (owner)
 
 - **Changed:** `sauna-rooms.tsx`, `sauna-rooms-content.ts`: no label above the card titles.

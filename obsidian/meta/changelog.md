@@ -1,3 +1,4 @@
+- 2026-12-29 Article tiles hover like the home page's activity cards: the photo zooms and the corner arrow turns coral and rotates; the title is no longer underlined (owner).
 - 2026-12-29 The sauna room cards on /pirtis no longer have a label above the title; it repeated the heading (owner).
 - 2026-12-29 The /pirtis bottom booking bar is hidden while the menu is open (owner).
 - 2026-12-29 The sauna schedule calendar is the booking panel's calendar (compact cells, same day marks, no session cards); a pirtininkas card shows one star and the rating on one line; footer contacts sit closer together on phones (owner).
