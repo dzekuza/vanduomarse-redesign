@@ -1,3 +1,9 @@
+## 2026-12-29: Booking bar under the open menu (owner)
+
+- **Changed:** `service-booking-bar.tsx` hides while the full-screen menu is open.
+- **Status:** tsc and eslint pass; checked locally at 375 px.
+- **Next:** owner sets the wood-fired sauna's extra-guest fee to 20 EUR in /admin/pirtis.
+
 ## 2026-12-29: One sauna calendar, compact rating and contacts (owner)
 
 - **Changed:** `sauna-service-schedule.tsx`, `booking-day-availability.tsx`, `sauna-master-card.tsx`, `site-footer.tsx`.
