@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { AvailabilityCount } from "./availability-count";
 import { scrollToBooking, useScheduleRequest } from "./schedule-request";
 import { SaunaScheduleChooser } from "./sauna-schedule-chooser";
-import { SESSION_PREVIEW_LIMIT, SaunaSessionDayIndicator, SessionSeatsKey } from "./sauna-session-day-details";
+import { SESSION_PREVIEW_LIMIT, SaunaSessionDayIndicator } from "./sauna-session-day-details";
 import { SCHEDULE_DAY_CARD, ScheduleDayCards } from "./schedule-day-cards";
 
 interface SaunaServiceScheduleProps {
@@ -165,8 +165,6 @@ export function SaunaServiceSchedule({ data, initialDay }: SaunaServiceScheduleP
         days={days}
         selected={selected}
         onSelect={selectDay}
-        initialView="calendar"
-        calendarOnly
         label={<KindSwitch kind={kind} onChange={setKind} />}
         dayDetails={(date, view) => {
           if (kind === "private") {
@@ -191,7 +189,6 @@ export function SaunaServiceSchedule({ data, initialDay }: SaunaServiceScheduleP
           };
         }}
       />
-      {kind === "private" ? null : <SessionSeatsKey />}
       <SaunaScheduleChooser date={selected} sessions={sessions} open={chooserOpen} onOpenChange={setChooserOpen} opener={opener} />
     </div>
   );

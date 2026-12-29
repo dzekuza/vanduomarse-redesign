@@ -46,9 +46,7 @@ export function WhenStep({ days, date, onDate, icons, dayDetails, stay, compact 
       } : select}
       icons={icons}
       dayDetails={dayDetails}
-      initialView={compact ? "calendar" : undefined}
       compact={Boolean(stay && !compact)}
-      wideStrip={Boolean(stay && !compact)}
       label={stay && !compact ? (
         <span className="flex items-center gap-2 text-sm font-bold"><CalendarBlankIcon size={18} aria-hidden /> Datos</span>
       ) : undefined}

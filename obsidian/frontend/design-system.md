@@ -121,7 +121,7 @@ One recipe across the home page and every inner page.
 - Booking panel step headings keep one name and icon per step across the site:
   - Every activity's first step is "Tipas" with `SquaresFourIcon`: CIONGO packages, cabins, wake. It reads the same on its service page and on /rezervacija. On the sauna panel a line under "Tipas" says what comes next until a pick.
   - /rezervacija's own first question is "Ką rezervuoji?" with `CompassIcon`.
-  - Dates are "Data" (or "Datos" for a stay) with `CalendarBlankIcon`, always the month calendar (`BookingDatePicker` `calendarOnly`) with "Laisva" / "Pilna" marks.
+  - Dates are "Data" (or "Datos" for a stay) with `CalendarBlankIcon`, always the month calendar (`BookingDatePicker`, no view switch) with "Laisva" / "Pilna" marks.
   - The people count is always the "Žmonių" `CompactStepper`, never a slider.
 - Booking words (ADR-0147):
   - One verb per kind of action: "Rezervuoti" for a time slot (sauna, cabins), "Pirkti" for something paid now (wake rides and passes, coupons), "Siųsti užklausą" for a request the team answers (CIONGO packages, celebrations).

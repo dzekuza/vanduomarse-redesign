@@ -1,43 +1,30 @@
 "use client";
 
-import { CalendarBlankIcon, RowsIcon } from "@phosphor-icons/react";
 import { useState, type PointerEvent, type ReactNode } from "react";
 import type { DayIcon } from "@/components/booking/day-picker";
 import { dateKey } from "@/lib/sauna";
-import { DateStrip } from "./date-strip";
 import { canSelectDeparture, type DateRangeSelection, type ReservationDayDetails } from "./day-cell";
 import { MonthCalendar, monthStart } from "./month-calendar";
-
-type View = "strip" | "calendar";
 
 interface DatePickerProps {
   days: Date[];
   selected: Date | null;
   onSelect: (date: Date) => void;
   icons?: (date: Date) => DayIcon[];
-  dayDetails?: (date: Date, view: View) => ReservationDayDetails | undefined;
-  initialView?: View;
-  /** Label alongside the view switch when the picker is always visible. */
+  /** The second argument is kept for older callers; the picker is always the month calendar. */
+  dayDetails?: (date: Date, view: "calendar") => ReservationDayDetails | undefined;
+  /** Heading shown above the calendar when the picker is always visible. */
   label?: ReactNode;
-  wideStrip?: boolean;
-  /** Use the same views in a narrow booking panel. */
+  /** The compact calendar of a narrow booking panel. */
   compact?: boolean;
-  /** Inquiries can select future dates beyond the dates in the strip. */
+  /** Inquiries can select future dates beyond the listed days. */
   allowFutureDates?: boolean;
   /** `selected` is the arrival. The end defaults to the following day. */
   range?: { end: Date | null; selectingEnd: boolean; lastEnd: Date };
-  /** Only the month calendar, without the "Juosta / Kalendorius" switch (booking panels with enough choices already). */
-  calendarOnly?: boolean;
 }
 
-const VIEWS: { id: View; label: string; Icon: typeof RowsIcon }[] = [
-  { id: "strip", label: "Juosta", Icon: RowsIcon },
-  { id: "calendar", label: "Kalendorius", Icon: CalendarBlankIcon },
-];
-
-/** A scrolling strip or a month calendar, switched with the toggle above it. */
-export function DatePicker({ days, selected, onSelect, icons, dayDetails, initialView = "strip", label, wideStrip, compact, allowFutureDates, range, calendarOnly }: DatePickerProps) {
-  const [view, setView] = useState<View>(calendarOnly ? "calendar" : initialView);
+/** The month calendar (owner, 2026-12-29: the "Juosta / Kalendorius" switch is gone, one calendar everywhere). */
+export function DatePicker({ days, selected, onSelect, icons, dayDetails, label, compact, allowFutureDates, range }: DatePickerProps) {
   const [browsedMonth, setBrowsedMonth] = useState<Date>();
   const [preview, setPreview] = useState<{ start: string; end: string }>();
   const selectedKey = selected && dateKey(selected);
@@ -50,11 +37,11 @@ export function DatePicker({ days, selected, onSelect, icons, dayDetails, initia
   } : undefined;
   const calendarStart = range?.end ?? selected ?? days[0];
   const calendarMonth = browsedMonth ?? (calendarStart && monthStart(calendarStart));
-  const detailsForView = dayDetails && ((date: Date) => dayDetails(date, view));
+  const detailsForView = dayDetails && ((date: Date) => dayDetails(date, "calendar"));
   const reserveIconSpace = Boolean(range && (icons || dayDetails));
 
   function selectDay(date: Date) {
-    if (range && view === "calendar" && calendarMonth) setBrowsedMonth(calendarMonth);
+    if (range && calendarMonth) setBrowsedMonth(calendarMonth);
     setPreview(undefined);
     onSelect(date);
   }
@@ -69,42 +56,10 @@ export function DatePicker({ days, selected, onSelect, icons, dayDetails, initia
     }
   }
 
-  function changeView(next: View) {
-    if (next === view) return;
-    if (next === "calendar") setBrowsedMonth(undefined);
-    setPreview(undefined);
-    setView(next);
-  }
-
-  const inlineControls = compact || Boolean(label);
-  const controlsClass = inlineControls
-    ? "mb-2 flex flex-wrap items-start justify-between gap-2"
-    : view === "strip"
-      ? "absolute top-0 right-0 z-10 flex h-12 items-center bg-dust pl-3"
-      : "mb-4 flex justify-end";
-
   return (
     <div onPointerOver={selection?.selectingEnd ? previewDeparture : undefined} onPointerLeave={selection?.selectingEnd ? () => setPreview(undefined) : undefined} className="relative">
-      <div className={controlsClass}>
-        {label}
-        {calendarOnly ? null : <div role="group" aria-label="Datos rodinys" className={`inline-flex shrink-0 border border-line ${inlineControls ? "ml-auto" : ""}`}>
-          {VIEWS.map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={view === id}
-              onClick={() => changeView(id)}
-              className={`flex min-h-11 items-center gap-1.5 px-2 text-xs transition-colors duration-150 ease-out-strong ${inlineControls ? "" : "sm:gap-2 sm:px-4"} ${view === id ? "bg-ink text-dust" : "hover:text-rust"}`}
-            >
-              <Icon size={16} aria-hidden />
-              {label}
-            </button>
-          ))}
-        </div>}
-      </div>
-      {view === "strip" ? (
-        <DateStrip days={days} selected={selected} onSelect={selectDay} icons={icons} dayDetails={detailsForView} range={selection} reserveIconSpace={reserveIconSpace} compact={compact} wideDays={wideStrip} />
-      ) : calendarMonth && (
+      {label ? <div className="mb-2 flex flex-wrap items-start justify-between gap-2">{label}</div> : null}
+      {calendarMonth && (
         <MonthCalendar
           days={days}
           selected={selected}

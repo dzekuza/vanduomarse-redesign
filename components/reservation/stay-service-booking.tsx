@@ -88,8 +88,6 @@ export function StayServiceBooking({ data, days, date, end, phase, plan, busy, o
       {type?.kind === "namelis" ? <BedNotice /> : null}
       {/* The same always-open month calendar as the sauna and quads (no "Juosta / Kalendorius" switch). */}
       {type ? <BookingDatePicker
-        wide={false}
-        calendarOnly
         days={days}
         selected={arrival}
         range={{ end, selectingEnd, lastEnd: stayDates[MAX_STAY_NIGHTS] }}

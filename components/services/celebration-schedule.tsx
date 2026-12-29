@@ -94,7 +94,7 @@ export function CelebrationSchedule({ data }: { data: CelebrationScheduleData })
   return (
     <div ref={calendar} className="@container/schedule min-w-0 space-y-5">
       <p className="text-sm text-copy">Pasirink laisvą dieną, ir skaičiuoklė perims ją kaip šventės datą. Renginių dienos atidaro jų informaciją; privačios šventės ir užimtos erdvės pažymėtos atskirai.</p>
-      <DatePicker days={days} selected={selected} onSelect={showDay} initialView="calendar" dayDetails={(date, view) => {
+      <DatePicker days={days} selected={selected} onSelect={showDay} dayDetails={(date, view) => {
         const key = dateKey(date);
         const entries = eventsByDate.get(key) ?? [];
         const privateDay = privateDates.has(key);
