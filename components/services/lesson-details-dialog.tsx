@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { BookingPrice } from "@/components/booking/booking-price";
-import { Stepper } from "@/components/booking/stepper";
+import { PriceWithQuantity } from "@/components/booking/price-with-quantity";
 import { Cta } from "@/components/cta";
 import { PersonPhoto } from "@/components/person-photo";
 import { PriceWas } from "@/components/price-was";
@@ -22,8 +22,8 @@ export const MAX_LESSON_PEOPLE = 20;
  * A lesson's popup, laid out like a sauna session's (owner, 2026-12-29): facts, the coach and the text, with the places,
  * the total and "Rezervuoti" pinned below. "Rezervuoti" goes on to the sign-up popup with the chosen number of places.
  */
-export function LessonDetailsDialog({ lesson, onClose, onReserve }: { lesson: ParkEventData; onClose: () => void; onReserve: (people: number) => void }) {
-  const [people, setPeople] = useState(1);
+export function LessonDetailsDialog({ lesson, onClose, onReserve, initialPeople = 1 }: { initialPeople?: number; lesson: ParkEventData; onClose: () => void; onReserve: (people: number) => void }) {
+  const [people, setPeople] = useState(initialPeople);
   const full = lesson.spotsLeft === 0;
   return (
     <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
@@ -42,7 +42,7 @@ export function LessonDetailsDialog({ lesson, onClose, onReserve }: { lesson: Pa
             ["Laisvos vietos", <AvailabilityCount key="seats" free={lesson.spotsLeft ?? 0} capacity={lesson.capacity} binary unlimited={lesson.capacity === undefined} />],
           ]} />
           {lesson.blurb || lesson.host ? (
-            <section className="space-y-2 border border-line p-4">
+            <section className="space-y-2 border border-line p-3">
               <h3 className="text-micro font-bold uppercase">Apie treniruotę</h3>
               {lesson.host ? (
                 <div className="flex items-start gap-3">
@@ -60,13 +60,14 @@ export function LessonDetailsDialog({ lesson, onClose, onReserve }: { lesson: Pa
         <footer className="shrink-0 space-y-3 border-t border-line bg-popover p-5 sm:p-6">
           {full ? <p className="text-xs text-rust-ink">Laisvų vietų nebeliko.</p> : (
             <>
-              <Stepper label="Vietų skaičius" value={people} onChange={setPeople} min={1} max={Math.max(1, Math.min(MAX_LESSON_PEOPLE, lesson.spotsLeft ?? MAX_LESSON_PEOPLE))} editable updateOnInput />
-              <BookingPrice
-                amount={lesson.price === null ? "Nemokama" : formatEuro(lesson.price * people)}
-                note={lesson.price === null ? "Registracija nemokama." : (
-                  <>{lesson.regularPrice !== undefined ? <PriceWas>{formatEuro(lesson.regularPrice)}</PriceWas> : null}{people} × {formatEuro(lesson.price)} / asm.</>
-                )}
-              />
+              <PriceWithQuantity label="Vietų skaičius" value={people} onChange={setPeople} min={1} max={Math.max(1, Math.min(MAX_LESSON_PEOPLE, lesson.spotsLeft ?? MAX_LESSON_PEOPLE))} editable updateOnInput price={
+                <BookingPrice
+                  amount={lesson.price === null ? "Nemokama" : formatEuro(lesson.price * people)}
+                  note={lesson.price === null ? "Registracija nemokama." : (
+                    <>{lesson.regularPrice !== undefined ? <PriceWas>{formatEuro(lesson.regularPrice)}</PriceWas> : null}{people} × {formatEuro(lesson.price)} / asm.</>
+                  )}
+                />
+              } />
               <Cta tone="dark" small className={PLAN_PRIMARY_CLASS} onClick={() => onReserve(people)}>Rezervuoti</Cta>
             </>
           )}

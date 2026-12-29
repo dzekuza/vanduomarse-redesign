@@ -6,6 +6,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { createEventTicket, registerForEvent } from "@/app/actions/requests";
 import { ArrowButton } from "@/components/booking/arrow-button";
 import { BookingPrice } from "@/components/booking/booking-price";
+import { DialogBackButton } from "@/components/dialog-back-button";
 import { DialogStickyFooter } from "@/components/dialog-sticky-footer";
 import { EmbeddableForm, submitButtonProps } from "@/components/booking/embeddable-form";
 import { PhoneGate } from "@/components/booking/phone-gate";
@@ -28,7 +29,7 @@ const MAX_PEOPLE = 20;
  * (`PaidLessonForm`, ADR-0210). Otherwise: people and contact details behind the phone / account gate; a free lesson with a
  * limit becomes a ticket the team confirms, one without a limit a confirmed registration.
  */
-export function LessonBookingDialog({ lesson, payments, open, onClose, initialPeople = 1 }: { initialPeople?: number; lesson: ParkEventData; /** Online payment is on. */ payments: boolean; open: boolean; onClose: () => void }) {
+export function LessonBookingDialog({ lesson, payments, open, onClose, onBack, initialPeople = 1 }: { initialPeople?: number; /** Back to the training's popup. */ onBack: () => void; lesson: ParkEventData; /** Online payment is on. */ payments: boolean; open: boolean; onClose: () => void }) {
   const priced = (lesson.price ?? 0) > 0;
   const limited = lesson.capacity !== undefined;
   return (
@@ -36,6 +37,7 @@ export function LessonBookingDialog({ lesson, payments, open, onClose, initialPe
       <DialogContent showCloseButton={false} className="flex max-h-9/10 flex-col gap-0 overflow-hidden rounded-none border-line bg-popover p-0 text-ink sm:max-w-xl">
         <DialogPhotoClose />
         <header className="shrink-0 space-y-3 p-6 pr-18">
+          <DialogBackButton onClick={onBack} />
           <DialogTitle className="font-display text-heading font-bold uppercase">Užbaik rezervaciją</DialogTitle>
           <DialogDescription className="text-copy">{lesson.title}, {dateLineLabel(parseDay(lesson.date))} {lesson.time}</DialogDescription>
         </header>

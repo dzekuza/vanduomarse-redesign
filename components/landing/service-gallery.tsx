@@ -10,7 +10,8 @@ const ARROW =
   "grid size-11 place-items-center rounded-full bg-dust text-ink transition-[scale,background-color] duration-150 ease-out-strong hover:bg-rust motion-safe:active:scale-95";
 
 /**
- * Snap-scrolling activity photos with arrows, plus thumbnails on the service hero. `data-vaul-no-drag` keeps a sideways
+ * Snap-scrolling activity photos with arrows, plus thumbnails on the service hero: a column beside the photo from `lg`,
+ * a sideways strip under the photo below it (owner). `data-vaul-no-drag` keeps a sideways
  * swipe here from closing the drawer.
  */
 export function ServiceGallery({ photos, variant = "default", label = "Veiklos nuotraukos", initialIndex = 0 }: {
@@ -38,6 +39,10 @@ export function ServiceGallery({ photos, variant = "default", label = "Veiklos n
     if (thumbnail.offsetTop < rail.scrollTop) rail.scrollTop = thumbnail.offsetTop;
     const bottom = thumbnail.offsetTop + thumbnail.offsetHeight;
     if (bottom > rail.scrollTop + rail.clientHeight) rail.scrollTop = bottom - rail.clientHeight;
+    // The strip under the photo on phones scrolls sideways instead.
+    if (thumbnail.offsetLeft < rail.scrollLeft) rail.scrollLeft = thumbnail.offsetLeft;
+    const right = thumbnail.offsetLeft + thumbnail.offsetWidth;
+    if (right > rail.scrollLeft + rail.clientWidth) rail.scrollLeft = right - rail.clientWidth;
   }, [index]);
 
   const goTo = (i: number) => {
@@ -54,10 +59,10 @@ export function ServiceGallery({ photos, variant = "default", label = "Veiklos n
   };
 
   return (
-    <div className={cn(hero && last > 0 && "lg:grid lg:grid-cols-8 lg:gap-3")}>
+    <div className={cn(hero && last > 0 && "flex flex-col gap-3 lg:grid lg:grid-cols-8")}>
       {hero && last > 0 ? (
-        <div className="relative hidden lg:block">
-          <div ref={thumbnails} aria-label="Nuotraukų miniatiūros" role="group" className="scrollbar-ink absolute inset-0 grid auto-rows-min gap-2 overflow-y-auto">
+        <div className="relative order-2 min-w-0 lg:order-none">
+          <div ref={thumbnails} aria-label="Nuotraukų miniatiūros" role="group" className="scrollbar-none relative flex gap-2 overflow-x-auto lg:scrollbar-ink lg:absolute lg:inset-0 lg:grid lg:auto-rows-min lg:overflow-x-hidden lg:overflow-y-auto">
             {photos.map((photo, i) => (
               <button
                 key={photo.src}
@@ -65,9 +70,9 @@ export function ServiceGallery({ photos, variant = "default", label = "Veiklos n
                 aria-label={`Nuotrauka ${i + 1}. ${photo.alt}`}
                 aria-pressed={i === index}
                 onClick={() => goTo(i)}
-                className={cn("relative aspect-square min-h-11 overflow-hidden border-2 border-transparent opacity-75 transition-opacity hover:opacity-100 focus-visible:outline-offset-0 xl:aspect-4/3", i === index && "border-ink opacity-100")}
+                className={cn("relative aspect-square min-h-11 w-18 shrink-0 overflow-hidden border-2 border-transparent opacity-75 lg:w-auto transition-opacity hover:opacity-100 focus-visible:outline-offset-0 xl:aspect-4/3", i === index && "border-ink opacity-100")}
               >
-                <Image src={photo.src} alt="" fill sizes="10vw" className="object-cover" />
+                <Image src={photo.src} alt="" fill sizes="(min-width: 1024px) 10vw, 72px" className="object-cover" />
               </button>
             ))}
           </div>
@@ -77,7 +82,7 @@ export function ServiceGallery({ photos, variant = "default", label = "Veiklos n
         "aspect-video max-h-48 w-full overflow-hidden bg-dust-soft": variant === "panel",
         "aspect-video w-full overflow-hidden bg-dust-soft lg:aspect-16/7": variant === "card",
         "h-44 md:h-60": variant === "default",
-        "aspect-4/3 min-w-0 bg-dust-soft lg:col-span-7 lg:aspect-2/1": hero,
+        "aspect-2/1 min-w-0 bg-dust-soft lg:col-span-7": hero,
         "h-72 bg-ink sm:h-100 lg:h-124": variant === "lightbox",
       })}>
         <div

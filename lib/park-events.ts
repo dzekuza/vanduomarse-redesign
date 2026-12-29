@@ -34,6 +34,7 @@ export interface ParkEvent {
   host?: string;
   hostPhotoUrl?: string;
   hostBio?: string;
+  hostHref?: string;
 }
 
 export const EVENTS_WINDOW_DAYS = 30;

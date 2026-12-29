@@ -43,9 +43,9 @@ export function EventDetailsDialog({ event, open, onOpenChange, action }: {
         <div className="min-h-0 space-y-5 overflow-y-auto p-5 sm:p-6">
           <BookingFacts facts={facts} />
           {event.blurb || event.host ? (
-            <section className="space-y-2 border border-line p-4">
+            <section className="space-y-2 border border-line p-3">
               <h3 className="text-micro font-bold uppercase">Apie renginį</h3>
-              {event.host ? <SaunaHost name={event.host} photoUrl={event.hostPhotoUrl} bio={event.hostBio} /> : null}
+              {event.host ? <SaunaHost name={event.host} photoUrl={event.hostPhotoUrl} bio={event.hostBio} href={event.hostHref} /> : null}
               {event.blurb ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{event.blurb}</p> : null}
             </section>
           ) : null}

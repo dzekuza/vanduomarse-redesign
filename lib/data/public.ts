@@ -43,6 +43,7 @@ import { EVENT_WINDOW_DAYS, saunaSessionHref, sessionSaunaIds } from "@/lib/saun
 import type { Tables } from "@/lib/supabase/database.types";
 import { withPhotoUrl } from "@/lib/staff-photo";
 import { supabaseEnv } from "@/lib/supabase/env";
+import { saunaMasterHref } from "@/lib/sauna-masters";
 import { createPublicClient } from "@/lib/supabase/public";
 
 /**
@@ -258,6 +259,7 @@ export async function getSaunaPageData(
             : undefined,
         hostPhotoUrl: master?.photoUrl,
         hostBio: master?.description || undefined,
+        hostHref: master?.active ? saunaMasterHref(master.name) : undefined,
         date: e.date,
         time: toHHMM(e.start_time),
         minutes: e.duration_minutes,
@@ -274,6 +276,18 @@ export async function getSaunaPageData(
     }),
   };
 }
+
+/** Listed (active) pirtininkai in their order, with their photo address. */
+async function loadSaunaMasters() {
+  const { data, error } = await createPublicClient().from("sauna_masters").select("*").eq("active", true).order("sort_order").order("created_at");
+  if (error) {
+    console.error("Pirtininkai", error.message);
+    return [];
+  }
+  return data.map((m) => withPhotoUrl(toSaunaMaster(m), supabaseEnv().url));
+}
+
+export const getSaunaMasters = cache(loadSaunaMasters);
 
 /** Active stay types (cabin sizes, camper pitches) in display order; RLS lets anon read inactive rows too, so filter here. */
 async function loadStayTypes(): Promise<StayType[]> {
@@ -464,6 +478,7 @@ async function loadParkEvents(
     host: e.sauna_master_id ? masterById.get(e.sauna_master_id)?.name : undefined,
     hostPhotoUrl: e.sauna_master_id ? masterById.get(e.sauna_master_id)?.photoUrl : undefined,
     hostBio: e.sauna_master_id ? masterById.get(e.sauna_master_id)?.description || undefined : undefined,
+    hostHref: e.sauna_master_id && masterById.get(e.sauna_master_id)?.active ? saunaMasterHref(masterById.get(e.sauna_master_id)!.name) : undefined,
     // A quad tour registers in place like every other event (ADR-0147): /rezervacija's CIONGO tab is a package inquiry with no
     // date, so it could not book that departure.
     cta:

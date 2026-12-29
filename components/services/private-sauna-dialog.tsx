@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowButton } from "@/components/booking/arrow-button";
 import { BookingPrice } from "@/components/booking/booking-price";
-import { Stepper } from "@/components/booking/stepper";
+import { PriceWithQuantity } from "@/components/booking/price-with-quantity";
 import { BOOKING_CHOICE_CLASS, FilterChip } from "@/components/events/filter-chip";
 import { DialogPhotoClose } from "@/components/reservation/dialog-photo-close";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -135,11 +135,12 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
         </div>
         {/* The people, the total and the button stay in view, as in the session popup (owner). */}
         <footer className="shrink-0 space-y-3 border-t border-line bg-popover p-5 sm:p-6">
-          {start !== null ? <Stepper label="Asmenų skaičius" value={people} onChange={setPeople} min={1} max={maxParty} editable updateOnInput /> : null}
-          {total !== null ? (
-            <BookingPrice amount={formatEuro(total)} note={surcharge > 0
-              ? `Visai pirčiai, ${people} žm., iš jų priedas už ${people - includedGuests} žm.: +${formatEuro(surcharge)}.`
-              : `Visai pirčiai, iki ${includedGuests} žm. Kiekvienas papildomas +${formatEuro(extraGuestFee)}.`} />
+          {start !== null ? (
+            <PriceWithQuantity label="Asmenų skaičius" value={people} onChange={setPeople} min={1} max={maxParty} editable updateOnInput price={total !== null ? (
+              <BookingPrice amount={formatEuro(total)} note={surcharge > 0
+                ? `Visai pirčiai, ${people} žm., iš jų priedas už ${people - includedGuests} žm.: +${formatEuro(surcharge)}.`
+                : `Visai pirčiai, iki ${includedGuests} žm. Kiekvienas papildomas +${formatEuro(extraGuestFee)}.`} />
+            ) : null} />
           ) : null}
           <ArrowButton fullWidth type="button" disabled={start === null || chosenHours === null}
             onClick={() => { if (start !== null && chosenHours !== null) onConfirm({ saunaId: sauna.id, startHour: start, hours: chosenHours, people }); }}>

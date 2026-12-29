@@ -133,7 +133,6 @@ export function DiscountCodeField({ discount, amount, coupon, couponAmount, onCo
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-discount-error` : undefined}
           className="min-h-11 uppercase"
-          autoFocus
           disabled={disabled}
           readOnly={pending}
           onKeyDown={onKeyDown}

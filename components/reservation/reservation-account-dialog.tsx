@@ -2,6 +2,7 @@
 
 import { useRef, type FormEvent } from "react";
 import { ArrowButton } from "@/components/booking/arrow-button";
+import { DialogBackButton } from "@/components/dialog-back-button";
 import { DialogStickyFooter } from "@/components/dialog-sticky-footer";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { Customer } from "@/lib/customer-types";
@@ -21,6 +22,8 @@ interface ReservationAccountDialogProps {
   open: boolean;
   onClose: () => void;
   onReturnToPlan?: () => void;
+  /** "Grįžti ir keisti": closes this popup and reopens where the choices were made. */
+  onBack: () => void;
   customer: Customer | null;
   onCustomer: (customer: Customer | null) => void;
   lines: PlanLine[];
@@ -48,9 +51,11 @@ interface ReservationAccountDialogProps {
 }
 
 /** Contact verification and final reservation stay in one popup above the selected plan. */
-export function ReservationAccountDialog({ open, onClose, onReturnToPlan, customer, onCustomer, lines, total, discount, discountAmount, onDiscount, coupon, couponAmount, onCoupon, points, usePoints, onUsePoints, checkingCode, onCheckingCode, payments, ready, busy, redirecting, onSubmit }: ReservationAccountDialogProps) {
+export function ReservationAccountDialog({ open, onClose, onReturnToPlan, onBack, customer, onCustomer, lines, total, discount, discountAmount, onDiscount, coupon, couponAmount, onCoupon, points, usePoints, onUsePoints, checkingCode, onCheckingCode, payments, ready, busy, redirecting, onSubmit }: ReservationAccountDialogProps) {
   const returnFocus = useRef<HTMLElement | null>(null);
   const contactForm = useRef<HTMLFormElement>(null);
+  /** Going back opens another popup, which takes the focus itself. */
+  const goingBack = useRef(false);
   const afterCode = Math.round((total - discountAmount - couponAmount) * 100) / 100;
   const spend = payments ? spendPreview(points, afterCode) : { points: 0, euros: 0 };
   const payTotal = usePoints ? Math.round((afterCode - spend.euros) * 100) / 100 : afterCode;
@@ -68,10 +73,12 @@ export function ReservationAccountDialog({ open, onClose, onReturnToPlan, custom
         onOpenAutoFocus={(event) => {
           returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
           event.preventDefault();
+          goingBack.current = false;
           contactForm.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
+          if (goingBack.current) return;
           const target = returnFocus.current;
           if (target?.isConnected && target !== document.body && target.getClientRects().length > 0) target.focus({ preventScroll: true });
           else onReturnToPlan?.();
@@ -81,6 +88,7 @@ export function ReservationAccountDialog({ open, onClose, onReturnToPlan, custom
       >
         <DialogPhotoClose disabled={busy} />
         <header className="shrink-0 space-y-3 p-6 pr-18">
+          <DialogBackButton disabled={busy} onClick={() => { goingBack.current = true; onBack(); }} />
           <DialogTitle className="font-display text-heading font-bold uppercase">Užbaik rezervaciją</DialogTitle>
           <DialogDescription className="text-copy">Patvirtink telefono numerį arba el. paštą vienkartiniu kodu.</DialogDescription>
         </header>

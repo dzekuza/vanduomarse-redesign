@@ -1,7 +1,7 @@
 "use client";
 
 import { SquaresFourIcon } from "@phosphor-icons/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { ChoiceStep } from "@/components/booking/choice-step";
 import { CompactStepper } from "@/components/booking/stepper";
 import { EventRegister } from "@/components/events/event-register";
@@ -32,6 +32,8 @@ interface SaunaServiceBookingProps {
   onPeople: (people: number) => void;
   onRemove: () => void;
   onReserve: () => void;
+  /** The checkout's "Grįžti ir keisti": reopens the popup the choice was made in. */
+  reopenRef?: Ref<() => void>;
   /** Chosen outside (the /rezervacija type chips); the form then hides its own type choice. Remount it (key) when this changes. */
   mode?: SaunaMode;
   /** The type the form opens on (a day picked in the page's private-hire calendar); the visitor can still switch. */
@@ -53,7 +55,7 @@ const TYPES: { id: Mode; title: string }[] = [
 
 /** Type, date and time lead into the existing reservation plan; a private hire's group size shows as soon as its sauna is chosen. */
 export function SaunaServiceBooking({
-  data, days, date, plan, pick, people, busy, sessionId, onDate, onPick, onPeople, onRemove, onReserve, mode: lockedMode, initialMode, initialVenueId,
+  data, days, date, plan, pick, people, busy, sessionId, onDate, onPick, onPeople, onRemove, onReserve, reopenRef, mode: lockedMode, initialMode, initialVenueId,
 }: SaunaServiceBookingProps) {
   const [ownMode, setMode] = useState<Mode | null>(() =>
     // "Pirties seansas" comes first and is chosen at once when sessions run, so the calendar with free places shows straight away (owner).
@@ -139,6 +141,12 @@ export function SaunaServiceBooking({
     return bookingDayAvailability(privateDayFree(key), onInk);
   }
 
+  useImperativeHandle(reopenRef, () => () => {
+    if (plan?.mode === "session") {
+      if (pick.eventId) openSessionInfo(pick.eventId);
+    } else if (hourly && date) setPrivateDay(dateKey(date));
+  });
+
   useEffect(() => {
     if (!reserveAfter.current || !hourly || hourly.startHour === null) return;
     reserveAfter.current = false;
@@ -168,8 +176,8 @@ export function SaunaServiceBooking({
                 if (mode === id) return;
                 setMode(id);
                 onRemove();
-              }} className="w-full min-w-0 flex-col justify-center gap-0 px-2 py-2 text-center font-bold">
-                {/* One word per line, so both types are the same shape at any width (owner). */}
+              }} className="w-full min-w-0 flex-col justify-center gap-0 px-2 py-2 text-center font-bold @2xs:flex-row @2xs:gap-1">
+                {/* One line when it fits; in a narrow card one word per line for both types, so they stay the same shape (owner). */}
                 {title.split(" ").map((word) => <span key={word} className="block">{word}</span>)}
               </FilterChip>
             ),
