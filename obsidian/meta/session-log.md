@@ -1,3 +1,9 @@
+## 2026-12-29: Pirtininkas pages and the phone view of /pirtis (owner)
+
+- **Changed:** `/pirtininkai/[slug]` (ADR-0217), popup host block, `PriceWithQuantity` footers, hero gallery thumbnails on phones, `ServiceBookingBar`, sauna type chips, phone field focus and "Grįžti ir keisti" in checkout.
+- **Status:** tsc, eslint, 542 tests pass; checked locally at 375 px. Training popup footer, other service pages' galleries, a real phone, reviews list with real reviews and payment not checked.
+- **Next:** owner sets the wood-fired sauna's extra-guest fee to 20 EUR in /admin/pirtis.
+
 ## 2026-12-29: Booking popups and trainings (owner)
 
 - **Changed:** calendar day label size, private sauna popup footer with a people stepper, `DialogStickyFooter`, `LessonDetailsDialog`, "Treniruotės" / "Abonementai" wording and list.

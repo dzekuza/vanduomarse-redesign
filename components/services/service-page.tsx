@@ -25,6 +25,7 @@ import { ServicePhotoMosaic } from "./service-photo-mosaic";
 import { ServicePricing } from "./service-pricing";
 import { OwnReviews } from "./own-reviews";
 import { SaunaMasters } from "./sauna-masters";
+import { ServiceBookingBar } from "./service-booking-bar";
 import { RatingBadge } from "./rating-badge";
 import { SectionTabs } from "./section-tabs";
 import { CalendarSchedule, InquirySchedule } from "./service-schedule";
@@ -213,6 +214,7 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
           </div>
         </div>
       </div>
+      {slug === "pirtis" ? <ServiceBookingBar /> : null}
     </BookingPage>
   );
 }

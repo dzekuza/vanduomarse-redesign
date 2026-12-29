@@ -25,3 +25,9 @@ export interface SaunaMaster {
 export function masterOptionLabel(m: Pick<SaunaMaster, "name" | "price">): string {
   return `${m.name} · +${String(m.price).replace(".", ",")} €`;
 }
+
+/** "Rūta Ambrazevičienė" → "ruta-ambrazeviciene": the name is the address of the pirtininkas' own page. */
+export const saunaMasterSlug = (name: string) =>
+  name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+export const saunaMasterHref = (name: string) => `/pirtininkai/${saunaMasterSlug(name)}`;

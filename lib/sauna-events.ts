@@ -22,6 +22,7 @@ export interface SaunaEventData {
   /** The pirtininkas' photo and description, when the session has one chosen. */
   hostPhotoUrl?: string;
   hostBio?: string;
+  hostHref?: string;
   /** yyyy-mm-dd */
   date: string;
   time: string;

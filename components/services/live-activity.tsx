@@ -85,6 +85,7 @@ export function LiveActivityProvider({
     request,
     requestDay: (day: string, venueId?: string) => setRequest((current) => ({ day, venueId, nonce: (current?.nonce ?? 0) + 1 })),
     requestVenue: (venueId?: string) => setRequest((current) => ({ venueId, nonce: (current?.nonce ?? 0) + 1 })),
+    requestMode: (mode: "session" | "private") => setRequest((current) => ({ mode, nonce: (current?.nonce ?? 0) + 1 })),
   }), [request]);
 
   useEffect(() => {
@@ -145,7 +146,7 @@ function BookingFlow({
         header={null}
         data={data}
         initialDay={picked?.day ?? session?.date}
-        initialSaunaMode={picked ? "private" : undefined}
+        initialSaunaMode={picked ? picked.mode ?? "private" : undefined}
         initialSaunaVenue={picked?.venueId}
         payments={payments}
         initialCustomer={customer}

@@ -3,6 +3,8 @@ import { SERVICE_GALLERY } from "@/components/landing/content";
 import { SERVICE_PAGES } from "@/components/services/service-content";
 import { COMMUNITY_PATH } from "@/lib/community-wall";
 import { getPublishedArticles } from "@/lib/data/articles";
+import { getSaunaMasters } from "@/lib/data/public";
+import { saunaMasterHref } from "@/lib/sauna-masters";
 import { getCommunityWall } from "@/lib/data/community";
 import { PAUSED_PAGES } from "@/lib/hidden-pages";
 import { SITE_URL } from "@/lib/site";
@@ -36,6 +38,7 @@ async function pageRows(): Promise<{ edited: Map<string, Date>; hidden: Set<stri
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [{ edited, hidden }, articles, community] = await Promise.all([pageRows(), getPublishedArticles(), getCommunityWall()]);
+  const masters = hidden.has("pirtis") ? [] : await getSaunaMasters();
   const articleEntries = articles.map((a) => ({ url: `${SITE_URL}/straipsniai/${a.slug}`, lastModified: new Date(a.updatedAt), priority: 0.6 }));
   // /straipsniai and the community wall are noindex while empty, so they stay out of the sitemap too.
   const empty = new Set([...(articles.length === 0 ? ["/straipsniai"] : []), ...(community.photos.length === 0 ? [COMMUNITY_PATH] : [])]);
@@ -46,5 +49,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
     images: path === "/vandenlentes" ? SERVICE_GALLERY.wake.map(({ src }) => `${SITE_URL}${src}`) : undefined,
   }));
-  return [...pages, ...articleEntries];
+  return [...pages, ...masters.map(({ name }) => ({ url: `${SITE_URL}${saunaMasterHref(name)}`, priority: 0.5 })), ...articleEntries];
 }

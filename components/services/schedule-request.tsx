@@ -4,21 +4,24 @@ import { createContext, use } from "react";
 
 /**
  * A private-hire start handed to the booking form, which reopens on it: a day picked in the page's calendar, or a sauna
- * picked on its card ("Rezervuoti …").
+ * picked on its card ("Rezervuoti …"). The pinned booking bar on a phone also hands over a session start (`mode`).
  */
 export interface ScheduleRequest {
   /** yyyy-mm-dd; none when only the sauna was picked. */
   day?: string;
   /** The sauna to open on, when only one is free that day. */
   venueId?: string;
+  /** The sauna type to open on; private hire when left out. */
+  mode?: "session" | "private";
   /** Changes on every pick, so picking the same day again still reopens the form. */
   nonce: number;
 }
 
-export const ScheduleRequestContext = createContext<{ request: ScheduleRequest | null; requestDay: (day: string, venueId?: string) => void; requestVenue: (venueId?: string) => void }>({
+export const ScheduleRequestContext = createContext<{ request: ScheduleRequest | null; requestDay: (day: string, venueId?: string) => void; requestVenue: (venueId?: string) => void; requestMode: (mode: "session" | "private") => void }>({
   request: null,
   requestDay: () => {},
   requestVenue: () => {},
+  requestMode: () => {},
 });
 
 /**

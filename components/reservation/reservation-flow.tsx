@@ -110,6 +110,8 @@ export function ReservationFlow({
   const [step, setStep] = useState(0);
   const selectionHeader = useRef<HTMLDivElement>(null);
   const inlinePlan = useRef<HTMLElement>(null);
+  /** Set by the sauna panel: reopens its popup with what was chosen. */
+  const reopenChoice = useRef<(() => void) | null>(null);
   const offer = offered(data);
   const tabs = activity ? [activity] : ACTIVITY_TAB_ORDER.filter((id) => offer[id]);
   const availableTabs: ReservationTab[] = wakeProducts ? [...tabs, "wake"] : tabs;
@@ -466,6 +468,7 @@ export function ReservationFlow({
               }}
               onPeople={editPeople}
               onRemove={() => removeActivity("pirtis")}
+              reopenRef={reopenChoice}
               onReserve={() => {
                 if (selectionReady) next();
                 else (inline ? inlinePlan.current : selectionHeader.current)?.focus();
@@ -538,6 +541,12 @@ export function ReservationFlow({
       <ReservationAccountDialog
         open={step === LAST}
         onClose={() => { if (!busy) setStep(0); }}
+        onBack={() => {
+          if (busy) return;
+          setStep(0);
+          // Other activities are chosen on the page itself, so closing is enough for them.
+          if (tab === "pirtis" && !wake) reopenChoice.current?.();
+        }}
         onReturnToPlan={() => (inline ? inlinePlan.current : selectionHeader.current)?.focus({ preventScroll: true })}
         customer={customer}
         onCustomer={setCustomer}

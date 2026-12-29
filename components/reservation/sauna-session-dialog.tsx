@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import { BookingPrice } from "@/components/booking/booking-price";
-import { Stepper } from "@/components/booking/stepper";
+import { PriceWithQuantity } from "@/components/booking/price-with-quantity";
 import { Cta } from "@/components/cta";
 import { SaunaHost } from "@/components/sauna-host";
 import { AvailabilityCount } from "@/components/services/availability-count";
@@ -89,9 +89,9 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
                 ["Laisvos vietos", <AvailabilityCount key="seats" free={details.event.spotsLeft} capacity={details.event.capacity} binary unlimited={details.row.registration} />],
               ]} />
               {details.row.description || details.row.details || details.row.host ? (
-                <section className="space-y-2 border border-line p-4">
+                <section className="space-y-2 border border-line p-3">
                   <h3 className="text-micro font-bold uppercase">Apie seansą</h3>
-                  {details.row.host ? <SaunaHost name={details.row.host} photoUrl={details.row.hostPhotoUrl} bio={details.row.hostBio} /> : null}
+                  {details.row.host ? <SaunaHost name={details.row.host} photoUrl={details.row.hostPhotoUrl} bio={details.row.hostBio} href={details.row.hostHref} /> : null}
                   {details.row.description ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{details.row.description}</p> : null}
                   {details.row.details ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{details.row.details}</p> : null}
                 </section>
@@ -115,8 +115,7 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
                 </>
               ) : (
                 <>
-                  <Stepper label="Vietų skaičius" {...details.quantity} min={1} editable updateOnInput />
-                  <SessionPrice {...details} />
+                  <PriceWithQuantity label="Vietų skaičius" {...details.quantity} min={1} editable updateOnInput price={<SessionPrice {...details} />} />
                   <Cta tone="dark" small className={PLAN_PRIMARY_CLASS} onClick={() => {
                     confirmed.current = true;
                     onSelect();

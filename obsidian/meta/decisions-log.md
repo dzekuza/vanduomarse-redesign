@@ -10,6 +10,16 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0217 — Each pirtininkas has a public page
+
+**Date:** 2026-12-29. **Status:** Accepted.
+
+**Context:** the owner wants the name of a pirtininkas to lead to everything about them; it was a popup on /pirtis only.
+
+**Decision:** `/pirtininkai/[slug]`, the slug made from the name (`saunaMasterSlug`, no database column). Only active masters; 404 while /pirtis is hidden; listed in the sitemap. Reviews come from `public_sauna_master_reviews` (site-approved, 4 stars and up, newest 20).
+
+**Consequences:** renaming a pirtininkas changes the address; two identical names would share one. Showing every review needs a new migration.
+
 ## ADR-0216 — Private sauna hire is chosen in a popup from a free/full calendar
 
 **Date:** 2026-12-29. **Status:** Accepted.
