@@ -113,7 +113,7 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
 
   return (
     <BookingPage headerTone={white ? "light" : "ink"}>
-      <div className={cn("theme-reservation space-y-5 px-gutter pt-8 pb-16 md:pt-10 lg:pb-24", white && "bg-white")}>
+      <div className={cn("theme-reservation space-y-5 px-gutter pt-4 pb-16 md:pt-5 lg:pb-24", white && "bg-white")}>
         <BookingBreadcrumb crumb={copy.label} />
         <div className="grid items-start gap-y-8 lg:grid-cols-12 lg:gap-x-8 xl:gap-x-12">
           {white ? <div className="min-w-0 lg:col-span-12 lg:row-start-1"><ServicePhotoMosaic photos={gallery} label={`${copy.label}: nuotraukos`} variant="bento" /></div> : null}

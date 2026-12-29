@@ -1,3 +1,9 @@
+## 2026-12-29: Private sauna popup
+
+- **Changed:** `private-sauna-dialog.tsx` (new), `sauna-service-booking.tsx`, `service-page.tsx` (breadcrumb gap); `sauna-service-hourly.tsx` and `sauna-service-options.tsx` deleted (ADR-0216).
+- **Status:** tsc, eslint, 542 tests pass; checked at 375 px on /pirtis (calendar Laisva/Pilna, popup, summary 270 + 250 = 520 EUR). Panoramic path, long durations and desktop width not checked. Not committed.
+- **Next:** owner's OK, then PR; decide how the summary should name the pirtininkas.
+
 ## 2026-12-25: Article pages finished
 
 - **Changed:** article list and article template (ADR-0208); improved copy for five articles as files.
