@@ -116,7 +116,7 @@ export function MomentsGallery() {
             <div className="relative h-92 md:h-112 lg:h-140">
               <Image src={slide.src} alt={slide.alt} fill sizes="(min-width: 768px) 83vw, 92vw" draggable={false} className="object-cover" />
             </div>
-            <figcaption className="pt-4.5 text-xs tracking-wider">
+            <figcaption className="pt-4.5 text-xs">
               {slide.caption}
             </figcaption>
           </figure>

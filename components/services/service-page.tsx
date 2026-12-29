@@ -114,7 +114,7 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
 
   return (
     <BookingPage headerTone={white ? "light" : "ink"}>
-      <div className={cn("theme-reservation space-y-5 px-gutter pt-4 pb-16 md:pt-5 lg:pb-24", white && "bg-white")}>
+      <div className={cn("theme-reservation space-y-5 px-gutter pt-5 pb-16 lg:pb-24", white && "bg-white")}>
         <BookingBreadcrumb crumb={copy.label} />
         <div className="grid items-start gap-y-8 lg:grid-cols-12 lg:gap-x-8 xl:gap-x-12">
           {white ? <div className="min-w-0 lg:col-span-12 lg:row-start-1"><ServicePhotoMosaic photos={gallery} label={`${copy.label}: nuotraukos`} variant="bento" /></div> : null}
@@ -141,9 +141,8 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
               </div>
             ) : null}
           </header>
-          <SectionTabs tabs={SECTIONS.filter(({ id }) => (id !== "paketai" || packages) && (id !== "pirtys" || rooms) && (id !== "tvarkarastis" || schedule !== false) && (id !== "pirtininkai" || hasMasters) && (id !== "atsiliepimai" || ownReviews || (white && reviewService)) && ((id !== "galerija" && id !== "informacija") || !white))} asHeader={white} className={white ? undefined : "sticky top-21.5 z-10 -mx-gutter min-w-0 bg-dust px-gutter py-1 md:top-26.5 lg:col-span-8 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:px-0"} />
           <aside id="rezervuoti" aria-labelledby="service-booking-title" className={cn(
-            "min-w-0 scroll-mt-32 border border-line bg-foam lg:sticky lg:top-32 lg:col-span-4 lg:col-start-9 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-9rem)]",
+            "min-w-0 -scroll-mt-4 md:scroll-mt-0 border border-line bg-foam lg:sticky lg:top-32 lg:scroll-mt-32 lg:col-span-4 lg:col-start-9 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-9rem)]",
             BOOKING_FLASH_CLASS,
             white && "bg-white shadow-lg lg:top-24 lg:row-start-2",
             customBookingLayout ? "lg:flex lg:flex-col" : "p-4 sm:p-6 lg:overflow-y-auto",
@@ -158,6 +157,8 @@ export async function ServicePage({ slug, booking, schedule, sauna, quads, stayT
               </div>
             )}
           </aside>
+          {/* After the booking card, so phones reach booking first (owner); `lg` places both by row and column. */}
+          <SectionTabs tabs={SECTIONS.filter(({ id }) => (id !== "paketai" || packages) && (id !== "pirtys" || rooms) && (id !== "tvarkarastis" || schedule !== false) && (id !== "pirtininkai" || hasMasters) && (id !== "atsiliepimai" || ownReviews || (white && reviewService)) && ((id !== "galerija" && id !== "informacija") || !white))} asHeader={white} className={white ? undefined : "sticky top-21.5 z-10 -mx-gutter min-w-0 bg-dust px-gutter py-1 md:top-26.5 lg:col-span-8 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:px-0"} />
           <div className="min-w-0 space-y-10 lg:col-span-8 lg:col-start-1 lg:row-start-3">
             {white ? null : <Section id="aprasymas">
               <p className="text-sm leading-loose text-copy">{copy.description}</p>

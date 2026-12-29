@@ -1,3 +1,9 @@
+## 2026-12-29: /pirtis phone follow-ups (owner)
+
+- **Changed:** section tabs after the booking card, booking card scroll offset on phones, breadcrumb spacing, no `text-micro` letter spacing, instant gallery jumps, aubergine newsletter band.
+- **Status:** tsc, eslint, 542 tests pass; checked locally at 375 px. Other service pages and a real phone not checked.
+- **Next:** owner sets the wood-fired sauna's extra-guest fee to 20 EUR in /admin/pirtis.
+
 ## 2026-12-29: Pirtininkas pages and the phone view of /pirtis (owner)
 
 - **Changed:** `/pirtininkai/[slug]` (ADR-0217), popup host block, `PriceWithQuantity` footers, hero gallery thumbnails on phones, `ServiceBookingBar`, sauna type chips, phone field focus and "Grįžti ir keisti" in checkout.
