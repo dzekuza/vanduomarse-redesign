@@ -1,3 +1,15 @@
+## 2026-12-29: One sauna calendar, compact rating and contacts (owner)
+
+- **Changed:** `sauna-service-schedule.tsx`, `booking-day-availability.tsx`, `sauna-master-card.tsx`, `site-footer.tsx`.
+- **Status:** checked locally at 375 px; desktop and a real phone not checked.
+- **Next:** owner sets the wood-fired sauna's extra-guest fee to 20 EUR in /admin/pirtis.
+
+## 2026-12-29: Schedule, reviews and footer contacts (owner)
+
+- **Changed:** `sauna-service-schedule.tsx`, `own-reviews.tsx`, `site-footer.tsx`.
+- **Status:** checked locally at 375 px; not on a real phone. The pirtininkas pages' reviews were not touched.
+- **Next:** owner sets the wood-fired sauna's extra-guest fee to 20 EUR in /admin/pirtis.
+
 ## 2026-12-29: No letter spacing anywhere (owner)
 
 - **Changed:** removed the remaining `tracking-wide`/`wider`/`widest` classes (codes, menu shortcuts, admin labels).

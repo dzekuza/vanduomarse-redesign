@@ -137,8 +137,8 @@ export function SaunaServiceBooking({
     const key = dateKey(day);
     const onInk = Boolean(lockedMode && canPickDate && view === "strip" && date && dateKey(date) === key);
     if (mode === "session") return saunaSessionDayDetails(rowsFor(key), onInk);
-    // "Laisva" or "Pilna" only: whichever sauna is booked, the other cannot be used at the same time.
-    return bookingDayAvailability(privateDayFree(key), onInk);
+    // "Laisva" or "Užimta" only: whichever sauna is booked, the other cannot be used at the same time.
+    return bookingDayAvailability(privateDayFree(key), onInk, undefined, "Užimta");
   }
 
   useImperativeHandle(reopenRef, () => () => {

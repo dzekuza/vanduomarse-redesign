@@ -1,6 +1,6 @@
+import { StarIcon } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { PersonPhoto } from "@/components/person-photo";
-import { StarsDisplay } from "@/components/review/stars-display";
 import { averageLabel, reviewCountLabel, type PublicReviews } from "@/lib/review-public";
 import { saunaMasterHref, type SaunaMaster } from "@/lib/sauna-masters";
 
@@ -22,9 +22,10 @@ export function SaunaMasterCard({ master, reviews }: SaunaMasterCardProps) {
             <Link href={href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{master.name}</Link>
           </h3>
           {reviews ? (
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-              <StarsDisplay rating={reviews.average} />
-              <span><strong>{averageLabel(reviews.average)}</strong> · {reviewCountLabel(reviews.total)}</span>
+            /* One star and the numbers on one line (owner). */
+            <p className="flex items-center gap-1 text-xs whitespace-nowrap">
+              <StarIcon size={16} weight="fill" aria-hidden className="shrink-0 text-rust" />
+              <span><span className="sr-only">Įvertinimas </span><strong>{averageLabel(reviews.average)}</strong> · {reviewCountLabel(reviews.total)}</span>
             </p>
           ) : (
             <p className="text-xs text-copy">Atsiliepimų dar nėra</p>
