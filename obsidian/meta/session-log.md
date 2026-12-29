@@ -1,3 +1,9 @@
+## 2026-12-29: Summary says "su pirtininku"
+
+- **Changed:** two summary lines in `lib/reservation.ts`.
+- **Status:** tsc and 542 tests pass; not checked in the browser.
+- **Next:** merge on the owner's word.
+
 ## 2026-12-29: Private sauna popup
 
 - **Changed:** `private-sauna-dialog.tsx` (new), `sauna-service-booking.tsx`, `service-page.tsx` (breadcrumb gap); `sauna-service-hourly.tsx` and `sauna-service-options.tsx` deleted (ADR-0216).

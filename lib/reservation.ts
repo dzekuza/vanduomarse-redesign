@@ -530,7 +530,7 @@ export function describePlans(plans: Plans, when: When): PlanLine[] {
   if (pirtis?.mode === "hourly") {
     const extras = upsellSummary(pirtis.upsells, pirtis.extras);
     const time = pirtis.startHour === null ? "Pasirink laiką" : `${formatHour(pirtis.startHour)}-${formatHour(pirtis.startHour + pirtis.hours)}`;
-    lines.push({ id: "pirtis", title: pirtis.sauna.name, detail: [hoursLabel(pirtis.fullDay ? FULL_DAY_HOURS : pirtis.hours), ...(pirtis.master ? [`pirtininkas ${pirtis.master.name}`] : []), ...extras].join(", "), schedule: `${dayLine}, ${time}`, price: pirtis.price });
+    lines.push({ id: "pirtis", title: pirtis.sauna.name, detail: [hoursLabel(pirtis.fullDay ? FULL_DAY_HOURS : pirtis.hours), ...(pirtis.master ? ["su pirtininku"] : []), ...extras].join(", "), schedule: `${dayLine}, ${time}`, price: pirtis.price });
   } else if (pirtis) {
     const who = `${pirtis.adults} ${pirtis.children ? "suaug." : "žm."}${pirtis.children ? ` + ${pirtis.children} vaik.` : ""}`;
     const start = pirtis.mode === "session" && pirtis.session ? startMinute(pirtis.session.time) : (pirtis.startHour ?? 0) * 60;
@@ -541,7 +541,7 @@ export function describePlans(plans: Plans, when: When): PlanLine[] {
     const regular = pirtis.mode === "session" && !pirtis.program && pirtis.session?.regularPrice && pirtis.ok
       ? Math.round(pirtis.session.regularPrice * pirtis.adults * 100) / 100
       : undefined;
-    lines.push({ id: "pirtis", title, detail: pirtis.mode === "session" ? who : [hoursLabel(pirtis.hours), ...(pirtis.master ? [`pirtininkas ${pirtis.master.name}`] : [])].join(", "), schedule: `${date}, ${time}`, price: pirtis.price, ...(regular ? { regularPrice: regular } : {}) });
+    lines.push({ id: "pirtis", title, detail: pirtis.mode === "session" ? who : [hoursLabel(pirtis.hours), ...(pirtis.master ? ["su pirtininku"] : [])].join(", "), schedule: `${date}, ${time}`, price: pirtis.price, ...(regular ? { regularPrice: regular } : {}) });
   }
   if (nakvyne) {
     const departure = longDateLabel(nextDays(when.day, nakvyne.nights + 1)[nakvyne.nights]);
