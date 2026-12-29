@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { createCouponOrder } from "@/app/actions/coupons";
 import { ArrowButton } from "@/components/booking/arrow-button";
 import { BookingPrice } from "@/components/booking/booking-price";
+import { DialogStickyFooter } from "@/components/dialog-sticky-footer";
 import { Field, goToCheckout } from "@/components/coupons/order-form";
 import { DialogPhotoClose } from "@/components/reservation/dialog-photo-close";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -75,16 +76,16 @@ export function WakeCheckoutDialog({ product, open, onClose }: WakeCheckoutDialo
             <FormPhoneInput<CouponOrderInput> name="buyerPhone" control={control} id="wake-phone" invalid={!!errors.buyerPhone} />
           </Field>
           <input type="text" tabIndex={-1} autoComplete="off" aria-hidden className="sr-only" {...register("website")} />
-          <BookingPrice
-            amount={formatEuro(product.value)}
-            note={season ? "Apmokėjus gausi kupono kodą. Abonementą su šiuo kodu aktyvuos komanda parke." : "Apmokėjus gausi plaukimo kupono kodą. Plaukimo laiką suderink su Marso Akademija."}
-          />
-          {errors.root ? <p role="alert" className="text-sm text-rust-ink">{errors.root.message}</p> : null}
-          <div className="border-t border-line pt-5">
+          <DialogStickyFooter>
+            <BookingPrice
+              amount={formatEuro(product.value)}
+              note={season ? "Apmokėjus gausi kupono kodą. Abonementą su šiuo kodu aktyvuos komanda parke." : "Apmokėjus gausi plaukimo kupono kodą. Plaukimo laiką suderink su Marso Akademija."}
+            />
+            {errors.root ? <p role="alert" className="text-sm text-rust-ink">{errors.root.message}</p> : null}
             <ArrowButton fullWidth type="submit" disabled={busy}>
               {redirecting ? "Nukreipiame į apmokėjimą..." : isSubmitting ? "Siunčiama..." : `Mokėti ${formatEuro(product.value)}`}
             </ArrowButton>
-          </div>
+          </DialogStickyFooter>
         </form>
       </DialogContent>
     </Dialog>

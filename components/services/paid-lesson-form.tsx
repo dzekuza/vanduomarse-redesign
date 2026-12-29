@@ -9,6 +9,7 @@ import { startReservationCheckout } from "@/app/actions/payments";
 import { ArrowButton } from "@/components/booking/arrow-button";
 import { BookingPrice } from "@/components/booking/booking-price";
 import { Stepper } from "@/components/booking/stepper";
+import { DialogStickyFooter } from "@/components/dialog-sticky-footer";
 import { AccountStep, type AccountValues } from "@/components/reservation/account-step";
 import { ReservationSubmitDetails } from "@/components/reservation/reservation-submit-details";
 import { useReleaseOnBrowserBack } from "@/hooks/use-release-on-back";
@@ -21,9 +22,9 @@ import type { ParkEventData } from "@/lib/park-events";
 const schema = z.object({ customerName: customerNameSchema, discountCode: z.string() });
 
 /** A priced training, paid online like a sauna session (ADR-0210): sign in, pick the people, pay at Stripe. */
-export function PaidLessonForm({ lesson, max }: { lesson: ParkEventData; max: number }) {
+export function PaidLessonForm({ lesson, max, initialPeople = 1 }: { lesson: ParkEventData; max: number; initialPeople?: number }) {
   const [customer, setCustomer] = useState<Customer | null>(null);
-  const [people, setPeople] = useState(1);
+  const [people, setPeople] = useState(Math.min(initialPeople, max));
   const [redirecting, setRedirecting] = useState(false);
   const form = useForm<AccountValues>({ resolver: zodResolver(schema), defaultValues: { customerName: "", discountCode: "" } });
   const total = (lesson.price ?? 0) * people;
@@ -72,12 +73,15 @@ export function PaidLessonForm({ lesson, max }: { lesson: ParkEventData; max: nu
         }}
         noValidate aria-label={`Registracija: ${lesson.title}`} className="space-y-5">
         <AccountStep customer={customer} onCustomer={setCustomer} />
-        <Stepper label="Žmonių" value={people} onChange={setPeople} min={1} max={max} />
-        <BookingPrice amount={formatEuro(total)} note="Kaina su PVM." />
-        <ReservationSubmitDetails payments />
-        <ArrowButton fullWidth type="submit" disabled={!customer || busy}>
-          {redirecting ? "Nukreipiame į mokėjimą..." : busy ? "Siunčiama..." : `Mokėti ${formatEuro(total)}`}
-        </ArrowButton>
+        <ReservationSubmitDetails payments error={false} />
+        <DialogStickyFooter>
+          <Stepper label="Žmonių" value={people} onChange={setPeople} min={1} max={max} />
+          <BookingPrice amount={formatEuro(total)} note="Kaina su PVM." />
+          <ReservationSubmitDetails payments={false} />
+          <ArrowButton fullWidth type="submit" disabled={!customer || busy}>
+            {redirecting ? "Nukreipiame į mokėjimą..." : busy ? "Siunčiama..." : `Mokėti ${formatEuro(total)}`}
+          </ArrowButton>
+        </DialogStickyFooter>
       </form>
     </FormProvider>
   );

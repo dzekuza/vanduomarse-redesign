@@ -168,8 +168,9 @@ export function SaunaServiceBooking({
                 if (mode === id) return;
                 setMode(id);
                 onRemove();
-              }} className="w-full min-w-0 justify-center px-2 py-2 text-center font-bold">
-                {title}
+              }} className="w-full min-w-0 flex-col justify-center gap-0 px-2 py-2 text-center font-bold">
+                {/* One word per line, so both types are the same shape at any width (owner). */}
+                {title.split(" ").map((word) => <span key={word} className="block">{word}</span>)}
               </FilterChip>
             ),
           }))}

@@ -4,7 +4,10 @@ import { AvailabilityCount, SeatsMeter } from "./availability-count";
 
 export const SESSION_PREVIEW_LIMIT = 2;
 
-export function SaunaSessionDayIndicator({ rows, onInk }: { rows: SessionRow[]; onInk?: boolean }) {
+/** What a day cell shows of a session or lesson: its start and free places. */
+export type DaySlot = Pick<SessionRow, "key" | "time" | "maxPeople" | "capacity" | "registration">;
+
+export function SaunaSessionDayIndicator({ rows, onInk }: { rows: DaySlot[]; onInk?: boolean }) {
   const remaining = rows.length - SESSION_PREVIEW_LIMIT;
   return (
     <span className="@container block">

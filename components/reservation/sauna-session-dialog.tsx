@@ -11,6 +11,7 @@ import type { SessionRow } from "@/lib/reservation";
 import { formatEuro } from "@/lib/coupons";
 import { toSaunaEvent, type SaunaEventData } from "@/lib/sauna-events";
 import { sessionPartyPrice, type SaunaProgram } from "@/lib/sauna-programs";
+import { BookingFacts } from "./booking-facts";
 import { DialogPhotoClose } from "./dialog-photo-close";
 import { PLAN_PRIMARY_CLASS } from "./plan-actions";
 import { PriceWas } from "@/components/price-was";
@@ -81,23 +82,15 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
           <>
             {/* Details scroll; the price and booking footer below stays in view (owner). */}
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
-              <dl className="grid grid-cols-2 gap-2">
-                {([
-                  ["Data", sessionDate.format(toSaunaEvent(details.event).date)],
-                  ["Laikas", details.row.time],
-                  ["Vieta", details.event.venue || "Pirtis Marse"],
-                  ["Laisvos vietos", <AvailabilityCount key="seats" free={details.event.spotsLeft} capacity={details.event.capacity} binary unlimited={details.row.registration} />],
-                ] as const).map(([label, value]) => (
-                  <div key={label} className="space-y-1 border border-line bg-card p-3">
-                    <dt className="text-micro uppercase text-copy">{label}</dt>
-                    <dd className="text-xs font-bold">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              {details.row.description || details.row.details || details.row.host || details.row.venue ? (
+              <BookingFacts facts={[
+                ["Data", sessionDate.format(toSaunaEvent(details.event).date)],
+                ["Laikas", details.row.time],
+                ["Vieta", details.event.venue || "Pirtis Marse"],
+                ["Laisvos vietos", <AvailabilityCount key="seats" free={details.event.spotsLeft} capacity={details.event.capacity} binary unlimited={details.row.registration} />],
+              ]} />
+              {details.row.description || details.row.details || details.row.host ? (
                 <section className="space-y-2 border border-line p-4">
                   <h3 className="text-micro font-bold uppercase">Apie seansą</h3>
-                  {details.row.venue ? <p className="text-xs font-bold">{details.row.venue.saunas > 1 ? "Pirtys" : "Pirtis"} · {details.row.venue.label}</p> : null}
                   {details.row.host ? <SaunaHost name={details.row.host} photoUrl={details.row.hostPhotoUrl} bio={details.row.hostBio} /> : null}
                   {details.row.description ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{details.row.description}</p> : null}
                   {details.row.details ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{details.row.details}</p> : null}

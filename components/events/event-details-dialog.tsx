@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { BookingFacts } from "@/components/reservation/booking-facts";
 import { DialogPhotoClose } from "@/components/reservation/dialog-photo-close";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { AvailabilityCount } from "@/components/services/availability-count";
@@ -40,14 +41,7 @@ export function EventDetailsDialog({ event, open, onOpenChange, action }: {
           <DialogDescription className="sr-only">Renginio informacija</DialogDescription>
         </header>
         <div className="min-h-0 space-y-5 overflow-y-auto p-5 sm:p-6">
-          <dl className="grid grid-cols-2 gap-2">
-            {facts.map(([label, value]) => (
-              <div key={label} className="space-y-1 border border-line bg-card p-3">
-                <dt className="text-micro uppercase text-copy">{label}</dt>
-                <dd className="text-xs font-bold">{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <BookingFacts facts={facts} />
           {event.blurb || event.host ? (
             <section className="space-y-2 border border-line p-4">
               <h3 className="text-micro font-bold uppercase">Apie renginį</h3>
@@ -55,14 +49,14 @@ export function EventDetailsDialog({ event, open, onOpenChange, action }: {
               {event.blurb ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{event.blurb}</p> : null}
             </section>
           ) : null}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        </div>
+        <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-line p-5 sm:p-6">
             <p className="font-display text-figure font-bold">
               {event.regularPrice !== undefined && event.price !== null ? <PriceWas>{formatEuro(event.regularPrice)}</PriceWas> : null}
               {event.price === null ? "Nemokamai" : formatEuro(event.price)}
             </p>
             {action}
-          </div>
-        </div>
+        </footer>
       </DialogContent>
     </Dialog>
   );

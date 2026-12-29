@@ -92,7 +92,7 @@ export function ReservationFlow({
   /** The sauna a service page's form opens on (a day picked in its private-hire calendar). */
   initialSaunaVenue?: string;
   wakeProducts?: WakeOffer[];
-  /** Published group trainings for the Wake tab ("Pamokos"). */
+  /** Published group trainings for the Wake tab ("Treniruotės"). */
   wakeLessons?: ParkEventData[];
   initialDay?: string;
   /** On a service page the booking is limited to that activity. */
@@ -441,7 +441,7 @@ export function ReservationFlow({
                 setStep(0);
               }}
             />}
-            {!typeChosen ? null : wake ? <WakeBookingChoices {...wakeBooking} /> : tab === "pirtis" ? <SaunaServiceBooking
+            {!typeChosen ? null : wake ? <WakeBookingChoices {...wakeBooking} payments={payments} /> : tab === "pirtis" ? <SaunaServiceBooking
               key={activity ? "service" : saunaMode}
               mode={activity ? undefined : saunaMode}
               initialMode={activity ? initialSaunaMode : undefined}
@@ -523,8 +523,8 @@ export function ReservationFlow({
               <ServiceBookingHelp contact={MAIN_CONTACT} />
             </BookingPanel>
           ) : wake ? (
-            <BookingPanel title={wakeBooking.lesson ? "Registracija" : "Pirkti"} label={wakeBooking.lesson ? "Registracija į pamoką" : "WAKE pirkimas"} photos={SERVICE_GALLERY.wake} photoLabel="WAKE nuotraukos" showOnMobile className={panelOrder}>
-              <WakeBookingSummary product={wakeBooking.product} lesson={wakeBooking.lesson} contact={ACADEMY_CONTACT} payments={payments} />
+            <BookingPanel title={wakeBooking.type === "lesson" ? "Registracija" : "Pirkti"} label={wakeBooking.type === "lesson" ? "Registracija į treniruotę" : "WAKE pirkimas"} photos={SERVICE_GALLERY.wake} photoLabel="WAKE nuotraukos" showOnMobile className={panelOrder}>
+              <WakeBookingSummary product={wakeBooking.product} lessons={wakeBooking.type === "lesson"} contact={ACADEMY_CONTACT} />
             </BookingPanel>
           ) : ciongo ? (
             <BookingPanel title="Rezervuoti" label="CIONGO paketo užklausa" photos={photos} photoLabel="CIONGO keturračių nuotraukos" showOnMobile className={panelOrder}>

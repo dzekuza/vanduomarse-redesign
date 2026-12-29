@@ -731,8 +731,8 @@ body:has(.rounded-preview) {
     font-family: "Sohne", var(--font-termina), system-ui, sans-serif;
   }
 
-  /* Card fields and popover rows: 14 px; the main button and dropdown options: 16 px. */
-  :is(main aside, [data-slot="popover-content"], [data-slot="sheet-content"]) :is(button, span):not([data-slot="button"]) {
+  /* Card fields and popover rows: 14 px; the main button and dropdown options: 16 px. Text inside a calendar day keeps its own container-scaled size. */
+  :is(main aside, [data-slot="popover-content"], [data-slot="sheet-content"]) :is(button, span):not([data-slot="button"], button[data-date] *) {
     font-size: 0.875rem;
   }
   :is(main aside, [data-slot="popover-content"]) [data-slot="button"],
