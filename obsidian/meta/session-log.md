@@ -1,3 +1,9 @@
+## 2026-12-29: Private sauna popup on a phone (owner)
+
+- **Changed:** `private-sauna-dialog.tsx` (shorter texts, lengths scroll into view), `price-with-quantity.tsx` (note line).
+- **Status:** tsc, eslint, 542 tests pass; checked locally at 375 px. Not on a real phone.
+- **Next:** owner sets the wood-fired sauna's extra-guest fee to 20 EUR in /admin/pirtis.
+
 ## 2026-12-29: /pirtis phone follow-ups (owner)
 
 - **Changed:** section tabs after the booking card, booking card scroll offset on phones, breadcrumb spacing, no `text-micro` letter spacing, instant gallery jumps, aubergine newsletter band.
