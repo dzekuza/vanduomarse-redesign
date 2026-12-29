@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowButton } from "@/components/booking/arrow-button";
 import { BookingPrice } from "@/components/booking/booking-price";
 import { PriceWithQuantity } from "@/components/booking/price-with-quantity";
@@ -56,6 +56,8 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
   const [hours, setHours] = useState<number | null>(initial?.hours ?? null);
   const [wantedPeople, setPeople] = useState<number | null>(initial?.people ?? null);
   const sauna = saunas.find(({ id }) => id === saunaId) ?? saunas[0];
+  /** The lengths appear under the starts, out of sight on a phone: picking a start brings them into view (owner). */
+  const lengthsField = useRef<HTMLFieldSetElement>(null);
   if (!sauna) return null;
 
   const { includedGuests, extraGuestFee, maxParty } = sauna.rates;
@@ -86,9 +88,9 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
         <DialogPhotoClose />
         <header className="shrink-0 space-y-2 p-6 pr-18">
           <DialogTitle className="font-display text-heading font-bold uppercase">Privati pirtis</DialogTitle>
-          <DialogDescription className="text-copy">{longDateLabel(parseDay(day))} Pasirink pirtį ir laiką, o tada rezervuok.</DialogDescription>
+          <DialogDescription className="text-copy first-letter:uppercase">{longDateLabel(parseDay(day))}</DialogDescription>
         </header>
-        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-6 pt-0">
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-6 pt-0 motion-safe:scroll-smooth">
           <fieldset className="space-y-3">
             <legend className="mb-3 text-sm font-bold">Pirtis</legend>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -105,7 +107,11 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
             <legend className="mb-3 text-sm font-bold">Pradžia</legend>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
               {allStarts.map((hour) => (
-                <FilterChip key={hour} active={hour === start} disabled={!starts.includes(hour)} onClick={() => { setStartHour(hour); setHours(null); }}
+                <FilterChip key={hour} active={hour === start} disabled={!starts.includes(hour)} onClick={() => {
+                  setStartHour(hour);
+                  setHours(null);
+                  requestAnimationFrame(() => lengthsField.current?.scrollIntoView({ block: "nearest" }));
+                }}
                   className="min-w-0 justify-center px-1 font-bold tabular-nums disabled:text-copy/50 disabled:line-through">
                   {formatHour(hour)}
                 </FilterChip>
@@ -115,7 +121,7 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
           </fieldset>
 
           {start !== null ? (
-            <fieldset className="space-y-3">
+            <fieldset ref={lengthsField} className="scroll-mb-4 space-y-3">
               <legend className="mb-3 text-sm font-bold">Trukmė</legend>
               <div className="grid grid-cols-3 gap-2">
                 {lengths.map((length) => (
@@ -128,7 +134,7 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
             </fieldset>
           ) : null}
 
-          <p className="bg-foam/15 p-3 text-xs leading-relaxed text-copy">
+          <p className="text-micro text-copy">
             <span className="font-bold text-ink">Vietoje: </span>
             šaldytuvas su gaiviaisiais gėrimais (atsiskaitai nuskenavęs QR kodą); rankšluosčiai, šlepetės ir vantos parduodami pirtyje.
           </p>
@@ -136,11 +142,10 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
         {/* The people, the total and the button stay in view, as in the session popup (owner). */}
         <footer className="shrink-0 space-y-3 border-t border-line bg-popover p-5 sm:p-6">
           {start !== null ? (
-            <PriceWithQuantity label="Asmenų skaičius" value={people} onChange={setPeople} min={1} max={maxParty} editable updateOnInput price={total !== null ? (
-              <BookingPrice amount={formatEuro(total)} note={surcharge > 0
-                ? `Visai pirčiai, ${people} žm., iš jų priedas už ${people - includedGuests} žm.: +${formatEuro(surcharge)}.`
-                : `Visai pirčiai, iki ${includedGuests} žm. Kiekvienas papildomas +${formatEuro(extraGuestFee)}.`} />
-            ) : null} />
+            <PriceWithQuantity label="Asmenų skaičius" value={people} onChange={setPeople} min={1} max={maxParty} editable updateOnInput price={total !== null ? <BookingPrice amount={formatEuro(total)} /> : null}
+              note={total === null ? null : surcharge > 0
+                ? `Iki ${includedGuests} žm. + už ${people - includedGuests} papild.: +${formatEuro(surcharge)}`
+                : `Iki ${includedGuests} žm., kiekvienas kitas +${formatEuro(extraGuestFee)}`} />
           ) : null}
           <ArrowButton fullWidth type="button" disabled={start === null || chosenHours === null}
             onClick={() => { if (start !== null && chosenHours !== null) onConfirm({ saunaId: sauna.id, startHour: start, hours: chosenHours, people }); }}>
