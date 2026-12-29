@@ -10,6 +10,18 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0216 — Private sauna hire is chosen in a popup from a free/full calendar
+
+**Date:** 2026-12-29. **Status:** Accepted.
+
+**Context:** the panel asked for sauna, length, pirtininkas (with photos) and group size before a date, and the day cells counted free hours per sauna. The saunas share one attendant and changing room (migration `one_sauna_at_a_time`), so a booking in one closes the other.
+
+**Decision:** "Privati pirtis" shows the month calendar straight away; a day is "Laisva" when either sauna has a free start (`freeStarts`, counting the other sauna's bookings), else "Pilna". A free day opens `PrivateSaunaDialog`: sauna, start, length (only lengths that fit from that start). The wood-fired sauna (`pirtis-marse`) always includes the pirtininkas, the panoramic one by choice; the price uses the cheapest active master (`standardMaster`), the person is agreed later. Group size is not asked.
+
+**Consequences:** the pick still feeds the same hourly plan (`saunaId`, `startHour`, `hours`, `masterId`, people 1), so checkout and admin are unchanged. The plan summary names the cheapest master, which can mislead until the summary says "pirtininkas" only. The popup's rules are in the component, not yet unit-tested.
+
+---
+
 ## ADR-0215 — Klientai loads all riders and pages through the whole Omnisend list
 
 **Date:** 2026-12-28. **Status:** Accepted.

@@ -11,13 +11,12 @@ import { closeSessionInfo } from "@/components/reservation/session-info-link";
 import type { SaunaPageData } from "@/lib/data/public-types";
 import { UpsellPicker } from "@/components/booking/upsell-picker";
 import { OptionGroupLabel } from "@/components/reservation/option-card";
-import { hourlyStartHours, MAX_PEOPLE, pickForRow, sessionRows, type PirtisPlan, type SaunaPick, type SessionRow } from "@/lib/reservation";
-import { dateKey, FULL_DAY_HOURS, longDateLabel, saunaLastDay } from "@/lib/sauna";
+import { MAX_PEOPLE, pickForRow, sessionRows, type PirtisPlan, type SaunaPick, type SessionRow } from "@/lib/reservation";
+import { dateKey, formatHour, hoursLabel, longDateLabel, saunaLastDay } from "@/lib/sauna";
 import { BookingDatePicker } from "@/components/reservation/booking-date-picker";
 import { bookingDayAvailability } from "@/components/reservation/booking-day-availability";
-import { StartTimePicker } from "@/components/reservation/start-time-picker";
-import { SaunaServiceHourly, SaunaServicePeople } from "./sauna-service-hourly";
-import { SaunaServicePrivateOptions, saunaServiceVenues } from "./sauna-service-options";
+import { bookableSaunas, freeStarts, PrivateSaunaDialog, type PrivateSaunaChoice } from "./private-sauna-dialog";
+import { CONTACTS, MAIN_CONTACT } from "@/lib/contacts";
 import { SaunaServiceSessions } from "./sauna-service-sessions";
 import { saunaSessionDayDetails } from "./sauna-session-day-details";
 
@@ -62,47 +61,25 @@ export function SaunaServiceBooking({
     // "Pirties seansas" comes first and is chosen at once when sessions run, so the calendar with free places shows straight away (owner).
     sessionId ? "session" : initialMode ?? (saunaHasSessions(data) ? "session" : null));
   const mode = lockedMode ?? ownMode;
-  const [venueId, setVenueId] = useState<string | undefined>(initialVenueId);
-  /** Length and pirtininkas asked before a time is chosen; once a time is picked they live in `pick`. */
-  const [draft, setDraft] = useState<{ hours: number; masterId: string | null }>({ hours: 0, masterId: null });
+  /** The free day of a private hire the popup is open for (yyyy-mm-dd). */
+  const [privateDay, setPrivateDay] = useState<string | null>(null);
   const [dialogQuantity, setDialogQuantity] = useState<{ eventId: string; people: number }>();
   /** A session without a seat limit the visitor chose: it takes a free registration here, not a ticket in the plan. */
   const [registerId, setRegisterId] = useState<string | null>(null);
-  const venues = saunaServiceVenues(data);
   const hasSessions = saunaHasSessions(data);
-  const venue = venues.find(({ id }) => id === venueId);
-  const sauna = data.saunas.find(({ id }) => id === venueId);
-  /** Private hire ends at the chosen sauna's own last bookable day; the shared sessions run through the whole window. */
-  const lastDay = mode === "private" && sauna ? saunaLastDay(sauna, data.today) : null;
+  /** Private hire ends at the last bookable day of its saunas; the shared sessions run through the whole window. */
+  const bookable = bookableSaunas(data, "0000-00-00");
+  const lastDay = mode === "private" && bookable.length > 0 ? bookable.map((candidate) => saunaLastDay(candidate, data.today)).sort().at(-1) ?? null : null;
   const openDays = lastDay === null ? days : days.filter((day) => dateKey(day) <= lastDay);
   const pickerDays = openDays.length > 0 ? openDays : days.slice(0, 1);
   const hourly = plan?.mode === "hourly" ? plan : null;
-  const masterId = hourly ? pick.masterId : draft.masterId;
-  const draftMaster = data.masters.find(({ id }) => id === masterId) ?? null;
-  const wantedHours = hourly ? pick.hours : draft.hours;
-  function setHours(hours: number) {
-    if (!hourly) return setDraft((d) => ({ ...d, hours }));
-    // A longer session may no longer fit after the chosen start: ask for the start again.
-    onPick({ ...pick, hours, startHour: hours > hourly.maxHours ? null : pick.startHour });
-  }
-  function setMaster(next: string | null) {
-    if (!hourly) return setDraft((d) => ({ ...d, masterId: next }));
-    onPick({ ...pick, masterId: next });
-  }
-  /** The group size can be set before a start time is chosen; another sauna may hold fewer. */
-  const groupSize = sauna?.rates ? Math.min(people, sauna.rates.maxParty) : people;
-  const canPickDate = mode === "session" || (mode === "private" && Boolean(venue?.hasPrices));
-  /** A private booking is by the hour: one row holding the day's free starts; length and pirtininkas follow the start. */
-  const hourlyRow = (day: string): SessionRow[] => {
-    if (!sauna) return [];
-    const startHours = hourlyStartHours(data, sauna, day, [], hourly ? (hourly.fullDay ? FULL_DAY_HOURS : Math.max(pick.hours, hourly.hours)) : Math.max(draft.hours, draftMaster?.minHours ?? 0));
-    return [{
-      key: `h-${sauna.id}`, mode: "private", time: "", title: sauna.name, label: "", description: "", rate: "", seats: "",
-      maxPeople: sauna.rates.maxParty, blocked: startHours.length === 0, programId: null, eventId: null, startHours,
-    }];
-  };
-  const rowsFor = (day: string) => mode === "session" ? sessionRows(data, day).filter((row) => row.mode === "session") : hourlyRow(day);
+  /** A private hire is picked on a free day in a popup, so the calendar is there as soon as the type is chosen. */
+  const privateOffered = mode === "private" && bookable.length > 0;
+  const canPickDate = mode === "session" || privateOffered;
+  const rowsFor = (day: string) => mode === "session" ? sessionRows(data, day).filter((row) => row.mode === "session") : [];
   const rows = date && canPickDate ? rowsFor(dateKey(date)) : [];
+  /** A day is free for a private hire when either sauna has a start (a booking in one closes the other). */
+  const privateDayFree = (day: string) => bookableSaunas(data, day).some((candidate) => freeStarts(data, candidate, day).length > 0);
   let nextSessionDay: { date: Date; starts: string[] } | undefined;
   if (lockedMode === "session" && date && rows.length === 0) {
     const selectedDay = dateKey(date);
@@ -139,6 +116,10 @@ export function SaunaServiceBooking({
   /** A day with a single free session picks it at once. */
   function chooseDate(next: Date) {
     onDate(next);
+    if (mode === "private") {
+      if (privateDayFree(dateKey(next))) setPrivateDay(dateKey(next));
+      return;
+    }
     if (mode !== "session") return;
     const free = sessionRows(data, dateKey(next)).filter((row) => row.mode === "session" && !row.blocked);
     if (free.length === 1) selectSession(free[0], 1);
@@ -146,15 +127,15 @@ export function SaunaServiceBooking({
 
   function dayDetails(day: Date, view: "strip" | "calendar") {
     const key = dateKey(day);
-    const dayRows = rowsFor(key);
     const onInk = Boolean(lockedMode && canPickDate && view === "strip" && date && dateKey(date) === key);
-    if (mode === "session") return saunaSessionDayDetails(dayRows, onInk);
+    if (mode === "session") return saunaSessionDayDetails(rowsFor(key), onInk);
+    // "Laisva" or "Pilna" only: whichever sauna is booked, the other cannot be used at the same time.
+    return bookingDayAvailability(privateDayFree(key), onInk);
+  }
 
-    const free = dayRows[0]?.startHours?.length ?? 0;
-    const available = sauna ? free > 0 : data.saunas.some((candidate) =>
-      candidate.active && hourlyStartHours(data, candidate, key).length > 0,
-    );
-    return bookingDayAvailability(available, onInk, sauna && available ? `Laisvų laikų: ${free}` : undefined);
+  function confirmPrivate(choice: PrivateSaunaChoice) {
+    onPick({ ...pick, programId: null, eventId: null, children: 0, ...choice }, 1);
+    setPrivateDay(null);
   }
 
   return (
@@ -183,22 +164,26 @@ export function SaunaServiceBooking({
           {mode === null ? <p className="mt-3 text-xs text-copy">Pirmiausia pasirink apsilankymo tipą, tada galėsi rinktis pirtį ir datą.</p> : null}
         </ChoiceStep>
       )}
-      {mode === "private" && venues.length > 0 ? (
-        <SaunaServicePrivateOptions venues={venues} venueId={venueId} disabled={busy}
-          onVenue={(id) => {
-            if (id === venueId) return;
-            setVenueId(id);
-            onRemove();
-          }}
-        />
-      ) : null}
-      {mode === "private" && sauna?.rates && venue?.hasPrices ? (
-        <SaunaServiceHourly sauna={sauna} masters={data.masters} day={date ? dateKey(date) : null} hours={wantedHours} onHours={setHours}
-          masterId={masterId} onMaster={setMaster} disabled={busy} />
-      ) : null}
       {/* The month calendar (or the day strip, switchable), once the type (and for private hire the sauna) is chosen. */}
+      {mode === "private" && !privateOffered ? (
+        <div className="space-y-1 border-t border-line pt-3">
+          <p className="text-xs leading-relaxed text-copy">Dėl privačios pirties laisvų laikų ir kainos susisiek su komanda.</p>
+          <a href={`mailto:${(CONTACTS.find(({ name }) => name === "Pirtis Marse") ?? MAIN_CONTACT).email}`} className="inline-flex min-h-11 items-center text-xs font-bold underline underline-offset-4 hover:text-rust">
+            {(CONTACTS.find(({ name }) => name === "Pirtis Marse") ?? MAIN_CONTACT).email}
+          </a>
+        </div>
+      ) : null}
       {canPickDate ? (
         <BookingDatePicker disabled={busy} days={pickerDays} selected={date} dayDetails={dayDetails} onSelect={chooseDate} />
+      ) : null}
+      {mode === "private" && hourly && hourly.startHour !== null && date ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-line p-3">
+          <p className="min-w-0 text-xs leading-relaxed">
+            <span className="block font-bold">{hourly.sauna.name}</span>
+            <span className="text-copy">{formatHour(hourly.startHour)}, {hoursLabel(hourly.hours)}{hourly.master ? ", su pirtininku" : ""}</span>
+          </p>
+          <button type="button" disabled={busy} onClick={() => setPrivateDay(dateKey(date))} className="inline-flex min-h-11 items-center text-xs font-bold underline underline-offset-4 hover:text-rust">Keisti</button>
+        </div>
       ) : null}
       {mode === "session" && date ? (
         <SaunaServiceSessions rows={rows} selectedKey={registerRow?.key ?? selectedRow?.key} busy={busy} onSelect={(row) => selectSession(row, 1)}
@@ -211,22 +196,6 @@ export function SaunaServiceBooking({
           familyControls={plan?.mode === "session" && plan.program?.pricing === "family"
             ? <CompactStepper label="Vaikų grupėje" min={0} max={people - 1} value={plan.children} onChange={(children) => onPick({ ...pick, children })} editable />
             : null} />
-      ) : date && canPickDate ? (
-        <StartTimePicker
-          hours={rows[0]?.startHours ?? []}
-          selected={hourly?.startHour ?? null}
-          busy={busy}
-          onSelect={(startHour) => onPick({
-            ...pick,
-            programId: null,
-            eventId: null,
-            children: 0,
-            saunaId: venueId ?? pick.saunaId,
-            startHour,
-            hours: wantedHours,
-            masterId,
-          }, groupSize)}
-        />
       ) : null}
       {mode === "session" && registerRow?.eventId ? (
         <section aria-label="Registracija į seansą" className="space-y-3 border-t border-line pt-4">
@@ -234,13 +203,25 @@ export function SaunaServiceBooking({
           <EventRegister embedded key={registerRow.eventId} eventId={registerRow.eventId} title={registerRow.title} />
         </section>
       ) : null}
-      {mode === "private" && sauna?.rates && venue?.hasPrices ? <SaunaServicePeople sauna={sauna} people={groupSize} onPeople={onPeople} disabled={busy} /> : null}
       {hourly && hourly.upsells.length ? (
         <fieldset disabled={busy}>
           <OptionGroupLabel>Papildomai</OptionGroupLabel>
           <UpsellPicker upsells={hourly.upsells} quantities={hourly.extras} partySize={people} hours={hourly.hours}
             onChange={(id, qty) => onPick({ ...pick, extras: { ...hourly.extras, [id]: qty } })} />
         </fieldset>
+      ) : null}
+      {privateDay ? (
+        <PrivateSaunaDialog
+          key={privateDay}
+          open
+          onClose={() => setPrivateDay(null)}
+          data={data}
+          day={privateDay}
+          initial={hourly && hourly.startHour !== null && date && dateKey(date) === privateDay
+            ? { saunaId: hourly.sauna.id, startHour: hourly.startHour, hours: hourly.hours, masterId: pick.masterId }
+            : { saunaId: initialVenueId }}
+          onConfirm={confirmPrivate}
+        />
       ) : null}
       <SaunaSessionDialog
         open={Boolean(sessionId) && !busy}
