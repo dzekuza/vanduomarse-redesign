@@ -53,7 +53,7 @@ export function CouponSheet({ coupon, onOpenChange }: CouponSheetProps) {
 
               {coupon.code ? (
                 <div className="flex items-center justify-between gap-3 border bg-muted px-4 py-3">
-                  <p className="font-mono text-figure tracking-wide">{formatCode(coupon.code)}</p>
+                  <p className="font-mono text-figure">{formatCode(coupon.code)}</p>
                   <Button
                     variant="outline"
                     size="icon-sm"

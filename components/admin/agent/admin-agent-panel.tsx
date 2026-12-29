@@ -104,7 +104,7 @@ export function AdminAgentPanel() {
             </p>
 
             <div className="mt-6 flex flex-col gap-2 text-left">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Pasiūlymai</span>
+              <span className="text-xs font-semibold uppercase text-muted-foreground">Pasiūlymai</span>
               {PROMPT_SUGGESTIONS.map((suggestion, i) => (
                 <button
                   key={i}
