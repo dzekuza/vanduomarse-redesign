@@ -48,9 +48,9 @@ export function ServiceGallery({ photos, variant = "default", label = "Veiklos n
   const goTo = (i: number) => {
     const el = track.current;
     if (!el || el.clientWidth === 0) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setIndex(i);
-    el.scrollTo({ left: i * el.clientWidth, behavior: reduce ? "auto" : "smooth" });
+    // A plain jump (owner): gliding past the photos in between made the counter and thumbnails flicker.
+    el.scrollTo({ left: i * el.clientWidth, behavior: "instant" });
   };
 
   const onScroll = () => {

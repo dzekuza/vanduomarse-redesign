@@ -1,3 +1,6 @@
+- 2026-12-29 The footer newsletter band is aubergine with a coral button instead of teal; on service pages the breadcrumb sits the same distance from the header and the photo, and on phones the booking card scrolls right up under the header (owner).
+- 2026-12-29 No added letter spacing on small labels anywhere (`text-micro`); gallery arrows and thumbnails jump straight to the photo (owner).
+- 2026-12-29 On phones and tablets the service page section tabs come after the booking card, not before it (owner).
 - 2026-12-29 In the session, private sauna and training popups the total and the people stepper share one row (owner).
 - 2026-12-29 Service page photos on phones and tablets: the photo keeps the desktop 2:1 shape, with a thumbnail strip under it and the same counter and arrows as on desktop and square corners (the site's style); /pirtis's pinned button is a floating white bar with two buttons, "Pirties seansas" and "Privati pirtis", visible from the first view (owner, after ciongo.lt).
 - 2026-12-29 On phones and tablets /pirtis has a "Rezervuoti pirtį" button fixed to the bottom of the screen; it scrolls to the booking card and hides while the card is on screen (owner).

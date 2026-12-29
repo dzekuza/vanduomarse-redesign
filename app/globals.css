@@ -180,7 +180,7 @@
   --text-fine: 0.625rem;
   --text-fine--line-height: 1.6;
   --text-micro--line-height: 1.7;
-  --text-micro--letter-spacing: 0.07em;
+  --text-micro--letter-spacing: 0em;
   --text-calendar-status: clamp(0.5rem, 31cqi, 0.625rem);
   --text-calendar-status--line-height: 1.2;
   --text-calendar-status--letter-spacing: -0.05em;
@@ -207,7 +207,7 @@
   --text-hero--letter-spacing: -0.075em;
   --text-hero-sticker: 6.7cqi;
   --text-hero-sticker--line-height: 1.25;
-  --text-hero-sticker--letter-spacing: 0.07em;
+  --text-hero-sticker--letter-spacing: 0em;
   --text-display: clamp(2.5rem, 5.25vw, 5.25rem);
   --text-display--line-height: 1.05;
   --text-display--letter-spacing: -0.065em;
