@@ -9,8 +9,9 @@ export function bookingDayAvailability(available: boolean, onInk: boolean, acces
     label: accessibleLabel ?? label,
     available,
     indicator: (
-      <span className="@container mx-auto block w-6">
-        <span className={`relative left-1/2 block w-max -translate-x-1/2 text-calendar-status font-bold ${color}`}>{label}</span>
+      // Sized by the day cell like a session day's "18:00 / Liko 19", so the calendars read the same (owner).
+      <span className="@container block">
+        <span className={`block text-center text-calendar-seats font-bold whitespace-nowrap ${color}`}>{label}</span>
       </span>
     ),
   };

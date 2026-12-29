@@ -1,3 +1,9 @@
+## 2026-12-29: Booking popups and trainings (owner)
+
+- **Changed:** calendar day label size, private sauna popup footer with a people stepper, `DialogStickyFooter`, `LessonDetailsDialog`, "Treniruotės" / "Abonementai" wording and list.
+- **Status:** tsc, eslint, 542 tests pass; checked locally at 375 px. Phone code, payment and the wake coupon, event and quad popups not checked.
+- **Next:** owner sets the wood-fired sauna's extra-guest fee to 20 EUR in /admin/pirtis.
+
 ## 2026-12-29: Session day label fits on a phone
 
 - **Changed:** `app/globals.css` (`--text-calendar-seats`), `sauna-session-day-details.tsx`, `day-cell.tsx`.

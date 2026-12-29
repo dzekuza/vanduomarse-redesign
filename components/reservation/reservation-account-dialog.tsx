@@ -2,6 +2,7 @@
 
 import { useRef, type FormEvent } from "react";
 import { ArrowButton } from "@/components/booking/arrow-button";
+import { DialogStickyFooter } from "@/components/dialog-sticky-footer";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { Customer } from "@/lib/customer-types";
 import type { CheckedDiscount } from "@/lib/discount-codes";
@@ -97,7 +98,10 @@ export function ReservationAccountDialog({ open, onClose, onReturnToPlan, custom
               ) : null}
               <PlanSummary lines={lines} total={total} discount={discount ? { code: discount.code, amount: discountAmount } : undefined} coupon={coupon ? { code: formatCode(coupon.code), amount: couponAmount } : undefined} compact />
             </section>
-            <ReservationSubmitDetails payments={payments && payTotal > 0} />
+            <ReservationSubmitDetails payments={payments && payTotal > 0} error={false} />
+          </div>
+          <DialogStickyFooter>
+            <ReservationSubmitDetails payments={false} />
             {belowMinimum ? (
               <p role="alert" className="text-xs text-rust-ink">
                 {MIN_CHARGE_MESSAGE}
@@ -106,7 +110,7 @@ export function ReservationAccountDialog({ open, onClose, onReturnToPlan, custom
             <ArrowButton fullWidth type="submit" disabled={!ready || busy || checkingCode || belowMinimum}>
               {redirecting ? "Nukreipiame į mokėjimą..." : busy ? "Siunčiama..." : payments && payTotal > 0 ? `Mokėti ${formatEuro(payTotal)}` : "Rezervuoti"}
             </ArrowButton>
-          </div>
+          </DialogStickyFooter>
         </form>
       </DialogContent>
     </Dialog>

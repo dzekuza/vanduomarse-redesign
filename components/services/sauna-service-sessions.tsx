@@ -8,19 +8,26 @@ import { cn } from "@/lib/utils";
 import { AvailabilityCount, SeatsMeter } from "./availability-count";
 import { PriceWas } from "@/components/price-was";
 
-interface SaunaServiceSessionsProps {
-  rows: SessionRow[];
+/** What a card shows: a sauna session, or a wake training laid out the same way. */
+export type ServiceSessionRow = Pick<SessionRow, "key" | "title" | "time" | "rate" | "regularRate" | "blocked" | "eventId" | "maxPeople" | "capacity" | "registration"> & {
+  venue?: { label: string };
+};
+
+interface SaunaServiceSessionsProps<Row extends ServiceSessionRow> {
+  rows: Row[];
+  /** Heading over the cards. */
+  label?: string;
   selectedKey?: string;
   upcoming?: { dateLabel: string; starts: string[]; onOpen: () => void };
   /** Seat stepper, shown inside the selected card. */
   quantity?: { value: number; max: number; onChange: (value: number) => void };
   familyControls?: ReactNode;
   busy: boolean;
-  onSelect: (row: SessionRow) => void;
+  onSelect: (row: Row) => void;
 }
 
 /** The chosen day's sessions as cards; the selected one turns dark and holds its rate, info link and seat count. */
-export function SaunaServiceSessions({ rows, selectedKey, upcoming, quantity, familyControls, busy, onSelect }: SaunaServiceSessionsProps) {
+export function SaunaServiceSessions<Row extends ServiceSessionRow>({ rows, label = "Seansai", selectedKey, upcoming, quantity, familyControls, busy, onSelect }: SaunaServiceSessionsProps<Row>) {
   if (!rows.length) {
     return (
       <div className="space-y-2">
@@ -38,7 +45,7 @@ export function SaunaServiceSessions({ rows, selectedKey, upcoming, quantity, fa
   return (
     <fieldset disabled={busy} className="min-w-0">
       <legend className="mb-2 flex items-center gap-2 text-sm font-bold">
-        <WavesIcon size={18} aria-hidden /> Seansai
+        <WavesIcon size={18} aria-hidden /> {label}
       </legend>
       <div className="grid gap-2">
         {rows.map((row) => {

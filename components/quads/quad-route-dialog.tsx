@@ -2,6 +2,7 @@
 
 import { InfoIcon } from "@phosphor-icons/react";
 import Image from "next/image";
+import { DialogStickyFooter } from "@/components/dialog-sticky-footer";
 import { Cta } from "@/components/cta";
 import { DialogPhotoClose } from "@/components/reservation/dialog-photo-close";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -51,9 +52,11 @@ export function QuadRouteDialog({ route, className }: { route: QuadTourRoute; cl
             <p className="text-xs leading-relaxed text-copy">Kaina už keturratį, su PVM. Vienam ar dviem kaina ta pati.</p>
             <p className="text-xs leading-relaxed text-copy">{quadTourUnitsNote(route)} Maršrutą rodo gidas.</p>
           </section>
-          <DialogClose asChild>
-            <Cta tone="dark" small className="w-full">Grįžti prie trasų</Cta>
-          </DialogClose>
+          <DialogStickyFooter>
+            <DialogClose asChild>
+              <Cta tone="dark" small className="w-full">Grįžti prie trasų</Cta>
+            </DialogClose>
+          </DialogStickyFooter>
         </div>
       </DialogContent>
     </Dialog>
