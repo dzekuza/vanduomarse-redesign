@@ -1,7 +1,6 @@
 "use client";
 
 import { CompassIcon } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
 import { ChoiceStep } from "@/components/booking/choice-step";
 import { FilterChip } from "@/components/events/filter-chip";
 import type { ActivityId } from "@/lib/reservation";
@@ -20,8 +19,6 @@ interface ReservationTypeChipsProps {
   /** The chosen type, or null while the visitor has not chosen yet. */
   active: ReservationType | null;
   disabled?: boolean;
-  /** The "about this activity" trigger, shown at the end of the row. */
-  details?: ReactNode;
   onChange: (type: ReservationType) => void;
 }
 
@@ -30,16 +27,16 @@ interface ReservationTypeChipsProps {
  * on its service page.) One thing per booking (ADR-0147): every type stays in the row with the chosen one highlighted, and that
  * type's booking form follows.
  */
-export function ReservationTypeChips({ types, active, disabled, details, onChange }: ReservationTypeChipsProps) {
+export function ReservationTypeChips({ types, active, disabled, onChange }: ReservationTypeChipsProps) {
   return (
     <ChoiceStep
       disabled={disabled}
       legend={<><CompassIcon size={18} aria-hidden /> Ką rezervuoji?</>}
-      gridClassName="flex flex-wrap gap-2"
-      aside={details}
+      // Two equal columns on a phone (an odd last type spans both); a wrapping row from `sm`.
+      gridClassName="grid grid-cols-2 gap-2 *:last:odd:col-span-2 sm:flex sm:flex-wrap"
       items={types.map((id) => ({
         key: id,
-        node: <FilterChip active={id === active} onClick={() => id !== active && onChange(id)}>{LABEL[id]}</FilterChip>,
+        node: <FilterChip active={id === active} onClick={() => id !== active && onChange(id)} className="w-full justify-center text-center sm:w-auto">{LABEL[id]}</FilterChip>,
       }))}
     />
   );
