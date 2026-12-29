@@ -7,7 +7,7 @@ import { CompactStepper } from "@/components/booking/stepper";
 import { EventRegister } from "@/components/events/event-register";
 import { FilterChip } from "@/components/events/filter-chip";
 import { SaunaSessionDialog } from "@/components/reservation/sauna-session-dialog";
-import { closeSessionInfo } from "@/components/reservation/session-info-link";
+import { closeSessionInfo, openSessionInfo } from "@/components/reservation/session-info-link";
 import type { SaunaPageData } from "@/lib/data/public-types";
 import { MAX_PEOPLE, pickForRow, sessionRows, type PirtisPlan, type SaunaPick, type SessionRow } from "@/lib/reservation";
 import { dateKey, formatHour, hoursLabel, longDateLabel, saunaLastDay } from "@/lib/sauna";
@@ -113,7 +113,13 @@ export function SaunaServiceBooking({
     onPick(pickForRow(row, pick, null), count);
   }
 
-  /** A day with a single free session picks it at once. */
+  /** A session opens its popup, where the seats are chosen and "Rezervuoti" leads to the checkout (owner). */
+  function openSession(row: SessionRow) {
+    if (row.eventId) openSessionInfo(row.eventId);
+    else selectSession(row, 1);
+  }
+
+  /** A day with a single free session opens it at once; a day with several lists them. */
   function chooseDate(next: Date) {
     onDate(next);
     if (mode === "private") {
@@ -122,7 +128,7 @@ export function SaunaServiceBooking({
     }
     if (mode !== "session") return;
     const free = sessionRows(data, dateKey(next)).filter((row) => row.mode === "session" && !row.blocked);
-    if (free.length === 1) selectSession(free[0], 1);
+    if (free.length === 1) openSession(free[0]);
   }
 
   function dayDetails(day: Date, view: "strip" | "calendar") {
@@ -194,7 +200,7 @@ export function SaunaServiceBooking({
         </div>
       ) : null}
       {mode === "session" && date ? (
-        <SaunaServiceSessions rows={rows} selectedKey={registerRow?.key ?? selectedRow?.key} busy={busy} onSelect={(row) => selectSession(row, 1)}
+        <SaunaServiceSessions rows={rows} selectedKey={registerRow?.key ?? selectedRow?.key} busy={busy} onSelect={openSession}
           upcoming={nextSessionDay && {
             dateLabel: longDateLabel(nextSessionDay.date).toLocaleLowerCase("lt-LT"),
             starts: nextSessionDay.starts,

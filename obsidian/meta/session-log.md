@@ -1,3 +1,9 @@
+## 2026-12-29: Session day opens the popup
+
+- **Changed:** `sauna-service-booking.tsx` (`openSession`).
+- **Status:** checked on /pirtis at desktop width: 5 January → session popup → Rezervuoti → "Užbaik rezervaciją", 45 EUR. Mobile, /rezervacija and a day with several sessions not checked.
+- **Next:** owner's OK to push.
+
 ## 2026-12-29: Skoniai paused, quads last in the menu
 
 - **Changed:** `lib/hidden-pages.ts`, `lib/data/page-content.ts`, `app/sitemap.ts`, `components/nav-links.ts`.
