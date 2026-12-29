@@ -1,3 +1,15 @@
+## 2026-12-29: Skoniai paused, quads last in the menu
+
+- **Changed:** `lib/hidden-pages.ts`, `lib/data/page-content.ts`, `app/sitemap.ts`, `components/nav-links.ts`.
+- **Status:** tsc, eslint, 542 tests pass; menu checked locally (no `/restoranas` links on the home page). Restaurant contacts still shown in the footer.
+- **Next:** owner's OK to push (with the people slider).
+
+## 2026-12-29: Private popup people slider
+
+- **Changed:** `private-sauna-dialog.tsx`, `sauna-service-booking.tsx`.
+- **Status:** tsc, eslint clean; checked at desktop width: 14 people on the wood-fired sauna adds 100 EUR (4 x 25). Mobile and the panoramic sauna not checked.
+- **Next:** owner sets the wood-fired sauna's extra-guest fee to 20 EUR in /admin/pirtis.
+
 ## 2026-12-29: Private popup without pirtininkas and extras
 
 - **Changed:** `private-sauna-dialog.tsx`, `sauna-service-booking.tsx`.
