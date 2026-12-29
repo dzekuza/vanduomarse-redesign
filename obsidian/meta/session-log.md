@@ -1,3 +1,9 @@
+## 2026-12-29: Private popup without pirtininkas and extras
+
+- **Changed:** `private-sauna-dialog.tsx`, `sauna-service-booking.tsx`.
+- **Status:** tsc, eslint clean; checked at desktop width: price 270 EUR for 3 h, "Vietoje" note shown. Tests not rerun, mobile not rechecked.
+- **Next:** owner's OK; a pirtininkas for a private hire is now only set by staff.
+
 ## 2026-12-29: Private popup ends in "Rezervuoti"
 
 - **Changed:** `private-sauna-dialog.tsx`, `sauna-service-booking.tsx` (disabled taken times, sauna info, extras in the popup, Rezervuoti runs `onReserve`).

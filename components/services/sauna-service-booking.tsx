@@ -140,7 +140,7 @@ export function SaunaServiceBooking({
   }, [hourly, onReserve]);
 
   function confirmPrivate(choice: PrivateSaunaChoice) {
-    onPick({ ...pick, programId: null, eventId: null, children: 0, ...choice }, 1);
+    onPick({ ...pick, programId: null, eventId: null, children: 0, masterId: null, extras: {}, ...choice }, 1);
     setPrivateDay(null);
     reserveAfter.current = true;
   }
@@ -187,7 +187,7 @@ export function SaunaServiceBooking({
         <div className="flex flex-wrap items-center justify-between gap-3 border border-line p-3">
           <p className="min-w-0 text-xs leading-relaxed">
             <span className="block font-bold">{hourly.sauna.name}</span>
-            <span className="text-copy">{formatHour(hourly.startHour)}, {hoursLabel(hourly.hours)}{hourly.master ? ", su pirtininku" : ""}</span>
+            <span className="text-copy">{formatHour(hourly.startHour)}, {hoursLabel(hourly.hours)}</span>
           </p>
           <button type="button" disabled={busy} onClick={() => setPrivateDay(dateKey(date))} className="inline-flex min-h-11 items-center text-xs font-bold underline underline-offset-4 hover:text-rust">Keisti</button>
         </div>
@@ -218,7 +218,7 @@ export function SaunaServiceBooking({
           data={data}
           day={privateDay}
           initial={hourly && hourly.startHour !== null && date && dateKey(date) === privateDay
-            ? { saunaId: hourly.sauna.id, startHour: hourly.startHour, hours: hourly.hours, masterId: pick.masterId, extras: hourly.extras }
+            ? { saunaId: hourly.sauna.id, startHour: hourly.startHour, hours: hourly.hours }
             : { saunaId: initialVenueId }}
           onConfirm={confirmPrivate}
         />
