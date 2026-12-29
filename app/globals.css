@@ -184,6 +184,10 @@
   --text-calendar-status: clamp(0.5rem, 31cqi, 0.625rem);
   --text-calendar-status--line-height: 1.2;
   --text-calendar-status--letter-spacing: -0.05em;
+  /* A session day's "18:00 / Liko 19" must stay inside a phone's ~32 px cell. */
+  --text-calendar-seats: clamp(0.40625rem, 23cqi, 0.625rem);
+  --text-calendar-seats--line-height: 1.2;
+  --text-calendar-seats--letter-spacing: -0.05em;
   /* UI text roles (one step per role, never ad-hoc text-lg/xl/2xl/3xl):
      item = card / option / row title, figure = prices, dates, counts,
      heading = step / dialog / page heading, total = grand totals. */

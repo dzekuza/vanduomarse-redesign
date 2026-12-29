@@ -8,7 +8,7 @@ export function SaunaSessionDayIndicator({ rows, onInk }: { rows: SessionRow[]; 
   const remaining = rows.length - SESSION_PREVIEW_LIMIT;
   return (
     <span className="@container block">
-      <span className="block divide-y divide-line text-calendar-status">
+      <span className="block divide-y divide-line text-calendar-seats">
         {rows.slice(0, SESSION_PREVIEW_LIMIT).map(({ key, time, maxPeople, capacity, registration }) => (
           <span key={key} className="flex flex-col items-center gap-0.5 py-0.5">
             <span className="font-medium whitespace-nowrap tabular-nums">{time.split("-")[0]}</span>
