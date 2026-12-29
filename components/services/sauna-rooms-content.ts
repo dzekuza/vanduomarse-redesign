@@ -22,8 +22,6 @@ export interface SaunaRoomCopy {
   /** `saunas.id` (or the shared spaces' own key). */
   id: string;
   title: string;
-  /** Short label above the title. */
-  kicker: string;
   lead: string;
   highlights: { icon: ComponentType<{ size?: number; className?: string }>; label: string; value: string }[];
   suits: string[];
@@ -36,7 +34,6 @@ export const SAUNA_ROOMS: readonly SaunaRoomCopy[] = [
   {
     id: "pirtis-marse",
     title: "Lietuviška malkinė pirtis",
-    kicker: "Lietuviška pirtis",
     lead: "Tradicinė lietuviška garinė pirtis prie Kauno, kūrenama malkomis: gyva ugnis, natūralus akmuo, vieno pjovimo medienos lentos ir sodrus garas kuria autentišką lietuviškos pirties atmosferą. Erdvi garinė, kurioje tradicijos ne tik saugomos, bet ir gyvai patiriamos.",
     highlights: [
       { icon: FlameIcon, label: "Krosnis „GROM 80“", value: "Galinga malkomis kūrenama ketaus krosnis su natūralaus akmens apdaila ir uždara akmenų kamera. Ją galima kūrenti visos programos metu, todėl lengvas, švelnus garas išlieka net per ilgas pirties keliones." },
@@ -62,7 +59,6 @@ export const SAUNA_ROOMS: readonly SaunaRoomCopy[] = [
   {
     id: "suomiska-sauna",
     title: "Panoraminė elektrinė pirtis",
-    kicker: "Panoraminė pirtis",
     lead: "Moderni elektrinė pirtis su vaizdu į vandenį, 17-20 min. nuo Kauno. Panoraminis langas atveria vaizdą į vandenį ir gamtą, o natūrali mediena, subtilus apšvietimas ir erdvūs kelių lygių plautai kuria jaukią, šiuolaikišką erdvę ramiam poilsiui ir pirties programoms.",
     highlights: [
       { icon: SunHorizonIcon, label: "Gamta už lango", value: "Pro panoraminį langą matome raminantį vandenį, saulėlydžius ir žiemos peizažą. Vanduo už lango ir garas garinėje tampa viena patirtimi." },
@@ -98,7 +94,6 @@ export const SAUNA_ROOMS: readonly SaunaRoomCopy[] = [
 export const SAUNA_SHARED_SPACE: SaunaRoomCopy = {
   id: "bendros-erdves",
   title: "Priepirtis ir bendros erdvės",
-  kicker: "Abiem pirtims",
   lead: "Erdvus priepirtis su virtuve prie vandens: vieta, kur pirties patirtis tęsiasi ir už garinės. Atsikvėpk tarp užėjimų su žolelių arbata, švęsk gimtadienį, kartu su draugais žiūrėk krepšinį ar tiesiog leisk laisvalaikį pirtyje netoli Kauno.",
   highlights: [
     { icon: CoffeeIcon, label: "Priepirtis su virtuve", value: "Bendras erdvus priepirtis abiem pirtims: atsikvėpti tarp užėjimų, atsigerti vandens ar žolelių arbatos, užkąsti ir pabendrauti. Pro duris vos keli žingsniai iki žydro, švaraus vandens telkinio atsigaivinti po pirties visais metų laikais." },
