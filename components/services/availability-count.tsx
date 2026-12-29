@@ -61,7 +61,7 @@ export function SeatsMeter({ free, capacity, onInk = false, className }: { free:
   const tenths = capacity > 0 ? Math.min(10, Math.max(free > 0 ? 1 : 0, Math.round((free / capacity) * 10))) : 0;
   return (
     <span aria-hidden className={cn("block h-0.5 w-full overflow-hidden", onInk ? "bg-dust/25" : "bg-line", className)}>
-      <span className={cn("block h-full", free <= 2 ? "bg-signal" : onInk ? "bg-availability-open-on-ink" : "bg-availability-open", FILL[tenths])} />
+      <span className={cn("block h-full origin-left motion-safe:animate-meter-fill", free <= 2 ? "bg-signal" : onInk ? "bg-availability-open-on-ink" : "bg-availability-open", FILL[tenths])} />
     </span>
   );
 }

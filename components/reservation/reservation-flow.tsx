@@ -47,7 +47,6 @@ import {
 import { dateKey, nextDays } from "@/lib/sauna";
 import { addDays } from "@/lib/seasons";
 import type { AccountValues } from "./account-step";
-import { ActivityAbout } from "./activity-about";
 import { activityPhotos } from "./activity-photos";
 import { PlanPanel } from "./plan-panel";
 import { reservationHref } from "@/lib/reservation-links";
@@ -184,7 +183,8 @@ export function ReservationFlow({
    * On /rezervacija phones show the photo panel ("Rezervuoti") after the page title and above the booking card (owner): the
    * left column is `contents` below `lg`, so title (1), panel (2) and card (3) are ordered in the grid; side by side from `lg`.
    */
-  const panelOrder = activity ? undefined : "order-2 lg:order-none";
+  // On a phone the choices (type, calendar) come before the photo and summary panel (owner, 2026-12-29).
+  const panelOrder = activity ? undefined : "order-3 lg:order-none";
   const stayNights = picks.nakvyne?.nights ?? draftNights;
   const stayDates = nextDays(day, MAX_STAY_NIGHTS + 1);
   const stayEnd = stayDatePhase !== "idle" ? stayDates[stayNights] : null;
@@ -415,12 +415,11 @@ export function ReservationFlow({
             {/* On /rezervacija the booking card is the page's booking panel: the header "Rezervuok" brings it into view and outlines it
                 instead of reloading the page (ADR-0147). On a service page the panel around the flow carries the id. */}
             <div id={activity ? undefined : "rezervuoti"} tabIndex={activity ? undefined : -1}
-              className={activity ? "space-y-5" : `order-3 min-w-0 scroll-mt-32 space-y-5 border border-line bg-foam p-4 outline-none sm:p-6 lg:order-none ${BOOKING_FLASH_CLASS}`}>
+              className={activity ? "space-y-5" : `order-2 min-w-0 scroll-mt-32 space-y-5 border border-line bg-foam p-4 outline-none sm:p-6 lg:order-none ${BOOKING_FLASH_CLASS}`}>
             {activity ? null : <ReservationTypeChips
               types={chipTypes}
               active={activeChip}
               disabled={busy}
-              details={wake ? null : <ActivityAbout id={tab} data={data} active={false} />}
               onChange={(type) => {
                 if (busy) return;
                 if (type !== activeChip) startFresh();

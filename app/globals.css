@@ -247,6 +247,14 @@
 
   --animate-marquee: marquee 54s linear infinite;
   --animate-spin-slow: spin 35s linear infinite;
+  /* A seats bar fills from empty to its level when it appears (owner, 2026-12-29). */
+  --animate-meter-fill: meter-fill 900ms var(--ease-out-strong) both;
+
+  @keyframes meter-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
 
   @keyframes marquee {
     to {
