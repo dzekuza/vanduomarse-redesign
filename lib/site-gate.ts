@@ -10,9 +10,9 @@ export const GATE_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 
 export const gateCode = () => process.env.SITE_GATE_CODE?.trim() ?? "";
 
-/** Paths that stay open while the gate is on: staff dashboard and the gate page itself. */
+/** Paths that stay open while the gate is on: staff dashboard, the gate page itself and short payment links (/m/). */
 export function gateExempt(pathname: string): boolean {
-  return pathname === GATE_PATH || pathname === "/admin" || pathname.startsWith("/admin/");
+  return pathname === GATE_PATH || pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/m/");
 }
 
 /** Cookie value for a code: SHA-256 hex, so the cookie never holds the code itself. Web Crypto works in the proxy and in Node. */
