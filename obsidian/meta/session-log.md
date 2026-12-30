@@ -1,3 +1,8 @@
+## 2026-12-30: Private sauna popup step by step (owner)
+
+- **Changed:** `private-sauna-dialog.tsx`: no preselected duration or pirtininkas, `showStep` scrolls to the next step, price row appears after the duration.
+- **Status:** checked at 375 px up to "Su pirtininku".
+
 ## 2026-12-30: Price on the right, total above the checkout button (owner)
 
 - **Changed:** `booking-price.tsx`, `price-with-quantity.tsx`, lesson forms, `reservation-account-dialog.tsx`, `plan-summary.tsx`.

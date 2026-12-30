@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { ArrowButton } from "@/components/booking/arrow-button";
 import { BookingPrice } from "@/components/booking/booking-price";
 import { PriceWithQuantity } from "@/components/booking/price-with-quantity";
@@ -26,6 +26,11 @@ export interface PrivateSaunaChoice {
   masterId: string | null;
 }
 
+/** Brings the next step to the top of the popup, once it is on the page (owner: one choice after another, visible on a phone). */
+function showStep(step: RefObject<HTMLFieldSetElement | null>) {
+  requestAnimationFrame(() => step.current?.scrollIntoView({ block: "start" }));
+}
+
 /** The saunas share one attendant and one changing room (migration `one_sauna_at_a_time`): a booking in the other sauna closes this one too. */
 export function otherSaunasTaken(data: SaunaPageData, saunaId: string, day: string): number[] {
   return data.saunas.filter((s) => s.id !== saunaId && s.active).flatMap((s) => data.takenBySauna[s.id]?.[day] ?? []);
@@ -44,7 +49,8 @@ export const freeStarts = (data: SaunaPageData, sauna: Sauna, day: string, hours
 
 /**
  * The popup of a free day in "Privati pirtis" (owner, 2026-12-29): which sauna, when it starts, how long, and with or
- * without a pirtininkas (owner, 2026-12-30). No extras are asked or priced here: towels, slippers, whisks and drinks are
+ * without a pirtininkas (owner, 2026-12-30). The steps open one after another, none answered in advance, and each answer
+ * scrolls to the next (owner, 2026-12-30). No extras are asked or priced here: towels, slippers, whisks and drinks are
  * bought on site.
  */
 export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfirm }: {
@@ -61,10 +67,11 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
   const [startHour, setStartHour] = useState<number | null>(initial?.startHour ?? null);
   const [hours, setHours] = useState<number | null>(initial?.hours ?? null);
   const [wantedPeople, setPeople] = useState<number | null>(initial?.people ?? null);
-  const [wantsMaster, setWantsMaster] = useState(Boolean(initial?.masterId));
+  const [wantsMaster, setWantsMaster] = useState<boolean | null>(initial?.hours === undefined ? null : Boolean(initial.masterId));
   const sauna = saunas.find(({ id }) => id === saunaId) ?? saunas[0];
-  /** The lengths appear under the starts, out of sight on a phone: picking a start brings them into view (owner). */
+  const startField = useRef<HTMLFieldSetElement>(null);
   const lengthsField = useRef<HTMLFieldSetElement>(null);
+  const masterField = useRef<HTMLFieldSetElement>(null);
   if (!sauna) return null;
 
   const { includedGuests, extraGuestFee, maxParty } = sauna.rates;
@@ -86,7 +93,9 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
   /** What "Su pirtininku" offers, shown before it is picked too. */
   const offer = masters[0] ?? data.masters[0];
   const allowed = master ? fitting.filter((length) => length >= master.minHours) : fitting;
-  const chosenHours = hours !== null && allowed.includes(hours) ? hours : (allowed[0] ?? null);
+  const chosenHours = hours !== null && allowed.includes(hours) ? hours : null;
+  /** "Be" or "Su pirtininku" still has to be answered. */
+  const masterMissing = Boolean(offer) && wantsMaster !== false && master === null;
   const prices = pricesFor(sauna.rates, day);
   const total = chosenHours === null ? null : sessionPrice(chosenHours, people, sauna.rates, day) + (master?.price ?? 0);
 
@@ -94,6 +103,16 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
     setSaunaId(id);
     setStartHour(null);
     setHours(null);
+    showStep(startField);
+  }
+
+  function pickMaster(wanted: boolean) {
+    setWantsMaster(wanted);
+    // The programme has a shortest length: a shorter pick moves up to it.
+    const longEnough = masters[0];
+    if (wanted && longEnough && chosenHours !== null && chosenHours < longEnough.minHours) {
+      setHours(fitting.find((length) => length >= longEnough.minHours) ?? null);
+    }
   }
 
   return (
@@ -117,14 +136,14 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
             </div>
           </fieldset>
 
-          <fieldset className="space-y-3">
+          <fieldset ref={startField} className="space-y-3">
             <legend className="mb-3 text-sm font-bold">Pradžia</legend>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
               {allStarts.map((hour) => (
                 <FilterChip key={hour} active={hour === start} disabled={!starts.includes(hour)} onClick={() => {
                   setStartHour(hour);
                   setHours(null);
-                  requestAnimationFrame(() => lengthsField.current?.scrollIntoView({ block: "nearest" }));
+                  showStep(lengthsField);
                 }}
                   className="min-w-0 justify-center px-1 font-bold tabular-nums disabled:text-copy/50 disabled:line-through">
                   {formatHour(hour)}
@@ -135,11 +154,11 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
           </fieldset>
 
           {start !== null ? (
-            <fieldset ref={lengthsField} className="scroll-mb-4 space-y-3">
+            <fieldset ref={lengthsField} className="space-y-3">
               <legend className="mb-3 text-sm font-bold">Trukmė</legend>
               <div className="grid grid-cols-3 gap-2">
                 {lengths.map((length) => (
-                  <FilterChip key={length} active={length === chosenHours} disabled={!allowed.includes(length)} onClick={() => setHours(length)} className="min-h-14 w-full min-w-0 flex-col justify-center gap-1 px-1 py-2 text-center leading-tight disabled:opacity-50">
+                  <FilterChip key={length} active={length === chosenHours} disabled={!allowed.includes(length)} onClick={() => { setHours(length); showStep(masterField); }} className="min-h-14 w-full min-w-0 flex-col justify-center gap-1 px-1 py-2 text-center leading-tight disabled:opacity-50">
                     <span className="font-bold">{hoursLabel(length)}</span>
                     <span className={length === chosenHours ? "text-dust/80" : "text-copy"}>{formatEuro((prices[length] ?? 0) + surcharge + (master?.price ?? 0))}</span>
                   </FilterChip>
@@ -148,15 +167,15 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
             </fieldset>
           ) : null}
 
-          {start !== null && offer ? (
-            <fieldset className="space-y-3">
+          {chosenHours !== null && offer ? (
+            <fieldset ref={masterField} className="space-y-3">
               <legend className="mb-3 text-sm font-bold">Pirtininkas</legend>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <FilterChip active={master === null} onClick={() => setWantsMaster(false)} className={`w-full ${BOOKING_CHOICE_CLASS}`}>
+                <FilterChip active={wantsMaster === false} onClick={() => pickMaster(false)} className={`w-full ${BOOKING_CHOICE_CLASS}`}>
                   <span className="font-bold">Be pirtininko</span>
-                  <span className={master === null ? "text-dust/80" : "text-copy"}>{sauna.id === WOOD_FIRED_ID ? "Pečių reikia prižiūrėti patiems" : "Pirtimi naudositės savarankiškai"}</span>
+                  <span className={wantsMaster === false ? "text-dust/80" : "text-copy"}>{sauna.id === WOOD_FIRED_ID ? "Pečių reikia prižiūrėti patiems" : "Pirtimi naudositės savarankiškai"}</span>
                 </FilterChip>
-                <FilterChip active={master !== null} disabled={masters.length === 0} onClick={() => setWantsMaster(true)} className={`w-full disabled:opacity-50 ${BOOKING_CHOICE_CLASS}`}>
+                <FilterChip active={master !== null} disabled={masters.length === 0} onClick={() => pickMaster(true)} className={`w-full disabled:opacity-50 ${BOOKING_CHOICE_CLASS}`}>
                   <span className="font-bold">Su pirtininku</span>
                   <span className={master !== null ? "text-dust/80" : "text-copy"}>{hoursLabel(offer.minHours)} programa, +{formatEuro(offer.price)}</span>
                 </FilterChip>
@@ -172,14 +191,14 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
         </div>
         {/* The people, the total and the button stay in view, as in the session popup (owner). */}
         <footer className="shrink-0 space-y-5 border-t border-line bg-popover p-5 sm:p-6">
-          {start !== null ? (
-            <PriceWithQuantity label="Asmenų skaičius" value={people} onChange={setPeople} min={1} max={maxParty} editable updateOnInput price={total !== null ? <BookingPrice amount={formatEuro(total)} /> : null}
-              note={total === null ? null : surcharge > 0
+          {chosenHours !== null && total !== null ? (
+            <PriceWithQuantity label="Asmenų skaičius" value={people} onChange={setPeople} min={1} max={maxParty} editable updateOnInput price={<BookingPrice amount={formatEuro(total)} />}
+              note={surcharge > 0
                 ? `Iki ${includedGuests} žm. + už ${people - includedGuests} papild.: +${formatEuro(surcharge)}`
                 : `Iki ${includedGuests} žm., kiekvienas kitas +${formatEuro(extraGuestFee)}`} />
           ) : null}
-          <ArrowButton fullWidth type="button" disabled={start === null || chosenHours === null}
-            onClick={() => { if (start !== null && chosenHours !== null) onConfirm({ saunaId: sauna.id, startHour: start, hours: chosenHours, people, masterId: master?.id ?? null }); }}>
+          <ArrowButton fullWidth type="button" disabled={start === null || chosenHours === null || masterMissing}
+            onClick={() => { if (start !== null && chosenHours !== null && !masterMissing) onConfirm({ saunaId: sauna.id, startHour: start, hours: chosenHours, people, masterId: master?.id ?? null }); }}>
             Rezervuoti
           </ArrowButton>
         </footer>
