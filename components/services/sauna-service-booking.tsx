@@ -32,7 +32,7 @@ interface SaunaServiceBookingProps {
   onPeople: (people: number) => void;
   onRemove: () => void;
   onReserve: () => void;
-  /** The checkout's "Grįžti ir keisti": reopens the popup the choice was made in. */
+  /** The checkout's "Grįžti atgal": reopens the popup the choice was made in. */
   reopenRef?: Ref<() => void>;
   /** Chosen outside (the /rezervacija type chips); the form then hides its own type choice. Remount it (key) when this changes. */
   mode?: SaunaMode;
@@ -155,7 +155,7 @@ export function SaunaServiceBooking({
 
   function confirmPrivate(choice: PrivateSaunaChoice) {
     const { people: count, ...rest } = choice;
-    onPick({ ...pick, programId: null, eventId: null, children: 0, masterId: null, extras: {}, ...rest }, count);
+    onPick({ ...pick, programId: null, eventId: null, children: 0, extras: {}, ...rest }, count);
     setPrivateDay(null);
     reserveAfter.current = true;
   }
@@ -203,7 +203,7 @@ export function SaunaServiceBooking({
         <div className="flex flex-wrap items-center justify-between gap-3 border border-line p-3">
           <p className="min-w-0 text-xs leading-relaxed">
             <span className="block font-bold">{hourly.sauna.name}</span>
-            <span className="text-copy">{formatHour(hourly.startHour)}, {hoursLabel(hourly.hours)}</span>
+            <span className="text-copy">{formatHour(hourly.startHour)}, {hoursLabel(hourly.hours)}{hourly.master ? ", su pirtininku" : ""}</span>
           </p>
           <button type="button" disabled={busy} onClick={() => setPrivateDay(dateKey(date))} className="inline-flex min-h-11 items-center text-xs font-bold underline underline-offset-4 hover:text-rust">Keisti</button>
         </div>
@@ -234,7 +234,7 @@ export function SaunaServiceBooking({
           data={data}
           day={privateDay}
           initial={hourly && hourly.startHour !== null && date && dateKey(date) === privateDay
-            ? { saunaId: hourly.sauna.id, startHour: hourly.startHour, hours: hourly.hours, people }
+            ? { saunaId: hourly.sauna.id, startHour: hourly.startHour, hours: hourly.hours, people, masterId: hourly.master?.id ?? null }
             : { saunaId: initialVenueId }}
           onConfirm={confirmPrivate}
         />

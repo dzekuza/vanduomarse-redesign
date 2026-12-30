@@ -10,7 +10,7 @@ import { DialogBackButton } from "@/components/dialog-back-button";
 import { DialogStickyFooter } from "@/components/dialog-sticky-footer";
 import { EmbeddableForm, submitButtonProps } from "@/components/booking/embeddable-form";
 import { PhoneGate } from "@/components/booking/phone-gate";
-import { Stepper } from "@/components/booking/stepper";
+import { PriceWithQuantity } from "@/components/booking/price-with-quantity";
 import { ContactFields } from "@/components/quads/contact-fields";
 import { DialogPhotoClose } from "@/components/reservation/dialog-photo-close";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -92,11 +92,9 @@ function LessonForm({ lesson, initialPeople }: { lesson: ParkEventData; initialP
       <EmbeddableForm embedded={false} onSubmit={submit} label={`Registracija: ${lesson.title}`} className="space-y-4">
         <ContactFields idPrefix={`lesson-${lesson.key}`} />
         <DialogStickyFooter>
-          <Stepper label="Žmonių" value={people} onChange={setPeople} min={1} max={max} />
-          <BookingPrice
-            amount={lesson.price === null ? "Nemokama" : formatEuro(total)}
-            note={lesson.price === null ? "Registracija nemokama." : "Kaina su PVM. Dėl apmokėjimo su tavimi susisieks komanda."}
-          />
+          <PriceWithQuantity label="Žmonių" value={people} onChange={setPeople} min={1} max={max}
+            price={<BookingPrice amount={lesson.price === null ? "Nemokama" : formatEuro(total)} />}
+            note={lesson.price === null ? "Registracija nemokama." : "Dėl apmokėjimo su tavimi susisieks komanda."} />
           {form.formState.errors.root ? <p role="alert" className="text-sm text-rust-ink">{form.formState.errors.root.message}</p> : null}
           <ArrowButton fullWidth {...submitButtonProps(false, submit)} disabled={form.formState.isSubmitting}>
             {form.formState.isSubmitting ? "Siunčiama..." : "Registruotis"}

@@ -97,7 +97,7 @@ function lessonDayDetails(lessons: ParkEventData[]): ReservationDayDetails {
 export function WakeBookingChoices({ type, setType, offerType, options, product, lessons, lessonDay, setLessonDay, selectProduct, payments = false }: ReturnType<typeof useWakeBooking> & { /** Online payment is on. */ payments?: boolean }) {
   /** The lesson whose popup is open, then the sign-up with the places chosen there. */
   const [viewed, setViewed] = useState<string | null>(null);
-  /** Places to show again after "Grįžti ir keisti". */
+  /** Places to show again after "Grįžti atgal". */
   const [kept, setKept] = useState<{ key: string; people: number } | null>(null);
   const [signup, setSignup] = useState<{ key: string; people: number } | null>(null);
   const viewedLesson = lessons.find(({ key }) => key === viewed);

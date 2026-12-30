@@ -57,7 +57,7 @@ export function LessonDetailsDialog({ lesson, onClose, onReserve, initialPeople 
             </section>
           ) : null}
         </div>
-        <footer className="shrink-0 space-y-3 border-t border-line bg-popover p-5 sm:p-6">
+        <footer className="shrink-0 space-y-5 border-t border-line bg-popover p-5 sm:p-6">
           {full ? <p className="text-xs text-rust-ink">Laisvų vietų nebeliko.</p> : (
             <>
               <PriceWithQuantity label="Vietų skaičius" value={people} onChange={setPeople} min={1} max={Math.max(1, Math.min(MAX_LESSON_PEOPLE, lesson.spotsLeft ?? MAX_LESSON_PEOPLE))} editable updateOnInput price={

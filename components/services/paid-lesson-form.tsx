@@ -8,7 +8,7 @@ import { loadCurrentCustomer, saveCustomerName } from "@/app/actions/customer";
 import { startReservationCheckout } from "@/app/actions/payments";
 import { ArrowButton } from "@/components/booking/arrow-button";
 import { BookingPrice } from "@/components/booking/booking-price";
-import { Stepper } from "@/components/booking/stepper";
+import { PriceWithQuantity } from "@/components/booking/price-with-quantity";
 import { DialogStickyFooter } from "@/components/dialog-sticky-footer";
 import { AccountStep, type AccountValues } from "@/components/reservation/account-step";
 import { ReservationSubmitDetails } from "@/components/reservation/reservation-submit-details";
@@ -75,8 +75,7 @@ export function PaidLessonForm({ lesson, max, initialPeople = 1 }: { lesson: Par
         <AccountStep customer={customer} onCustomer={setCustomer} />
         <ReservationSubmitDetails payments error={false} />
         <DialogStickyFooter>
-          <Stepper label="Žmonių" value={people} onChange={setPeople} min={1} max={max} />
-          <BookingPrice amount={formatEuro(total)} note="Kaina su PVM." />
+          <PriceWithQuantity label="Žmonių" value={people} onChange={setPeople} min={1} max={max} price={<BookingPrice amount={formatEuro(total)} />} />
           <ReservationSubmitDetails payments={false} />
           <ArrowButton fullWidth type="submit" disabled={!customer || busy}>
             {redirecting ? "Nukreipiame į mokėjimą..." : busy ? "Siunčiama..." : `Mokėti ${formatEuro(total)}`}
