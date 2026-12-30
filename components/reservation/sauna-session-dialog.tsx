@@ -104,7 +104,7 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
                 </section>
               ) : null}
             </div>
-            {details.row.registration && !details.row.blocked ? null : <footer className="shrink-0 space-y-3 border-t border-line bg-popover p-5 sm:p-6">
+            {details.row.registration && !details.row.blocked ? null : <footer className="shrink-0 space-y-5 border-t border-line bg-popover p-5 sm:p-6">
               {details.row.blocked ? (
                 <>
                   <p className="text-item font-bold">

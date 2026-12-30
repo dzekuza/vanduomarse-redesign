@@ -13,12 +13,17 @@ import { hourlyStartHours } from "@/lib/reservation";
 import { formatHour, hoursLabel, longDateLabel, guestSurcharge, pricesFor, saunaLastDay, sessionLengths, sessionPrice, startHours, type Sauna } from "@/lib/sauna";
 import { parseDay } from "@/lib/admin/format";
 
+/** The sauna whose stove is fed with wood, by `saunas.id`. */
+const WOOD_FIRED_ID = "pirtis-marse";
+
 /** What the visitor chose for a private hire: it becomes the plan's pick. */
 export interface PrivateSaunaChoice {
   saunaId: string;
   startHour: number;
   hours: number;
   people: number;
+  /** The pirtininkas who leads the visit, or null without one. */
+  masterId: string | null;
 }
 
 /** The saunas share one attendant and one changing room (migration `one_sauna_at_a_time`): a booking in the other sauna closes this one too. */
@@ -38,8 +43,9 @@ export const freeStarts = (data: SaunaPageData, sauna: Sauna, day: string, hours
   hourlyStartHours(data, sauna, day, otherSaunasTaken(data, sauna.id, day), hours);
 
 /**
- * The popup of a free day in "Privati pirtis" (owner, 2026-12-29): which sauna, when it starts and how long. No pirtininkas or extras are asked or priced here (owner, 2026-12-29: pirtininkai book the sauna themselves too, and
- * towels, slippers, whisks and drinks are bought on site). Group size is not asked either.
+ * The popup of a free day in "Privati pirtis" (owner, 2026-12-29): which sauna, when it starts, how long, and with or
+ * without a pirtininkas (owner, 2026-12-30). No extras are asked or priced here: towels, slippers, whisks and drinks are
+ * bought on site.
  */
 export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfirm }: {
   open: boolean;
@@ -55,6 +61,7 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
   const [startHour, setStartHour] = useState<number | null>(initial?.startHour ?? null);
   const [hours, setHours] = useState<number | null>(initial?.hours ?? null);
   const [wantedPeople, setPeople] = useState<number | null>(initial?.people ?? null);
+  const [wantsMaster, setWantsMaster] = useState(Boolean(initial?.masterId));
   const sauna = saunas.find(({ id }) => id === saunaId) ?? saunas[0];
   /** The lengths appear under the starts, out of sight on a phone: picking a start brings them into view (owner). */
   const lengthsField = useRef<HTMLFieldSetElement>(null);
@@ -72,9 +79,16 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
   const allStarts = startHours(sauna.rates, shortest);
   const start = startHour !== null && starts.includes(startHour) ? startHour : null;
   const fitting = start === null ? [] : lengths.filter((length) => freeStarts(data, sauna, day, length).includes(start));
-  const chosenHours = hours !== null && fitting.includes(hours) ? hours : (fitting[0] ?? null);
+  // A pirtininkas has a shortest session: offered only where such a length still fits, and shorter ones are closed.
+  const masters = data.masters.filter((m) => sessionLengths(sauna.rates, day, m.minHours).some((length) => fitting.includes(length)));
+  // The visitor does not choose who (owner): the booking takes the first listed pirtininkas, and the team sends whoever is free.
+  const master = wantsMaster ? masters.find(({ id }) => id === initial?.masterId) ?? masters[0] ?? null : null;
+  /** What "Su pirtininku" offers, shown before it is picked too. */
+  const offer = masters[0] ?? data.masters[0];
+  const allowed = master ? fitting.filter((length) => length >= master.minHours) : fitting;
+  const chosenHours = hours !== null && allowed.includes(hours) ? hours : (allowed[0] ?? null);
   const prices = pricesFor(sauna.rates, day);
-  const total = chosenHours === null ? null : sessionPrice(chosenHours, people, sauna.rates, day);
+  const total = chosenHours === null ? null : sessionPrice(chosenHours, people, sauna.rates, day) + (master?.price ?? 0);
 
   function pickSauna(id: string) {
     setSaunaId(id);
@@ -125,12 +139,29 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
               <legend className="mb-3 text-sm font-bold">Trukmė</legend>
               <div className="grid grid-cols-3 gap-2">
                 {lengths.map((length) => (
-                  <FilterChip key={length} active={length === chosenHours} disabled={!fitting.includes(length)} onClick={() => setHours(length)} className="min-h-14 w-full min-w-0 flex-col justify-center gap-1 px-1 py-2 text-center leading-tight disabled:opacity-50">
+                  <FilterChip key={length} active={length === chosenHours} disabled={!allowed.includes(length)} onClick={() => setHours(length)} className="min-h-14 w-full min-w-0 flex-col justify-center gap-1 px-1 py-2 text-center leading-tight disabled:opacity-50">
                     <span className="font-bold">{hoursLabel(length)}</span>
-                    <span className={length === chosenHours ? "text-dust/80" : "text-copy"}>{formatEuro((prices[length] ?? 0) + surcharge)}</span>
+                    <span className={length === chosenHours ? "text-dust/80" : "text-copy"}>{formatEuro((prices[length] ?? 0) + surcharge + (master?.price ?? 0))}</span>
                   </FilterChip>
                 ))}
               </div>
+            </fieldset>
+          ) : null}
+
+          {start !== null && offer ? (
+            <fieldset className="space-y-3">
+              <legend className="mb-3 text-sm font-bold">Pirtininkas</legend>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <FilterChip active={master === null} onClick={() => setWantsMaster(false)} className={`w-full ${BOOKING_CHOICE_CLASS}`}>
+                  <span className="font-bold">Be pirtininko</span>
+                  <span className={master === null ? "text-dust/80" : "text-copy"}>{sauna.id === WOOD_FIRED_ID ? "Pečių reikia prižiūrėti patiems" : "Pirtimi naudositės savarankiškai"}</span>
+                </FilterChip>
+                <FilterChip active={master !== null} disabled={masters.length === 0} onClick={() => setWantsMaster(true)} className={`w-full disabled:opacity-50 ${BOOKING_CHOICE_CLASS}`}>
+                  <span className="font-bold">Su pirtininku</span>
+                  <span className={master !== null ? "text-dust/80" : "text-copy"}>{hoursLabel(offer.minHours)} programa, +{formatEuro(offer.price)}</span>
+                </FilterChip>
+              </div>
+              {masters.length === 0 ? <p className="text-xs text-copy">Su pirtininku mažiausiai {hoursLabel(offer.minHours)}: pasirink kitą pradžios laiką.</p> : null}
             </fieldset>
           ) : null}
 
@@ -140,7 +171,7 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
           </p>
         </div>
         {/* The people, the total and the button stay in view, as in the session popup (owner). */}
-        <footer className="shrink-0 space-y-3 border-t border-line bg-popover p-5 sm:p-6">
+        <footer className="shrink-0 space-y-5 border-t border-line bg-popover p-5 sm:p-6">
           {start !== null ? (
             <PriceWithQuantity label="Asmenų skaičius" value={people} onChange={setPeople} min={1} max={maxParty} editable updateOnInput price={total !== null ? <BookingPrice amount={formatEuro(total)} /> : null}
               note={total === null ? null : surcharge > 0
@@ -148,7 +179,7 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
                 : `Iki ${includedGuests} žm., kiekvienas kitas +${formatEuro(extraGuestFee)}`} />
           ) : null}
           <ArrowButton fullWidth type="button" disabled={start === null || chosenHours === null}
-            onClick={() => { if (start !== null && chosenHours !== null) onConfirm({ saunaId: sauna.id, startHour: start, hours: chosenHours, people }); }}>
+            onClick={() => { if (start !== null && chosenHours !== null) onConfirm({ saunaId: sauna.id, startHour: start, hours: chosenHours, people, masterId: master?.id ?? null }); }}>
             Rezervuoti
           </ArrowButton>
         </footer>

@@ -1,3 +1,15 @@
+## 2026-12-30: Price on the right, total above the checkout button (owner)
+
+- **Changed:** `booking-price.tsx`, `price-with-quantity.tsx`, lesson forms, `reservation-account-dialog.tsx`, `plan-summary.tsx`.
+- **Status:** checked locally; lesson popups and other service booking cards not opened.
+
+## 2026-12-30: Pirtininkas in the private sauna popup (owner)
+
+- **Changed:** `private-sauna-dialog.tsx` (with/without pirtininkas), `price-with-quantity.tsx` (note under the price), `sauna-service-booking.tsx`.
+- **Status:** tsc, eslint, 542 tests pass; checked locally. No booking with a pirtininkas was submitted.
+- **Note:** the visitor no longer picks a name; bookings with a pirtininkas are stored against the first listed one, the team reassigns.
+- **Next:** the popup opens on the first sauna even when only the other one has a free start that day.
+
 ## 2026-12-29: Article tile hover (owner)
 
 - **Changed:** `article-tile.tsx` hovers like the home `ActivityTile` (corner arrow, photo zoom, no underline).

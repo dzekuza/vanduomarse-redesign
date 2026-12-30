@@ -1,3 +1,6 @@
+- 2026-12-30 All booking popups have the same footer spacing: 20 px between the price or summary and the button (owner).
+- 2026-12-30 Private sauna popup: after the length, pick "Be pirtininko" or "Su pirtininku", each explained, without choosing who; the checkout's back link reads "Grįžti atgal" with more room under it; the extra-guest note sits right under the price (owner).
+- 2026-12-30 Prices are on the right everywhere, the people stepper on the left; in the checkout popup a single booking's line and total sit right above the button (owner).
 - 2026-12-29 Article tiles hover like the home page's activity cards: the photo zooms and the corner arrow turns coral and rotates; the title is no longer underlined (owner).
 - 2026-12-29 The sauna room cards on /pirtis no longer have a label above the title; it repeated the heading (owner).
 - 2026-12-29 The /pirtis bottom booking bar is hidden while the menu is open (owner).

@@ -22,7 +22,7 @@ interface ReservationAccountDialogProps {
   open: boolean;
   onClose: () => void;
   onReturnToPlan?: () => void;
-  /** "Grįžti ir keisti": closes this popup and reopens where the choices were made. */
+  /** "Grįžti atgal": closes this popup and reopens where the choices were made. */
   onBack: () => void;
   customer: Customer | null;
   onCustomer: (customer: Customer | null) => void;
@@ -60,6 +60,10 @@ export function ReservationAccountDialog({ open, onClose, onReturnToPlan, onBack
   const spend = payments ? spendPreview(points, afterCode) : { points: 0, euros: 0 };
   const payTotal = usePoints ? Math.round((afterCode - spend.euros) * 100) / 100 : afterCode;
   const belowMinimum = payments && payTotal > 0 && payTotal < MIN_CHARGE_EUR;
+
+  /** One thing being booked: its line and total sit right above the button, as in the popup before (owner). */
+  const pinned = lines.length === 1;
+  const summary = <PlanSummary lines={lines} total={total} discount={discount ? { code: discount.code, amount: discountAmount } : undefined} coupon={coupon ? { code: formatCode(coupon.code), amount: couponAmount } : undefined} compact bare={pinned} />;
 
   function dismiss() {
     if (!busy) onClose();
@@ -99,17 +103,18 @@ export function ReservationAccountDialog({ open, onClose, onReturnToPlan, onBack
           </section>
           <div className="space-y-3">
             <section aria-label="Rezervacijos suvestinė" className="space-y-3">
-              <p className="text-micro uppercase text-copy">02 / Rezervacijos suvestinė</p>
+              <p className="text-micro uppercase text-copy">{pinned ? "02 / Nuolaida" : "02 / Rezervacijos suvestinė"}</p>
               <DiscountCodeField discount={discount} amount={discountAmount} disabled={busy} onChange={onDiscount} coupon={coupon} couponAmount={couponAmount} onCoupon={onCoupon} payments={payments} onPending={onCheckingCode} />
               {spend.points > 0 ? (
                 <UsePointsField checked={usePoints} disabled={busy} points={spend.points} euros={spend.euros} balance={formatPoints(points?.balance ?? 0)} onChange={onUsePoints} />
               ) : null}
-              <PlanSummary lines={lines} total={total} discount={discount ? { code: discount.code, amount: discountAmount } : undefined} coupon={coupon ? { code: formatCode(coupon.code), amount: couponAmount } : undefined} compact />
+              {pinned ? null : summary}
             </section>
             <ReservationSubmitDetails payments={payments && payTotal > 0} error={false} />
           </div>
           <DialogStickyFooter>
             <ReservationSubmitDetails payments={false} />
+            {pinned ? summary : null}
             {belowMinimum ? (
               <p role="alert" className="text-xs text-rust-ink">
                 {MIN_CHARGE_MESSAGE}
