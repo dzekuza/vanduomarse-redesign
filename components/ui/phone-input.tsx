@@ -32,7 +32,7 @@ export function PhoneInput({ id, value, onChange, onBlur, invalid, disabled, pla
 
   return (
     <div className={cn("flex min-w-0 w-full gap-2", className)}>
-      <div className="relative w-30 shrink-0">
+      <div className="relative w-32 shrink-0">
         <select
           aria-label="Šalies kodas"
           value={country.code}
@@ -41,7 +41,7 @@ export function PhoneInput({ id, value, onChange, onBlur, invalid, disabled, pla
             const next = PHONE_COUNTRIES.find((c) => c.code === e.target.value) ?? DEFAULT_PHONE_COUNTRY;
             onChange(joinPhone(next, national));
           }}
-          className={cn(FIELD, "peer w-full appearance-none whitespace-nowrap pr-8 pl-2.5 forced-colors:appearance-auto")}
+          className={cn(FIELD, "peer w-full appearance-none whitespace-nowrap pr-7 pl-2 forced-colors:appearance-auto")}
         >
           {PHONE_COUNTRIES.map((c) => (
             <option key={c.code} value={c.code}>
@@ -49,7 +49,7 @@ export function PhoneInput({ id, value, onChange, onBlur, invalid, disabled, pla
             </option>
           ))}
         </select>
-        <ChevronDownIcon aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground peer-disabled:opacity-50 forced-colors:hidden" />
+        <ChevronDownIcon aria-hidden className="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-muted-foreground peer-disabled:opacity-50 forced-colors:hidden" />
       </div>
       <input
         id={inputId}

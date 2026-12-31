@@ -68,7 +68,8 @@ export function SiteFooter() {
   return (
     <>
       <NewsletterSignup />
-      <footer className="bg-dust px-gutter pt-14 pb-6.5 md:pt-19">
+      {/* The extra foot keeps the last line clear of a floating booking bar (`ServiceBookingBar`). */}
+      <footer className="bg-dust px-gutter pt-14 pb-6.5 md:pt-19 max-lg:in-[body:has(#booking-bar)]:pb-32">
         <FooterWord />
         <Reveal>
           <SectionKicker left="KONTAKTAI" right="LAUKSIME JŪSŲ" />

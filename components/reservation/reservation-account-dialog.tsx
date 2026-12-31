@@ -97,13 +97,12 @@ export function ReservationAccountDialog({ open, onClose, onReturnToPlan, onBack
           <DialogDescription className="text-copy">Patvirtink telefono numerį arba el. paštą vienkartiniu kodu.</DialogDescription>
         </header>
         <form ref={contactForm} onSubmit={onSubmit} noValidate className="min-h-0 space-y-6 overflow-y-auto p-6 pt-0">
-          <section aria-label="Kontaktai" className="space-y-3">
-            <p className="text-micro uppercase text-copy">01 / Kontaktai</p>
+          <section aria-label="Kontaktai">
             <AccountStep customer={customer} onCustomer={onCustomer} />
           </section>
           <div className="space-y-3">
             <section aria-label="Rezervacijos suvestinė" className="space-y-3">
-              <p className="text-micro uppercase text-copy">{pinned ? "02 / Nuolaida" : "02 / Rezervacijos suvestinė"}</p>
+              {pinned ? null : <p className="text-micro uppercase text-copy">Rezervacijos suvestinė</p>}
               <DiscountCodeField discount={discount} amount={discountAmount} disabled={busy} onChange={onDiscount} coupon={coupon} couponAmount={couponAmount} onCoupon={onCoupon} payments={payments} onPending={onCheckingCode} />
               {spend.points > 0 ? (
                 <UsePointsField checked={usePoints} disabled={busy} points={spend.points} euros={spend.euros} balance={formatPoints(points?.balance ?? 0)} onChange={onUsePoints} />

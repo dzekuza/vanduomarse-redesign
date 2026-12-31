@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Cta } from "@/components/cta";
+import { FilterChip } from "@/components/events/filter-chip";
+import { ChoiceStep } from "@/components/booking/choice-step";
 import { scrollToBooking, useScheduleRequest } from "./schedule-request";
 
+const CHIP = "w-full min-w-0 justify-center px-2 text-center font-bold";
+
 /**
- * Phone and tablet only: a floating bar with one button per sauna type, on screen from the first view. Each opens the
+ * Phone and tablet only: a floating copy of the card's type choice, looking the same (owner), on screen from the first view. Each opens the
  * booking card on that type and scrolls to it; the bar hides while the card fills the upper half of the screen. It is hidden while the menu is open too (owner).
  */
 export function ServiceBookingBar() {
@@ -29,9 +32,16 @@ export function ServiceBookingBar() {
   };
 
   return (
-    <div role="group" aria-label="Rezervuoti pirtį" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 grid grid-cols-2 gap-2 border border-line bg-white p-2 shadow-float in-[body:has(#menu-panel)]:hidden lg:hidden">
-      <Cta tone="coral" small className="w-full justify-center px-2 text-center [&_svg]:hidden" onClick={() => book("session")}>Pirties seansas</Cta>
-      <Cta tone="dark" small className="w-full justify-center px-2 text-center [&_svg]:hidden" onClick={() => book("private")}>Privati pirtis</Cta>
+    <div id="booking-bar" role="group" aria-label="Rezervuoti pirtį" className="theme-reservation fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 border border-line bg-foam p-3 shadow-float in-[body:has(#menu-panel)]:hidden lg:hidden">
+      <ChoiceStep
+        legend="Pasirink, ką norėtum rezervuoti"
+        className="[&_legend]:w-full [&_legend]:justify-center"
+        gridClassName="grid grid-cols-2 gap-2"
+        items={[
+          { key: "session", node: <FilterChip active onClick={() => book("session")} className={CHIP}>Pirties seansas</FilterChip> },
+          { key: "private", node: <FilterChip active={false} onClick={() => book("private")} className={CHIP}>Privati pirtis</FilterChip> },
+        ]}
+      />
     </div>
   );
 }

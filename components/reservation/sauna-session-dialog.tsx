@@ -15,8 +15,9 @@ import { BookingFacts } from "./booking-facts";
 import { DialogPhotoClose } from "./dialog-photo-close";
 import { PLAN_PRIMARY_CLASS } from "./plan-actions";
 import { PriceWas } from "@/components/price-was";
+import { SessionShareButton } from "./session-share-button";
 
-const sessionDate = new Intl.DateTimeFormat("lt-LT", { dateStyle: "long" });
+const sessionDate = new Intl.DateTimeFormat("lt-LT", { month: "long", day: "numeric" });
 
 interface SessionDetails {
   event: SaunaEventData;
@@ -69,8 +70,12 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
         }}
       >
         <DialogPhotoClose />
-        <header className="shrink-0 space-y-2 border-b border-line p-5 pr-16 sm:p-6 sm:pr-18">
-          <p className="text-micro uppercase text-copy">{details?.row.label ?? "Seansas"}</p>
+        {details ? <SessionShareButton key={details.event.key} eventId={details.event.key} title={details.row.title} /> : null}
+        <header className="shrink-0 space-y-2 border-b border-line p-5 sm:p-6">
+          {/* When it is, above the title; the row also clears the two buttons in the corner (owner). */}
+          <p className="flex min-h-8 items-center pr-28 text-xs font-bold first-letter:uppercase">
+            <span className="first-letter:uppercase">{details ? `${sessionDate.format(toSaunaEvent(details.event).date)}, ${details.row.time}` : "Seansas"}</span>
+          </p>
           <DialogTitle ref={title} tabIndex={-1} className="font-display text-heading outline-none">
             {details?.row.title ?? "Seansas nepasiekiamas"}
           </DialogTitle>
@@ -83,8 +88,6 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
             {/* Details scroll; the price and booking footer below stays in view (owner). */}
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
               <BookingFacts facts={[
-                ["Data", sessionDate.format(toSaunaEvent(details.event).date)],
-                ["Laikas", details.row.time],
                 ["Vieta", details.event.venue || "Pirtis Marse"],
                 ["Laisvos vietos", <AvailabilityCount key="seats" free={details.event.spotsLeft} capacity={details.event.capacity} binary unlimited={details.row.registration} />],
               ]} />

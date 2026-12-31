@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useTransition, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { useFormContext } from "react-hook-form";
 import { checkCheckoutCoupon } from "@/app/actions/coupons";
 import { checkDiscountCode } from "@/app/actions/discount-codes";
@@ -37,6 +37,8 @@ export function DiscountCodeField({ discount, amount, coupon, couponAmount, onCo
   const id = useId();
   const { register, getValues, setValue, setError, clearErrors, formState } = useFormContext<AccountValues>();
   const [pending, startTransition] = useTransition();
+  /** The field stays behind a question until asked for (owner); a code already typed keeps it open. */
+  const [open, setOpen] = useState(() => Boolean(getValues("discountCode")));
   /** Only the latest check may apply its answer. */
   const latest = useRef(0);
   const error = formState.errors.discountCode?.message;
@@ -120,13 +122,21 @@ export function DiscountCodeField({ discount, amount, coupon, couponAmount, onCo
     );
   }
 
-  // Always open (owner): no "Turiu nuolaidos kodą" link to reveal it first.
+  if (!open && !error) {
+    return (
+      <button type="button" disabled={disabled} onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center text-left text-xs font-bold underline underline-offset-4 hover:text-rust disabled:opacity-50">
+        Turi nuolaidos kodą ar dovanų kuponą?
+      </button>
+    );
+  }
+
   return (
     <div className="space-y-1.5">
       <Label htmlFor={`${id}-discount`}>Nuolaidos arba dovanų kupono kodas</Label>
       <div className="flex gap-2">
         <Input
           id={`${id}-discount`}
+          autoFocus
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
