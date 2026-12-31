@@ -26,6 +26,7 @@ vi.mock("@/lib/email/notify", () => ({
   emailPaymentRequest: (...args: unknown[]) => emailPaymentRequest(...args),
 }));
 
+import { shortPayUrl } from "@/lib/pay-link";
 import { openStaffPayment, requestStaffPayment, retireStaffPayment, staffPaymentProblem } from "@/lib/staff-payment";
 
 const payment = {
@@ -85,7 +86,7 @@ describe("requestStaffPayment", () => {
       amount: 140,
       emailSent: true,
       smsSent: false,
-      url: "https://pay.test/cs_1",
+      url: shortPayUrl("https://example.test", payment.payment_id),
     });
     const params = sessionsCreate.mock.calls[0][0] as {
       line_items: { price_data: { unit_amount: number } }[];
@@ -121,7 +122,7 @@ describe("requestStaffPayment", () => {
     expect(outcome).toMatchObject({
       ok: true,
       emailSent: false,
-      url: "https://pay.test/cs_1",
+      url: shortPayUrl("https://example.test", payment.payment_id),
     });
   });
 

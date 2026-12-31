@@ -1,3 +1,9 @@
+## 2026-12-31: Short payment link (owner)
+
+- **Changed:** the copied staff payment link is `/m/<code>` instead of the long Stripe URL (branch `wa/short-payment-link`).
+- **Status:** rebased on main; tsc, lint and 545 tests pass; fallback redirects checked locally. Redirect to a real Stripe session not checked.
+- **Next:** merge, deploy, copy one real link and open it.
+
 ## 2026-12-31: Packing list in the session popup (owner)
 
 - **Changed:** new `session-packing-list.tsx`, `sauna-session-dialog.tsx`, `sauna-host.tsx`.

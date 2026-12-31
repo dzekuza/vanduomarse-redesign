@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/paskyra", "/embed", "/api", "/rezervacija/mokejimas"],
+      disallow: ["/admin", "/paskyra", "/embed", "/api", "/rezervacija/mokejimas", "/m/"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

@@ -6,6 +6,7 @@ import {
   MIN_CHARGE_MESSAGE,
   payItemsSchema,
 } from "@/lib/payments";
+import { shortPayUrl } from "@/lib/pay-link";
 import { closeCheckoutSession } from "@/lib/payment-release";
 import {
   MissingStripeKeyError,
@@ -220,7 +221,8 @@ export async function requestStaffPayment(request: {
     emailPaymentRequest(request.email, refList(request.reference).join(", "), request.summary, link.amount, link.url),
     notifyPaymentRequest(request.phone, refList(request.reference).join(", "), link.amount, link.url),
   ]);
-  return { ...link, emailSent, smsSent };
+  // The e-mail and SMS carry Stripe's own URL; what staff get back to copy is the short one.
+  return { ...link, url: shortPayUrl(await siteOrigin(), link.paymentId), emailSent, smsSent };
 }
 
 /**

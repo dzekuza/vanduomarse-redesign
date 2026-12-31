@@ -5,7 +5,9 @@ import { z } from "zod";
 import { dbError, done, fail, staffClient, type ActionResult, type StaffContext } from "@/lib/admin/action-helpers";
 import { emailPaymentRequest } from "@/lib/email/notify";
 import { describeRequest, saunaSummary } from "@/lib/sms/notify";
+import { shortPayUrl } from "@/lib/pay-link";
 import { openStaffPayment, retireStaffPayment } from "@/lib/staff-payment";
+import { siteOrigin } from "@/lib/stripe";
 
 /**
  * Payment of requests staff entered (phone / on site), after they were created (ADR-0113): send the Stripe payment link
@@ -96,9 +98,10 @@ export async function getPaymentLink(kind: Kind, id: string, mode: "email" | "co
   const link = await openStaffPayment(request.reference, request.email);
   if (!link.ok) return fail(link.message, link.code);
   revalidatePath("/admin", "layout");
-  if (mode === "copy") return done({ url: link.url });
+  const url = shortPayUrl(await siteOrigin(), link.paymentId);
+  if (mode === "copy") return done({ url });
   const emailSent = await emailPaymentRequest(request.email, request.reference, request.summary, link.amount, link.url);
-  return done({ url: link.url, emailSent });
+  return done({ url, emailSent });
 }
 
 /**
