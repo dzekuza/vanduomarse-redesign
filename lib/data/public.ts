@@ -19,6 +19,7 @@ import {
   toStayType,
   toUpsell,
 } from "@/lib/admin/mappers";
+import { getMasterReviews } from "@/lib/data/public-reviews";
 import {
   MAX_STAY_NIGHTS,
   STAY_BOOKING_DAYS,
@@ -232,6 +233,7 @@ export async function getSaunaPageData(
   const offeredSaunas = allSaunas.map((sauna) => ({ ...sauna, upsellIds: sauna.upsellIds.filter((id) => offered.has(id)) }));
 
   const masterById = new Map(must(masters, "Sauna masters").map((m) => [m.id, withPhotoUrl(toSaunaMaster(m), url)]));
+  const masterReviews = await getMasterReviews();
 
   return {
     today,
@@ -259,6 +261,7 @@ export async function getSaunaPageData(
             : undefined,
         hostPhotoUrl: master?.photoUrl,
         hostBio: master?.description || undefined,
+        hostRating: master ? masterReviews[master.id] && { average: masterReviews[master.id].average, total: masterReviews[master.id].total } : undefined,
         hostHref: master?.active ? saunaMasterHref(master.name) : undefined,
         date: e.date,
         time: toHHMM(e.start_time),

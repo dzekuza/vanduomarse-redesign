@@ -23,6 +23,8 @@ export interface SaunaEventData {
   hostPhotoUrl?: string;
   hostBio?: string;
   hostHref?: string;
+  /** The pirtininkas' approved reviews in numbers; undefined while there are none. */
+  hostRating?: { average: number; total: number };
   /** yyyy-mm-dd */
   date: string;
   time: string;

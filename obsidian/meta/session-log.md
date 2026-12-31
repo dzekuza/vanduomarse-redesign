@@ -1,3 +1,23 @@
+## 2026-12-31: Packing list in the session popup (owner)
+
+- **Changed:** new `session-packing-list.tsx`, `sauna-session-dialog.tsx`, `sauna-host.tsx`.
+- **Status:** checked at 375 px. The list is the same for every session (fixed in code).
+
+## 2026-12-31: Compact pirtininkas card with rating (owner)
+
+- **Changed:** `sauna-host.tsx` (`compact`, `rating`), `sauna-session-dialog.tsx`, `price-with-quantity.tsx`, `lib/data/public.ts` (`hostRating` from `public_sauna_master_reviews`), `lib/sauna-events.ts`, `lib/reservation.ts`.
+- **Status:** checked at 375 px; the rating line was not seen (that pirtininkas has no reviews).
+
+## 2026-12-31: Session popup cards reordered (owner)
+
+- **Changed:** `sauna-session-dialog.tsx`, `sauna-host.tsx` (`collapsible`), `price-with-quantity.tsx`.
+- **Status:** checked at 375 px.
+
+## 2026-12-31: Free places under the seat stepper (owner)
+
+- **Changed:** `price-with-quantity.tsx`, session and lesson popups.
+- **Status:** checked in the session popup at 375 px.
+
 ## 2026-12-31: /pirtis booking bar with a line of text (owner)
 
 - **Changed:** `service-booking-bar.tsx`, `site-footer.tsx`; also the contacts label removed from the checkout popup.
@@ -140,7 +160,7 @@
 ## 2026-12-29: Private sauna popup
 
 - **Changed:** `private-sauna-dialog.tsx` (new), `sauna-service-booking.tsx`, `service-page.tsx` (breadcrumb gap); `sauna-service-hourly.tsx` and `sauna-service-options.tsx` deleted (ADR-0216).
-- **Status:** tsc, eslint, 542 tests pass; checked at 375 px on /pirtis (calendar Laisva/Pilna, popup, summary 270 + 250 = 520 EUR). Panoramic path, long durations and desktop width not checked. Not committed.
+- **Status:** tsc, eslint, 542 tests pass; checked at 375 px on /pirtis (calendar Laisva/Pilna, popup, summary 270 + 250 = 520 EUR). Panoramic path, long durations and desktop width not checked.
 - **Next:** owner's OK, then PR; decide how the summary should name the pirtininkas.
 
 ## 2026-12-25: Article pages finished
@@ -370,7 +390,7 @@
 ## 2026-12-18: Pirtininkas sees only their own sessions
 
 - **Changed:** `usePirtininkas` hook, `SaunaView` / `ProgramsCard` / lists / `EventDialog` narrowed; `saunaCatalogClient`, `isPirtininkas`, `ownSaunaMasterId` in `action-helpers.ts`; `events.ts` ownership checks; repository loads only their master row.
-- **Status:** `tsc`, eslint, tests pass; not checked signed in as a Pirtininkas. Not committed.
+- **Status:** `tsc`, eslint, tests pass; not checked signed in as a Pirtininkas.
 - **Then:** RLS migration `20261218121912_pirtininkas_rls.sql` applied to the live database (project mwngljhcvqkvncwbmgeo) and checked in a rolled-back transaction; ADR-0189.
 - **Next:** the owner tries it as a Pirtininkas; commit the code and migration.
 
@@ -682,7 +702,7 @@
 
 - **Asked:** why sauna open-day registrations show in Užklausos but not in the calendar. Cause: `register_for_event` saved an inquiry; the calendar reads only tickets and bookings (ADR-0158 consequence).
 - **Changed (owner: free and unlimited = paid and limited):** ADR-0163, migration `20261201150000_free_registration_as_ticket.sql` (function now inserts a confirmed ticket; backfills pending registrations).
-- **Status:** migration applied live by the owner (SQL editor; the session's MCP and CLI could not reach the project, so not read back). Not committed.
+- **Status:** migration applied live by the owner (SQL editor; the session's MCP and CLI could not reach the project, so not read back).
 - **Next:** check Kalendorius on 6 and 7 Dec, then commit.
 
 ## 2026-12-01: Hour before every sauna session closed to private bookings
@@ -757,7 +777,7 @@
 
 - **Found:** the Sirvoy sync is healthy (14 feeds read every 15 min, no errors, stored blocks = live feeds). Cancelled Sirvoy booking 26850 was already removed; the six 31 Dec houses belong to active Sirvoy bookings 26857, 26858, 26859, 26860, 26862. Nine website cabin bookings (MM-1106 to MM-1118) are "patvirtinta" and unpaid, none cancelled.
 - **Changed:** ADR-0153: `external_blocks.booking_no` from the feed SUMMARY, shown as "Sirvoy #26860" on Kalendorius. Migration applied live and backfilled. Branch `feat/sirvoy-booking-number`.
-- **Status:** tsc, eslint, 351 tests; Kalendorius 31 Dec checked at desktop and 375 px. Not committed.
+- **Status:** tsc, eslint, 351 tests; Kalendorius 31 Dec checked at desktop and 375 px.
 - **Next:** owner checks the 31 Dec numbers in Sirvoy and cancels any that should be; merge and deploy so the cron keeps the numbers.
 
 ## 2026-11-29: Shipped PR #177
@@ -1452,12 +1472,12 @@
 ## 2026-11-18 — SMS on staff payment links + empty-day quick-create (ADR-0117)
 
 - **Changed:** `requestStaffPayment` now also sends `notifyPaymentRequest` (new, `lib/sms/notify.ts`) alongside the e-mail for any unpaid staff-entered booking/rental/ticket; `StaffPaymentOutcome` and every `Created*` type gained `smsSent`, `reportCreated`'s toast says "el. paštu ir SMS" when both went out. `MonthGrid`'s day cells: an empty day opens `NewBookingDialog` for that date on a plain click instead of just selecting it; a day with entries is unchanged (`WeekView`/`DayView` untouched — their entries are always shown inline, so a click there still means select/navigate). Found and fixed along the way: `NewBookingDialog`'s `initial.date` had a stale pre-ADR-0114 `>= dateKey(new Date())` guard that silently reset a past date back to today — invisible until clicking an empty past day in the month grid actually exercised it.
-- **Status:** tsc, eslint, 174 tests; browser-checked on `/admin/kalendorius`: clicking an empty Nov 11 cell opened "Nauja rezervacija" already on "2026 m. lapkr. 11 d." (confirming the date-guard fix); clicking the day number on a day with entries (30 Spalio) still just selected it, no dialog, cards still clickable for their own `EventSheet`. SMS itself not verified against a real phone (no Twilio keys locally; `sendSms` is a no-op without them, same as every other notify call). Not committed.
+- **Status:** tsc, eslint, 174 tests; browser-checked on `/admin/kalendorius`: clicking an empty Nov 11 cell opened "Nauja rezervacija" already on "2026 m. lapkr. 11 d." (confirming the date-guard fix); clicking the day number on a day with entries (30 Spalio) still just selected it, no dialog, cards still clickable for their own `EventSheet`. SMS itself not verified against a real phone (no Twilio keys locally; `sendSms` is a no-op without them, same as every other notify call).
 - **Next:** commit, push. "Siųsti nuorodą" (resend, ADR-0113) still only re-sends by e-mail, not SMS — a reasonable follow-up, out of scope here.
 ## 2026-11-18 — PR #141 review fixes (automated review)
 
 - **Changed:** `discountCodeUses` in `lib/admin/discount-code.ts` now counts all six tables `private.discount_code_uses` does (bookings, quad_rentals, event_tickets, coupons, rider_plan_orders, plan_passes — it had grown since the admin check was first written) and fails closed on a count error instead of defaulting to 0. `createEventTicket` fetches the event's `category` and maps it to a discount service ("pirtis"/"keturratis" only; every other category refuses a code rather than discounting at the wrong rate). `DiscountCodeField` clears its discount on every edit (not just blur), ignores a check's result if the field moved on to a different code before it resolved, and reports "pending" up so the dialog disables submit while checking; the dialog now renders the server's own `discount_code` rejection on the field and clears the stale discount when it happens. Relaxed the raw `discountCode` length cap from 30 to 200 (the 30-char bound is the normalised code's, not the raw typed one — a code with spaces could exceed it before normalising). Pinned the date-range test to a fixed future date instead of "tomorrow" (flaky around Vilnius midnight, since `toISOString()` is UTC). Docs: escaped a stray `|` in `utils.md`'s table, corrected `common.md`'s "every kind" overstatement, trimmed the `status.md` entry.
-- **Status:** tsc, eslint, 183 tests (2 more than before: full six-table counting and the fail-closed path are now covered). Not committed.
+- **Status:** tsc, eslint, 183 tests (2 more than before: full six-table counting and the fail-closed path are now covered).
 - **Next:** commit, push to PR #141. Left as a known limitation, not fixed: the `max_uses` check has no row lock across the read-then-insert, so two near-simultaneous requests could both claim a code's last use — low-volume staff traffic, documented in the function's own comment rather than adding a dedicated locking RPC for it.
 
 ## 2026-11-18 — Discount code / custom price on "Nauja rezervacija" (ADR-0116)
@@ -1469,7 +1489,7 @@
 ## 2026-11-18 — "Pridėti rezervaciją" on an event's sheet (ADR-0115)
 
 - **Changed:** `EventSheet` gets a required `onAddTicket(event)` prop and a "Pridėti rezervaciją" button (hidden for a quad tour departure). `NewBookingDialog`'s `initial` grows `eventId`: when set, it looks the event up, skips step 1, and opens step 2 on kind `"renginys"` with that event and its date preselected. Wired `onAddTicket` at all five `EventSheet` call sites (`events-view.tsx`, `calendar-view.tsx`, `bookings-view.tsx`, `booking-calendar-tab.tsx`, `sale-details.tsx`), each with its own `ticketEventId` state kept separate from that view's existing "new booking" state.
-- **Status:** tsc, eslint, 174 tests; browser-checked on `/admin/rezervacijos`: opened the sheet for a past "Vakarinė pirties kelionė su Viliumi" seansas, clicked "Pridėti rezervaciją", landed directly on its ticket form (Žmonių / Vardas / payment fields, no date or event re-picking) — cancelled without submitting. Not committed.
+- **Status:** tsc, eslint, 174 tests; browser-checked on `/admin/rezervacijos`: opened the sheet for a past "Vakarinė pirties kelionė su Viliumi" seansas, clicked "Pridėti rezervaciją", landed directly on its ticket form (Žmonių / Vardas / payment fields, no date or event re-picking) — cancelled without submitting.
 - **Next:** commit, push.
 
 ## 2026-11-18 — Past-date "Nauja rezervacija" (ADR-0114)
@@ -1497,7 +1517,7 @@
 ## 2026-11-18 — Payment on admin new reservations
 
 - **Changed:** migration `20261118090000_staff_payments.sql` (applied); `lib/staff-payment.ts` (+test), `emailPaymentRequest`; `createBooking` / `createEventTicket` take `payment` and return `{ booking|ticket, emailSent, paymentUrl }`; `BookingPaymentFields`, new schema fields, `PaymentNote` / `PaymentBadge` show the staff-recorded method and awaiting-payment state; types and mappers (`paidAt`, `paymentMethod`); `database.types.ts` patched by hand for the new columns and function; ADR-0112.
-- **Status:** tsc, eslint, 166 tests clean; form browser-checked (nothing saved). Not committed. A real submit, the e-mail and a paid event are untested.
+- **Status:** tsc, eslint, 166 tests clean; form browser-checked (nothing saved). A real submit, the e-mail and a paid event are untested.
 - **Next:** commit, PR; test with a real address; follow-ups: quad rentals / tours, resend link, mark as paid later.
 
 ## 2026-11-17 — Meta Purchase from the Stripe webhook
@@ -1596,7 +1616,7 @@
 ## 2026-11-16 — Sale price for events and sessions
 
 - **Changed:** migration `20261116164951_event_regular_price` (applied), `ManagedEvent.regularPrice`, "Akcijos kaina" in `EventDialog`, `PriceWas` on the public price lines, ADR-0104.
-- **Status:** tsc/eslint/89 tests clean; admin field and validation browser-checked; public strike-through only unit-tested. Not committed.
+- **Status:** tsc/eslint/89 tests clean; admin field and validation browser-checked; public strike-through only unit-tested.
 - **Next:** put one session on sale, check /rezervacija and /renginiai show the struck-through price and a ticket charges the sale price.
 
 ## 2026-11-16 — Meta Pixel events
@@ -2424,7 +2444,7 @@
 
 - **Why:** user asked to apply vercel-composition-patterns, frontend-design and vercel-react-best-practices to the storefront pages (dev server on 3001), then "fix all whats needed".
 - **Changed:** stepper, schedule and estimate components split into variants (21 `Stepper` call sites migrated); `LandingProvider` lazy drawers; `/rezervacija` `Suspense`; `React.cache` in `lib/data/public.ts`; image `priority` → `loading="eager"` + `fetchPriority`; `use()` / ref-as-prop; `next.config.ts`; catalog, changelog, ADR-0065.
-- **Status:** `tsc`, eslint, build clean. Cold-cache script transfer: `/` 306→320 KB, `/rezervacija` 374→330, `/renginiai` 332→246. First attempt without lazy drawers gave no change anywhere, so the drawers stayed lazy. The Next dev LCP warning on `wake.webp` is a false positive (same src used lazily lower down). Not committed.
+- **Status:** `tsc`, eslint, build clean. Cold-cache script transfer: `/` 306→320 KB, `/rezervacija` 374→330, `/renginiai` 332→246. First attempt without lazy drawers gave no change anywhere, so the drawers stayed lazy. The Next dev LCP warning on `wake.webp` is a false positive (same src used lazily lower down).
 - **Next:** `Suspense` on `/[service]`; eyeball the compact and dark steppers; decide on the numbered `01 /` labels.
 
 ## 2026-11-12 — Supabase audit and hardening
