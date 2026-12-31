@@ -293,7 +293,7 @@ feature components in `components/<feature>/`. Admin screens build on
 ## SEO and text pages (2026-11-11)
 
 - `JsonLd` (`components/json-ld.tsx`): one schema.org JSON-LD script; build the data in `lib/structured-data.ts`.
-- `FooterLinks` (`components/footer-links.tsx`): crawlable service, contact and privacy links in four groups between contacts and the bottom bar. Uses short footer labels for Pirtis, Nakvynė, Restoranas and Šventės.
+- `FooterLinks` (`components/footer-links.tsx`): crawlable service, contact and privacy links in four groups between contacts and the bottom bar. Uses short footer labels for Pirtis, Nakvynė, Restoranas and Šventės. Rows are 32 px below `lg` (24 px from `lg`): the owner chose a compact list over the 44 px tap-target rule.
 - `LegalPage` (`components/legal/legal-page.tsx`): booking-style header plus titled sections; copy in `components/legal/privacy-content.ts`.
 - `ContactDetails` (`components/contact/contact-details.tsx`): address, map link and all contacts for `/kontaktai`.
 - Metadata for any public page: `pageMetadata()` / `metaDescription()` in `lib/seo.ts`.
