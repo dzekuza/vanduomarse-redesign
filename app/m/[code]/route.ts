@@ -14,7 +14,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   try {
     const { data, error } = await createAdminClient().rpc("payment_state", { p_payment_id: paymentId });
     if (error) throw error;
-    const sessionId = data?.[0]?.stripe_session_id;
+    if (!data?.[0]) return redirectTo(new URL("/rezervacija", request.url).toString());
+    const sessionId = data[0].stripe_session_id;
     if (sessionId) {
       const session = await getStripe().checkout.sessions.retrieve(sessionId);
       if (session.status === "open" && session.url) return redirectTo(session.url);
