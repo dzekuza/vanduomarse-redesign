@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { AgencyCredit } from "@/components/agency-credit";
 import { Reveal } from "@/components/reveal";
 import { SectionKicker } from "@/components/section-kicker";
 import { StarMark } from "@/components/star-mark";
@@ -23,7 +24,7 @@ export function FooterWord() {
   );
 }
 
-/** Logo on the left, copyright on the far right. */
+/** Logo on the left, the gvozdovic credit badge in the middle, copyright on the far right. */
 export function FooterBar() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-line pt-6.5 text-xs">
@@ -34,6 +35,7 @@ export function FooterBar() {
         height={51}
         className="h-auto w-26 shrink-0 md:w-30"
       />
+      <AgencyCredit site="vanduomarse.lt" />
       <span>© {new Date().getFullYear()} VANDUO MARSE</span>
     </div>
   );
