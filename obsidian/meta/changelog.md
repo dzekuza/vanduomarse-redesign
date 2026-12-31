@@ -1,3 +1,10 @@
+- 2026-12-31 /pirtis booking bar now matches the card's type choice: centred heading "Pasirink, ką norėtum rezervuoti" (no icon), one filled and one outlined button (owner; replaces the two earlier bar texts below).
+- 2026-12-31 /pirtis booking bar: text on the left, same border and fill as the booking card (owner).
+- 2026-12-31 /pirtis booking bar: both buttons look alike, with the line "Rezervuokite pirtį savo kompanijai arba vietą pirties seanse" above them; the footer no longer hides behind the bar (owner).
+- 2026-12-30 Checkout popup: no "01 / Kontaktai" label, and the summary heading lost its number (owner).
+- 2026-12-30 Checkout popup: the discount / gift code field opens from the link "Turi nuolaidos kodą ar dovanų kuponą?"; the phone country select is wider so "+370" is no longer cut (owner).
+- 2026-12-30 Private sauna popup: after a start the duration scrolls to the top with the pirtininkas and the "Vietoje" note already under it (owner).
+- 2026-12-30 Session popup: date and time sit above the title (their two fact boxes are gone), and a new button beside close shares the session link (share sheet on a phone, copy on a computer) (owner).
 - 2026-12-30 Private sauna popup is step by step: sauna, start, duration, pirtininkas. Duration and pirtininkas are not preselected, each answer scrolls to the next step, and "Rezervuoti" opens once all are answered (owner).
 - 2026-12-30 All booking popups have the same footer spacing: 20 px between the price or summary and the button (owner).
 - 2026-12-30 Private sauna popup: after the length, pick "Be pirtininko" or "Su pirtininku", each explained, without choosing who; the checkout's back link reads "Grįžti atgal" with more room under it; the extra-guest note sits right under the price (owner).

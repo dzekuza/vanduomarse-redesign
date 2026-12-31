@@ -1,3 +1,23 @@
+## 2026-12-31: /pirtis booking bar with a line of text (owner)
+
+- **Changed:** `service-booking-bar.tsx`, `site-footer.tsx`; also the contacts label removed from the checkout popup.
+- **Status:** checked at 375 px.
+
+## 2026-12-30: Coupon link in the checkout, wider country code (owner)
+
+- **Changed:** `discount-code-field.tsx`, `phone-input.tsx` (used by every phone field), `reservation-account-dialog.tsx`.
+- **Status:** checked at 375 px.
+
+## 2026-12-30: Pirtininkas visible right after the start is picked (owner)
+
+- **Changed:** `private-sauna-dialog.tsx`: the pirtininkas cards show with the lengths; picking a start or a length scrolls the lengths to the top.
+- **Status:** checked at 390 x 750 px.
+
+## 2026-12-30: Session popup header and share button (owner)
+
+- **Changed:** `sauna-session-dialog.tsx`, new `session-share-button.tsx`.
+- **Status:** checked locally (copy path; the phone share sheet was not tried on a real device).
+
 ## 2026-12-30: Private sauna popup step by step (owner)
 
 - **Changed:** `private-sauna-dialog.tsx`: no preselected duration or pirtininkas, `showStep` scrolls to the next step, price row appears after the duration.
@@ -1415,7 +1435,7 @@
 - **Asked:** 3 price fields when adding a home at `/admin/namukai` (1 night 100, 2 nights 80/night, 3+ nights 60/night).
 - **Changed:** migration `20261119100000_stay_night_tiers` (applied to project-3), `lib/cabin.ts` helpers + `lib/cabin.test.ts`, mapper/action/types, admin dialog + list, public price labels, calculator, `NewBookingDialog`, agent `create_booking`, `planStay`.
 - **Verified:** tsc, eslint, 194 tests, both server functions rewritten (checked in DB), `/nakvyne` renders. Not checked: the admin dialog in the browser (needs login).
-- **Next:** owner sets real tier prices in `/admin/namukai`; not committed.
+- **Next:** owner sets real tier prices in `/admin/namukai`.
 
 ## 2026-11-19 — Public page speed (ADR-0118)
 
@@ -2286,7 +2306,7 @@
 - **Why:** the owner saw Mini / Midi / Maxi route cards with a tag on the friend's `/keturraciu-nuoma`; `main` showed only a date field (and every date said "no free times": 0 departures).
 - **Found:** `24f22ca`'s two buttons, cancellation line and help block were already on `main`; the route chips were a hard-coded preview. `quad_tour_routes.badge` already exists (Midi = "Populiariausia") but only the details dialog drew it.
 - **Changed:** rebuilt to the owner's mock: `QuadRoutePicker` (row of tiles, tag), `QuadTourFields` (Laikas select, quads, gear; auto-commit), `QuadServiceBooking` (route → date → time), ID note moved into the panel, `QuadTourCard` `routeId` + badge tag.
-- **Status:** `tsc`/eslint clean; checked at 375/1280 px up to the empty-day message. Same branch as the sauna work (`feat/sauna-duration-table`), separate files; not committed.
+- **Status:** `tsc`/eslint clean; checked at 375/1280 px up to the empty-day message. Same branch as the sauna work (`feat/sauna-duration-table`), separate files.
 - **Next:** staff add quad departures, then check start times, quads and gear; split the quad files into their own commit/PR.
 
 ## 2026-11-12 — Sauna full-day price sheet and Kainos table

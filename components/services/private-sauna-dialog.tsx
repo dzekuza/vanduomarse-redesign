@@ -49,8 +49,8 @@ export const freeStarts = (data: SaunaPageData, sauna: Sauna, day: string, hours
 
 /**
  * The popup of a free day in "Privati pirtis" (owner, 2026-12-29): which sauna, when it starts, how long, and with or
- * without a pirtininkas (owner, 2026-12-30). The steps open one after another, none answered in advance, and each answer
- * scrolls to the next (owner, 2026-12-30). No extras are asked or priced here: towels, slippers, whisks and drinks are
+ * without a pirtininkas (owner, 2026-12-30). Nothing is answered in advance; picking a start or a length brings the lengths
+ * to the top, so the pirtininkas and the note under them are in view too (owner, 2026-12-30). No extras are asked or priced here: towels, slippers, whisks and drinks are
  * bought on site.
  */
 export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfirm }: {
@@ -71,7 +71,6 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
   const sauna = saunas.find(({ id }) => id === saunaId) ?? saunas[0];
   const startField = useRef<HTMLFieldSetElement>(null);
   const lengthsField = useRef<HTMLFieldSetElement>(null);
-  const masterField = useRef<HTMLFieldSetElement>(null);
   if (!sauna) return null;
 
   const { includedGuests, extraGuestFee, maxParty } = sauna.rates;
@@ -158,7 +157,7 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
               <legend className="mb-3 text-sm font-bold">Trukmė</legend>
               <div className="grid grid-cols-3 gap-2">
                 {lengths.map((length) => (
-                  <FilterChip key={length} active={length === chosenHours} disabled={!allowed.includes(length)} onClick={() => { setHours(length); showStep(masterField); }} className="min-h-14 w-full min-w-0 flex-col justify-center gap-1 px-1 py-2 text-center leading-tight disabled:opacity-50">
+                  <FilterChip key={length} active={length === chosenHours} disabled={!allowed.includes(length)} onClick={() => { setHours(length); showStep(lengthsField); }} className="min-h-14 w-full min-w-0 flex-col justify-center gap-1 px-1 py-2 text-center leading-tight disabled:opacity-50">
                     <span className="font-bold">{hoursLabel(length)}</span>
                     <span className={length === chosenHours ? "text-dust/80" : "text-copy"}>{formatEuro((prices[length] ?? 0) + surcharge + (master?.price ?? 0))}</span>
                   </FilterChip>
@@ -167,8 +166,8 @@ export function PrivateSaunaDialog({ open, onClose, data, day, initial, onConfir
             </fieldset>
           ) : null}
 
-          {chosenHours !== null && offer ? (
-            <fieldset ref={masterField} className="space-y-3">
+          {start !== null && offer ? (
+            <fieldset className="space-y-3">
               <legend className="mb-3 text-sm font-bold">Pirtininkas</legend>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <FilterChip active={wantsMaster === false} onClick={() => pickMaster(false)} className={`w-full ${BOOKING_CHOICE_CLASS}`}>
