@@ -1,3 +1,9 @@
+## 2026-12-31: Search Console 404 redirects
+
+- **Changed:** `next.config.ts`: `/bendrosios-kambariu-ir-apgyvendinimo-taisykles` → `/nakvyne`, `/home` → `/`, `/rezervacijos` → `/rezervacija` (branch `fix/gsc-404-redirects`). `/&`, `/$`, `/b`, `/${t}` stay 404.
+- **Status:** 308s with the right targets checked on a local run (no Supabase env there, so target pages were not rendered; they return 200 live). ESLint and tsc pass. Not pushed or deployed. URL inspection (API, 2026-12-31): `/straipsniai`, `mergvakario-idejos`, `wake-parkas-pradedantiesiems-kabeline-trasa` are "Discovered, not indexed"; `vandenlenciu-sportas-pradedantiesiems`, `pirties-nauda-ir-saugus-lankymasis` are unknown to Google; `vestuves-prie-ezero-kaune` is indexed. Indexing not requested yet (sign-in).
+- **Next:** push, merge, deploy, check live; request indexing for those five pages.
+
 ## 2026-12-31: Short payment link (owner)
 
 - **Changed:** the copied staff payment link is `/m/<code>` instead of the long Stripe URL (branch `wa/short-payment-link`).

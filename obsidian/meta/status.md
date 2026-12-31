@@ -1,4 +1,6 @@
-**Latest (2026-12-31): short staff payment link (`/m/<code>`) is ready on `wa/short-payment-link`, not merged. Next: merge, deploy, open one real link. E-mail and SMS still carry the Stripe URL; so does the pass balance link.**
+**Latest (2026-12-31): three old URLs from Search Console now redirect (`/bendrosios-kambariu-ir-apgyvendinimo-taisykles` → `/nakvyne`, `/home` → `/`, `/rezervacijos` → `/rezervacija`) on `fix/gsc-404-redirects`, committed, not pushed. Indexing requests not made: the built-in browser has no access to the property. Next: push, merge, deploy, check on the live site, request indexing signed in as the property owner.**
+
+**Earlier (2026-12-31): short staff payment link (`/m/<code>`) is ready on `wa/short-payment-link`, not merged. Next: merge, deploy, open one real link. E-mail and SMS still carry the Stripe URL; so does the pass balance link.**
 
 **Earlier (2026-12-29): the private sauna popup shows taken times disabled, sauna info and extras, and ends in "Rezervuoti" (branch `feat/private-popup-reserve`, checked at 375 px only).**
 

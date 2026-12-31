@@ -1,3 +1,4 @@
+- 2026-12-31 SEO: permanent redirects for three more old URLs that Search Console reports as 404: `/bendrosios-kambariu-ir-apgyvendinimo-taisykles` → `/nakvyne`, `/home` → `/`, `/rezervacijos` → `/rezervacija`.
 - 2026-12-31 Session popup: the pirtininkas card has a small square photo beside the name and rating, and the extra space under the title is gone (owner).
 - 2026-12-31 Session popup: more space above the title; the pirtininkas card is headed "Seansą veda", with the rating under the photo and less space at the bottom (owner).
 - 2026-12-31 Session popup: a "Rekomenduojame pasiimti" card under "Apie seansą"; the sauna sits tight under the date; a pirtininkas without reviews says "Atsiliepimų dar nėra" (owner).
