@@ -64,6 +64,9 @@ const nextConfig: NextConfig = {
       { source: "/vaiku-stovykla-sportuok-marse", destination: "/renginiai", permanent: true },
       { source: "/varzybu-taisykles", destination: "/", permanent: true },
       { source: "/atsiliepimai", destination: "/", permanent: true },
+      { source: "/bendrosios-kambariu-ir-apgyvendinimo-taisykles", destination: "/nakvyne", permanent: true },
+      { source: "/home", destination: "/", permanent: true },
+      { source: "/rezervacijos", destination: "/rezervacija", permanent: true },
       // The old English site is gone: its pages land on the nearest Lithuanian page, any other /en path on the home page.
       { source: "/en/room-reservation", destination: "/nakvyne", permanent: true },
       { source: "/en/room-and-accommodation-rules-and-regulations", destination: "/nakvyne", permanent: true },
