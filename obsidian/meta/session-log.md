@@ -1,8 +1,8 @@
 ## 2026-12-31: Search Console 404 redirects
 
 - **Changed:** `next.config.ts`: `/bendrosios-kambariu-ir-apgyvendinimo-taisykles` → `/nakvyne`, `/home` → `/`, `/rezervacijos` → `/rezervacija` (branch `fix/gsc-404-redirects`). `/&`, `/$`, `/b`, `/${t}` stay 404.
-- **Status:** 308s with the right targets checked on a local run (no Supabase env there, so target pages were not rendered; they return 200 live). ESLint and tsc pass. Not pushed or deployed. URL inspection (API, 2026-12-31): `/straipsniai`, `mergvakario-idejos`, `wake-parkas-pradedantiesiems-kabeline-trasa` are "Discovered, not indexed"; `vandenlenciu-sportas-pradedantiesiems`, `pirties-nauda-ir-saugus-lankymasis` are unknown to Google; `vestuves-prie-ezero-kaune` is indexed. Indexing requested for those five non-indexed pages (Search Console confirmed each).
-- **Next:** push, merge, deploy, check live; re-inspect the five pages in about a week.
+- **Status:** 308s with the right targets checked on a local run (no Supabase env there, so target pages were not rendered; they return 200 live). ESLint and tsc pass. PR #285 merged and deployed; all three redirects checked on the live site. URL inspection (API, 2026-12-31): `/straipsniai`, `mergvakario-idejos`, `wake-parkas-pradedantiesiems-kabeline-trasa` are "Discovered, not indexed"; `vandenlenciu-sportas-pradedantiesiems`, `pirties-nauda-ir-saugus-lankymasis` are unknown to Google; `vestuves-prie-ezero-kaune` is indexed. Indexing requested for those five non-indexed pages (Search Console confirmed each).
+- **Next:** re-inspect the five pages in about a week.
 
 ## 2026-12-31: Short payment link (owner)
 

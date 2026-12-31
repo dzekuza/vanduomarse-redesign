@@ -1,4 +1,4 @@
-**Latest (2026-12-31): three old URLs from Search Console now redirect (`/bendrosios-kambariu-ir-apgyvendinimo-taisykles` → `/nakvyne`, `/home` → `/`, `/rezervacijos` → `/rezervacija`) on `fix/gsc-404-redirects`, committed, not pushed. Indexing was requested in Search Console for `/straipsniai` and 4 articles. Next: push, merge, deploy, check the redirects on the live site; re-inspect the five pages in about a week.**
+**Latest (2026-12-31): three old URLs from Search Console now redirect (`/bendrosios-kambariu-ir-apgyvendinimo-taisykles` → `/nakvyne`, `/home` → `/`, `/rezervacijos` → `/rezervacija`) (PR #285, merged, deployed and checked on the live site). Indexing was requested in Search Console for `/straipsniai` and 4 articles. Next: re-inspect the five pages in about a week.**
 
 **Earlier (2026-12-31): short staff payment link (`/m/<code>`) is ready on `wa/short-payment-link`, not merged. Next: merge, deploy, open one real link. E-mail and SMS still carry the Stripe URL; so does the pass balance link.**
 
