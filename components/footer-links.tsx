@@ -5,7 +5,7 @@ import { SERVICE_PAGES } from "@/components/services/service-content";
 import { getHiddenServiceSlugs } from "@/lib/data/page-content";
 import { isHiddenHref } from "@/lib/hidden-pages";
 
-const LINK = "inline-flex min-h-11 items-center text-xs lg:min-h-6 transition-colors duration-150 ease-out-strong hover:text-rust";
+const LINK = "inline-flex min-h-8 items-center text-xs lg:min-h-6 transition-colors duration-150 ease-out-strong hover:text-rust";
 
 const FOOTER_LABELS: Partial<Record<string, string>> = {
   pirtis: "Pirtis",

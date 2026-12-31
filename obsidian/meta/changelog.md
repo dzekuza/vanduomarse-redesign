@@ -1,3 +1,4 @@
+- 2026-12-31 Footer link rows are shorter on phones and tablets: 32 px instead of 44 px (owner).
 - 2026-12-31 The footer has the studio's "Created by gvozdovic" badge (`AgencyCredit`, links tagged `utm_source=vanduomarse.lt`) between the logo and the copyright (owner).
 - 2026-12-31 SEO: permanent redirects for three more old URLs that Search Console reports as 404: `/bendrosios-kambariu-ir-apgyvendinimo-taisykles` → `/nakvyne`, `/home` → `/`, `/rezervacijos` → `/rezervacija`.
 - 2026-12-31 Session popup: the pirtininkas card has a small square photo beside the name and rating, and the extra space under the title is gone (owner).
