@@ -5,17 +5,22 @@ import { BookingPrice } from "@/components/booking/booking-price";
 import { PriceWithQuantity } from "@/components/booking/price-with-quantity";
 import { Cta } from "@/components/cta";
 import { SaunaHost } from "@/components/sauna-host";
-import { AvailabilityCount } from "@/components/services/availability-count";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { SessionRow } from "@/lib/reservation";
 import { formatEuro } from "@/lib/coupons";
 import { toSaunaEvent, type SaunaEventData } from "@/lib/sauna-events";
 import { sessionPartyPrice, type SaunaProgram } from "@/lib/sauna-programs";
-import { BookingFacts } from "./booking-facts";
 import { DialogPhotoClose } from "./dialog-photo-close";
 import { PLAN_PRIMARY_CLASS } from "./plan-actions";
 import { PriceWas } from "@/components/price-was";
+import { SessionPackingList } from "./session-packing-list";
 import { SessionShareButton } from "./session-share-button";
+
+/** "In the sauna" wording for the two saunas; any other venue shows as it is written. */
+const VENUE_IN: Record<string, string> = {
+  "Lietuviška malkinė pirtis": "Lietuviškoje malkinėje pirtyje",
+  "Panoraminė elektrinė pirtis": "Panoraminėje elektrinėje pirtyje",
+};
 
 const sessionDate = new Intl.DateTimeFormat("lt-LT", { month: "long", day: "numeric" });
 
@@ -71,15 +76,16 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
       >
         <DialogPhotoClose />
         {details ? <SessionShareButton key={details.event.key} eventId={details.event.key} title={details.row.title} /> : null}
-        <header className="shrink-0 space-y-2 border-b border-line p-5 sm:p-6">
+        <header className="shrink-0 border-b border-line p-5 sm:p-6">
           {/* When it is, above the title; the row also clears the two buttons in the corner (owner). */}
-          <p className="flex min-h-8 items-center pr-28 text-xs font-bold first-letter:uppercase">
-            <span className="first-letter:uppercase">{details ? `${sessionDate.format(toSaunaEvent(details.event).date)}, ${details.row.time}` : "Seansas"}</span>
-          </p>
-          <DialogTitle ref={title} tabIndex={-1} className="font-display text-heading outline-none">
+          <div className="flex min-h-8 flex-col justify-center pr-25 sm:pr-28">
+            <p className="text-xs font-bold first-letter:uppercase">{details ? `${sessionDate.format(toSaunaEvent(details.event).date)}, ${details.row.time}` : "Seansas"}</p>
+            {details ? <p className="text-micro text-copy sm:text-xs">{VENUE_IN[details.event.venue ?? ""] ?? details.event.venue ?? "Pirtis Marse"}</p> : null}
+          </div>
+          <DialogTitle ref={title} tabIndex={-1} className="mt-4 font-display text-heading outline-none">
             {details?.row.title ?? "Seansas nepasiekiamas"}
           </DialogTitle>
-          <DialogDescription className={details ? "sr-only" : "text-copy"}>
+          <DialogDescription className={details ? "sr-only" : "mt-2 text-copy"}>
             {details ? "Pirties seanso informacija ir vietų pasirinkimas." : "Šio seanso rezervuoti nebegalima. Kitus seansus rasi rezervacijos kalendoriuje."}
           </DialogDescription>
         </header>
@@ -87,18 +93,20 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
           <>
             {/* Details scroll; the price and booking footer below stays in view (owner). */}
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
-              <BookingFacts facts={[
-                ["Vieta", details.event.venue || "Pirtis Marse"],
-                ["Laisvos vietos", <AvailabilityCount key="seats" free={details.event.spotsLeft} capacity={details.event.capacity} binary unlimited={details.row.registration} />],
-              ]} />
-              {details.row.description || details.row.details || details.row.host ? (
+              {details.row.host ? (
+                <section className="space-y-2 border border-line p-3">
+                  <h3 className="text-micro font-bold uppercase">Seansą veda</h3>
+                  <SaunaHost name={details.row.host} photoUrl={details.row.hostPhotoUrl} bio={details.row.hostBio} href={details.row.hostHref} rating={details.row.hostRating} compact />
+                </section>
+              ) : null}
+              {details.row.description || details.row.details ? (
                 <section className="space-y-2 border border-line p-3">
                   <h3 className="text-micro font-bold uppercase">Apie seansą</h3>
-                  {details.row.host ? <SaunaHost name={details.row.host} photoUrl={details.row.hostPhotoUrl} bio={details.row.hostBio} href={details.row.hostHref} /> : null}
                   {details.row.description ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{details.row.description}</p> : null}
                   {details.row.details ? <p className="text-xs leading-relaxed whitespace-pre-line text-copy">{details.row.details}</p> : null}
                 </section>
               ) : null}
+              <SessionPackingList />
               {/* A session without a seat limit: the free registration form scrolls with the details (it is taller than a footer). */}
               {details.row.registration && !details.row.blocked ? (
                 <section aria-label="Registracija" className="space-y-3 border-t border-line pt-5">
@@ -118,7 +126,7 @@ export function SaunaSessionDialog({ open, details, onClose, onSelect, onSelecte
                 </>
               ) : (
                 <>
-                  <PriceWithQuantity label="Vietų skaičius" {...details.quantity} min={1} editable updateOnInput price={<SessionPrice {...details} />} />
+                  <PriceWithQuantity label="Vietų skaičius" free={details.row.registration ? undefined : details.event.spotsLeft} {...details.quantity} min={1} editable updateOnInput price={<SessionPrice {...details} />} />
                   <Cta tone="dark" small className={PLAN_PRIMARY_CLASS} onClick={() => {
                     confirmed.current = true;
                     onSelect();

@@ -1,3 +1,9 @@
+- 2026-12-31 Session popup: the pirtininkas card has a small square photo beside the name and rating, and the extra space under the title is gone (owner).
+- 2026-12-31 Session popup: more space above the title; the pirtininkas card is headed "Seansą veda", with the rating under the photo and less space at the bottom (owner).
+- 2026-12-31 Session popup: a "Rekomenduojame pasiimti" card under "Apie seansą"; the sauna sits tight under the date; a pirtininkas without reviews says "Atsiliepimų dar nėra" (owner).
+- 2026-12-31 Session popup: the sauna sits under the date and time; the pirtininkas card is compact (rating when there are reviews, two lines, "Peržiūrėti profilį"), replacing "Daugiau informacijos"; "Laisvos vietos" counts down as places are picked (owner).
+- 2026-12-31 Session popup: the sauna sits under the title, the two fact boxes are gone, the pirtininkas has a short card with the bio behind "Daugiau informacijos", "Apie seansą" is its own card, and "Laisvos vietos" moved under the stepper (owner).
+- 2026-12-31 Session and lesson popups show "Laisvos vietos: N" under "Vietų skaičius" (owner).
 - 2026-12-31 /pirtis booking bar now matches the card's type choice: centred heading "Pasirink, ką norėtum rezervuoti" (no icon), one filled and one outlined button (owner; replaces the two earlier bar texts below).
 - 2026-12-31 /pirtis booking bar: text on the left, same border and fill as the booking card (owner).
 - 2026-12-31 /pirtis booking bar: both buttons look alike, with the line "Rezervuokite pirtį savo kompanijai arba vietą pirties seanse" above them; the footer no longer hides behind the bar (owner).
